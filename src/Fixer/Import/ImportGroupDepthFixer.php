@@ -102,47 +102,41 @@ final class ImportGroupDepthFixer extends AbstractFixer implements ConfigurableF
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         $useDeclarations = (new NamespaceUsesAnalyzer())->getDeclarationsFromTokens($tokens, true);
-        $groupedUses = [];
-
-        foreach ($useDeclarations as $useDeclaration) {
-            if (!$useDeclaration->isInMulti()) {
-                continue;
-            }
-
-            $startIndex = $useDeclaration->getStartIndex();
-
-            if (isset($groupedUses[$startIndex])) {
-                $groupedUses[$startIndex]['imports'][] = $useDeclaration;
-
-                continue;
-            }
-
-            $openIndex = $tokens->getNextTokenOfKind($startIndex, [[CT::T_GROUP_IMPORT_BRACE_OPEN]]);
-
-            if (null === $openIndex || $openIndex > $useDeclaration->getEndIndex()) {
-                continue;
-            }
-
-            $groupedUses[$startIndex] = [
-                'open' => $openIndex,
-                'imports' => [$useDeclaration],
-            ];
-        }
-
-        if ([] === $groupedUses) {
-            return;
-        }
-
+        $declarationCount = \count($useDeclarations);
         $lineEnding = $this->whitespacesConfig->getLineEnding();
         $maxDepth = $this->configuration['max_depth'];
 
         /** @var array<int, list<Token>> $slices */
         $slices = [];
 
-        foreach ($groupedUses as $startIndex => $groupedUse) {
-            $openIndex = $groupedUse['open'];
-            $imports = $groupedUse['imports'];
-            $endIndex = $imports[0]->getEndIndex();
+        for ($declarationIndex = 0; $declarationIndex < $declarationCount;) {
+            $useDeclaration = $useDeclarations[$declarationIndex];
+
+            if (!$useDeclaration->isInMulti()) {
+                ++$declarationIndex;
+
+                continue;
+            }
+
+            $startIndex = $useDeclaration->getStartIndex();
+            $firstImportIndex = $declarationIndex;
+            $lastImportIndex = $firstImportIndex;
+
+            while (
+                isset($useDeclarations[$lastImportIndex + 1])
+                && $useDeclarations[$lastImportIndex + 1]->getStartIndex() === $startIndex
+            ) {
+                ++$lastImportIndex;
+            }
+
+            $declarationIndex = $lastImportIndex + 1;
+            $endIndex = $useDeclaration->getEndIndex();
+            $openIndex = $tokens->getNextTokenOfKind($startIndex, [[CT::T_GROUP_IMPORT_BRACE_OPEN]]);
+
+            if (null === $openIndex || $openIndex > $endIndex) {
+                continue;
+            }
+
             $prefix = [];
 
             for ($index = $startIndex; $index < $openIndex; ++$index) {
@@ -157,7 +151,8 @@ final class ImportGroupDepthFixer extends AbstractFixer implements ConfigurableF
             $entries = [];
             $needsFix = false;
 
-            foreach ($imports as $import) {
+            for ($importIndex = $firstImportIndex; $importIndex <= $lastImportIndex; ++$importIndex) {
+                $import = $useDeclarations[$importIndex];
                 $chunkStartIndex = $import->getChunkStartIndex();
                 $chunkEndIndex = $import->getChunkEndIndex();
 

@@ -71,13 +71,12 @@ final class NamespaceUsesAnalyzer
         foreach ($useIndices as $index) {
             $endIndex = $tokens->getNextTokenOfKind($index, [';', [\T_CLOSE_TAG]]);
 
-            $declarations = $this->parseDeclarations($index, $endIndex, $tokens);
-            if (false === $allowMultiUses) {
-                $declarations = array_filter($declarations, static fn (NamespaceUseAnalysis $declaration) => !$declaration->isInMulti());
-            }
+            foreach ($this->parseDeclarations($index, $endIndex, $tokens) as $declaration) {
+                if (!$allowMultiUses && $declaration->isInMulti()) {
+                    continue;
+                }
 
-            if ([] !== $declarations) {
-                $uses = array_merge($uses, $declarations);
+                $uses[] = $declaration;
             }
         }
 
