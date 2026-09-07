@@ -52,7 +52,7 @@ final class ReporterFactoryTest extends TestCase
 
         $builder->registerBuiltInReporters();
         self::assertSame(
-            ['ai', 'checkstyle', 'gitlab', 'json', 'json_v4', 'junit', 'raw', 'txt', 'xml'],
+            ['ai', 'checkstyle', 'github', 'gitlab', 'json', 'json_v4', 'junit', 'raw', 'txt', 'xml'],
             $builder->getFormats(),
         );
     }
