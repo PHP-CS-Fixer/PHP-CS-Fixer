@@ -752,6 +752,33 @@ class Foo extends \A\A implements \B\A, \C\A
             ['import_symbols' => true],
         ];
 
+        yield 'do not import if short name is reserved type' => [
+            <<<'EOD'
+                <?php
+
+                namespace Ns;
+                use Ns2\City;
+
+                class Resource
+                {
+                    public \Ns2\Resource $resource;
+                    public City $city;
+                }
+                EOD,
+            <<<'EOD'
+                <?php
+
+                namespace Ns;
+
+                class Resource
+                {
+                    public \Ns2\Resource $resource;
+                    public \Ns2\City $city;
+                }
+                EOD,
+            ['import_symbols' => true],
+        ];
+
         yield 'do not import if already implicitly used by short name usage in class instantiation' => [
             <<<'EOD'
                 <?php
