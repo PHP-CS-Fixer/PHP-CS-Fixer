@@ -640,6 +640,11 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                 if (str_contains($shortenedName, '\\')) { // prevent importing non-namespaced names in global namespace
                     $shortEndName = str_contains($fqcn, '\\') ? substr($fqcn, (int) strrpos($fqcn, '\\') + 1) : $fqcn;
                     \assert('' !== $shortEndName);
+
+                    if ($this->isReservedIdentifier($shortEndName)) {
+                        continue; // symbols are never shortened to a reserved name, so the import would be unused or would clash with a class of the same name
+                    }
+
                     $uses[$kind][$fqcn] = $shortEndName;
                     $this->symbolsForImport[$kind][$shortEndName] = $fqcn;
                 }
