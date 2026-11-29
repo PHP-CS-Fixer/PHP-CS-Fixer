@@ -361,6 +361,26 @@ class Foo
             ],
         ];
 
+        yield 'constant in namespace without doc block is not changed' => [
+            <<<'PHP'
+                <?php
+
+                namespace Example;
+
+                /**
+                 * @api
+                 */
+                class Foo {}
+
+                const DEFAULT_TIMEOUT = 30;
+                PHP,
+            null,
+            [
+                'const' => 'multi',
+                'other' => 'single',
+            ],
+        ];
+
         yield 'It does change complicated doc blocks to single if configured to do so' => [
             '<?php
 
