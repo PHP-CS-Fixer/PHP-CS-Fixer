@@ -686,7 +686,7 @@ final class ConfigurationResolver
                     return $this->format;
                 }
 
-                $agentDetector = new AgentDetector\Detector();
+                $agentDetector = new AgentDetector\EnvironmentDetector();
 
                 if ($agentDetector->isAgentPresent()) {
                     $this->format = 'json';
