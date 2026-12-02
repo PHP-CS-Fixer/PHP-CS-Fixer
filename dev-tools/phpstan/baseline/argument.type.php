@@ -2,11 +2,6 @@
 
 $ignoreErrors = [];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #3 $overrides of method PhpCsFixer\\Console\\Command\\DescribeCommand::createRuleSetDefinition() expects array{getDescription?: string, getName?: string, getRules?: array<string, array<string, mixed>|bool>, isRisky?: bool}, array{getDescription: \'Rules that are not…\', getName: \'@- - rules without…\', getRules: array<non-empty-string, true>|false, isRisky: bool} given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../src/Console/Command/DescribeCommand.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 of function sprintf is expected to be int by placeholder #1 ("%%d"), string given.',
     'count' => 1,
     'path' => __DIR__ . '/../../../src/Console/Command/WorkerCommand.php',
@@ -45,11 +40,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $possibleKind of method PhpCsFixer\\Tokenizer\\Token::isGivenKind() expects int|list<int>, list<int|string> given.',
     'count' => 1,
     'path' => __DIR__ . '/../../../src/Fixer/ControlStructure/YodaStyleFixer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $slices of method PhpCsFixer\\Tokenizer\\Tokens::insertSlices() expects array<int, list<PhpCsFixer\\Tokenizer\\Token>|PhpCsFixer\\Tokenizer\\Token|PhpCsFixer\\Tokenizer\\Tokens>, non-empty-array<int<1, max>, array{PhpCsFixer\\Tokenizer\\Token, PhpCsFixer\\Tokenizer\\Token}>|false given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../src/Fixer/FunctionNotation/NoUselessPrintfFixer.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $offset of function substr expects int, int|false given.',
@@ -112,11 +102,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../../../tests/Console/Output/Progress/ProgressOutputFactoryTest.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $array of function array_keys expects array, list<true>|false given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../tests/Fixer/FunctionNotation/VoidReturnFixerTest.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #3 of function sprintf is expected to be string by placeholder #2 ("%%s"), string|false given.',
     'count' => 1,
     'path' => __DIR__ . '/../../../tests/Fixer/PhpUnit/PhpUnitStrictFixerTest.php',
@@ -150,11 +135,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #3 of function sprintf is expected to be int by placeholder #2 ("%%d"), string given.',
     'count' => 1,
     'path' => __DIR__ . '/../../../tests/RuleSet/Sets/AbstractSetTestCase.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $array of class ArrayIterator constructor expects array<int<0, max>, SplFileInfo>, list<SplFileInfo>|false given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../tests/Runner/FileFilterIteratorTest.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $input of method PhpCsFixer\\Tests\\Runner\\Parallel\\ProcessFactoryTest::testCreate() expects array<string, string>, array<string, string|true> given.',
