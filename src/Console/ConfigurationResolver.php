@@ -686,7 +686,12 @@ final class ConfigurationResolver
                     return $this->format;
                 }
 
-                $agentDetector = new AgentDetector\Detector();
+                // @TODO v4: drop v2 of `ergebnis/agent-detector` in `composer.json`
+                if (class_exists(AgentDetector\EnvironmentDetector::class)) {
+                    $agentDetector = new AgentDetector\EnvironmentDetector();
+                } else {
+                    $agentDetector = new AgentDetector\Detector();
+                }
 
                 if ($agentDetector->isAgentPresent()) {
                     $this->format = 'json';
