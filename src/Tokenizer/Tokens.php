@@ -419,10 +419,12 @@ class Tokens extends \SplFixedArray
             }
         }
 
-        // Token::equals() matches a literal ampersand to an id-based one.
-        // The found token collection tracks these as distinct token kinds.
-        //
-        // @TODO v4: convert to `(!isset($this[$index]) || !$this[$index]->equals($newval))` @MARKER_AMPERSAND_HANDLING
+        /**
+         * @TODO v4: convert to `(!isset($this[$index]) || !$this[$index]->equals($newval))` @MARKER_AMPERSAND_HANDLING
+         *
+         * Token::equals() matches a literal ampersand to an id-based one.
+         * The found token collection tracks these as distinct token kinds.
+         */
         if (!isset($this[$index]) || $this[$index]->getId() !== $newval->getId() || $this[$index]->getContent() !== $newval->getContent()) {
             if (isset($this[$index])) {
                 $this->unregisterFoundToken($this[$index]);
