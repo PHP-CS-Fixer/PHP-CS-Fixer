@@ -408,6 +408,7 @@ class Tokens extends \SplFixedArray
                 'Tokens should be a list of Token instances - newval must be a Token. This will be enforced in version %d.0.',
                 Application::getMajorVersion() + 1,
             )));
+            $newval = new Token($newval);
         }
 
         if (isset($this[$index])) {

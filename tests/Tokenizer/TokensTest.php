@@ -1835,7 +1835,7 @@ $bar;',
         self::assertSame(9, $endIndex);
 
         $tokens->offsetSet(5, new Token('('));
-        $tokens->offsetSet(9, new Token('('));
+        $tokens->offsetSet(9, '('); // @TODO: v4 - replace with `$tokens->offsetSet(9, new Token('('));`
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid param $startIndex - not a proper block "start".');
