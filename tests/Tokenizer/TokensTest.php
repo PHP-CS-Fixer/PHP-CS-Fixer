@@ -1848,7 +1848,8 @@ $bar;',
         self::assertSame(9, $endIndex);
 
         $tokens->offsetSet(5, new Token('('));
-        $tokens->offsetSet(9, new Token('('));
+        // @TODO: v4 - replace with `$tokens->offsetSet(9, new Token('('));`
+        $tokens->offsetSet(9, '('); // @phpstan-ignore argument.type
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid param $startIndex - not a proper block "start".');
