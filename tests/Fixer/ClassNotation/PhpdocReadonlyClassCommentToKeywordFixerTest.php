@@ -47,7 +47,7 @@ final class PhpdocReadonlyClassCommentToKeywordFixerTest extends AbstractFixerTe
     }
 
     /**
-     * @return iterable<int, array{0: string, 1?: string}>
+     * @return iterable<array{0: string, 1?: string}>
      */
     public static function provideFixCases(): iterable
     {
@@ -175,6 +175,150 @@ final class PhpdocReadonlyClassCommentToKeywordFixerTest extends AbstractFixerTe
                 <?php
                 /** Class A. */
                 class A {
+                }
+                EOT,
+        ];
+
+        yield 'typed properties and promoted properties' => [
+            <<<'EOT'
+                <?php
+                /**
+                 */
+                final readonly class A {
+                    public int $a, $b;
+                    private ?\Foo\Bar $c;
+                    protected (B&C)|null $d;
+                    public function __construct(public string $e = '', ?int $notPromoted = null) {
+                        static $counter = 0;
+                        $x = new class { public $untypedInAnonymousClass = 1; };
+                    }
+                }
+                EOT,
+            <<<'EOT'
+                <?php
+                /**
+                 * @readonly
+                 */
+                final class A {
+                    public int $a, $b;
+                    private ?\Foo\Bar $c;
+                    protected (B&C)|null $d;
+                    public function __construct(public string $e = '', ?int $notPromoted = null) {
+                        static $counter = 0;
+                        $x = new class { public $untypedInAnonymousClass = 1; };
+                    }
+                }
+                EOT,
+        ];
+
+        yield 'untyped property' => [
+            <<<'EOT'
+                <?php
+                /**
+                 * @readonly
+                 */
+                final class A {
+                    /** @var int */
+                    public $a;
+                }
+                EOT,
+        ];
+
+        yield 'untyped property declared with var' => [
+            <<<'EOT'
+                <?php
+                /** @readonly */
+                class A {
+                    var $a;
+                }
+                EOT,
+        ];
+
+        yield 'untyped promoted property' => [
+            <<<'EOT'
+                <?php
+                /** @readonly */
+                class A {
+                    public function __construct(public int $a, private $b) {}
+                }
+                EOT,
+        ];
+
+        yield 'static property' => [
+            <<<'EOT'
+                <?php
+                /** @readonly */
+                class A {
+                    public int $a;
+                    private static int $b;
+                }
+                EOT,
+        ];
+
+        yield 'property with default value' => [
+            <<<'EOT'
+                <?php
+                /** @readonly */
+                class A {
+                    public int $a = 1;
+                }
+                EOT,
+        ];
+
+        yield 'property with default value in multi-property declaration' => [
+            <<<'EOT'
+                <?php
+                /** @readonly */
+                class A {
+                    public int $a, $b = 2;
+                }
+                EOT,
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix84Cases
+     *
+     * @requires PHP >= 8.4.0
+     */
+    #[DataProvider('provideFix84Cases')]
+    #[RequiresPhp('>= 8.4.0')]
+    public function testFix84(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix84Cases(): iterable
+    {
+        yield 'asymmetric visibility' => [
+            <<<'EOT'
+                <?php
+                /**
+                 */
+                readonly class A {
+                    public private(set) int $a;
+                }
+                EOT,
+            <<<'EOT'
+                <?php
+                /**
+                 * @readonly
+                 */
+                class A {
+                    public private(set) int $a;
+                }
+                EOT,
+        ];
+
+        yield 'property with hooks' => [
+            <<<'EOT'
+                <?php
+                /** @readonly */
+                class A {
+                    public string $a { get => 'a'; }
                 }
                 EOT,
         ];
