@@ -1,0 +1,32 @@
+--TEST--
+PHP 8.6 test.
+--RULESET--
+{
+    "@PhpCsFixer": true,
+    "@PHP8x5Migration": true
+}
+--REQUIREMENTS--
+{"php": 80600}
+--EXPECT--
+<?php
+
+// https://wiki.php.net/rfc/partial_function_application_v2
+$isAdmin = in_array(?, $admins, true);
+$toUpper = str_replace(?, ?, $subject);
+$greet = sprintf('Hello %s, you are %d years old', ...);
+$logged = $logger->log(level: ?, message: ?);
+$value = $condition ? foo(x: ?) : bar(?);
+$result = $flag ? array_map(?, $items) : null;
+$static = Foo::create(?, ...);
+
+--INPUT--
+<?php
+
+// https://wiki.php.net/rfc/partial_function_application_v2
+$isAdmin = in_array(?,   $admins,   true);
+$toUpper = str_replace( ? , ? , $subject );
+$greet = sprintf('Hello %s, you are %d years old', ...);
+$logged = $logger->log(level: ?,message: ?);
+$value = $condition?  foo(x: ?)  :  bar(?);
+$result = $flag ? array_map(?, $items) : null;
+$static = Foo::create(?,  ...);
