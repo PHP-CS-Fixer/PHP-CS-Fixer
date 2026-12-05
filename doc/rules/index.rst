@@ -45,6 +45,9 @@ Array Notation
 - `array_syntax <./array_notation/array_syntax.rst>`_ *(configurable)*
 
   PHP arrays should be declared using the configured syntax.
+- `fully_multiline_array <./array_notation/fully_multiline_array.rst>`_
+
+  An array that spans multiple lines must have each element on its own line, with the opening bracket at the end of its line and the closing bracket on a line of its own.
 - `no_multiline_whitespace_around_double_arrow <./array_notation/no_multiline_whitespace_around_double_arrow.rst>`_
 
   Operator ``=>`` should not be surrounded by multi-line whitespaces.
