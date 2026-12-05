@@ -353,7 +353,7 @@ final class ConfigurationResolver
             ;
 
             if (false === $this->getRiskyAllowed()) {
-                $riskyFixers = array_map(
+                $riskyFixers = \array_map(
                     static fn (FixerInterface $fixer): string => $fixer->getName(),
                     array_values(array_filter(
                         $this->fixers,
@@ -393,7 +393,7 @@ final class ConfigurationResolver
             if (1 === \count($this->options['path']) && '-' === $this->options['path'][0]) {
                 $this->path = $this->options['path'];
             } else {
-                $this->path = array_map(
+                $this->path = \array_map(
                     static function (string $rawPath) use ($cwd, $filesystem): string {
                         $path = trim($rawPath);
 
@@ -686,7 +686,12 @@ final class ConfigurationResolver
                     return $this->format;
                 }
 
-                $agentDetector = new AgentDetector\Detector();
+                // @TODO v4: drop v2 of `ergebnis/agent-detector` in `composer.json`
+                if (class_exists(AgentDetector\EnvironmentDetector::class)) {
+                    $agentDetector = new AgentDetector\EnvironmentDetector();
+                } else {
+                    $agentDetector = new AgentDetector\Detector();
+                }
 
                 if ($agentDetector->isAgentPresent()) {
                     $this->format = 'json';
@@ -797,7 +802,7 @@ final class ConfigurationResolver
 
         $fixers = $this->createFixerFactory()->getFixers();
 
-        $availableFixers = array_map(static fn (FixerInterface $fixer): string => $fixer->getName(), $fixers);
+        $availableFixers = \array_map(static fn (FixerInterface $fixer): string => $fixer->getName(), $fixers);
 
         $unknownFixers = array_diff($configuredFixers, $availableFixers);
 
@@ -931,7 +936,7 @@ final class ConfigurationResolver
 
         $isIntersectionPathMode = self::PATH_MODE_INTERSECTION === $this->options['path-mode'];
 
-        $paths = array_map(
+        $paths = \array_map(
             static fn (string $path): string => realpath($path), // @phpstan-ignore return.type
             $this->getPath(),
         );

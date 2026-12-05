@@ -34,6 +34,8 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 final class FileFilterIteratorTest extends TestCase
 {
     /**
+     * @param positive-int $repeat
+     *
      * @dataProvider provideAcceptCases
      */
     #[DataProvider('provideAcceptCases')]
@@ -67,7 +69,7 @@ final class FileFilterIteratorTest extends TestCase
     }
 
     /**
-     * @return iterable<int, array{int}>
+     * @return iterable<int, array{positive-int}>
      */
     public static function provideAcceptCases(): iterable
     {

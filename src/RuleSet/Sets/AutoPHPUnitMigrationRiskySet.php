@@ -48,6 +48,6 @@ final class AutoPHPUnitMigrationRiskySet extends AbstractRuleSetDefinition imple
     {
         $sets = array_values(self::calculateCandidateSets('PHPUnit', $this->isRisky()));
 
-        return array_combine($sets, array_fill(0, \count($sets), true));
+        return array_fill_keys($sets, true);
     }
 }
