@@ -14,7 +14,10 @@ Rules
   ``['allow_single_line_anonymous_functions' => false]``
 
 - `class_definition <./../rules/class_notation/class_definition.rst>`_
-- `colon_space <./../rules/whitespace/colon_space.rst>`_
+- `colon_space <./../rules/whitespace/colon_space.rst>`_ with config:
+
+  ``['space_before_named_argument' => 'ignore', 'space_before_return_type' => 'ignore']``
+
 - `constant_case <./../rules/casing/constant_case.rst>`_
 - `control_structure_braces <./../rules/control_structure/control_structure_braces.rst>`_
 - `control_structure_continuation_position <./../rules/control_structure/control_structure_continuation_position.rst>`_

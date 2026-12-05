@@ -38,14 +38,38 @@ use PHPUnit\Framework\Attributes\RequiresPhp;
 #[CoversClass(ColonSpaceFixer::class)]
 final class ColonSpaceFixerTest extends AbstractFixerTestCase
 {
-    public function testInvalidConfiguration(): void
+    /**
+     * @param array<string, int|string> $config
+     *
+     * @dataProvider provideInvalidConfigurationCases
+     */
+    #[DataProvider('provideInvalidConfigurationCases')]
+    public function testInvalidConfiguration(array $config, string $expectedMessage): void
     {
         $this->expectException(InvalidFixerConfigurationException::class);
-        $this->expectExceptionMessageMatches(
-            '#^\[colon_space\] Invalid configuration: The option "s" does not exist\. (Known|Defined) options are: "space_before_case", "space_before_named_argument", "space_before_return_type"\.$#',
-        );
+        $this->expectExceptionMessageMatches($expectedMessage);
 
-        $this->fixer->configure(['s' => 9_000]); // @phpstan-ignore argument.type
+        $this->fixer->configure($config); // @phpstan-ignore argument.type
+    }
+
+    /**
+     * @return iterable<string, array{array<string, int|string>, string}>
+     */
+    public static function provideInvalidConfigurationCases(): iterable
+    {
+        yield 'missing key' => [
+            ['s' => 9_000],
+            '#^\[colon_space\] Invalid configuration: The option "s" does not exist\. (Known|Defined) options are: "space_before_case", "space_before_named_argument", "space_before_return_type"\.$#',
+        ];
+
+        yield 'all options ignored' => [
+            [
+                'space_before_case' => 'ignore',
+                'space_before_named_argument' => 'ignore',
+                'space_before_return_type' => 'ignore',
+            ],
+            '#^\[colon_space\] At least one option must have a value other than "ignore"\.$#',
+        ];
     }
 
     /**
@@ -721,6 +745,49 @@ $a = function (): ?string {
                 }
                 ',
             ['space_before_return_type' => 'one'],
+        ];
+
+        yield [
+            '<?php #[Foo(bar: 1)] class A {}',
+            '<?php #[Foo(bar   :   1)] class A {}',
+        ];
+
+        yield [
+            '<?php new Foo(bar: 1);',
+            '<?php new Foo(bar   :   1);',
+        ];
+
+        yield [
+            '<?php $foo->bar(baz: 1);',
+            '<?php $foo->bar(baz   :   1);',
+        ];
+
+        yield [
+            '<?php $foo?->bar(baz: 1);',
+            '<?php $foo?->bar(baz   :   1);',
+        ];
+
+        yield [
+            '<?php Foo::bar(baz: 1);',
+            '<?php Foo::bar(baz   :   1);',
+        ];
+
+        yield [
+            '<?php function foo()  :  int { switch ($a) { case 1: return bar(baz  :  1); } }',
+            '<?php function foo()  :  int { switch ($a) { case 1  : return bar(baz  :  1); } }',
+            ['space_before_named_argument' => 'ignore', 'space_before_return_type' => 'ignore'],
+        ];
+
+        yield [
+            '<?php function foo()  :  int { switch ($a) { case 1  : return bar(baz: 1); } }',
+            '<?php function foo()  :  int { switch ($a) { case 1  : return bar(baz  :  1); } }',
+            ['space_before_case' => 'ignore', 'space_before_return_type' => 'ignore'],
+        ];
+
+        yield [
+            '<?php function foo(): int { switch ($a) { case 1  : return bar(baz  :  1); } }',
+            '<?php function foo()  :  int { switch ($a) { case 1  : return bar(baz  :  1); } }',
+            ['space_before_case' => 'ignore', 'space_before_named_argument' => 'ignore'],
         ];
     }
 

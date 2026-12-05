@@ -32,7 +32,10 @@ final class PSR2Set extends AbstractRuleSetDefinition
                 'allow_single_line_anonymous_functions' => false,
             ],
             'class_definition' => true,
-            'colon_space' => true,
+            'colon_space' => [
+                'space_before_named_argument' => 'ignore',
+                'space_before_return_type' => 'ignore',
+            ],
             'constant_case' => true,
             'control_structure_braces' => true,
             'control_structure_continuation_position' => true,

@@ -41,6 +41,9 @@ final class PSR12Set extends AbstractRuleSetDefinition
                 'inline_constructor_arguments' => false, // handled by method_argument_space fixer
                 'space_before_parenthesis' => true, // defined in PSR12 ¶8. Anonymous Classes
             ],
+            'colon_space' => [
+                'space_before_named_argument' => 'ignore',
+            ],
             'compact_nullable_type_declaration' => true,
             'declare_equal_normalize' => true,
             'lowercase_cast' => true,

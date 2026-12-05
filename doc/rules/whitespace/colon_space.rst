@@ -20,18 +20,20 @@ Configuration
 ``space_before_case``
 ~~~~~~~~~~~~~~~~~~~~~
 
-Spacing to apply before the colon of a ``case`` or ``default`` statement.
+Spacing to apply before the colon of a ``case`` or ``default`` statement;
+``ignore`` leaves these colons untouched, also the spacing after them.
 
-Allowed values: ``'none'`` and ``'one'``
+Allowed values: ``'ignore'``, ``'none'`` and ``'one'``
 
 Default value: ``'none'``
 
 ``space_before_named_argument``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Spacing to apply before the colon of a named argument.
+Spacing to apply before the colon of a named argument; ``ignore`` leaves these
+colons untouched, also the spacing after them.
 
-Allowed values: ``'none'`` and ``'one'``
+Allowed values: ``'ignore'``, ``'none'`` and ``'one'``
 
 Default value: ``'none'``
 
@@ -39,9 +41,9 @@ Default value: ``'none'``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Spacing to apply before the colon of a return type declaration or backed enum
-type.
+type; ``ignore`` leaves these colons untouched, also the spacing after them.
 
-Allowed values: ``'none'`` and ``'one'``
+Allowed values: ``'ignore'``, ``'none'`` and ``'one'``
 
 Default value: ``'none'``
 
@@ -127,6 +129,24 @@ With configuration: ``['space_before_named_argument' => 'one']``.
    -foo(bar: 'baz');
    +foo(bar : 'baz');
 
+Example #6
+~~~~~~~~~~
+
+With configuration: ``['space_before_named_argument' => 'ignore', 'space_before_return_type' => 'ignore']``.
+
+.. code-block:: diff
+
+   --- Original
+   +++ New
+    <?php
+    function foo(int $a)  :  string {
+        switch ($a) {
+   -        case 1  :
+   +        case 1:
+                break;
+        }
+    }
+
 Rule sets
 ---------
 
@@ -134,15 +154,27 @@ The rule is part of the following rule sets:
 
 - `@PER <./../../ruleSets/PER.rst>`_ *(deprecated)*
 - `@PER-CS <./../../ruleSets/PER-CS.rst>`_
-- `@PER-CS1.0 <./../../ruleSets/PER-CS1.0.rst>`_ *(deprecated)*
-- `@PER-CS1x0 <./../../ruleSets/PER-CS1x0.rst>`_
+- `@PER-CS1.0 <./../../ruleSets/PER-CS1.0.rst>`_ *(deprecated)* with config:
+
+  ``['space_before_named_argument' => 'ignore']``
+
+- `@PER-CS1x0 <./../../ruleSets/PER-CS1x0.rst>`_ with config:
+
+  ``['space_before_named_argument' => 'ignore']``
+
 - `@PER-CS2.0 <./../../ruleSets/PER-CS2.0.rst>`_ *(deprecated)*
 - `@PER-CS2x0 <./../../ruleSets/PER-CS2x0.rst>`_
 - `@PER-CS3.0 <./../../ruleSets/PER-CS3.0.rst>`_ *(deprecated)*
 - `@PER-CS3x0 <./../../ruleSets/PER-CS3x0.rst>`_
 - `@PhpCsFixer <./../../ruleSets/PhpCsFixer.rst>`_
-- `@PSR2 <./../../ruleSets/PSR2.rst>`_
-- `@PSR12 <./../../ruleSets/PSR12.rst>`_
+- `@PSR2 <./../../ruleSets/PSR2.rst>`_ with config:
+
+  ``['space_before_named_argument' => 'ignore', 'space_before_return_type' => 'ignore']``
+
+- `@PSR12 <./../../ruleSets/PSR12.rst>`_ with config:
+
+  ``['space_before_named_argument' => 'ignore']``
+
 - `@Symfony <./../../ruleSets/Symfony.rst>`_
 
 References

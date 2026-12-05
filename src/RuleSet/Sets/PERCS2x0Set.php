@@ -40,6 +40,7 @@ final class PERCS2x0Set extends AbstractRuleSetDefinition
             'array_syntax' => true,
             'attribute_block_no_spaces' => true,
             'cast_spaces' => true,
+            'colon_space' => true,
             'concat_space' => ['spacing' => 'one'],
             'function_declaration' => [
                 'closure_fn_spacing' => 'none',

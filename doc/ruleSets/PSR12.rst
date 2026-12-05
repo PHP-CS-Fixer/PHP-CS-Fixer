@@ -23,6 +23,10 @@ Rules
 
   ``['inline_constructor_arguments' => false, 'space_before_parenthesis' => true]``
 
+- `colon_space <./../rules/whitespace/colon_space.rst>`_ with config:
+
+  ``['space_before_named_argument' => 'ignore']``
+
 - `compact_nullable_type_declaration <./../rules/whitespace/compact_nullable_type_declaration.rst>`_
 - `declare_equal_normalize <./../rules/language_construct/declare_equal_normalize.rst>`_
 - `lowercase_cast <./../rules/cast_notation/lowercase_cast.rst>`_
