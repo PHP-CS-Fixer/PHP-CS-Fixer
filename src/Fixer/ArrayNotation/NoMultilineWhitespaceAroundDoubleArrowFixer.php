@@ -41,7 +41,7 @@ final class NoMultilineWhitespaceAroundDoubleArrowFixer extends AbstractFixer
     /**
      * {@inheritdoc}
      *
-     * Must run before BinaryOperatorSpacesFixer, MethodArgumentSpaceFixer.
+     * Must run before BinaryOperatorSpacesFixer, FullyMultilineArrayFixer, MethodArgumentSpaceFixer.
      */
     public function getPriority(): int
     {
