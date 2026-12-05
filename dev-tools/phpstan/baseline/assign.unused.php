@@ -2,9 +2,9 @@
 
 $ignoreErrors = [];
 $ignoreErrors[] = [
-    'rawMessage' => 'Version requirement is incomplete.',
+    'rawMessage' => 'Value assigned to variable $file is never read.',
     'count' => 1,
-    'path' => __DIR__ . '/../../../tests/Fixer/Phpdoc/PhpdocTagNoNamedArgumentsFixerTest.php',
+    'path' => __DIR__ . '/../../../tests/AutoReview/BinEntryFileTest.php',
 ];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];

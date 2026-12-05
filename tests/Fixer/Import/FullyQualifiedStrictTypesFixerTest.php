@@ -752,6 +752,33 @@ class Foo extends \A\A implements \B\A, \C\A
             ['import_symbols' => true],
         ];
 
+        yield 'do not import if short name is reserved type' => [
+            <<<'EOD'
+                <?php
+
+                namespace Ns;
+                use Ns2\City;
+
+                class Resource
+                {
+                    public \Ns2\Resource $resource;
+                    public City $city;
+                }
+                EOD,
+            <<<'EOD'
+                <?php
+
+                namespace Ns;
+
+                class Resource
+                {
+                    public \Ns2\Resource $resource;
+                    public \Ns2\City $city;
+                }
+                EOD,
+            ['import_symbols' => true],
+        ];
+
         yield 'do not import if already implicitly used by short name usage in class instantiation' => [
             <<<'EOD'
                 <?php
@@ -2759,6 +2786,19 @@ interface SomeClass
  * @see     http://example.com
  */
 define(\'FOO_BAR\', true);',
+        ];
+
+        yield 'ignore @see with function reference' => [
+            '<?php
+
+use Foo\Bar;
+
+/**
+ * @see bar()
+ * {@see bar()}
+ * @see \Foo\Bar()
+ */
+function baz(Bar $bar): void {}',
         ];
 
         yield 'Respect whitespace between phpDoc annotation and value' => [

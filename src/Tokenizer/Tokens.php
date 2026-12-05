@@ -408,6 +408,7 @@ class Tokens extends \SplFixedArray
                 'Tokens should be a list of Token instances - newval must be a Token. This will be enforced in version %d.0.',
                 Application::getMajorVersion() + 1,
             )));
+            $newval = new Token($newval);
         }
 
         if (isset($this[$index])) {
@@ -419,7 +420,9 @@ class Tokens extends \SplFixedArray
             }
         }
 
-        if (!isset($this[$index]) || !$this[$index]->equals($newval)) {
+        // Token::equals() matches a literal ampersand to an id-based one.
+        // The found token collection tracks these as distinct token kinds.
+        if (!isset($this[$index]) || $this[$index]->getId() !== $newval->getId() || $this[$index]->getContent() !== $newval->getContent()) {
             if (isset($this[$index])) {
                 $this->unregisterFoundToken($this[$index]);
             }
@@ -671,7 +674,7 @@ class Tokens extends \SplFixedArray
                 .'#'
                 .implode(
                     '',
-                    array_map(static fn (?Token $token): ?int => null !== $token ? $token->getId() : null, $this->toArray()),
+                    \array_map(static fn (?Token $token): ?int => null !== $token ? $token->getId() : null, $this->toArray()),
                 ),
             );
         }
