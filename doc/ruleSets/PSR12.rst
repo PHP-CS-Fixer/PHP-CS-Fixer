@@ -23,6 +23,10 @@ Rules
 
   ``['inline_constructor_arguments' => false, 'space_before_parenthesis' => true]``
 
+- `colon_space <./../rules/whitespace/colon_space.rst>`_ with config:
+
+  ``['space_before_named_argument' => 'ignore']``
+
 - `compact_nullable_type_declaration <./../rules/whitespace/compact_nullable_type_declaration.rst>`_
 - `declare_equal_normalize <./../rules/language_construct/declare_equal_normalize.rst>`_
 - `lowercase_cast <./../rules/cast_notation/lowercase_cast.rst>`_
@@ -47,7 +51,6 @@ Rules
 
   ``['imports_order' => ['class', 'function', 'const'], 'sort_algorithm' => 'none']``
 
-- `return_type_declaration <./../rules/function_notation/return_type_declaration.rst>`_
 - `short_scalar_cast <./../rules/cast_notation/short_scalar_cast.rst>`_
 - `single_import_per_statement <./../rules/import/single_import_per_statement.rst>`_ with config:
 
