@@ -583,6 +583,125 @@ final class TokensTest extends TestCase
         self::assertArrayHasKey(9, $found[\T_FUNCTION]);
     }
 
+    public function testFindGivenKindWithKindsNotPresent(): void
+    {
+        $tokens = Tokens::fromCode('<?php echo 1;');
+
+        self::assertSame([], $tokens->findGivenKind(\T_CLASS));
+
+        $found = $tokens->findGivenKind([\T_CLASS, \T_ECHO]);
+        self::assertArrayHasKey(\T_ECHO, $found);
+        self::assertArrayHasKey(\T_CLASS, $found);
+        self::assertSame([1], array_keys($found[\T_ECHO]));
+    }
+
+    public function testFindGivenKindEndIsExclusive(): void
+    {
+        $tokens = Tokens::fromCode('<?php echo 1; echo 2;');
+
+        self::assertSame([1], array_keys($tokens->findGivenKind(\T_ECHO, 0, 6)));
+        self::assertSame([1, 6], array_keys($tokens->findGivenKind(\T_ECHO, 0, 7)));
+        self::assertSame([6], array_keys($tokens->findGivenKind(\T_ECHO, 2)));
+        self::assertSame([], $tokens->findGivenKind(\T_ECHO, 1, 1));
+    }
+
+    public function testFindGivenKindWithDuplicatedKindsInInput(): void
+    {
+        $tokens = Tokens::fromCode('<?php echo 1; echo 2;');
+
+        $found = $tokens->findGivenKind([\T_ECHO, \T_ECHO]);
+
+        self::assertSame([\T_ECHO], array_keys($found));
+        self::assertSame([1, 6], array_keys($found[\T_ECHO]));
+    }
+
+    public function testFindGivenKindTracksCollectionChanges(): void
+    {
+        $tokens = Tokens::fromCode('<?php echo 1; echo 2;');
+
+        $tokens->clearAt(1);
+        self::assertSame([6], array_keys($tokens->findGivenKind(\T_ECHO)));
+
+        $tokens->clearAt(6);
+        self::assertSame([], $tokens->findGivenKind(\T_ECHO));
+        self::assertSame([], $tokens->findGivenKind([\T_ECHO])[\T_ECHO]);
+
+        $tokens[1] = new Token([\T_ECHO, 'echo']);
+        self::assertSame([1], array_keys($tokens->findGivenKind(\T_ECHO)));
+
+        $tokens->insertAt(2, new Token([\T_ECHO, 'echo']));
+        self::assertSame([1, 2], array_keys($tokens->findGivenKind(\T_ECHO)));
+
+        $tokens->clearEmptyTokens();
+        self::assertSame([1, 2], array_keys($tokens->findGivenKind(\T_ECHO)));
+    }
+
+    public function testFindGivenKindDistinguishesAmpersandVariants(): void
+    {
+        $ampersand = new Token([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, '&']);
+        $tokens = Tokens::fromArray([new Token('&'), $ampersand]);
+
+        self::assertSame(
+            [1],
+            array_keys($tokens->findGivenKind(FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG)),
+        );
+
+        $tokens[0] = $ampersand;
+        self::assertSame(
+            [0, 1],
+            array_keys($tokens->findGivenKind(FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG)),
+        );
+    }
+
+    public function testFindGivenKindOnEmptyCollection(): void
+    {
+        $tokens = Tokens::fromCode('');
+
+        self::assertSame([], $tokens->findGivenKind(\T_OPEN_TAG));
+        self::assertSame([\T_OPEN_TAG => []], $tokens->findGivenKind([\T_OPEN_TAG]));
+    }
+
+    /**
+     * @param list<int> $kinds
+     *
+     * @dataProvider provideFindGivenKindMatchesNaiveLoopCases
+     */
+    #[DataProvider('provideFindGivenKindMatchesNaiveLoopCases')]
+    public function testFindGivenKindMatchesNaiveLoop(array $kinds, int $start, ?int $end): void
+    {
+        $tokens = Tokens::fromCode('<?php class A { public function a() { return 1; } public function b() { return 2; } }');
+
+        // mutate so the counters have been through several code paths
+        $tokens->clearAt($tokens->getNextTokenOfKind(0, [[\T_RETURN]]));
+        $tokens->insertAt(1, new Token([\T_COMMENT, '/* x */']));
+        $tokens->clearEmptyTokens();
+
+        $expected = array_fill_keys($kinds, []);
+        for ($i = $start; $i < ($end ?? \count($tokens)); ++$i) {
+            foreach ($kinds as $kind) {
+                if ($tokens[$i]->isGivenKind($kind)) {
+                    $expected[$kind][$i] = $tokens[$i];
+                }
+            }
+        }
+
+        self::assertEquals($expected, $tokens->findGivenKind($kinds, $start, $end));
+    }
+
+    /**
+     * @return iterable<string, array{list<int>, int, null|int}>
+     */
+    public static function provideFindGivenKindMatchesNaiveLoopCases(): iterable
+    {
+        yield 'whole collection' => [[\T_PUBLIC, \T_FUNCTION, \T_RETURN], 0, null];
+
+        yield 'narrow range' => [[\T_PUBLIC, \T_FUNCTION], 5, 20];
+
+        yield 'absent and present' => [[\T_INTERFACE, \T_CLASS], 0, null];
+
+        yield 'start at end' => [[\T_FUNCTION], 100, null];
+    }
+
     /**
      * @param list<int>   $indexes  to clear
      * @param list<Token> $expected tokens
