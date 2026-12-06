@@ -1,0 +1,14 @@
+.github/workflows/sca.yml
+  h_44235ea8856697 22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "6ebb67c7a9917364cb6c9d32429b0f1fd6ed5745",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
