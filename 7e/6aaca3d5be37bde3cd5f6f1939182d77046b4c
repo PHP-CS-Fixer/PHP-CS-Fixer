@@ -1,0 +1,14 @@
+tests/AutoReview/CiConfigurationTest.php
+  h_44235ea8856697 126-128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "7e6aaca3d5be37bde3cd5f6f1939182d77046b4c",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
