@@ -1,0 +1,17 @@
+tests/Tokenizer/TokensTest.php
+  h_44235ea8856697 530,532-533,535-536
+  h_44235ea8856697 531,534,537-538
+src/Tokenizer/Tokens.php
+  h_44235ea8856697 1399
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d342be50fadf5f62fe8b31b3a27fcaa3428a6019",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
