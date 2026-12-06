@@ -1,0 +1,18 @@
+.github/workflows/docker.yml
+  h_44235ea8856697 32
+tests/AutoReview/CiConfigurationTest.php
+  h_44235ea8856697 124-128
+compose.yaml
+  h_44235ea8856697 70-80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "7a4ffd7743506bef7a67f6f8d29e2722badc809e",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
