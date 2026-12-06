@@ -31,6 +31,8 @@ jobs:
             alpine-version: '3.24'
           - php-version: '8.5'
             alpine-version: '3.24'
+          - php-version: '8.6'
+            alpine-version: '3.24'
 
     permissions:
       contents: read
