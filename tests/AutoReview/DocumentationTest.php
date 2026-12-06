@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\AutoReview;
 
+use PhpCsFixer\Console\Internal\Command\DocumentationCommand;
 use PhpCsFixer\Console\Report\FixReport\ReporterFactory;
 use PhpCsFixer\Documentation\DocumentationLocator;
 use PhpCsFixer\Documentation\FixerDocumentGenerator;
@@ -148,6 +149,9 @@ final class DocumentationTest extends TestCase
         $paths = [];
 
         foreach (RuleSets::getBuiltInSetDefinitions() as $name => $definition) {
+            if (\in_array($name, DocumentationCommand::HIDDEN_RULE_SETS, true)) {
+                continue;
+            }
             $path = $locator->getRuleSetsDocumentationFilePath($name);
             $paths[$path] = $definition;
 
@@ -172,7 +176,7 @@ final class DocumentationTest extends TestCase
         $generator = new DocumentationLocator();
 
         self::assertCount(
-            \count(RuleSets::getBuiltInSetDefinitions()) + 1,
+            \count(RuleSets::getBuiltInSetDefinitions()) + 1 - \count(DocumentationCommand::HIDDEN_RULE_SETS),
             (new Finder())->files()->in($generator->getRuleSetsDocumentationDirectoryPath()),
         );
     }
