@@ -3,7 +3,7 @@ PHP 8.6 test.
 --RULESET--
 {
     "@PhpCsFixer": true,
-    "@PHP8x5Migration": true
+    "@PHP8x6Migration": true
 }
 --REQUIREMENTS--
 {"php": 80600}
