@@ -148,6 +148,9 @@ final class DocumentationTest extends TestCase
         $paths = [];
 
         foreach (RuleSets::getBuiltInSetDefinitions() as $name => $definition) {
+            if (\in_array($name, RuleSetDocumentationGenerator::HIDDEN_RULE_SETS, true)) { // @phpstan-ignore-line
+                continue;
+            }
             $path = $locator->getRuleSetsDocumentationFilePath($name);
             $paths[$path] = $definition;
 
@@ -172,7 +175,7 @@ final class DocumentationTest extends TestCase
         $generator = new DocumentationLocator();
 
         self::assertCount(
-            \count(RuleSets::getBuiltInSetDefinitions()) + 1,
+            \count(RuleSets::getBuiltInSetDefinitions()) + 1 - \count(RuleSetDocumentationGenerator::HIDDEN_RULE_SETS),
             (new Finder())->files()->in($generator->getRuleSetsDocumentationDirectoryPath()),
         );
     }
