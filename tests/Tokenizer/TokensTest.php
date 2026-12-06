@@ -18,6 +18,7 @@ use PhpCsFixer\Tests\Test\Assert\AssertTokensTrait;
 use PhpCsFixer\Tests\TestCase;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceAnalysis;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -512,6 +513,18 @@ final class TokensTest extends TestCase
         self::assertTrue($tokens->isAnyTokenKindsFound([\T_CLASS, \T_RETURN]));
         self::assertTrue($tokens->isAnyTokenKindsFound([\T_CLASS, \T_INTERFACE]));
         self::assertFalse($tokens->isAnyTokenKindsFound([\T_INTERFACE, \T_ARRAY]));
+    }
+
+    public function testAmpersandReplacements(): void
+    {
+        $ampersand = new Token([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, '&']);
+        $tokens = Tokens::fromArray([new Token('&'), $ampersand]);
+        self::assertSame(1, $tokens->countTokenKind('&'));
+        self::assertNull($tokens[0]->getId());
+
+        $tokens[0] = $ampersand;
+        self::assertNotNull($tokens[0]->getId());
+        self::assertSame(0, $tokens->countTokenKind('&'));
     }
 
     public function testFindGivenKind(): void
@@ -1835,7 +1848,8 @@ $bar;',
         self::assertSame(9, $endIndex);
 
         $tokens->offsetSet(5, new Token('('));
-        $tokens->offsetSet(9, new Token('('));
+        // @TODO: v4 - replace with `$tokens->offsetSet(9, new Token('('));`
+        $tokens->offsetSet(9, '('); // @phpstan-ignore argument.type
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid param $startIndex - not a proper block "start".');
