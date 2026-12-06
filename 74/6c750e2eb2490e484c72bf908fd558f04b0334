@@ -1,0 +1,20 @@
+src/Documentation/FixerDocumentGenerator.php
+  h_44235ea8856697 61-62,300
+tests/AutoReview/DocumentationTest.php
+  h_44235ea8856697 151,178
+src/Documentation/RuleSetDocumentationGenerator.php
+  h_44235ea8856697 33-40,94-95
+src/Console/Internal/Command/DocumentationCommand.php
+  h_44235ea8856697 60-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "746c750e2eb2490e484c72bf908fd558f04b0334",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
