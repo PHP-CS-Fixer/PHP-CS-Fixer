@@ -1,0 +1,14 @@
+src/Console/Internal/Command/DocumentationCommand.php
+  h_44235ea8856697 43-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "da488ce477f8e4ffe6e7ab7385b9b0a2318338ef",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
