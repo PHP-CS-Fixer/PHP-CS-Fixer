@@ -34,14 +34,6 @@ use Symfony\Component\Finder\Finder;
 #[AsCommand(name: 'documentation', description: 'Dumps the documentation of the project into its "/doc" directory.')]
 final class DocumentationCommand extends Command
 {
-    /**
-     * It is used solely to control the timing of the ruleset announcement, so it can be worked on in advance and published when officially ready.
-     * This allows the documentation generation to skip these rule sets until they are officially announced.
-     *
-     * @internal
-     */
-    public const HIDDEN_RULE_SETS = [];
-
     private Filesystem $filesystem;
 
     public function __construct(Filesystem $filesystem)
@@ -65,8 +57,8 @@ final class DocumentationCommand extends Command
         $fixers = $fixerFactory->getFixers();
 
         $setDefinitions = RuleSets::getBuiltInSetDefinitions();
-        if ([] !== self::HIDDEN_RULE_SETS) { // @phpstan-ignore-line
-            foreach (self::HIDDEN_RULE_SETS as $hiddenRuleSet) {
+        if ([] !== RuleSetDocumentationGenerator::HIDDEN_RULE_SETS) { // @phpstan-ignore-line
+            foreach (RuleSetDocumentationGenerator::HIDDEN_RULE_SETS as $hiddenRuleSet) {
                 unset($setDefinitions[$hiddenRuleSet]);
             }
         }
