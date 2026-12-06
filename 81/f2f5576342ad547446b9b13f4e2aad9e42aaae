@@ -1,0 +1,14 @@
+.github/workflows/ci.yml
+  h_44235ea8856697 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "81f2f5576342ad547446b9b13f4e2aad9e42aaae",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
