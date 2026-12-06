@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Documentation;
 
+use PhpCsFixer\Console\Internal\Command\DocumentationCommand;
 use PhpCsFixer\Fixer\FixerInterface;
 use PhpCsFixer\Preg;
 use PhpCsFixer\RuleSet\AutomaticRuleSetDefinitionInterface;
@@ -82,6 +83,12 @@ final class RuleSetDocumentationGenerator
         $rules = $definition instanceof AutomaticRuleSetDefinitionInterface
                 ? $definition->getRulesCandidates()
                 : $definition->getRules();
+
+        if ([] !== DocumentationCommand::HIDDEN_RULE_SETS) { // @phpstan-ignore-line
+            foreach (DocumentationCommand::HIDDEN_RULE_SETS as $hiddenRuleSet) {
+                unset($rules[$hiddenRuleSet]);
+            }
+        }
 
         if ([] === $rules) {
             $doc .= "\n\nThis is an empty set.";
