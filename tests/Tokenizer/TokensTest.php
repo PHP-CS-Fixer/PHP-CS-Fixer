@@ -527,6 +527,15 @@ final class TokensTest extends TestCase
         self::assertSame(0, $tokens->countTokenKind('&'));
     }
 
+    public function testTokenKindCountsAfterReplacingCode(): void
+    {
+        $tokens = Tokens::fromArray([new Token('&')]);
+        self::assertSame(1, $tokens->countTokenKind('&'));
+        $tokens->setCode('<?php return 1;');
+        self::assertSame(0, $tokens->countTokenKind('&'));
+        self::assertSame(1, $tokens->countTokenKind(\T_OPEN_TAG));
+    }
+
     public function testFindGivenKind(): void
     {
         $source = <<<'PHP'
