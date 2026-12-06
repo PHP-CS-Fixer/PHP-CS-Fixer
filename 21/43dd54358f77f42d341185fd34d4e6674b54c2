@@ -1,0 +1,26 @@
+src/Documentation/FixerDocumentGenerator.php
+  h_44235ea8856697 300
+  h_44235ea8856697 61-62
+tests/AutoReview/DocumentationTest.php
+  h_44235ea8856697 275
+src/Documentation/RuleSetDocumentationGenerator.php
+  h_44235ea8856697 33-43,97-101
+  h_44235ea8856697 102
+src/Console/Internal/Command/DocumentationCommand.php
+  h_44235ea8856697 60-61
+src/Tokenizer/Tokens.php
+  h_44235ea8856697 1399
+tests/Tokenizer/TokensTest.php
+  h_44235ea8856697 530-538
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "2143dd54358f77f42d341185fd34d4e6674b54c2",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
