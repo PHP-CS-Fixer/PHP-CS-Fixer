@@ -14,7 +14,6 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Documentation;
 
-use PhpCsFixer\Console\Internal\Command\DocumentationCommand;
 use PhpCsFixer\Fixer\FixerInterface;
 use PhpCsFixer\Preg;
 use PhpCsFixer\RuleSet\AutomaticRuleSetDefinitionInterface;
@@ -31,6 +30,14 @@ use PhpCsFixer\Utils;
  */
 final class RuleSetDocumentationGenerator
 {
+    /**
+     * It is used solely to control the timing of the ruleset announcement, so it can be worked on in advance and published when officially ready.
+     * This allows the documentation generation to skip these rule sets until they are officially announced.
+     *
+     * @internal
+     */
+    public const HIDDEN_RULE_SETS = [];
+
     private DocumentationLocator $locator;
 
     public function __construct(DocumentationLocator $locator)
@@ -84,8 +91,8 @@ final class RuleSetDocumentationGenerator
                 ? $definition->getRulesCandidates()
                 : $definition->getRules();
 
-        if ([] !== DocumentationCommand::HIDDEN_RULE_SETS) { // @phpstan-ignore-line
-            foreach (DocumentationCommand::HIDDEN_RULE_SETS as $hiddenRuleSet) {
+        if ([] !== self::HIDDEN_RULE_SETS) { // @phpstan-ignore-line
+            foreach (self::HIDDEN_RULE_SETS as $hiddenRuleSet) {
                 unset($rules[$hiddenRuleSet]);
             }
         }
