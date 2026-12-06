@@ -52,6 +52,7 @@ final class PhpdocToPropertyTypeFixer extends AbstractPhpdocToTypeDeclarationFix
     private array $skippedTypes = [
         'resource' => true,
         'null' => true,
+        'callable' => true,
     ];
 
     public function getDefinition(): FixerDefinitionInterface

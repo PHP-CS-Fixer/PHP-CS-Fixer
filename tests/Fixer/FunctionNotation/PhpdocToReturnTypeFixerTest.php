@@ -722,6 +722,23 @@ final class PhpdocToReturnTypeFixerTest extends AbstractFixerTestCase
             '<?php /** @return string|string[] */ function my_foo(): string|array {}',
             '<?php /** @return string|string[] */ function my_foo() {}',
         ];
+
+        yield 'skip union types with mixed' => [
+            '<?php /** @return mixed|string */ function my_foo() {}',
+        ];
+
+        yield 'skip union types with void' => [
+            '<?php /** @return int|void */ function my_foo() {}',
+        ];
+
+        yield 'skip union types with object and a class' => [
+            '<?php /** @return object|Foo */ function my_foo() {}',
+        ];
+
+        yield 'union types with object and builtin types' => [
+            '<?php /** @return object|string */ function my_foo(): object|string {}',
+            '<?php /** @return object|string */ function my_foo() {}',
+        ];
     }
 
     /**
@@ -766,6 +783,14 @@ final class PhpdocToReturnTypeFixerTest extends AbstractFixerTestCase
         yield 'never type' => [
             '<?php /** @return never */ function bar(): never {}',
             '<?php /** @return never */ function bar() {}',
+        ];
+
+        yield 'skip union types with never' => [
+            '<?php /** @return int|never */ function bar() {}',
+        ];
+
+        yield 'skip nullable never' => [
+            '<?php /** @return null|never */ function bar() {}',
         ];
     }
 }

@@ -205,7 +205,7 @@ abstract class AbstractPhpdocToTypeDeclarationFixer extends AbstractFixer implem
             return null;
         }
 
-        if ($isNullable && 'void' === $commonType) {
+        if ($isNullable && \in_array($commonType, ['never', 'void'], true)) {
             return null;
         }
 
@@ -255,6 +255,8 @@ abstract class AbstractPhpdocToTypeDeclarationFixer extends AbstractFixer implem
         $unionTypes = [];
         $containsOtherThanIterableType = false;
         $containsOtherThanEmptyType = false;
+        $containsObject = false;
+        $containsClass = false;
 
         foreach ($types as $type) {
             if ('null' === $type) {
@@ -278,6 +280,17 @@ abstract class AbstractPhpdocToTypeDeclarationFixer extends AbstractFixer implem
 
             $commonType = $commonTypeInfo['commonType'];
 
+            // PHP accepts these only as the whole type, `int|void` is a compile error
+            if (\in_array($commonType, ['mixed', 'never', 'void'], true)) {
+                return null;
+            }
+
+            if ('object' === $commonType) {
+                $containsObject = true;
+            } elseif (!\in_array($commonType, ['array', 'bool', 'callable', 'false', 'float', 'int', 'iterable', 'string', 'true'], true)) {
+                $containsClass = true;
+            }
+
             if (!$containsOtherThanIterableType && !\in_array($commonType, ['array', \Traversable::class, 'iterable'], true)) {
                 $containsOtherThanIterableType = true;
             }
@@ -296,6 +309,10 @@ abstract class AbstractPhpdocToTypeDeclarationFixer extends AbstractFixer implem
             return null;
         }
         if ($isReturnType && !$containsOtherThanEmptyType) {
+            return null;
+        }
+        // `object|Foo` is redundant, PHP rejects it
+        if ($containsObject && $containsClass) {
             return null;
         }
 
