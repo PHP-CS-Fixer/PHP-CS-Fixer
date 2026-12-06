@@ -284,7 +284,7 @@ final class CiConfigurationTest extends TestCase
             throw new \LogicException(\sprintf('Can\'t parse version "%s" id.', $verId));
         }
 
-        return \sprintf('%d.%d', $capture['major'], $capture['minor']);
+        return \sprintf('%d.%d', (int) $capture['major'], (int) $capture['minor']);
     }
 
     private function getMaxPhpVersionFromEntryFile(): string
