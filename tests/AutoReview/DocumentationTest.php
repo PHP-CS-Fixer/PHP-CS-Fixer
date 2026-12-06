@@ -14,7 +14,6 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\AutoReview;
 
-use PhpCsFixer\Console\Internal\Command\DocumentationCommand;
 use PhpCsFixer\Console\Report\FixReport\ReporterFactory;
 use PhpCsFixer\Documentation\DocumentationLocator;
 use PhpCsFixer\Documentation\FixerDocumentGenerator;
@@ -273,7 +272,7 @@ final class DocumentationTest extends TestCase
     {
         $ruleSetDefinitions = RuleSets::getBuiltInSetDefinitions();
 
-        foreach (DocumentationCommand::HIDDEN_RULE_SETS as $hiddenRuleSet) {
+        foreach (RuleSetDocumentationGenerator::HIDDEN_RULE_SETS as $hiddenRuleSet) {
             unset($ruleSetDefinitions[$hiddenRuleSet]);
         }
 
