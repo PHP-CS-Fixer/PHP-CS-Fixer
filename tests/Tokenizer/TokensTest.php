@@ -685,7 +685,7 @@ final class TokensTest extends TestCase
             }
         }
 
-        self::assertEquals($expected, $tokens->findGivenKind($kinds, $start, $end));
+        self::assertSame($expected, $tokens->findGivenKind($kinds, $start, $end));
     }
 
     /**
