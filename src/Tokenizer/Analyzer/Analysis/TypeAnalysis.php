@@ -33,34 +33,29 @@ final class TypeAnalysis
      * @see https://php.net/manual/en/functions.arguments.php#functions.arguments.type-declaration.types
      * @see https://php.net/manual/en/reserved.other-reserved-words.php
      */
-    private const RESERVED_TYPES = []
-        + [ // reserved words
-            'parent',
-            'self',
-            'int',
-            'float',
-            'bool',
-            'string',
-            'true',
-            'false',
-            'null',
-            'void', // since PHP 7.1
-            'iterable', // since PHP 7.1
-            'object', // since PHP 7.2
-            'mixed', // since PHP 8.0
-            'never', // since PHP 8.1
-            'array', // since PHP 8.5
-            'callable', // since PHP 8.5
-        ]
-        + [ // soft-reserved words
-            'enum',
-            'resource',
-            'numeric',
-        ]
-        + [ // others
-            'list',
-            'static',
-        ];
+    private const RESERVED_TYPES = [
+        'array',
+        'bool',
+        'callable',
+        'enum',
+        'false',
+        'float',
+        'int',
+        'iterable',
+        'list',
+        'mixed',
+        'never',
+        'null',
+        'numeric',
+        'object',
+        'parent',
+        'resource',
+        'self',
+        'static',
+        'string',
+        'true',
+        'void',
+    ];
 
     private string $name;
 
