@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace PhpCsFixer\Documentation;
 
 use PhpCsFixer\Console\Command\HelpCommand;
+use PhpCsFixer\Console\Internal\Command\DocumentationCommand;
 use PhpCsFixer\Differ\FullDiffer;
 use PhpCsFixer\Fixer\ConfigurableFixerInterface;
 use PhpCsFixer\Fixer\FixerInterface;
@@ -56,7 +57,14 @@ final class FixerDocumentGenerator
     {
         $this->locator = $locator;
         $this->differ = new FullDiffer();
-        $this->ruleSetDefinitions = RuleSets::getSetDefinitions();
+
+        $ruleSetDefinitions = RuleSets::getSetDefinitions();
+        if ([] !== DocumentationCommand::HIDDEN_RULE_SETS) { // @phpstan-ignore-line
+            foreach (DocumentationCommand::HIDDEN_RULE_SETS as $hiddenRuleSet) {
+                unset($ruleSetDefinitions[$hiddenRuleSet]);
+            }
+        }
+        $this->ruleSetDefinitions = $ruleSetDefinitions;
     }
 
     public function generateFixerDocumentation(FixerInterface $fixer): string
@@ -289,8 +297,8 @@ final class FixerDocumentGenerator
         if (null === $ruleSetCache) {
             $definitionNames = array_keys(
                 array_filter(
-                    RuleSets::getSetDefinitions(),
-                    static fn (RuleSetDefinitionInterface $definition): bool => !$definition instanceof AutomaticRuleSetDefinitionInterface,
+                    RuleSets::getBuiltInSetDefinitions(),
+                    static fn (RuleSetDefinitionInterface $definition): bool => !$definition instanceof AutomaticRuleSetDefinitionInterface && !\in_array($definition->getName(), DocumentationCommand::HIDDEN_RULE_SETS, true), // @phpstan-ignore-line
                 ),
             );
             $ruleSetCache = array_combine(
