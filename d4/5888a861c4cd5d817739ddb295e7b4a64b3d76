@@ -1,0 +1,14 @@
+.github/workflows/release.yml
+  h_44235ea8856697 34-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d45888a861c4cd5d817739ddb295e7b4a64b3d76",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
