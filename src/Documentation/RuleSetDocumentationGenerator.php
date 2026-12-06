@@ -36,7 +36,10 @@ final class RuleSetDocumentationGenerator
      *
      * @internal
      */
-    public const HIDDEN_RULE_SETS = [];
+    public const HIDDEN_RULE_SETS = [
+        '@PHP8x6Migration',
+        '@PHP8x6Migration:risky',
+    ];
 
     private DocumentationLocator $locator;
 

@@ -21,6 +21,7 @@ use PhpCsFixer\Documentation\RuleSetDocumentationGenerator;
 use PhpCsFixer\Fixer\FixerInterface;
 use PhpCsFixer\FixerFactory;
 use PhpCsFixer\Preg;
+use PhpCsFixer\RuleSet\RuleSetDefinitionInterface;
 use PhpCsFixer\RuleSet\RuleSets;
 use PhpCsFixer\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -147,10 +148,7 @@ final class DocumentationTest extends TestCase
         $fixers = self::getFixers();
         $paths = [];
 
-        foreach (RuleSets::getBuiltInSetDefinitions() as $name => $definition) {
-            if (\in_array($name, RuleSetDocumentationGenerator::HIDDEN_RULE_SETS, true)) { // @phpstan-ignore-line
-                continue;
-            }
+        foreach (self::getDocumentedRuleSetDefinitions() as $name => $definition) {
             $path = $locator->getRuleSetsDocumentationFilePath($name);
             $paths[$path] = $definition;
 
@@ -175,7 +173,7 @@ final class DocumentationTest extends TestCase
         $generator = new DocumentationLocator();
 
         self::assertCount(
-            \count(RuleSets::getBuiltInSetDefinitions()) + 1 - \count(RuleSetDocumentationGenerator::HIDDEN_RULE_SETS),
+            \count(self::getDocumentedRuleSetDefinitions()) + 1,
             (new Finder())->files()->in($generator->getRuleSetsDocumentationDirectoryPath()),
         );
     }
@@ -265,5 +263,19 @@ final class DocumentationTest extends TestCase
         $fixerFactory->registerBuiltInFixers();
 
         return $fixerFactory->getFixers();
+    }
+
+    /**
+     * @return array<string, RuleSetDefinitionInterface>
+     */
+    private static function getDocumentedRuleSetDefinitions(): array
+    {
+        $ruleSetDefinitions = RuleSets::getBuiltInSetDefinitions();
+
+        foreach (RuleSetDocumentationGenerator::HIDDEN_RULE_SETS as $hiddenRuleSet) {
+            unset($ruleSetDefinitions[$hiddenRuleSet]);
+        }
+
+        return $ruleSetDefinitions;
     }
 }

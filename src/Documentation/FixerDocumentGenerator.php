@@ -297,7 +297,7 @@ final class FixerDocumentGenerator
             $definitionNames = array_keys(
                 array_filter(
                     RuleSets::getBuiltInSetDefinitions(),
-                    static fn (RuleSetDefinitionInterface $definition): bool => !$definition instanceof AutomaticRuleSetDefinitionInterface && !\in_array($definition->getName(), RuleSetDocumentationGenerator::HIDDEN_RULE_SETS, true), // @phpstan-ignore-line
+                    static fn (RuleSetDefinitionInterface $definition): bool => !$definition instanceof AutomaticRuleSetDefinitionInterface && !\in_array($definition->getName(), RuleSetDocumentationGenerator::HIDDEN_RULE_SETS, true),
                 ),
             );
             $ruleSetCache = array_combine(
