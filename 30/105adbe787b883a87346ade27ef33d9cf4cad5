@@ -1,0 +1,14 @@
+.php-cs-fixer.php-highest.php
+  h_44235ea8856697 20-21,53-54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "30105adbe787b883a87346ade27ef33d9cf4cad5",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
