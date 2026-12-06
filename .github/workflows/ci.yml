@@ -138,13 +138,11 @@ jobs:
             php-version: '8.6'
             job-description: Fixer
             run-fixer: 'yes'
-            PHP_CS_FIXER_IGNORE_ENV: 1
 
           - operating-system: ubuntu-26.04
             php-version: '8.6'
             job-description: tests
             run-tests: 'yes'
-            PHP_CS_FIXER_IGNORE_ENV: 1
 
           - operating-system: ubuntu-26.04
             php-version: nightly
