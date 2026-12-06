@@ -29,6 +29,7 @@ jobs:
           - docker-service: php-8.3
           - docker-service: php-8.4
           - docker-service: php-8.5
+          - docker-service: php-8.6
           - docker-service: sphinx-lint
           - docker-service: markdown-lint
           - docker-service: yaml-lint
