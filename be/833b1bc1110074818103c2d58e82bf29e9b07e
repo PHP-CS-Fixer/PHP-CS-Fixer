@@ -1,0 +1,15 @@
+src/Tokenizer/Analyzer/Analysis/TypeAnalysis.php
+  h_44235ea8856697 37,39-40,42-43,45,48-51,53-57
+  h_44235ea8856697 36,38,41,44,46-47,52,58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "be833b1bc1110074818103c2d58e82bf29e9b07e",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
