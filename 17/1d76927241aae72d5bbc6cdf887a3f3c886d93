@@ -1,0 +1,14 @@
+composer.json
+  h_44235ea8856697 53,58-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "171d76927241aae72d5bbc6cdf887a3f3c886d93",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
