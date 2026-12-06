@@ -1,0 +1,18 @@
+src/Console/Internal/Command/DocumentationCommand.php
+  h_44235ea8856697 68,71
+  h_44235ea8856697 69-70
+src/Documentation/FixerDocumentGenerator.php
+  h_44235ea8856697 62,65,67,301
+  h_44235ea8856697 61,63-64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "7f1d893bb1cd86cf424e074e6e4e6e8cd0d8f260",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
