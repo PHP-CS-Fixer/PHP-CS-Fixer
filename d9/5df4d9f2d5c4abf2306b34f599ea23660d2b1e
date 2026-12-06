@@ -1,0 +1,14 @@
+.github/workflows/maint_add-milestone.yml
+  h_44235ea8856697 35-45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d95df4d9f2d5c4abf2306b34f599ea23660d2b1e",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
