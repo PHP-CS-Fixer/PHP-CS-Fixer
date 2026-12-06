@@ -1396,6 +1396,7 @@ class Tokens extends \SplFixedArray
         $this->namespaceDeclarations = null;
         $this->blockStartCache = [];
         $this->blockEndCache = [];
+        $this->foundTokenKinds = [];
 
         parent::setSize(0);
     }
