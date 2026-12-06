@@ -3,6 +3,37 @@ CHANGELOG for PHP CS Fixer
 
 This file contains changelogs for stable releases only.
 
+Changelog for v3.95.33
+----------------------
+
+* fix: Typo in `FixCommand` help to correctly display usage (#9955)
+* fix: `FullyQualifiedStrictTypesFixer` - do not import class with reserved short name (#9972)
+* test: `ProjectCodeTest` - pass `null` when invoking static data providers (#9945)
+* docs: Fix dead PHPUnit docs link in CONTRIBUTING.md (#9968)
+* chore: apply `native_function_invocation` to `array_map` and `printf` calls (#9976)
+* chore: fix typo in `DocBlockLine` (#9940)
+* deps: Allow installation of `ergebnis/agent-detector:^3.0.0` (#9964)
+* deps: bump ergebnis/composer-normalize from 2.56.0 to 2.57.0 in /dev-tools (#9953)
+* deps: bump ergebnis/composer-normalize from 2.57.0 to 2.58.0 in /dev-tools (#9961)
+* deps: bump phpcompatibility/phpcompatibility-symfony from 2.0.0-alpha3 to 2.0.0-alpha4 in /dev-tools (#9960)
+* deps: bump the phpstan group across 1 directory with 5 updates (#9965)
+
+Changelog for v3.95.32
+----------------------
+
+* docs: fix the dead Doctrine Annotations link in `@DoctrineAnnotation` (#9938)
+* fix: `SimplifiedIfReturnFixer` - do not merge the `return` after an `elseif` chain into the last branch (#9905)
+* fix: `UseArrowFunctionsFixer` - do not convert closures that are operands of the pipe operator (#9881)
+
+Changelog for v3.95.31
+----------------------
+
+* fix: `FullyQualifiedStrictTypesFixer` - do not treat function references in `@see` as types (#9937)
+* fix: `SingleSpaceAroundConstructFixer` - do not add space after `clone` followed by `(` (#9900)
+* perf: Optimize `BracesPositionFixer` performance (#9924)
+* perf: Skip ampersand special-casing in `Token::equals()` for other tokens (#9891)
+* deps: bump crate-ci/typos from 1.52.0 to 1.52.2 in /.github/workflows in the all group across 1 directory (#9935)
+
 Changelog for v3.95.30
 ----------------------
 
