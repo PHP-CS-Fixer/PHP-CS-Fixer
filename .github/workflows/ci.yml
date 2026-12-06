@@ -32,7 +32,7 @@ jobs:
 
   entrypoint-low-php-compat:
     name: Entrypoint low-PHP compat
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -52,14 +52,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - operating-system: ubuntu-24.04
+          - operating-system: ubuntu-26.04
             php-version: '7.4'
             job-description: Fixer with lowest deps
             run-fixer: 'yes'
             composer-flags: --prefer-lowest # should be checked on the lowest supported PHP version
             execute-flex-with-symfony-version: ^5 # explicit check for Symfony 5.x compatibility
 
-          - operating-system: ubuntu-24.04
+          - operating-system: ubuntu-26.04
             php-version: '7.4'
             job-description: tests with lowest deps
             run-tests: 'yes'
@@ -67,105 +67,105 @@ jobs:
             execute-flex-with-symfony-version: ^5 # explicit check for Symfony 5.x compatibility
             PHP_CS_FIXER_FAST_LINT_TEST_CASES: 0 # run full linting on lowest supported PHP version to be sure that all cases are valid
 
-          - operating-system: ubuntu-24.04
+          - operating-system: ubuntu-26.04
             php-version: '8.0'
             job-description: Fixer
             run-fixer: 'yes'
 
-          - operating-system: ubuntu-24.04
+          - operating-system: ubuntu-26.04
             php-version: '8.0'
             job-description: tests
             run-tests: 'yes'
 
-          - operating-system: ubuntu-24.04
+          - operating-system: ubuntu-26.04
             php-version: '8.1'
             job-description: Fixer with Symfony ^6
             run-fixer: 'yes'
             execute-flex-with-symfony-version: ^6 # explicit check for Symfony 6.x compatibility
 
-          - operating-system: ubuntu-24.04
+          - operating-system: ubuntu-26.04
             php-version: '8.1'
             job-description: tests with Symfony ^6
             run-tests: 'yes'
             execute-flex-with-symfony-version: ^6 # explicit check for Symfony 6.x compatibility
 
-          - operating-system: ubuntu-24.04
+          - operating-system: ubuntu-26.04
             php-version: '8.2'
             job-description: Fixer
             run-fixer: 'yes'
 
-          - operating-system: ubuntu-24.04
+          - operating-system: ubuntu-26.04
             php-version: '8.2'
             job-description: tests
             run-tests: 'yes'
 
-          - operating-system: ubuntu-24.04
+          - operating-system: ubuntu-26.04
             php-version: '8.3'
             job-description: Fixer with Symfony ^7
             run-fixer: 'yes'
             execute-flex-with-symfony-version: ^7 # explicit check for Symfony 7.x compatibility
 
-          - operating-system: ubuntu-24.04
+          - operating-system: ubuntu-26.04
             php-version: '8.3'
             job-description: tests with Symfony ^7
             run-tests: 'yes'
             execute-flex-with-symfony-version: ^7 # explicit check for Symfony 7.x compatibility
 
-          - operating-system: ubuntu-24.04
+          - operating-system: ubuntu-26.04
             php-version: '8.4'
             job-description: Fixer with Symfony ^8
             run-fixer: 'yes'
             execute-flex-with-symfony-version: ^8 # explicit check for Symfony 8.x compatibility
 
-          - operating-system: ubuntu-24.04
+          - operating-system: ubuntu-26.04
             php-version: '8.4'
             job-description: tests with Symfony ^8
             run-tests: 'yes'
             execute-flex-with-symfony-version: ^8 # explicit check for Symfony 8.x compatibility
 
-          - operating-system: ubuntu-24.04
+          - operating-system: ubuntu-26.04
             php-version: '8.5'
             job-description: Fixer
             run-fixer: 'yes'
 
-          - operating-system: ubuntu-24.04
+          - operating-system: ubuntu-26.04
             php-version: '8.5'
             job-description: tests
             run-tests: 'yes'
             PHP_CS_FIXER_FAST_LINT_TEST_CASES: 0 # run full linting on highest supported PHP version to be sure that all cases are valid
 
-          - operating-system: ubuntu-24.04
+          - operating-system: ubuntu-26.04
             php-version: '8.6'
             job-description: Fixer
             run-fixer: 'yes'
             PHP_CS_FIXER_IGNORE_ENV: 1
 
-          - operating-system: ubuntu-24.04
+          - operating-system: ubuntu-26.04
             php-version: '8.6'
             job-description: tests
             run-tests: 'yes'
             PHP_CS_FIXER_IGNORE_ENV: 1
 
-          - operating-system: ubuntu-24.04
+          - operating-system: ubuntu-26.04
             php-version: nightly
             job-description: Fixer
             run-fixer: 'yes'
             allow-to-fail: 'yes' # currently not compatible
 
-          - operating-system: ubuntu-24.04
+          - operating-system: ubuntu-26.04
             php-version: nightly
             job-description: tests
             run-tests: 'yes'
             allow-to-fail: 'yes' # currently not compatible
             PHP_CS_FIXER_IGNORE_ENV: 1
 
-          - operating-system: ubuntu-24.04
+          - operating-system: ubuntu-26.04
             php-version: ${{ needs.setup.outputs.PHP_MAX }}
             job-description: Fixer with migration rules
             run-fixer: 'yes'
             run-migration-rules: 'yes' # should be checked on the highest supported PHP version
 
-          - operating-system: ubuntu-24.04
+          - operating-system: ubuntu-26.04
             php-version: ${{ needs.setup.outputs.PHP_MAX }}
             job-description: tests with migration rules
             run-tests: 'yes'
@@ -191,14 +191,14 @@ jobs:
             job-description: tests on macOS
             run-tests: 'yes'
 
-          - operating-system: ubuntu-24.04
+          - operating-system: ubuntu-26.04
             php-version: ${{ needs.setup.outputs.PHP_MAX }}
             job-description: code coverage
             run-tests: 'yes'
             collect-code-coverage: 'yes'
             allow-to-fail: 'yes' # don't prevent the build when remote coverage reporting service is down
 
-          - operating-system: ubuntu-24.04
+          - operating-system: ubuntu-26.04
             php-version: ${{ needs.setup.outputs.PHP_MAX }}
             job-description: mutation tests
             run-mutation-tests: 'yes'
@@ -323,7 +323,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - operating-system: ubuntu-24.04
+          - operating-system: ubuntu-26.04
             php-version: ${{ needs.setup.outputs.PHP_MAX }}
 
     name: Benchmark PHP ${{ matrix.php-version }}
@@ -353,7 +353,7 @@ jobs:
     if: always()
     name: Releasable checks
 
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     env:
       php-version: ${{ needs.setup.outputs.PHP_MAX }}
 
