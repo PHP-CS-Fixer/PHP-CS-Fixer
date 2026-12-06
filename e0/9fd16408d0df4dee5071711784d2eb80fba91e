@@ -1,0 +1,14 @@
+doc/support_new_PHP_version.rst
+  h_44235ea8856697 39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e09fd16408d0df4dee5071711784d2eb80fba91e",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
