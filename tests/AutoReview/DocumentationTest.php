@@ -149,7 +149,7 @@ final class DocumentationTest extends TestCase
         $paths = [];
 
         foreach (RuleSets::getBuiltInSetDefinitions() as $name => $definition) {
-            if (\in_array($name, DocumentationCommand::HIDDEN_RULE_SETS, true)) {
+            if (\in_array($name, DocumentationCommand::HIDDEN_RULE_SETS, true)) { // @phpstan-ignore-line
                 continue;
             }
             $path = $locator->getRuleSetsDocumentationFilePath($name);
