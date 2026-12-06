@@ -1,0 +1,15 @@
+src/Documentation/RuleSetDocumentationGenerator.php
+  h_44235ea8856697 92
+  h_44235ea8856697 17,87-91
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e97d00bdd7798339282dfa44e3c6be0ce2ad5b0b",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}

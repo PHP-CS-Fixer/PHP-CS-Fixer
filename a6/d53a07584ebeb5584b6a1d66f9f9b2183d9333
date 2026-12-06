@@ -1,0 +1,15 @@
+tests/AutoReview/DocumentationTest.php
+  h_44235ea8856697 152-154
+  h_44235ea8856697 17,179
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "a6d53a07584ebeb5584b6a1d66f9f9b2183d9333",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
