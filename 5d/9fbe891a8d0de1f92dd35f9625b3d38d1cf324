@@ -1,0 +1,14 @@
+dev-tools/php-compatibility/phpcs-php-compatibility.xml
+  h_44235ea8856697 33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "5d9fbe891a8d0de1f92dd35f9625b3d38d1cf324",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
