@@ -53,7 +53,9 @@ final class TypeAnalysis
             'callable', // since PHP 8.5
         ]
         + [ // soft-reserved words
+            'enum',
             'resource',
+            'numeric',
         ]
         + [ // others
             'list',
