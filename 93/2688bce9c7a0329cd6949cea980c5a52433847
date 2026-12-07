@@ -1,0 +1,20 @@
+src/Differ/FullDiffer.php
+  h_44235ea8856697 17-18
+composer.json
+  h_44235ea8856697 33
+src/Console/Report/FixReport/GitlabReporter.php
+  h_44235ea8856697 18-21
+src/Differ/UnifiedDiffer.php
+  h_44235ea8856697 17-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "932688bce9c7a0329cd6949cea980c5a52433847",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
