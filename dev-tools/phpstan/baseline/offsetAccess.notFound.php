@@ -126,10 +126,5 @@ $ignoreErrors[] = [
     'count' => 1,
     'path' => __DIR__ . '/../../../src/Tokenizer/Tokens.php',
 ];
-$ignoreErrors[] = [
-    'rawMessage' => 'Offset int might not exist on non-empty-array<int, array<int, PhpCsFixer\\Tokenizer\\Token>>.',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../src/Tokenizer/Tokens.php',
-];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];
