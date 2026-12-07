@@ -254,7 +254,6 @@ abstract class AbstractPhpdocToTypeDeclarationFixer extends AbstractFixer implem
         $isNullable = $typesExpression->allowsNull();
         $unionTypes = [];
         $containsOtherThanIterableType = false;
-        $containsOtherThanEmptyType = false;
         $containsObject = false;
         $containsClass = false;
 
@@ -294,9 +293,6 @@ abstract class AbstractPhpdocToTypeDeclarationFixer extends AbstractFixer implem
             if (!$containsOtherThanIterableType && !\in_array($commonType, ['array', \Traversable::class, 'iterable'], true)) {
                 $containsOtherThanIterableType = true;
             }
-            if ($isReturnType && !$containsOtherThanEmptyType && !\in_array($commonType, ['null', 'void', 'never'], true)) {
-                $containsOtherThanEmptyType = true;
-            }
 
             if (!$isNullable && $commonTypeInfo['isNullable']) {
                 $isNullable = true;
@@ -306,9 +302,6 @@ abstract class AbstractPhpdocToTypeDeclarationFixer extends AbstractFixer implem
         }
 
         if (!$containsOtherThanIterableType) {
-            return null;
-        }
-        if ($isReturnType && !$containsOtherThanEmptyType) {
             return null;
         }
         // `object|Foo` is redundant, PHP rejects it

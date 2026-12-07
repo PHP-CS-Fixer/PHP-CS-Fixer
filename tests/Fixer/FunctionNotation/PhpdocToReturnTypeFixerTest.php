@@ -654,7 +654,7 @@ final class PhpdocToReturnTypeFixerTest extends AbstractFixerTestCase
     }
 
     /**
-     * @return iterable<string, array{string, string}>
+     * @return iterable<string, array{0: string, 1?: null|string}>
      */
     public static function provideFix80Cases(): iterable
     {
@@ -776,7 +776,7 @@ final class PhpdocToReturnTypeFixerTest extends AbstractFixerTestCase
     }
 
     /**
-     * @return iterable<string, array{string, string}>
+     * @return iterable<string, array{0: string, 1?: null|string}>
      */
     public static function provideFix81Cases(): iterable
     {

@@ -828,7 +828,7 @@ final class PhpdocToParamTypeFixerTest extends AbstractFixerTestCase
     }
 
     /**
-     * @return iterable<string, array{string, string}>
+     * @return iterable<string, array{0: string, 1?: null|string}>
      */
     public static function provideFix80Cases(): iterable
     {
