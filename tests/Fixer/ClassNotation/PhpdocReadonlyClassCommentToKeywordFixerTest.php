@@ -188,7 +188,10 @@ final class PhpdocReadonlyClassCommentToKeywordFixerTest extends AbstractFixerTe
                     public int $a, $b;
                     private ?\Foo\Bar $c;
                     protected (B&C)|null $d;
-                    public function __construct(public string $e = '', ?int $notPromoted = null) {
+                    public \Foo\Bar $f;
+                    public Foo\Bar $g;
+                    public namespace\Foo $h;
+                    public function __construct(public string $e = '', ?int $notPromoted = null, public int &$i = 0) {
                         static $counter = 0;
                         $x = new class { public $untypedInAnonymousClass = 1; };
                     }
@@ -203,7 +206,10 @@ final class PhpdocReadonlyClassCommentToKeywordFixerTest extends AbstractFixerTe
                     public int $a, $b;
                     private ?\Foo\Bar $c;
                     protected (B&C)|null $d;
-                    public function __construct(public string $e = '', ?int $notPromoted = null) {
+                    public \Foo\Bar $f;
+                    public Foo\Bar $g;
+                    public namespace\Foo $h;
+                    public function __construct(public string $e = '', ?int $notPromoted = null, public int &$i = 0) {
                         static $counter = 0;
                         $x = new class { public $untypedInAnonymousClass = 1; };
                     }
@@ -254,7 +260,25 @@ final class PhpdocReadonlyClassCommentToKeywordFixerTest extends AbstractFixerTe
                 }
                 EOT,
         ];
+    }
 
+    /**
+     * @dataProvider provideFixPre86Cases
+     *
+     * @requires PHP ~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0
+     */
+    #[DataProvider('provideFixPre86Cases')]
+    #[RequiresPhp('~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0')]
+    public function testFixPre86(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFixPre86Cases(): iterable
+    {
         yield 'property with default value' => [
             <<<'EOT'
                 <?php
@@ -271,6 +295,43 @@ final class PhpdocReadonlyClassCommentToKeywordFixerTest extends AbstractFixerTe
                 /** @readonly */
                 class A {
                     public int $a, $b = 2;
+                }
+                EOT,
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'properties with default values' => [
+            <<<'EOT'
+                <?php
+
+                readonly class A {
+                    public int $a = 1;
+                    public int $b, $c = 2;
+                }
+                EOT,
+            <<<'EOT'
+                <?php
+                /** @readonly */
+                class A {
+                    public int $a = 1;
+                    public int $b, $c = 2;
                 }
                 EOT,
         ];

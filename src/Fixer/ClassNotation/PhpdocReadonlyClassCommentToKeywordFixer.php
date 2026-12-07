@@ -33,8 +33,9 @@ use PhpCsFixer\Tokenizer\TokensAnalyzer;
  */
 final class PhpdocReadonlyClassCommentToKeywordFixer extends AbstractFixer
 {
-    private const PROPERTY_TYPE_DECLARATION_KINDS = [\T_STRING, \T_NS_SEPARATOR, FCT::T_NAME_FULLY_QUALIFIED, FCT::T_NAME_QUALIFIED, FCT::T_NAME_RELATIVE, CT::T_NULLABLE_TYPE, CT::T_ARRAY_TYPEHINT, CT::T_TYPE_ALTERNATION, CT::T_TYPE_INTERSECTION, CT::T_DISJUNCTIVE_NORMAL_FORM_TYPE_PARENTHESIS_OPEN, CT::T_DISJUNCTIVE_NORMAL_FORM_TYPE_PARENTHESIS_CLOSE];
-    private const PROPERTY_MODIFIER_KINDS = [\T_FINAL, \T_PRIVATE, \T_PROTECTED, \T_PUBLIC, \T_STATIC, \T_VAR, CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PUBLIC, CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PROTECTED, CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PRIVATE, FCT::T_READONLY, FCT::T_PRIVATE_SET, FCT::T_PROTECTED_SET, FCT::T_PUBLIC_SET];
+    private const PROPERTY_TYPE_DECLARATION_KINDS = [\T_STRING, \T_NS_SEPARATOR, CT::T_NULLABLE_TYPE, CT::T_ARRAY_TYPEHINT, CT::T_TYPE_ALTERNATION, CT::T_TYPE_INTERSECTION, CT::T_DISJUNCTIVE_NORMAL_FORM_TYPE_PARENTHESIS_OPEN, CT::T_DISJUNCTIVE_NORMAL_FORM_TYPE_PARENTHESIS_CLOSE];
+    private const EXPECTED_KINDS_GENERIC = [\T_ABSTRACT, \T_FINAL, \T_PRIVATE, \T_PROTECTED, \T_PUBLIC, \T_STATIC, \T_VAR, CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PUBLIC, CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PROTECTED, CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PRIVATE, FCT::T_READONLY, FCT::T_PRIVATE_SET, FCT::T_PROTECTED_SET, FCT::T_PUBLIC_SET];
+    private const EXPECTED_KINDS_PROPERTY_KINDS = [...self::EXPECTED_KINDS_GENERIC, ...self::PROPERTY_TYPE_DECLARATION_KINDS];
 
     /**
      * {@inheritdoc}
@@ -157,8 +158,11 @@ final class PhpdocReadonlyClassCommentToKeywordFixer extends AbstractFixer
             if ('property' === $element['type']) {
                 $nextIndex = $tokens->getNextMeaningfulToken($index);
 
-                // default value or property hooks
-                if ($tokens[$nextIndex]->equalsAny(['=', [CT::T_PROPERTY_HOOK_BRACE_OPEN]])) {
+                // property hooks, or a default value before PHP 8.6
+                if (
+                    $tokens[$nextIndex]->isGivenKind(CT::T_PROPERTY_HOOK_BRACE_OPEN)
+                    || (\PHP_VERSION_ID < 8_06_00 && $tokens[$nextIndex]->equals('='))
+                ) {
                     return false;
                 }
 
@@ -174,7 +178,7 @@ final class PhpdocReadonlyClassCommentToKeywordFixer extends AbstractFixer
             $prevIndex = $tokens->getPrevMeaningfulToken($index);
 
             while (
-                $tokens[$prevIndex]->isGivenKind([...self::PROPERTY_MODIFIER_KINDS, ...self::PROPERTY_TYPE_DECLARATION_KINDS, FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG])
+                $tokens[$prevIndex]->isGivenKind(self::EXPECTED_KINDS_PROPERTY_KINDS)
                 || $tokens[$prevIndex]->equals('&')
             ) {
                 if ($tokens[$prevIndex]->isGivenKind(\T_STATIC)) {
