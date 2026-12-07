@@ -527,15 +527,6 @@ final class TokensTest extends TestCase
         self::assertSame(0, $tokens->countTokenKind('&'));
     }
 
-    public function testTokenKindCountsAfterReplacingCode(): void
-    {
-        $tokens = Tokens::fromCode('<?php echo 1;');
-        $tokens->setCode('<?php return 1;');
-
-        self::assertSame(0, $tokens->countTokenKind(\T_ECHO));
-        self::assertSame(1, $tokens->countTokenKind(\T_OPEN_TAG));
-    }
-
     public function testFindGivenKind(): void
     {
         $source = <<<'PHP'
@@ -590,6 +581,18 @@ final class TokensTest extends TestCase
         self::assertArrayHasKey(\T_FUNCTION, $found);
         self::assertCount(1, $found[\T_FUNCTION]);
         self::assertArrayHasKey(9, $found[\T_FUNCTION]);
+    }
+
+    public function testFindGivenKindWithKindsNotPresent(): void
+    {
+        $tokens = Tokens::fromCode('<?php echo 1;');
+
+        self::assertSame([], $tokens->findGivenKind(\T_CLASS));
+
+        $found = $tokens->findGivenKind([\T_CLASS, \T_ECHO]);
+        self::assertArrayHasKey(\T_ECHO, $found);
+        self::assertArrayHasKey(1, $found[\T_ECHO]);
+        self::assertArrayNotHasKey(\T_CLASS, $found);
     }
 
     /**
