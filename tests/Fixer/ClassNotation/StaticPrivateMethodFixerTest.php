@@ -355,6 +355,62 @@ final class StaticPrivateMethodFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'method calling itself with different casing' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private static function fooBar()
+                    {
+                        return self::FooBar();
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private function fooBar()
+                    {
+                        return $this->FooBar();
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'method called with different casing from other method' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function run()
+                    {
+                        return self::FOOBAR();
+                    }
+
+                    private static function fooBar()
+                    {
+                        return self::FooBar();
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function run()
+                    {
+                        return $this->FOOBAR();
+                    }
+
+                    private function fooBar()
+                    {
+                        return $this->FooBar();
+                    }
+                }
+                PHP,
+        ];
+
         yield 'trait' => [
             <<<'PHP'
                 <?php
