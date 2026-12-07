@@ -17,16 +17,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../../../src/Fixer/Basic/PsrAutoloadingFixer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $a of method PhpCsFixer\\Fixer\\ClassNotation\\OrderedClassElementsFixer::sortGroupElements() expects array{start: int, visibility: string, abstract: bool, static: bool, readonly: bool, type: string, name: string, end: int}, array&T given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../src/Fixer/ClassNotation/OrderedClassElementsFixer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 $b of method PhpCsFixer\\Fixer\\ClassNotation\\OrderedClassElementsFixer::sortGroupElements() expects array{start: int, visibility: string, abstract: bool, static: bool, readonly: bool, type: string, name: string, end: int}, array&T given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../src/Fixer/ClassNotation/OrderedClassElementsFixer.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $array of function array_reverse expects array, array<int, PhpCsFixer\\Tokenizer\\Tokens>|false given.',
     'count' => 1,
     'path' => __DIR__ . '/../../../src/Fixer/ClassNotation/OrderedTraitsFixer.php',
@@ -40,6 +30,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $offset of function substr expects int, int|false given.',
     'count' => 1,
     'path' => __DIR__ . '/../../../src/Fixer/Import/NoUnusedImportsFixer.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter #1 $types of method PhpCsFixer\\Fixer\\LanguageConstruct\\NullableTypeDeclarationFixer::createTypeDeclarationTokens() expects list<string>, array{0: string, 1?: string} given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../../../src/Fixer/LanguageConstruct/NullableTypeDeclarationFixer.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $name of static method PhpCsFixer\\Fixer\\PhpUnit\\PhpUnitAttributesFixer::toClassConstant() expects non-empty-string, string given.',
@@ -65,6 +60,16 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 ...$values of function sprintf expects bool|float|int|string|null, array<string, mixed>|bool given.',
     'count' => 1,
     'path' => __DIR__ . '/../../../src/RuleSet/RuleSet.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter #1 $argument of static method PhpCsFixer\\Runner\\Parallel\\ProcessUtils::escapeArgument() expects string, string|false given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../../../src/Runner/Parallel/ProcessFactory.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter #1 $filename of function is_file expects string, string|false given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../../../src/Runner/Parallel/ProcessFactory.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $json of function json_decode expects string, string|false given.',
