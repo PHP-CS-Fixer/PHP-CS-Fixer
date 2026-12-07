@@ -62,16 +62,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../../../src/RuleSet/RuleSet.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $argument of static method PhpCsFixer\\Runner\\Parallel\\ProcessUtils::escapeArgument() expects string, string|false given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../src/Runner/Parallel/ProcessFactory.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $filename of function is_file expects string, string|false given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../src/Runner/Parallel/ProcessFactory.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $json of function json_decode expects string, string|false given.',
     'count' => 1,
     'path' => __DIR__ . '/../../../src/ToolInfo.php',
