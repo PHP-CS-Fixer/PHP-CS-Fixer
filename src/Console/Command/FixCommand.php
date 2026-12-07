@@ -269,6 +269,8 @@ use Symfony\Component\Stopwatch\Stopwatch;
             ? $output->getErrorOutput()
             : ('txt' === $reporter->getFormat() ? $output : null);
 
+        $isParallel = $resolver->getParallelConfig()->getMaxProcesses() > 1;
+
         if (null !== $stdErr) {
             $stdErr->writeln(Application::getAboutWithRuntime(true));
 
@@ -326,8 +328,6 @@ use Symfony\Component\Stopwatch\Stopwatch;
                     }
                 }
             }
-
-            $isParallel = $resolver->getParallelConfig()->getMaxProcesses() > 1;
 
             $stdErr->writeln(\sprintf(
                 'Running analysis on %d core%s.',
