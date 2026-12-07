@@ -604,12 +604,11 @@ class Tokens extends \SplFixedArray
 
         $elements = [];
         $possibleKinds = (array) $possibleKind;
+        $possibleKinds = array_values(array_filter($possibleKinds, fn ($kind): bool => $this->isTokenKindFound($kind)));
 
         foreach ($possibleKinds as $kind) {
             $elements[$kind] = [];
         }
-
-        $possibleKinds = array_values(array_filter($possibleKinds, fn ($kind): bool => $this->isTokenKindFound($kind)));
 
         if (\count($possibleKinds) > 0) {
             for ($i = $start; $i < $end; ++$i) {
@@ -620,7 +619,7 @@ class Tokens extends \SplFixedArray
             }
         }
 
-        return \is_array($possibleKind) ? $elements : $elements[$possibleKind];
+        return \is_array($possibleKind) ? $elements : ($elements[$possibleKind] ?? []);
     }
 
     public function generateCode(): string
