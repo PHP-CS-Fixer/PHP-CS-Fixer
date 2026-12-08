@@ -52,12 +52,17 @@ final class UseTransformer extends AbstractTransformer
     public function process(Tokens $tokens): void
     {
         $count = $tokens->count();
+        $remaining = $tokens->countTokenKind(\T_USE);
 
-        for ($index = 0; $index < $count; ++$index) {
+        for ($index = 0; $remaining > 0 && $index < $count; ++$index) {
             $id = $tokens[$index]->getId();
 
-            if (\T_USE === $id && $this->isUseForLambda($tokens, $index)) {
-                $tokens[$index] = new Token([CT::T_USE_LAMBDA, $tokens[$index]->getContent()]);
+            if (\T_USE === $id) {
+                if ($this->isUseForLambda($tokens, $index)) {
+                    $tokens[$index] = new Token([CT::T_USE_LAMBDA, $tokens[$index]->getContent()]);
+                }
+
+                --$remaining;
 
                 continue;
             }
@@ -83,7 +88,7 @@ final class UseTransformer extends AbstractTransformer
             $openBraceIndex = $tokens->getNextTokenOfKind($openBraceIndex, ['{']);
             $innerLimit = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $openBraceIndex);
 
-            while ($index < $innerLimit) {
+            while ($remaining > 0 && $index < $innerLimit) {
                 $token = $tokens[++$index];
 
                 if (\T_USE !== $token->getId()) {
@@ -95,6 +100,8 @@ final class UseTransformer extends AbstractTransformer
                 } else {
                     $tokens[$index] = new Token([CT::T_USE_TRAIT, $token->getContent()]);
                 }
+
+                --$remaining;
             }
         }
     }
