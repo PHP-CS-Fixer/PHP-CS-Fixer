@@ -37,24 +37,17 @@ final class ClassConstantTransformer extends AbstractTransformer
 
     public function isCandidate(Tokens $tokens): bool
     {
-        return $tokens->isAnyTokenKindsFound([\T_CLASS, \T_STRING]);
+        return $tokens->isTokenKindFound(\T_DOUBLE_COLON);
     }
 
     public function process(Tokens $tokens): void
     {
-        foreach ($tokens as $index => $token) {
-            if (!$token->equalsAny([
-                [\T_CLASS, 'class'],
-                [\T_STRING, 'class'],
-            ], false)) {
-                continue;
-            }
+        foreach ($tokens->findGivenKind(\T_DOUBLE_COLON) as $index => $token) {
+            $nextIndex = $tokens->getNextMeaningfulToken($index);
+            $nextToken = $tokens[$nextIndex];
 
-            $prevIndex = $tokens->getPrevMeaningfulToken($index);
-            $prevToken = $tokens[$prevIndex];
-
-            if ($prevToken->isGivenKind(\T_DOUBLE_COLON)) {
-                $tokens[$index] = new Token([CT::T_CLASS_CONSTANT, $token->getContent()]);
+            if ($nextToken->equalsAny([[\T_CLASS, 'class'], [\T_STRING, 'class']], false)) {
+                $tokens[$nextIndex] = new Token([CT::T_CLASS_CONSTANT, $nextToken->getContent()]);
             }
         }
     }
