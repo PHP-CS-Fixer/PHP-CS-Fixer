@@ -57,6 +57,11 @@ final class DocumentationCommand extends Command
         $fixers = $fixerFactory->getFixers();
 
         $setDefinitions = RuleSets::getBuiltInSetDefinitions();
+        if ([] !== RuleSetDocumentationGenerator::HIDDEN_RULE_SETS) { // @phpstan-ignore-line
+            foreach (RuleSetDocumentationGenerator::HIDDEN_RULE_SETS as $hiddenRuleSet) {
+                unset($setDefinitions[$hiddenRuleSet]);
+            }
+        }
 
         $fixerDocumentGenerator = new FixerDocumentGenerator($locator);
         $ruleSetDocumentationGenerator = new RuleSetDocumentationGenerator($locator);

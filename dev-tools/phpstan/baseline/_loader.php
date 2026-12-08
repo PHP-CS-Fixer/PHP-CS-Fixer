@@ -2,8 +2,11 @@
 
 return ['includes' => [
     __DIR__ . '/argument.type.php',
+    __DIR__ . '/assign.propertyType.php',
+    __DIR__ . '/foreach.nonIterable.php',
+    __DIR__ . '/method.childReturnType.php',
+    __DIR__ . '/new.interface.php',
     __DIR__ . '/offsetAccess.notFound.php',
-    __DIR__ . '/phpunit.attributeRequiresPhpVersion.php',
     __DIR__ . '/return.type.php',
-    __DIR__ . '/shipmonk.deadMethod.php',
+    __DIR__ . '/variable.undefined.php',
 ]];
