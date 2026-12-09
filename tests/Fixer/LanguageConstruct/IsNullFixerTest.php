@@ -397,4 +397,39 @@ final class IsNullFixerTest extends AbstractFixerTestCase
             '<?php array_filter([], \is_null(...));',
         ];
     }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'partial function application placeholder' => [
+            '<?php $f = is_null(?);',
+        ];
+
+        yield 'partial function application placeholder with leading slash' => [
+            '<?php $f = \is_null(?);',
+        ];
+
+        yield 'partial function application placeholder as named argument' => [
+            '<?php $f = is_null(value: ?);',
+        ];
+
+        yield 'partial function application placeholder next to call with value' => [
+            '<?php $f = is_null(?); $x = null === $y;',
+            '<?php $f = is_null(?); $x = is_null($y);',
+        ];
+    }
 }
