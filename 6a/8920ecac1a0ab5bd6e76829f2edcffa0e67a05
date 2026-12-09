@@ -1,0 +1,32 @@
+doc/rules/attribute_notation/ordered_attributes.rst
+  h_44235ea8856697 52-57,61-66,86-88
+doc/rules/class_notation/ordered_class_elements.rst
+  h_44235ea8856697 136-138,154-156,173-178
+doc/rules/control_structure/no_unneeded_braces.rst
+  h_44235ea8856697 45
+doc/rules/control_structure/no_unneeded_curly_braces.rst
+  h_44235ea8856697 50
+doc/rules/import/ordered_imports.rst
+  h_44235ea8856697 62,64-66,78-80,92,95-98,110-112,114-116,133-135,137-139
+doc/rules/phpdoc/phpdoc_order.rst
+  h_44235ea8856697 111,113-118
+doc/rules/phpdoc/phpdoc_order_by_value.rst
+  h_44235ea8856697 41-43,59-61
+doc/rules/phpdoc/phpdoc_param_order.rst
+  h_44235ea8856697 22-24
+doc/rules/phpdoc/phpdoc_separation.rst
+  h_44235ea8856697 63,65-67,111-113,132-134
+doc/rules/phpdoc/phpdoc_trim_consecutive_blank_line_separation.rst
+  h_44235ea8856697 27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "6a8920ecac1a0ab5bd6e76829f2edcffa0e67a05",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
