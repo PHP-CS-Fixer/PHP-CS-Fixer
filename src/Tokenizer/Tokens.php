@@ -598,6 +598,23 @@ class Tokens extends \SplFixedArray
             $end = \count($this);
         }
 
+        // Fast path for single token kind
+        if (!\is_array($possibleKind)) {
+            $remaining = $this->foundTokenKinds[$possibleKind] ?? 0;
+            $result = [];
+
+            for ($i = $start; $remaining > 0 && $i < $end; ++$i) {
+                $token = $this[$i];
+
+                if ($possibleKind === $token->getId()) {
+                    $result[$i] = $token;
+                    --$remaining;
+                }
+            }
+
+            return $result;
+        }
+
         $elements = array_fill_keys((array) $possibleKind, []);
         $counts = array_intersect_key($this->foundTokenKinds, $elements);
         $remaining = array_sum($counts);
@@ -612,7 +629,7 @@ class Tokens extends \SplFixedArray
             }
         }
 
-        return \is_array($possibleKind) ? $elements : $elements[$possibleKind];
+        return $elements;
     }
 
     public function generateCode(): string
