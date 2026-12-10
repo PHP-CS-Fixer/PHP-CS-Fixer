@@ -25,6 +25,7 @@ $static = Foo::create(?, ...);
 $isEmpty = 0 === strlen(?);
 $count = count(?);
 $isNull = is_null(?);
+$grandParent = dirname(dirname(path: ?));
 
 // https://wiki.php.net/rfc/readonly_property_defaults
 final class Point
@@ -80,6 +81,7 @@ $static = Foo::create(?,  ...);
 $isEmpty = strlen(?) === 0;
 $count = sizeof(?);
 $isNull = is_null(?);
+$grandParent = dirname(dirname(path: ?));
 
 // https://wiki.php.net/rfc/readonly_property_defaults
 final class Point
