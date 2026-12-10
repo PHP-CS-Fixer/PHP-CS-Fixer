@@ -140,7 +140,7 @@ abstract class AbstractTransformerTestCase extends TestCase
         $customTokensOfTransformer = $this->transformer->getCustomTokens();
 
         foreach ($customTokensOfTransformer as $customTokenOfTransformer) {
-            self::assertTrue(CT::has($customTokenOfTransformer), \sprintf('Unknown custom token id "%d" in "%s".', $transformerName, $customTokenOfTransformer));
+            self::assertTrue(CT::has($customTokenOfTransformer), \sprintf('Unknown custom token id "%d" in "%s".', $customTokenOfTransformer, $transformerName));
             self::assertStringStartsWith('CT::', CT::getName($customTokenOfTransformer));
         }
 

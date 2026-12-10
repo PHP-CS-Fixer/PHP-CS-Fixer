@@ -91,11 +91,10 @@ parameters:
             path: tests/
             identifier: phpunit.attributeRequiresPhpVersion
 
-        -
-            path: tests/Benchmark/
-            identifier: shipmonk.deadMethod
-            message: '/Unused [^:]+Bench::bench/'
-
+    shipmonkDeadCode:
+        usageProviders:
+            phpbench:
+                enabled: true # PHPBench is not installed as a dependency, so the provider is not enabled automatically
     tipsOfTheDay: false
     symfony:
         consoleApplicationLoader: dev-tools/phpstan/console-application.php

@@ -637,7 +637,7 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
                 }
             }
 
-            $tokens->setCode($this->replacePlaceholders($tokensClone, $alignStrategy, $tokenContent));
+            $tokens->setCode($this->replacePlaceholders($tokensClone, $alignStrategy));
         }
     }
 
@@ -896,7 +896,7 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
     /**
      * Look for group of placeholders and provide vertical alignment.
      */
-    private function replacePlaceholders(Tokens $tokens, string $alignStrategy, string $tokenContent): string
+    private function replacePlaceholders(Tokens $tokens, string $alignStrategy): string
     {
         $tmpCode = $tokens->generateCode();
 
