@@ -119,6 +119,7 @@ final class IsNullFixer extends AbstractFixer
                     continue;
                 }
 
+                // named argument is valid, but value of it is partial function application placeholder, so leave such call as is
                 if ($tokens[$tokens->getNextMeaningfulToken($possibleNamedArgumentColonIndex)]->isGivenKind(CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER)) {
                     continue;
                 }
