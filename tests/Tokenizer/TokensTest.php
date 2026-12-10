@@ -619,7 +619,7 @@ final class TokensTest extends TestCase
     }
 
     /**
-     * @param list<int> $kinds
+     * @param non-empty-list<int> $kinds
      *
      * @dataProvider provideFindGivenKindMatchesNaiveLoopCases
      */
