@@ -788,6 +788,9 @@ PHPDoc
 - `phpdoc_list_type <./phpdoc/phpdoc_list_type.rst>`_ *(risky)*
 
   PHPDoc ``list`` type must be used instead of ``array`` without a key.
+- `phpdoc_multiline_shape <./phpdoc/phpdoc_multiline_shape.rst>`_ *(configurable)*
+
+  A PHPDoc array, list or object shape must have each item on its own line, followed by a comma.
 - `phpdoc_no_access <./phpdoc/phpdoc_no_access.rst>`_
 
   ``@access`` annotations must be removed from PHPDoc.
