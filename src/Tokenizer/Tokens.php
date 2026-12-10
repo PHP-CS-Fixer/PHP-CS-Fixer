@@ -966,6 +966,8 @@ class Tokens extends \SplFixedArray
                     continue 2;
                 }
 
+                \assert($currIdx >= 0);
+
                 $current = $this[$currIdx];
 
                 if (!$current->equals($token, self::isKeyCaseSensitive($caseSensitive, $key))) {
