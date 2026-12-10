@@ -132,7 +132,7 @@ abstract class AbstractFixerTestCase extends TestCase
         }
 
         $samples = $definition->getCodeSamples();
-        self::assertNotEmpty($samples, \sprintf('[%s] Code samples are required.', $fixerName));
+        self::assertNotSame([], $samples, \sprintf('[%s] Code samples are required.', $fixerName));
 
         $configSamplesProvided = [];
         $dummyFileInfo = new StdinFileInfo();
@@ -140,7 +140,7 @@ abstract class AbstractFixerTestCase extends TestCase
         foreach ($samples as $sampleCounter => $sample) {
             $code = $sample->getCode();
 
-            self::assertNotEmpty($code, \sprintf('[%s] Sample #%d', $fixerName, $sampleCounter));
+            self::assertNotSame('', $code, \sprintf('[%s] Sample #%d', $fixerName, $sampleCounter));
 
             self::assertStringStartsNotWith("\n", $code, \sprintf('[%s] Sample #%d must not start with linebreak', $fixerName, $sampleCounter));
 
@@ -223,7 +223,6 @@ abstract class AbstractFixerTestCase extends TestCase
                 self::fail(\sprintf('[%s] Configurable fixer only provides a default configuration sample and none for its configuration options.', $fixerName));
             }
 
-            // @phpstan-ignore-next-line method.notFound
             $options = $this->fixer->getConfigurationDefinition()->getOptions();
 
             foreach ($options as $option) {
@@ -305,7 +304,7 @@ abstract class AbstractFixerTestCase extends TestCase
 
         $sequences = $this->findAllTokenSequences($tokens, [[\T_VARIABLE, '$tokens'], [\T_OBJECT_OPERATOR], [\T_STRING]]);
 
-        $usedMethods = array_unique(array_map(static function (array $sequence): string {
+        $usedMethods = array_unique(\array_map(static function (array $sequence): string {
             $last = end($sequence);
 
             return $last->getContent();
@@ -403,7 +402,7 @@ abstract class AbstractFixerTestCase extends TestCase
             PhpUnitTestCaseStaticMethodCallsFixerTest::class => ['testFixerContainsAllPhpunitStaticMethodsInItsList', 'testPHPUnit10', 'testPHPUnit11', 'testPHPUnit12', 'testPHPUnit13', 'testPHPUnit14'],
         ];
 
-        $names = ['Fix', 'FixDeprecated', 'FixPre80', 'Fix80', 'FixPre81', 'Fix81', 'Fix82', 'Fix83', 'FixPre84', 'Fix84', 'FixPre85', 'Fix85', 'WithShortOpenTag', 'WithWhitespacesConfig', 'InvalidConfiguration'];
+        $names = ['Fix', 'FixDeprecated', 'FixPre80', 'Fix80', 'FixPre81', 'Fix81', 'Fix82', 'Fix83', 'FixPre84', 'Fix84', 'FixPre85', 'Fix85', 'Fix86', 'WithShortOpenTag', 'WithWhitespacesConfig', 'InvalidConfiguration'];
         $methodNames = ['testConfigure'];
         foreach ($names as $name) {
             $methodNames[] = 'test'.$name;
@@ -412,7 +411,7 @@ abstract class AbstractFixerTestCase extends TestCase
 
         $reflectionClass = new \ReflectionObject($this);
 
-        $extraMethods = array_map(
+        $extraMethods = \array_map(
             static fn (\ReflectionMethod $method): string => $method->getName(),
             array_values(array_filter(
                 $reflectionClass->getMethods(\ReflectionMethod::IS_PUBLIC),
@@ -524,7 +523,7 @@ abstract class AbstractFixerTestCase extends TestCase
 
             self::assertSameSize(
                 $tokens,
-                array_unique(array_map(static fn (Token $token): int => spl_object_id($token), $tokens->toArray())),
+                array_unique(\array_map(static fn (Token $token): int => spl_object_id($token), $tokens->toArray())),
                 'Token items inside Tokens collection must be unique.',
             );
 
@@ -600,7 +599,7 @@ abstract class AbstractFixerTestCase extends TestCase
 
     private static function assertOption(FixerOptionInterface $option, FixerInterface $fixer): void
     {
-        self::assertNotEmpty($option->getDescription());
+        self::assertNotSame('', $option->getDescription());
         self::assertValidDescription($fixer->getName(), 'option:'.$option->getName(), $option->getDescription());
 
         self::assertSame(

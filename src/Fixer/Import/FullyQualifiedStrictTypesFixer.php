@@ -25,6 +25,8 @@ use PhpCsFixer\FixerConfiguration\FixerOptionBuilder;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\FixerDefinition\VersionSpecification;
+use PhpCsFixer\FixerDefinition\VersionSpecificCodeSample;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\TypeAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\AttributeAnalyzer;
@@ -222,6 +224,21 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                         }
 
                         PHP,
+                    ['import_symbols' => true],
+                ),
+                new VersionSpecificCodeSample(
+                    <<<'PHP'
+                        <?php
+
+                        namespace Foo\Test;
+
+                        #[\Some\Attribute]
+                        class Foo
+                        {
+                        }
+
+                        PHP,
+                    new VersionSpecification(8_00_00),
                     ['import_symbols' => true],
                 ),
             ],
@@ -623,6 +640,11 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                 if (str_contains($shortenedName, '\\')) { // prevent importing non-namespaced names in global namespace
                     $shortEndName = str_contains($fqcn, '\\') ? substr($fqcn, (int) strrpos($fqcn, '\\') + 1) : $fqcn;
                     \assert('' !== $shortEndName);
+
+                    if ($this->isReservedIdentifier($shortEndName)) {
+                        continue; // symbols are never shortened to a reserved name, so the import would be unused or would clash with a class of the same name
+                    }
+
                     $uses[$kind][$fqcn] = $shortEndName;
                     $this->symbolsForImport[$kind][$shortEndName] = $fqcn;
                 }
@@ -670,7 +692,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
         $phpDoc = $tokens[$index];
         $phpDocContent = $phpDoc->getContent();
         $phpDocContentNew = Preg::replaceCallback('/([*{]\h*@)(\S+)(\h+)('.TypeExpression::REGEX_TYPES.')(?!(?!\})\S)/', function ($matches) use ($allowedTags, $uses, $namespaceName) {
-            if (!\in_array($matches[2], $allowedTags, true)) {
+            if (!\in_array($matches[2], $allowedTags, true) || ('see' === $matches[2] && str_ends_with($matches[4], '()'))) {
                 return $matches[0];
             }
 
@@ -710,7 +732,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                 return $type;
             }
 
-            $newTypeValue = implode('', array_map(
+            $newTypeValue = implode('', \array_map(
                 static fn (Token $token) => $token->getContent(),
                 $shortTokens,
             ));

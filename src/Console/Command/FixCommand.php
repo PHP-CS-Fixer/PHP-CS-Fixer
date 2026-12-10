@@ -96,7 +96,7 @@ use Symfony\Component\Stopwatch\Stopwatch;
         return <<<'EOF'
             The <info>%command.name%</info> command executes a %command.name% of coding standards problems:
 
-                <info>$ php %command.full_name</info>
+                <info>$ php %command.full_name%</info>
 
             You can also specify a path to execute a command only over a nested directory or a file.
             By default <comment>--path-mode</comment> is set to `override`, which means, that if you specify the path to a directory or a file via
@@ -213,7 +213,7 @@ use Symfony\Component\Stopwatch\Stopwatch;
                 new InputOption('rules', '', InputOption::VALUE_REQUIRED, 'List of rules that should be run against configured paths.', null, static function () {
                     $fixerFactory = new FixerFactory();
                     $fixerFactory->registerBuiltInFixers();
-                    $fixers = array_map(static fn (FixerInterface $fixer) => $fixer->getName(), $fixerFactory->getFixers());
+                    $fixers = \array_map(static fn (FixerInterface $fixer) => $fixer->getName(), $fixerFactory->getFixers());
 
                     return array_merge(RuleSets::getSetDefinitionNames(), $fixers);
                 }),

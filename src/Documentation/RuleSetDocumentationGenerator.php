@@ -30,6 +30,17 @@ use PhpCsFixer\Utils;
  */
 final class RuleSetDocumentationGenerator
 {
+    /**
+     * It is used solely to control the timing of the ruleset announcement, so it can be worked on in advance and published when officially ready.
+     * This allows the documentation generation to skip these rule sets until they are officially announced.
+     *
+     * @internal
+     */
+    public const HIDDEN_RULE_SETS = [
+        '@PHP8x6Migration',
+        '@PHP8x6Migration:risky',
+    ];
+
     private DocumentationLocator $locator;
 
     public function __construct(DocumentationLocator $locator)
@@ -59,7 +70,7 @@ final class RuleSetDocumentationGenerator
         };
 
         $tags = DocumentationTagGenerator::analyseRuleSet($definition);
-        $warnings = array_map(
+        $warnings = \array_map(
             static function (DocumentationTag $tag): string {
                 $titleLine = str_repeat('~', \strlen($tag->title));
 
@@ -82,6 +93,12 @@ final class RuleSetDocumentationGenerator
         $rules = $definition instanceof AutomaticRuleSetDefinitionInterface
                 ? $definition->getRulesCandidates()
                 : $definition->getRules();
+
+        if ([] !== self::HIDDEN_RULE_SETS) { // @phpstan-ignore-line
+            foreach (self::HIDDEN_RULE_SETS as $hiddenRuleSet) {
+                unset($rules[$hiddenRuleSet]);
+            }
+        }
 
         if ([] === $rules) {
             $doc .= "\n\nThis is an empty set.";
