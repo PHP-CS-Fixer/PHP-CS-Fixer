@@ -602,17 +602,21 @@ class Tokens extends \SplFixedArray
             $end = \count($this);
         }
 
-        $elements = array_fill_keys((array) $possibleKind, []);
-        $counts = array_intersect_key($this->foundTokenKinds, $elements);
-        $remaining = array_sum($counts);
+        $elements = [];
+        $possibleKinds = (array) $possibleKind;
 
-        for ($i = $start; $remaining > 0 && $i < $end; ++$i) {
-            $token = $this[$i];
-            $id = $token->getId();
+        foreach ($possibleKinds as $kind) {
+            $elements[$kind] = [];
+        }
 
-            if (null !== $id && isset($counts[$id])) {
-                $elements[$id][$i] = $token;
-                --$remaining;
+        $possibleKinds = array_values(array_filter($possibleKinds, fn ($kind): bool => $this->isTokenKindFound($kind)));
+
+        if (\count($possibleKinds) > 0) {
+            for ($i = $start; $i < $end; ++$i) {
+                $token = $this[$i];
+                if ($token->isGivenKind($possibleKinds)) {
+                    $elements[$token->getId()][$i] = $token;
+                }
             }
         }
 
