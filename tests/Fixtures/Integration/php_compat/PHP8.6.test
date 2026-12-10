@@ -31,6 +31,8 @@ $toInt = intval(?);
 $toFloat = floatval(?);
 $toString = strval(?);
 $toBool = boolval(?);
+$contains = false !== strpos(?, 'a');
+$startsWith = 0 === strpos(?, 'a');
 
 // https://wiki.php.net/rfc/readonly_property_defaults
 final class Point
@@ -92,6 +94,8 @@ $toInt = intval(?);
 $toFloat = floatval(?);
 $toString = strval(?);
 $toBool = boolval(?);
+$contains = strpos(?, 'a') !== false;
+$startsWith = strpos(?, 'a') === 0;
 
 // https://wiki.php.net/rfc/readonly_property_defaults
 final class Point
