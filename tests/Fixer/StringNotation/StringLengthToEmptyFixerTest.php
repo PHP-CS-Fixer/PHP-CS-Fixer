@@ -18,6 +18,7 @@ use PhpCsFixer\Fixer\StringNotation\StringLengthToEmptyFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -290,6 +291,45 @@ $l = 0 === Foo::strlen($b);
             '<?php
                 $a02 = 0 === strlen($b) instanceof stdClass;
                 $a02n = strlen($b) === 0 instanceof stdClass;',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'partial function application placeholder' => [
+            '<?php $f = strlen(?) === 0;',
+        ];
+
+        yield 'partial function application placeholder in yoda comparison' => [
+            '<?php $f = 0 === strlen(?);',
+        ];
+
+        yield 'partial function application placeholder with leading slash' => [
+            '<?php $f = \strlen(?) > 0;',
+        ];
+
+        yield 'partial function application placeholder as named argument' => [
+            '<?php $f = strlen(string: ?) === 0;',
+        ];
+
+        yield 'partial function application placeholder next to call with value' => [
+            '<?php $f = strlen(?) === 0; $x = $y === \'\';',
+            '<?php $f = strlen(?) === 0; $x = strlen($y) === 0;',
         ];
     }
 }

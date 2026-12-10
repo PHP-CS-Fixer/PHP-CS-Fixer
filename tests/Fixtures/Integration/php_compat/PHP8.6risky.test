@@ -19,6 +19,7 @@ $greet = sprintf('Hello %s, you are %d years old', ...);
 $logged = $logger->log(level: ?, message: ?);
 $static = Foo::create(?, ...);
 $isNull = is_null(?);
+$isEmpty = strlen(?) === 0;
 
 --INPUT--
 <?php
@@ -31,3 +32,4 @@ $greet = sprintf('Hello %s, you are %d years old', ...);
 $logged = $logger->log(level: ?, message: ?);
 $static = Foo::create(?, ...);
 $isNull = is_null(?);
+$isEmpty = strlen(?) === 0;
