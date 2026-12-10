@@ -598,9 +598,11 @@ class Tokens extends \SplFixedArray
      */
     public function findGivenKind($possibleKind, int $start = 0, ?int $end = null): array
     {
-        if (null === $end) {
-            $end = \count($this);
-        }
+		if (null === $end) {
+			$end = \count($this);
+		}
+
+		\assert($start >= 0);
 
         // Fast path for single token kind
         if (!\is_array($possibleKind)) {
