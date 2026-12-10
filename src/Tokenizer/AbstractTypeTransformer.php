@@ -28,8 +28,9 @@ abstract class AbstractTypeTransformer extends AbstractTransformer
     private const TYPE_END_TOKENS = [')', [\T_CALLABLE], [\T_NS_SEPARATOR], [\T_STATIC], [\T_STRING], [CT::T_ARRAY_TYPEHINT]];
 
     private const TYPE_TOKENS = [
-        '|', '&', '(',
+        '|', '(',
         ...self::TYPE_END_TOKENS,
+        [FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG], [FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG],
         [CT::T_TYPE_ALTERNATION], [CT::T_TYPE_INTERSECTION], // some siblings may already be transformed
         [\T_WHITESPACE], [\T_COMMENT], [\T_DOC_COMMENT], // technically these can be inside of type tokens array
     ];
@@ -88,7 +89,7 @@ abstract class AbstractTypeTransformer extends AbstractTransformer
         }
 
         $beforeVariableIndex = $tokens->getPrevMeaningfulToken($afterTypeIndex);
-        if ($tokens[$beforeVariableIndex]->equals('&')) {
+        if ($tokens[$beforeVariableIndex]->isGivenKind([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG])) {
             $prevIndex = $tokens->getPrevTokenOfKind(
                 $index,
                 [
