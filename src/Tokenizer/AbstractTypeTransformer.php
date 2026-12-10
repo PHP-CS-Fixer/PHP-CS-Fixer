@@ -31,6 +31,7 @@ abstract class AbstractTypeTransformer extends AbstractTransformer
         '|', '(',
         ...self::TYPE_END_TOKENS,
         [FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG], [FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG],
+        '&',
         [CT::T_TYPE_ALTERNATION], [CT::T_TYPE_INTERSECTION], // some siblings may already be transformed
         [\T_WHITESPACE], [\T_COMMENT], [\T_DOC_COMMENT], // technically these can be inside of type tokens array
     ];
@@ -89,7 +90,7 @@ abstract class AbstractTypeTransformer extends AbstractTransformer
         }
 
         $beforeVariableIndex = $tokens->getPrevMeaningfulToken($afterTypeIndex);
-        if ($tokens[$beforeVariableIndex]->isGivenKind([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG])) {
+        if ($tokens[$beforeVariableIndex]->equalsAny([[FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG], [FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG], '&'])) {
             $prevIndex = $tokens->getPrevTokenOfKind(
                 $index,
                 [
