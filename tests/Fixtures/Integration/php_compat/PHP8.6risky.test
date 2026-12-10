@@ -18,6 +18,7 @@ $toUpper = str_replace(?, ?, $subject);
 $greet = sprintf('Hello %s, you are %d years old', ...);
 $logged = $logger->log(level: ?, message: ?);
 $static = Foo::create(?, ...);
+$isNull = is_null(?);
 
 --INPUT--
 <?php
@@ -29,3 +30,4 @@ $toUpper = str_replace(?, ?, $subject);
 $greet = sprintf('Hello %s, you are %d years old', ...);
 $logged = $logger->log(level: ?, message: ?);
 $static = Foo::create(?, ...);
+$isNull = is_null(?);
