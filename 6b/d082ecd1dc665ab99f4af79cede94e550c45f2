@@ -1,0 +1,17 @@
+src/Tokenizer/Transformer/ReturnRefTransformer.php
+  h_44235ea8856697 47
+  h_44235ea8856697 19
+src/Tokenizer/AbstractTypeTransformer.php
+  h_44235ea8856697 31,33,92
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "6bd082ecd1dc665ab99f4af79cede94e550c45f2",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
