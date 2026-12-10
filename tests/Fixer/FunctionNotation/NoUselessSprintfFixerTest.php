@@ -145,4 +145,39 @@ final class NoUselessSprintfFixerTest extends AbstractFixerTestCase
             '<?php echo A /* 1 */ \ B \ sprintf("bar");',
         ];
     }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'partial function application placeholder' => [
+            '<?php $f = sprintf(?);',
+        ];
+
+        yield 'partial function application placeholder with leading slash' => [
+            '<?php $f = \sprintf(?);',
+        ];
+
+        yield 'partial function application placeholder as named argument' => [
+            '<?php $f = sprintf(format: ?);',
+        ];
+
+        yield 'partial function application placeholder next to call with value' => [
+            '<?php $f = sprintf(?); echo "bar";',
+            '<?php $f = sprintf(?); echo sprintf("bar");',
+        ];
+    }
 }
