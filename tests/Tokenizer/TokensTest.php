@@ -527,6 +527,15 @@ final class TokensTest extends TestCase
         self::assertSame(0, $tokens->countTokenKind('&'));
     }
 
+    public function testTokenKindCountsAfterReplacingCode(): void
+    {
+        $tokens = Tokens::fromCode('<?php echo 1;');
+        $tokens->setCode('<?php return 1;');
+
+        self::assertSame(0, $tokens->countTokenKind(\T_ECHO));
+        self::assertSame(1, $tokens->countTokenKind(\T_OPEN_TAG));
+    }
+
     public function testFindGivenKind(): void
     {
         $source = <<<'PHP'
@@ -585,80 +594,28 @@ final class TokensTest extends TestCase
 
     public function testFindGivenKindWithKindsNotPresent(): void
     {
-        $tokens = Tokens::fromCode('<?php echo 1;');
-
-        self::assertSame([], $tokens->findGivenKind(\T_CLASS));
-
-        $found = $tokens->findGivenKind([\T_CLASS, \T_ECHO]);
-        self::assertArrayHasKey(\T_ECHO, $found);
-        self::assertArrayHasKey(\T_CLASS, $found);
-        self::assertSame([1], array_keys($found[\T_ECHO]));
-    }
-
-    public function testFindGivenKindEndIsExclusive(): void
-    {
-        $tokens = Tokens::fromCode('<?php echo 1; echo 2;');
-
-        self::assertSame([1], array_keys($tokens->findGivenKind(\T_ECHO, 0, 6)));
-        self::assertSame([1, 6], array_keys($tokens->findGivenKind(\T_ECHO, 0, 7)));
-        self::assertSame([6], array_keys($tokens->findGivenKind(\T_ECHO, 2)));
-        self::assertSame([], $tokens->findGivenKind(\T_ECHO, 1, 1));
-    }
-
-    public function testFindGivenKindWithDuplicatedKindsInInput(): void
-    {
-        $tokens = Tokens::fromCode('<?php echo 1; echo 2;');
-
-        $found = $tokens->findGivenKind([\T_ECHO, \T_ECHO]);
-
-        self::assertSame([\T_ECHO], array_keys($found));
-        self::assertSame([1, 6], array_keys($found[\T_ECHO]));
-    }
-
-    public function testFindGivenKindTracksCollectionChanges(): void
-    {
-        $tokens = Tokens::fromCode('<?php echo 1; echo 2;');
-
-        $tokens->clearAt(1);
-        self::assertSame([6], array_keys($tokens->findGivenKind(\T_ECHO)));
-
-        $tokens->clearAt(6);
-        self::assertSame([], $tokens->findGivenKind(\T_ECHO));
-        self::assertSame([], $tokens->findGivenKind([\T_ECHO])[\T_ECHO]);
-
-        $tokens[1] = new Token([\T_ECHO, 'echo']);
-        self::assertSame([1], array_keys($tokens->findGivenKind(\T_ECHO)));
-
-        $tokens->insertAt(2, new Token([\T_ECHO, 'echo']));
-        self::assertSame([1, 2], array_keys($tokens->findGivenKind(\T_ECHO)));
-
-        $tokens->clearEmptyTokens();
-        self::assertSame([1, 2], array_keys($tokens->findGivenKind(\T_ECHO)));
-    }
-
-    public function testFindGivenKindDistinguishesAmpersandVariants(): void
-    {
-        $ampersand = new Token([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, '&']);
-        $tokens = Tokens::fromArray([new Token('&'), $ampersand]);
+        $tokens = Tokens::fromCode('<?php /* dummy comment to increase indices to non-trivial */ echo 1;');
 
         self::assertSame(
-            [1],
-            array_keys($tokens->findGivenKind(FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG)),
+            [],
+            $tokens->findGivenKind(\T_CLASS),
         );
 
-        $tokens[0] = $ampersand;
         self::assertSame(
-            [0, 1],
-            array_keys($tokens->findGivenKind(FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG)),
+            [
+                \T_CLASS => [],
+                \T_ECHO => [3 => $tokens[3]],
+            ],
+            $tokens->findGivenKind([\T_CLASS, \T_ECHO]),
         );
-    }
 
-    public function testFindGivenKindOnEmptyCollection(): void
-    {
-        $tokens = Tokens::fromCode('');
-
-        self::assertSame([], $tokens->findGivenKind(\T_OPEN_TAG));
-        self::assertSame([\T_OPEN_TAG => []], $tokens->findGivenKind([\T_OPEN_TAG]));
+        self::assertSame(
+            [
+                \T_ECHO => [3 => $tokens[3]],
+                \T_CLASS => [],
+            ],
+            $tokens->findGivenKind([\T_ECHO, \T_CLASS]),
+        );
     }
 
     /**

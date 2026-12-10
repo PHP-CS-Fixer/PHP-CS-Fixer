@@ -67,6 +67,17 @@ services:
       <<: *default_environment
       XDEBUG_MODE: coverage
 
+  php-8.6:
+    <<: *php
+    build:
+      args:
+        ALPINE_VERSION: '3.24'
+        PHP_VERSION: '8.6'
+        PHP_XDEBUG_VERSION: ''
+    environment:
+      <<: *default_environment
+      XDEBUG_MODE: coverage
+
   sphinx-lint:
     build:
       target: sphinx-lint

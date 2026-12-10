@@ -59,11 +59,11 @@ Example #1
    --- Original
    +++ New
     <?php
-   +use AAA;
-   +use const AAB;
-    use function AAC;
+   -use function AAC;
    -use const AAB;
-   -use AAA;
+    use AAA;
+   +use const AAB;
+   +use function AAC;
 
 Example #2
 ~~~~~~~~~~
@@ -75,9 +75,9 @@ With configuration: ``['case_sensitive' => true]``.
    --- Original
    +++ New
     <?php
-   +use const AA;
-    use function Aaa;
-   -use const AA;
+   -use function Aaa;
+    use const AA;
+   +use function Aaa;
 
 Example #3
 ~~~~~~~~~~
@@ -89,13 +89,13 @@ With configuration: ``['sort_algorithm' => 'length']``.
    --- Original
    +++ New
     <?php
-   +use Bar;
-   +use Acme;
-   +use Bar1;
-    use Acme\Bar;
+   -use Acme\Bar;
    -use Bar1;
    -use Acme;
-   -use Bar;
+    use Bar;
+   +use Acme;
+   +use Bar1;
+   +use Acme\Bar;
 
 Example #4
 ~~~~~~~~~~
@@ -107,13 +107,13 @@ With configuration: ``['sort_algorithm' => 'length', 'imports_order' => ['const'
    --- Original
    +++ New
     <?php
-   +use const BBB;
-    use const AAAA;
-   -use const BBB;
+   -use const AAAA;
+    use const BBB;
+   +use const AAAA;
 
-   +use AAC;
-    use Bar;
-   -use AAC;
+   -use Bar;
+    use AAC;
+   +use Bar;
     use Acme;
 
    +use function DDD;
@@ -130,13 +130,13 @@ With configuration: ``['sort_algorithm' => 'alpha', 'imports_order' => ['const',
    --- Original
    +++ New
     <?php
-   +use const AAAA;
-    use const BBB;
-   -use const AAAA;
+   -use const BBB;
+    use const AAAA;
+   +use const BBB;
 
-   +use AAC;
-    use Acme;
-   -use AAC;
+   -use Acme;
+    use AAC;
+   +use Acme;
     use Bar;
 
    +use function CCC\AA;
