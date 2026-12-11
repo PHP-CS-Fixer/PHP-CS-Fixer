@@ -151,4 +151,43 @@ final class CombineNestedDirnameFixerTest extends AbstractFixerTestCase
     {
         yield ['<?php $a = dirname(dirname(...));'];
     }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'partial function application placeholder' => [
+            '<?php $a = dirname(dirname(?));',
+        ];
+
+        yield 'partial function application placeholder with leading slash' => [
+            '<?php $a = dirname(\dirname(?));',
+        ];
+
+        yield 'partial function application placeholder as named argument' => [
+            '<?php $a = dirname(dirname(path: ?));',
+        ];
+
+        yield 'partial function application placeholder with levels' => [
+            '<?php $a = dirname(dirname(?, 2));',
+        ];
+
+        yield 'partial function application placeholder next to call with value' => [
+            '<?php $a = dirname(dirname(?)); $b = dirname($path, 2);',
+            '<?php $a = dirname(dirname(?)); $b = dirname(dirname($path));',
+        ];
+    }
 }
