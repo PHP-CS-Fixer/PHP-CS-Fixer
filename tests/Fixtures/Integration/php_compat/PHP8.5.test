@@ -3,12 +3,17 @@ PHP 8.5 test.
 --RULESET--
 {
     "@PhpCsFixer": true,
-    "@PHP8x5Migration": true
+    "@PhpCsFixer:risky": true,
+    "@PHP8x5Migration": true,
+    "@PHP8x5Migration:risky": true,
+    "psr_autoloading": false
 }
 --REQUIREMENTS--
 {"php": 80500}
 --EXPECT--
 <?php
+
+declare(strict_types=1);
 
 // https://wiki.php.net/rfc/final_promotion
 class Foo
@@ -24,7 +29,7 @@ class Foo
 
 // https://wiki.php.net/rfc/pipe-operator-v3
 $numberOfAdmins = getUsers()
-    |> (fn ($list) => array_filter($list, isAdmin(...)))
+    |> (static fn ($list) => array_filter($list, isAdmin(...)))
     |> count(...);
 
 // https://wiki.php.net/rfc/marking_return_value_as_important
@@ -33,7 +38,7 @@ function get42(): int
 {
     return 42;
 }
-function thatNoDiscard()
+function thatNoDiscard(): void
 {
     (void) get42();
 }
@@ -51,6 +56,10 @@ switch ($a) {
 class ClosuresInAttibutes
 {
     #[Attribute123(someName: static function (): void {})]
+    public string $foo;
+
+    // we do not want to convert into arrow functions in attributes
+    #[Attribute123(someName: static function (): int { return 1; })]
     public string $foo;
 }
 
@@ -98,5 +107,9 @@ switch ($a) {
 class ClosuresInAttibutes
 {
     #[Attribute123(someName: static function (): void {})]
+    public string $foo;
+
+    // we do not want to convert into arrow functions in attributes
+    #[Attribute123(someName: static function (): int { return 1; })]
     public string $foo;
 }
