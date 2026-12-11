@@ -42,11 +42,7 @@ final class ArrayTypehintTransformer extends AbstractTransformer
 
     public function process(Tokens $tokens): void
     {
-        foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind(\T_ARRAY)) {
-                continue;
-            }
-
+        foreach ($tokens->findGivenKind(\T_ARRAY) as $index => $token) {
             $nextIndex = $tokens->getNextMeaningfulToken($index);
             $nextToken = $tokens[$nextIndex];
 
