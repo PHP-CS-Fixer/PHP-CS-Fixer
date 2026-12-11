@@ -3,12 +3,16 @@ PHP 8.1 test.
 --RULESET--
 {
     "@PhpCsFixer": true,
-    "@PHP8x1Migration": true
+    "@PhpCsFixer:risky": true,
+    "@PHP8x1Migration": true,
+    "@PHP8x1Migration:risky": true
 }
 --REQUIREMENTS--
 {"php": 80100}
 --EXPECT--
 <?php
+
+declare(strict_types=1);
 
 // https://wiki.php.net/rfc/readonly_properties_v2
 final class Foo

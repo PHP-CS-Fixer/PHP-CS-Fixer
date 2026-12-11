@@ -3,12 +3,16 @@ PHP 8.2 test.
 --RULESET--
 {
     "@PhpCsFixer": true,
-    "@PHP8x2Migration": true
+    "@PhpCsFixer:risky": true,
+    "@PHP8x2Migration": true,
+    "@PHP8x2Migration:risky": true
 }
 --REQUIREMENTS--
 {"php": 80200}
 --EXPECT--
 <?php
+
+declare(strict_types=1);
 
 // https://wiki.php.net/rfc/readonly_classes
 final readonly class Foo
@@ -57,8 +61,8 @@ class FalseNull
 
 function falsyNull(null $n, false $f): ?false {}
 
-array_filter([], fn (null $n) => null === $n);
-array_filter([], fn (false $n) => false === $n);
+array_filter([], static fn (null $n) => null === $n);
+array_filter([], static fn (false $n) => false === $n);
 
 // https://wiki.php.net/rfc/true-type
 class TrueType
@@ -85,7 +89,7 @@ function truish(true $true): true
     return $true;
 }
 
-array_filter([], fn (true $n) => true === $n);
+array_filter([], static fn (true $n) => true === $n);
 
 // https://wiki.php.net/rfc/constants_in_traits
 trait WithConstants
@@ -96,7 +100,7 @@ trait WithConstants
 }
 
 // https://wiki.php.net/rfc/dnf_types
-function generateSlug((HasId&HasTitle)|null $post)
+function generateSlug((HasId&HasTitle)|null $post): void
 {
     throw new Exception('not implemented');
 }
