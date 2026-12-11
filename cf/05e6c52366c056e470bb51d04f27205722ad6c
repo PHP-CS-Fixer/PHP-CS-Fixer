@@ -1,0 +1,28 @@
+tests/Fixtures/Integration/php_compat/PHP8.1.test
+  h_44235ea8856697 6-8,15
+  h_44235ea8856697 16
+tests/Fixtures/Integration/php_compat/PHP8.5.test
+  h_44235ea8856697 8
+tests/Fixtures/Integration/php_compat/PHP8.2.test
+  h_44235ea8856697 6-8,15,64-65,92,103
+  h_44235ea8856697 16
+tests/Fixtures/Integration/php_compat/PHP8.6.test
+  h_44235ea8856697 8
+tests/Fixtures/Integration/php_compat/PHP8.4.test
+  h_44235ea8856697 6-8,15,37
+  h_44235ea8856697 16
+tests/Fixtures/Integration/php_compat/PHP8.3.test
+  h_44235ea8856697 9-11,18,21
+  h_44235ea8856697 19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "cf05e6c52366c056e470bb51d04f27205722ad6c",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
