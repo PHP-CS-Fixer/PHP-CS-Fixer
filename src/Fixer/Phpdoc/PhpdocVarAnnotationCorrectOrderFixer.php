@@ -64,11 +64,7 @@ final class PhpdocVarAnnotationCorrectOrderFixer extends AbstractFixer
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
-        foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind(\T_DOC_COMMENT)) {
-                continue;
-            }
-
+        foreach ($tokens->findGivenKind(\T_DOC_COMMENT) as $index => $token) {
             if (!str_contains(strtolower($token->getContent()), strtolower('@var')) && !str_contains(strtolower($token->getContent()), strtolower('@type'))) {
                 continue;
             }

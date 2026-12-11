@@ -193,11 +193,7 @@ final class GeneralPhpdocTagRenameFixer extends AbstractFixer implements Configu
             $regex .= 'i';
         }
 
-        foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind(\T_DOC_COMMENT)) {
-                continue;
-            }
-
+        foreach ($tokens->findGivenKind(\T_DOC_COMMENT) as $index => $token) {
             $tokens[$index] = new Token([\T_DOC_COMMENT, Preg::replaceCallback(
                 $regex,
                 static function (array $matches) use ($caseInsensitive, $replacements) {

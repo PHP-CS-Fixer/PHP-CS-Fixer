@@ -102,11 +102,7 @@ final class PhpdocTagTypeFixer extends AbstractFixer implements ConfigurableFixe
             )),
         );
 
-        foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind(\T_DOC_COMMENT)) {
-                continue;
-            }
-
+        foreach ($tokens->findGivenKind(\T_DOC_COMMENT) as $index => $token) {
             $parts = Preg::split(
                 $regularExpression,
                 $token->getContent(),

@@ -121,11 +121,7 @@ final class GeneralPhpdocAnnotationRemoveFixer extends AbstractFixer implements 
             return;
         }
 
-        foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind(\T_DOC_COMMENT)) {
-                continue;
-            }
-
+        foreach ($tokens->findGivenKind(\T_DOC_COMMENT) as $index => $token) {
             $doc = new DocBlock($token->getContent());
             $annotations = $this->getAnnotationsToRemove($doc);
 
