@@ -629,7 +629,7 @@ class Tokens extends \SplFixedArray
             $token = $this[$i];
             $id = $token->getId();
 
-            if (null !== $id && isset($counts[$id])) {
+            if (null !== $id && isset($elements[$id])) {
                 $elements[$id][$i] = $token;
                 --$remaining;
             }
