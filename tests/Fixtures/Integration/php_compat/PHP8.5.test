@@ -59,7 +59,7 @@ class ClosuresInAttibutes
 
     // we do not want to convert into arrow functions in attributes
     #[Attribute123(someName: static function (): int { return 1; })]
-    public string $foo;
+    public string $bar;
 }
 
 --INPUT--
@@ -110,5 +110,5 @@ class ClosuresInAttibutes
 
     // we do not want to convert into arrow functions in attributes
     #[Attribute123(someName: static function (): int { return 1; })]
-    public string $foo;
+    public string $bar;
 }
