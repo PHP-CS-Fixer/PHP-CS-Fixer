@@ -1,0 +1,24 @@
+--TEST--
+Integration of fixers: control_structure_braces,no_superfluous_elseif.
+--RULESET--
+{"control_structure_braces": true, "no_superfluous_elseif": true}
+--EXPECT--
+<?php
+
+if (true) {
+    if (1) {
+        return 1;
+    }
+    if (2) {
+        return 2;
+    } }
+
+--INPUT--
+<?php
+
+if (true)
+    if (1) {
+        return 1;
+    } elseif (2) {
+        return 2;
+    }
