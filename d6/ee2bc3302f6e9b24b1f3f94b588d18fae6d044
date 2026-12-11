@@ -1,0 +1,16 @@
+src/Tokenizer/Transformer/ArrayTypehintTransformer.php
+  h_44235ea8856697 45
+src/Tokenizer/Transformer/NamespaceOperatorTransformer.php
+  h_44235ea8856697 45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d6ee2bc3302f6e9b24b1f3f94b588d18fae6d044",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
