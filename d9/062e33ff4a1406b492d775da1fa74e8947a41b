@@ -1,0 +1,14 @@
+tests/Fixtures/Integration/priority/control_structure_braces,no_useless_else.test
+  h_44235ea8856697 1-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d9062e33ff4a1406b492d775da1fa74e8947a41b",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
