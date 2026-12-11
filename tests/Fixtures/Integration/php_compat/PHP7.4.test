@@ -2,7 +2,10 @@
 PHP 7.4 test.
 --RULESET--
 {
-    "@Symfony": true,
+    "@PHP8x0Migration": true,
+    "@PHP8x0Migration:risky": true,
+    "@PhpCsFixer": true,
+    "@PhpCsFixer:risky": true,
     "array_syntax": false,
     "braces": false,
     "braces_position": false,
@@ -18,6 +21,10 @@ PHP 7.4 test.
 {"php": 70400}
 --EXPECT--
 <?php
+
+declare(strict_types=1);
+
+use Foo\Bar;
 
 // https://wiki.php.net/rfc/numeric_literal_separator
 echo 10_0 ** 2;
@@ -41,14 +48,14 @@ $x = [
 $x = array(...$foo, ...$bar);
 $x = [...$foo, ...$bar];
 // https://wiki.php.net/rfc/typed_properties_v2
-class Foo {
-    private ?int $foo;
-    protected string $bar;
+class MyClass {
     public iterable $baz;
-    var ?Foo\Bar $qux;
+    var ?Bar $qux;
+    protected string $bar;
+    private ?int $foo;
 }
 // https://wiki.php.net/rfc/arrow_functions_v2
-$foo = fn ($v) => (string) $v;
+$foo = static fn ($v) => (string) $v;
 
 --INPUT--
 <?php
@@ -74,7 +81,7 @@ $x = [
 $x = array(...$foo,...$bar);
 $x = [...$foo,...$bar];
 // https://wiki.php.net/rfc/typed_properties_v2
-class Foo {
+class MyClass {
     private ?int $foo;
     protected string $bar;
     public iterable $baz;
