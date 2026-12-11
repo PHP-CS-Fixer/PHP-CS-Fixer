@@ -1,0 +1,74 @@
+src/Fixer/Alias/NoAliasLanguageConstructCallFixer.php
+  h_44235ea8856697 52
+src/Fixer/ArrayNotation/NoMultilineWhitespaceAroundDoubleArrowFixer.php
+  h_44235ea8856697 58
+src/Fixer/Basic/OctalNotationFixer.php
+  h_44235ea8856697 51
+src/Fixer/Casing/IntegerLiteralCaseFixer.php
+  h_44235ea8856697 49
+src/Fixer/ClassNotation/PhpdocReadonlyClassCommentToKeywordFixer.php
+  h_44235ea8856697 76
+src/Fixer/Comment/SingleLineCommentStyleFixer.php
+  h_44235ea8856697 127
+src/Fixer/ControlStructure/ElseifFixer.php
+  h_44235ea8856697 63
+src/Fixer/ControlStructure/NoUselessElseFixer.php
+  h_44235ea8856697 57
+src/Fixer/Phpdoc/GeneralPhpdocAnnotationRemoveFixer.php
+  h_44235ea8856697 124
+src/Fixer/Phpdoc/GeneralPhpdocTagRenameFixer.php
+  h_44235ea8856697 196
+src/Fixer/Phpdoc/NoBlankLinesAfterPhpdocFixer.php
+  h_44235ea8856697 71
+src/Fixer/Phpdoc/NoEmptyPhpdocFixer.php
+  h_44235ea8856697 56
+src/Fixer/Phpdoc/PhpdocAlignFixer.php
+  h_44235ea8856697 217
+src/Fixer/Phpdoc/PhpdocAnnotationWithoutDotFixer.php
+  h_44235ea8856697 75
+src/Fixer/Phpdoc/PhpdocInlineTagNormalizerFixer.php
+  h_44235ea8856697 85
+src/Fixer/Phpdoc/PhpdocNoDuplicateTypesFixer.php
+  h_44235ea8856697 69
+src/Fixer/Phpdoc/PhpdocNoEmptyReturnFixer.php
+  h_44235ea8856697 80
+src/Fixer/Phpdoc/PhpdocOrderFixer.php
+  h_44235ea8856697 144
+src/Fixer/Phpdoc/PhpdocParamOrderFixer.php
+  h_44235ea8856697 78
+src/Fixer/Phpdoc/PhpdocSeparationFixer.php
+  h_44235ea8856697 150
+src/Fixer/Phpdoc/PhpdocSummaryFixer.php
+  h_44235ea8856697 71
+src/Fixer/Phpdoc/PhpdocTagTypeFixer.php
+  h_44235ea8856697 105
+src/Fixer/Phpdoc/PhpdocToCommentFixer.php
+  h_44235ea8856697 166
+src/Fixer/Phpdoc/PhpdocTrimConsecutiveBlankLineSeparationFixer.php
+  h_44235ea8856697 84
+src/Fixer/Phpdoc/PhpdocTrimFixer.php
+  h_44235ea8856697 72
+src/Fixer/Phpdoc/PhpdocTypesOrderFixer.php
+  h_44235ea8856697 164
+src/Fixer/Phpdoc/PhpdocVarAnnotationCorrectOrderFixer.php
+  h_44235ea8856697 67
+src/Fixer/Phpdoc/PhpdocVarWithoutNameFixer.php
+  h_44235ea8856697 84
+src/Fixer/ReturnNotation/NoUselessReturnFixer.php
+  h_44235ea8856697 67
+src/Fixer/StringNotation/HeredocToNowdocFixer.php
+  h_44235ea8856697 66-67
+src/Fixer/StringNotation/SingleQuoteFixer.php
+  h_44235ea8856697 89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "2750586c5d15b7bbf70de44f0cb63f917ced8ad5",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
