@@ -175,6 +175,18 @@ final class NoUselessSprintfFixerTest extends AbstractFixerTestCase
             '<?php $f = sprintf(format: ?);',
         ];
 
+        yield 'partial function application placeholder with trailing comma' => [
+            '<?php $f = sprintf(?,);',
+        ];
+
+        yield 'partial function application placeholder after comment' => [
+            '<?php $f = sprintf(/* foo */ ?);',
+        ];
+
+        yield 'partial function application placeholder as named argument after comment' => [
+            '<?php $f = sprintf(format: /* foo */ ?);',
+        ];
+
         yield 'partial function application placeholder next to call with value' => [
             '<?php $f = sprintf(?); echo "bar";',
             '<?php $f = sprintf(?); echo sprintf("bar");',
