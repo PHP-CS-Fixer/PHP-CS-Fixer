@@ -1,0 +1,18 @@
+tests/Fixtures/Integration/php_compat/PHP8.5.test
+  h_44235ea8856697 6-9,16,32,41,60-63,111-114
+  h_44235ea8856697 17
+tests/Fixtures/Integration/php_compat/PHP8.6.test
+  h_44235ea8856697 6-9,16,26-28,74,81-83
+  h_44235ea8856697 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "05a677949668616b9c0d393604080ad0c6fa8098",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
