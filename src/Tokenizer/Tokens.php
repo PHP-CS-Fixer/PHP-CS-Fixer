@@ -902,7 +902,9 @@ class Tokens extends \SplFixedArray
         // $end defaults to the end of the collection
         $end = null === $end ? \count($this) - 1 : min($end, \count($this) - 1);
 
-        if (0 > $start || $start + $sequenceCount - 1 > $end) {
+        \assert ($start >= 0);
+
+        if ($start + $sequenceCount - 1 > $end) {
             return null;
         }
 
