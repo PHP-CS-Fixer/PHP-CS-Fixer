@@ -26,6 +26,7 @@ $isEmpty = 0 === strlen(?);
 $count = count(?);
 $isNull = is_null(?);
 $grandParent = dirname(dirname(path: ?));
+$power = pow(?, 2);
 
 // https://wiki.php.net/rfc/readonly_property_defaults
 final class Point
@@ -82,6 +83,7 @@ $isEmpty = strlen(?) === 0;
 $count = sizeof(?);
 $isNull = is_null(?);
 $grandParent = dirname(dirname(path: ?));
+$power = pow(?, 2);
 
 // https://wiki.php.net/rfc/readonly_property_defaults
 final class Point
