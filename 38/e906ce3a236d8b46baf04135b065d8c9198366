@@ -1,0 +1,95 @@
+tests/Fixtures/Integration/php_compat/PHP8.6risky.test
+  h_44235ea8856697 15-17,19,21,27-32
+  h_44235ea8856697 1-14,18,20,22-26,33-35
+.github/workflows/release.yml
+  h_44235ea8856697 27,29,31,33,35
+Dockerfile
+  h_44235ea8856697 2,4
+compose.yaml
+  h_44235ea8856697 36,44,52,63,74
+composer.json
+  h_44235ea8856697 33
+dev-tools/composer.json
+  h_44235ea8856697 12-14,18
+dev-tools/composer.lock
+  h_44235ea8856697 7,826,829-830,852,856,860-861,865,887,891,895-896,901,1092,1096,1100-1101,1105,1196,1200,1204-1205,1229,1233,1237-1238,1303,1307,1311-1312
+dev-tools/phpstan/baseline/argument.type.php
+  h_44235ea8856697 34-38
+dev-tools/phpstan/baseline/offsetAccess.notFound.php
+  h_44235ea8856697 95,105,110
+dev-tools/phpstan/baseline/return.type.php
+  h_44235ea8856697 10,14-18,35-40,50
+doc/rules/attribute_notation/ordered_attributes.rst
+  h_44235ea8856697 52-57,61-66,86-88
+doc/rules/class_notation/ordered_class_elements.rst
+  h_44235ea8856697 136-138,154-156,173-178
+doc/rules/control_structure/no_unneeded_braces.rst
+  h_44235ea8856697 45
+doc/rules/control_structure/no_unneeded_curly_braces.rst
+  h_44235ea8856697 50
+doc/rules/import/ordered_imports.rst
+  h_44235ea8856697 62,64-66,78-80,92,95-98,110-112,114-116,133-135,137-139
+doc/rules/phpdoc/phpdoc_order.rst
+  h_44235ea8856697 111,113-118
+doc/rules/phpdoc/phpdoc_order_by_value.rst
+  h_44235ea8856697 41-43,59-61
+doc/rules/phpdoc/phpdoc_param_order.rst
+  h_44235ea8856697 22-24
+doc/rules/phpdoc/phpdoc_separation.rst
+  h_44235ea8856697 63,65-67,111-113,132-134
+doc/rules/phpdoc/phpdoc_trim_consecutive_blank_line_separation.rst
+  h_44235ea8856697 27
+src/Console/Command/FixCommand.php
+  h_44235ea8856697 333,432
+src/Console/Report/FixReport/GitlabReporter.php
+  h_44235ea8856697 18-21
+src/Differ/FullDiffer.php
+  h_44235ea8856697 17-18
+src/Differ/UnifiedDiffer.php
+  h_44235ea8856697 17-18
+src/Fixer/LanguageConstruct/IsNullFixer.php
+  h_44235ea8856697 106-110,122-126
+src/Fixer/StringNotation/StringLengthToEmptyFixer.php
+  h_44235ea8856697 22,64-74
+src/Runner/Parallel/ProcessFactory.php
+  h_44235ea8856697 70
+src/Runner/Parallel/ProcessUtils.php
+  h_44235ea8856697 22-23,56
+src/Tokenizer/Analyzer/Analysis/TypeAnalysis.php
+  h_44235ea8856697 40,49
+src/Tokenizer/CT.php
+  h_44235ea8856697 125-126
+src/Tokenizer/Transformer/PartialFunctionApplicationPlaceholderTransformer.php
+  h_44235ea8856697 1-65
+tests/AutoReview/TransformerTest.php
+  h_44235ea8856697 75,95-96
+tests/Fixer/LanguageConstruct/IsNullFixerTest.php
+  h_44235ea8856697 400-434
+tests/Fixer/Operator/TernaryOperatorSpacesFixerTest.php
+  h_44235ea8856697 298-344
+tests/Fixer/Operator/TernaryToElvisOperatorFixerTest.php
+  h_44235ea8856697 540-574
+tests/Fixer/StringNotation/StringLengthToEmptyFixerTest.php
+  h_44235ea8856697 21,296-334
+tests/Fixtures/Integration/php_compat/PHP8.6.test
+  h_44235ea8856697 1-111
+tests/Test/AbstractFixerTestCase.php
+  h_44235ea8856697 405
+tests/Tokenizer/Analyzer/Analysis/TypeAnalysisTest.php
+  h_44235ea8856697 79-80,95-96
+tests/Tokenizer/TokensTest.php
+  h_44235ea8856697 595-620
+tests/Tokenizer/Transformer/PartialFunctionApplicationPlaceholderTransformerTest.php
+  h_44235ea8856697 1-128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "38e906ce3a236d8b46baf04135b065d8c9198366",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
