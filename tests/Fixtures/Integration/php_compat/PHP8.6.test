@@ -1,0 +1,111 @@
+--TEST--
+PHP 8.6 test.
+--RULESET--
+{
+    "@PhpCsFixer": true,
+    "@PHP8x6Migration": true
+}
+--REQUIREMENTS--
+{"php": 80600}
+--EXPECT--
+<?php
+
+// https://wiki.php.net/rfc/partial_function_application_v2
+$isAdmin = in_array(?, $admins, true);
+$toUpper = str_replace(?, ?, $subject);
+$greet = sprintf('Hello %s, you are %d years old', ...);
+$logged = $logger->log(level: ?, message: ?);
+$value = $condition ? foo(x: ?) : bar(?);
+$result = $flag ? array_map(?, $items) : null;
+$static = Foo::create(?, ...);
+
+// https://wiki.php.net/rfc/readonly_property_defaults
+final class Point
+{
+    public readonly int $x = 0;
+    public readonly int $y = 0;
+    public readonly ?string $label = null;
+}
+
+// https://wiki.php.net/rfc/override_constants
+interface HasDefault
+{
+    public const string DEFAULT = 'default';
+}
+class Child implements HasDefault
+{
+    #[Override]
+    public const string DEFAULT = 'child';
+}
+enum Status: string implements HasDefault
+{
+    #[Override]
+    case DEFAULT = 'status';
+}
+
+// https://wiki.php.net/rfc/debugable-enums
+enum Suit
+{
+    case Hearts;
+
+    public function __debugInfo(): array
+    {
+        return ['name' => $this->name];
+    }
+}
+
+// https://wiki.php.net/rfc/const_object_property_write
+const CONFIG = new Config();
+CONFIG->debug = true;
+Settings::DEFAULTS->timeout = 30;
+
+--INPUT--
+<?php
+
+// https://wiki.php.net/rfc/partial_function_application_v2
+$isAdmin = in_array(?,   $admins,   true);
+$toUpper = str_replace( ? , ? , $subject );
+$greet = sprintf('Hello %s, you are %d years old', ...);
+$logged = $logger->log(level: ?,message: ?);
+$value = $condition?  foo(x: ?)  :  bar(?);
+$result = $flag ? array_map(?, $items) : null;
+$static = Foo::create(?,  ...);
+
+// https://wiki.php.net/rfc/readonly_property_defaults
+final class Point
+{
+    public readonly int $x=0;
+    public readonly int $y  =  0;
+    public readonly ?string $label= null;
+}
+
+// https://wiki.php.net/rfc/override_constants
+interface HasDefault
+{
+    public const string DEFAULT = 'default';
+}
+class Child implements HasDefault
+{
+    #[\Override]
+    public  const string DEFAULT = 'child';
+}
+enum Status: string implements HasDefault
+{
+    #[\Override]
+    case DEFAULT = 'status';
+}
+
+// https://wiki.php.net/rfc/debugable-enums
+enum Suit
+{
+    case Hearts;
+    public function __debugInfo():array
+    {
+        return ['name'=>$this->name];
+    }
+}
+
+// https://wiki.php.net/rfc/const_object_property_write
+const CONFIG = new Config();
+CONFIG  ->  debug = true;
+Settings::DEFAULTS->timeout  =  30;

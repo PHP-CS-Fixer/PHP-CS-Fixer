@@ -49,21 +49,21 @@ Example #1
    +++ New
     <?php
 
-   +#[Bar(3)]
-   +#[Corge(a: 'test')]
-    #[Foo]
-   -#[Bar(3)]
-    #[Qux(new Bar(5))]
-   -#[Corge(a: 'test')]
+   -#[Foo]
+    #[Bar(3)]
+   -#[Qux(new Bar(5))]
+    #[Corge(a: 'test')]
+   +#[Foo]
+   +#[Qux(new Bar(5))]
     class Sample1 {}
 
     #[
-   +    Bar(3),
-   +    Corge(a: 'test'),
-        Foo,
-   -    Bar(3),
-        Qux(new Bar(5)),
-   -    Corge(a: 'test'),
+   -    Foo,
+        Bar(3),
+   -    Qux(new Bar(5)),
+        Corge(a: 'test'),
+   +    Foo,
+   +    Qux(new Bar(5)),
     ]
     class Sample2 {}
 
@@ -83,9 +83,9 @@ With configuration: ``['sort_algorithm' => 'custom', 'order' => ['A\\B\\Qux', 'A
     use A\B as AB;
 
    -#[Foo]
-   +#[AB\Qux(new Bar(5))]
-    #[BarAlias(3)]
-   -#[AB\Qux(new Bar(5))]
+   -#[BarAlias(3)]
+    #[AB\Qux(new Bar(5))]
+   +#[BarAlias(3)]
     #[\A\B\Corge(a: 'test')]
    +#[Foo]
     class Sample1 {}

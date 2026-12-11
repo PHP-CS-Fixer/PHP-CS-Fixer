@@ -1,0 +1,35 @@
+--TEST--
+PHP 8.6 risky test.
+--RULESET--
+{
+    "@PhpCsFixer:risky": true,
+    "@PHP8x6Migration:risky": true,
+    "psr_autoloading": false
+}
+--REQUIREMENTS--
+{"php": 80600}
+--EXPECT--
+<?php declare(strict_types=1);
+
+// https://wiki.php.net/rfc/partial_function_application_v2
+$isAdmin = in_array(?, $admins, true);
+$count = count(?);
+$toUpper = str_replace(?, ?, $subject);
+$greet = sprintf('Hello %s, you are %d years old', ...);
+$logged = $logger->log(level: ?, message: ?);
+$static = Foo::create(?, ...);
+$isNull = is_null(?);
+$isEmpty = strlen(?) === 0;
+
+--INPUT--
+<?php
+
+// https://wiki.php.net/rfc/partial_function_application_v2
+$isAdmin = in_array(?, $admins);
+$count = sizeof(?);
+$toUpper = str_replace(?, ?, $subject);
+$greet = sprintf('Hello %s, you are %d years old', ...);
+$logged = $logger->log(level: ?, message: ?);
+$static = Foo::create(?, ...);
+$isNull = is_null(?);
+$isEmpty = strlen(?) === 0;
