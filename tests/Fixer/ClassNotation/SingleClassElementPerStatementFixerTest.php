@@ -1228,6 +1228,15 @@ var_dump(Foo::A.Foo::B);",
                 }
                 PHP,
         ];
+
+        yield 'final property hook' => [
+            <<<'PHP'
+                <?php class Foo
+                {
+                    public string $s { final get => match ($this->i) { 0 => 'a', 1 => 'b' }; }
+                }
+                PHP,
+        ];
     }
 
     public function testInvalidConfiguration(): void
