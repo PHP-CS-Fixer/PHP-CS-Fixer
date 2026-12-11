@@ -431,6 +431,8 @@ final class FixerFactoryTest extends TestCase
                 'control_structure_continuation_position',
                 'curly_braces_position',
                 'no_multiple_statements_per_line',
+                'no_superfluous_elseif',
+                'no_useless_else',
             ],
             'curly_braces_position' => [
                 'single_line_empty_body',
