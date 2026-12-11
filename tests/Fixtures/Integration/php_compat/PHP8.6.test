@@ -5,8 +5,7 @@ PHP 8.6 test.
     "@PhpCsFixer": true,
     "@PhpCsFixer:risky": true,
     "@PHP8x6Migration": true,
-    "@PHP8x6Migration:risky": true,
-    "psr_autoloading": false
+    "@PHP8x6Migration:risky": true
 }
 --REQUIREMENTS--
 {"php": 80600}

@@ -6,15 +6,19 @@ PHP 8.3 test.
 --RULESET--
 {
     "@PhpCsFixer": true,
-    "@PHP8x3Migration": true
+    "@PhpCsFixer:risky": true,
+    "@PHP8x3Migration": true,
+    "@PHP8x3Migration:risky": true
 }
 --REQUIREMENTS--
 {"php": 80300}
 --EXPECT--
 <?php
 
+declare(strict_types=1);
+
 // https://wiki.php.net/rfc/arbitrary_static_variable_initializers
-function foo(int $j)
+function foo(int $j): void
 {
     static $i = bar($j * $j);
 }
