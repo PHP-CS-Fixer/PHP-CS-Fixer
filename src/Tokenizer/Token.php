@@ -307,7 +307,7 @@ final class Token
     /**
      * Generate array containing all keywords that exists in PHP version in use.
      *
-     * @return non-empty-list<int>
+     * @return non-empty-array<int, int>
      */
     public static function getKeywords(): array
     {
