@@ -5,17 +5,7 @@ PHP 7.4 test.
     "@PHP8x0Migration": true,
     "@PHP8x0Migration:risky": true,
     "@PhpCsFixer": true,
-    "@PhpCsFixer:risky": true,
-    "array_syntax": false,
-    "braces": false,
-    "braces_position": false,
-    "class_definition": false,
-    "curly_braces_position": false,
-    "modifier_keywords": false,
-    "no_null_property_initialization": true,
-    "no_unset_on_property": true,
-    "pow_to_exponentiation": true,
-    "trailing_comma_in_multiline": {"after_heredoc": true}
+    "@PhpCsFixer:risky": true
 }
 --REQUIREMENTS--
 {"php": 70400}
@@ -33,24 +23,25 @@ if (1_000 === $b);
 $a ??= 1;
 $a ??= $b;
 // https://wiki.php.net/rfc/spread_operator_for_array
-$x = array(...$foo);
 $x = [...$foo];
-$x = array(...$foo, ...$bar);
+$x = [...$foo];
 $x = [...$foo, ...$bar];
-$x = array(
-    ...$foo,
-    ...$bar,
-);
+$x = [...$foo, ...$bar];
 $x = [
     ...$foo,
     ...$bar,
 ];
-$x = array(...$foo, ...$bar);
+$x = [
+    ...$foo,
+    ...$bar,
+];
+$x = [...$foo, ...$bar];
 $x = [...$foo, ...$bar];
 // https://wiki.php.net/rfc/typed_properties_v2
-class MyClass {
+class MyClass
+{
     public iterable $baz;
-    var ?Bar $qux;
+    public ?Bar $qux;
     protected string $bar;
     private ?int $foo;
 }
