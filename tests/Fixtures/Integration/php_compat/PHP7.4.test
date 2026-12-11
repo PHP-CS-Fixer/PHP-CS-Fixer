@@ -2,8 +2,8 @@
 PHP 7.4 test.
 --RULESET--
 {
-    "@PHP8x0Migration": true,
-    "@PHP8x0Migration:risky": true,
+    "@PHP7x4Migration": true,
+    "@PHP7x4Migration:risky": true,
     "@PhpCsFixer": true,
     "@PhpCsFixer:risky": true,
     "array_syntax": false,
