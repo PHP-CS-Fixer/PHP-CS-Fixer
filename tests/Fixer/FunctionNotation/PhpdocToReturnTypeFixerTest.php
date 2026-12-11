@@ -654,7 +654,7 @@ final class PhpdocToReturnTypeFixerTest extends AbstractFixerTestCase
     }
 
     /**
-     * @return iterable<string, array{0: string, 1?: null|string}>
+     * @return iterable<string, array{0: string, 1?: string}>
      */
     public static function provideFix80Cases(): iterable
     {
@@ -735,6 +735,18 @@ final class PhpdocToReturnTypeFixerTest extends AbstractFixerTestCase
             '<?php /** @return object|Foo */ function my_foo() {}',
         ];
 
+        yield 'skip union types with object and static' => [
+            '<?php class Foo { /** @return object|static */ public function my_foo() {} }',
+        ];
+
+        yield 'skip union types with void in different case' => [
+            '<?php /** @return Void|int */ function my_foo() {}',
+        ];
+
+        yield 'skip union types with object and a class in different case' => [
+            '<?php /** @return Object|Foo */ function my_foo() {}',
+        ];
+
         yield 'union types with object and builtin types' => [
             '<?php /** @return object|string */ function my_foo(): object|string {}',
             '<?php /** @return object|string */ function my_foo() {}',
@@ -776,7 +788,7 @@ final class PhpdocToReturnTypeFixerTest extends AbstractFixerTestCase
     }
 
     /**
-     * @return iterable<string, array{0: string, 1?: null|string}>
+     * @return iterable<string, array{0: string, 1?: string}>
      */
     public static function provideFix81Cases(): iterable
     {

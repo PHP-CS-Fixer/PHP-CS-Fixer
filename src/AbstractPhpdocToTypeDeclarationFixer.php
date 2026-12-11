@@ -278,15 +278,16 @@ abstract class AbstractPhpdocToTypeDeclarationFixer extends AbstractFixer implem
             }
 
             $commonType = $commonTypeInfo['commonType'];
+            $lowercasedCommonType = strtolower($commonType);
 
             // PHP accepts these only as the whole type, `int|void` is a compile error
-            if (\in_array($commonType, ['mixed', 'never', 'void'], true)) {
+            if (\in_array($lowercasedCommonType, ['mixed', 'never', 'void'], true)) {
                 return null;
             }
 
-            if ('object' === $commonType) {
+            if ('object' === $lowercasedCommonType) {
                 $containsObject = true;
-            } elseif (!\in_array($commonType, ['array', 'bool', 'callable', 'false', 'float', 'int', 'iterable', 'string', 'true'], true)) {
+            } elseif (!\in_array($lowercasedCommonType, ['array', 'bool', 'callable', 'false', 'float', 'int', 'iterable', 'string', 'true'], true)) {
                 $containsClass = true;
             }
 

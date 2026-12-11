@@ -200,7 +200,7 @@ final class PhpdocToPropertyTypeFixer extends AbstractPhpdocToTypeDeclarationFix
             $propertyType = $typeInfo['commonType'];
             $isNullable = $typeInfo['isNullable'];
 
-            if (\in_array($propertyType, ['callable', 'never', 'void'], true)) {
+            if (\in_array($propertyType, ['never', 'void'], true)) {
                 continue;
             }
 

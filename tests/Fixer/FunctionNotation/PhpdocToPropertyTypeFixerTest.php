@@ -730,7 +730,7 @@ final class PhpdocToPropertyTypeFixerTest extends AbstractFixerTestCase
     }
 
     /**
-     * @return iterable<string, array{0: string, 1?: null|string}>
+     * @return iterable<string, array{0: string, 1?: string}>
      */
     public static function provideFix80Cases(): iterable
     {
@@ -768,6 +768,14 @@ final class PhpdocToPropertyTypeFixerTest extends AbstractFixerTestCase
 
         yield 'skip union types with object and a class' => [
             '<?php class Foo { /** @var object|Bar */ private $foo; }',
+        ];
+
+        yield 'skip union types with object and self' => [
+            '<?php class Foo { /** @var object|self */ private $foo; }',
+        ];
+
+        yield 'skip union types with object and a class in different case' => [
+            '<?php class Foo { /** @var Object|Bar */ private $foo; }',
         ];
     }
 
