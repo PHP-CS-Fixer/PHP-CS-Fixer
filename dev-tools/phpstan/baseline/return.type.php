@@ -42,11 +42,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../../../src/Tokenizer/CT.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method PhpCsFixer\\Tokenizer\\Token::getKeywords() should return non-empty-list<int> but returns non-empty-array<int, int>.',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../src/Tokenizer/Token.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method PhpCsFixer\\Tokenizer\\Tokens::findGivenKind() should return array<int, array<int<0, max>, PhpCsFixer\\Tokenizer\\Token>>|array<int<0, max>, PhpCsFixer\\Tokenizer\\Token> but returns non-empty-array<int, array<int, PhpCsFixer\\Tokenizer\\Token>>|array<int, PhpCsFixer\\Tokenizer\\Token>.',
     'count' => 1,
     'path' => __DIR__ . '/../../../src/Tokenizer/Tokens.php',
