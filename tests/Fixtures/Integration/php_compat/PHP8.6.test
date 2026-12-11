@@ -27,6 +27,10 @@ $count = count(?);
 $isNull = is_null(?);
 $grandParent = dirname(dirname(path: ?));
 $power = pow(?, 2);
+$toInt = intval(?);
+$toFloat = floatval(?);
+$toString = strval(?);
+$toBool = boolval(?);
 
 // https://wiki.php.net/rfc/readonly_property_defaults
 final class Point
@@ -84,6 +88,10 @@ $count = sizeof(?);
 $isNull = is_null(?);
 $grandParent = dirname(dirname(path: ?));
 $power = pow(?, 2);
+$toInt = intval(?);
+$toFloat = floatval(?);
+$toString = strval(?);
+$toBool = boolval(?);
 
 // https://wiki.php.net/rfc/readonly_property_defaults
 final class Point
