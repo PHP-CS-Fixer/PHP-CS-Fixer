@@ -3,12 +3,16 @@ PHP 8.6 test.
 --RULESET--
 {
     "@PhpCsFixer": true,
-    "@PHP8x6Migration": true
+    "@PhpCsFixer:risky": true,
+    "@PHP8x6Migration": true,
+    "@PHP8x6Migration:risky": true
 }
 --REQUIREMENTS--
 {"php": 80600}
 --EXPECT--
 <?php
+
+declare(strict_types=1);
 
 // https://wiki.php.net/rfc/partial_function_application_v2
 $isAdmin = in_array(?, $admins, true);
@@ -18,6 +22,9 @@ $logged = $logger->log(level: ?, message: ?);
 $value = $condition ? foo(x: ?) : bar(?);
 $result = $flag ? array_map(?, $items) : null;
 $static = Foo::create(?, ...);
+$isEmpty = 0 === strlen(?);
+$count = count(?);
+$isNull = is_null(?);
 
 // https://wiki.php.net/rfc/readonly_property_defaults
 final class Point
@@ -63,13 +70,16 @@ Settings::DEFAULTS->timeout = 30;
 <?php
 
 // https://wiki.php.net/rfc/partial_function_application_v2
-$isAdmin = in_array(?,   $admins,   true);
+$isAdmin = in_array(?,   $admins);
 $toUpper = str_replace( ? , ? , $subject );
 $greet = sprintf('Hello %s, you are %d years old', ...);
 $logged = $logger->log(level: ?,message: ?);
 $value = $condition?  foo(x: ?)  :  bar(?);
 $result = $flag ? array_map(?, $items) : null;
 $static = Foo::create(?,  ...);
+$isEmpty = strlen(?) === 0;
+$count = sizeof(?);
+$isNull = is_null(?);
 
 // https://wiki.php.net/rfc/readonly_property_defaults
 final class Point
