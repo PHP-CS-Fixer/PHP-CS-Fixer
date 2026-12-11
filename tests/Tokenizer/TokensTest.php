@@ -619,6 +619,47 @@ final class TokensTest extends TestCase
     }
 
     /**
+     * @param non-empty-list<int> $kinds
+     *
+     * @dataProvider provideFindGivenKindMatchesNaiveLoopCases
+     */
+    #[DataProvider('provideFindGivenKindMatchesNaiveLoopCases')]
+    public function testFindGivenKindMatchesNaiveLoop(array $kinds, int $start, ?int $end): void
+    {
+        $tokens = Tokens::fromCode('<?php class A { public function a() { return 1; } public function b() { return 2; } }');
+
+        // mutate so the counters have been through several code paths
+        $tokens->clearAt($tokens->getNextTokenOfKind(0, [[\T_RETURN]]));
+        $tokens->insertAt(1, new Token([\T_COMMENT, '/* x */']));
+        $tokens->clearEmptyTokens();
+
+        $expected = array_fill_keys($kinds, []);
+        for ($i = $start; $i < ($end ?? \count($tokens)); ++$i) {
+            foreach ($kinds as $kind) {
+                if ($tokens[$i]->isGivenKind($kind)) {
+                    $expected[$kind][$i] = $tokens[$i];
+                }
+            }
+        }
+
+        self::assertSame($expected, $tokens->findGivenKind($kinds, $start, $end));
+    }
+
+    /**
+     * @return iterable<string, array{list<int>, int, null|int}>
+     */
+    public static function provideFindGivenKindMatchesNaiveLoopCases(): iterable
+    {
+        yield 'whole collection' => [[\T_PUBLIC, \T_FUNCTION, \T_RETURN], 0, null];
+
+        yield 'narrow range' => [[\T_PUBLIC, \T_FUNCTION], 5, 20];
+
+        yield 'absent and present' => [[\T_INTERFACE, \T_CLASS], 0, null];
+
+        yield 'start at end' => [[\T_FUNCTION], 100, null];
+    }
+
+    /**
      * @param list<int>   $indexes  to clear
      * @param list<Token> $expected tokens
      *

@@ -602,25 +602,40 @@ class Tokens extends \SplFixedArray
             $end = \count($this);
         }
 
-        $elements = [];
-        $possibleKinds = (array) $possibleKind;
+        \assert($start >= 0);
 
-        foreach ($possibleKinds as $kind) {
-            $elements[$kind] = [];
+        // Fast path for single token kind
+        if (!\is_array($possibleKind)) {
+            $remaining = $this->foundTokenKinds[$possibleKind] ?? 0;
+            $result = [];
+
+            for ($i = $start; $remaining > 0 && $i < $end; ++$i) {
+                $token = $this[$i];
+
+                if ($possibleKind === $token->getId()) {
+                    $result[$i] = $token;
+                    --$remaining;
+                }
+            }
+
+            return $result;
         }
 
-        $possibleKinds = array_values(array_filter($possibleKinds, fn ($kind): bool => $this->isTokenKindFound($kind)));
+        $elements = array_fill_keys($possibleKind, []);
+        $counts = array_intersect_key($this->foundTokenKinds, $elements);
+        $remaining = array_sum($counts);
 
-        if (\count($possibleKinds) > 0) {
-            for ($i = $start; $i < $end; ++$i) {
-                $token = $this[$i];
-                if ($token->isGivenKind($possibleKinds)) {
-                    $elements[$token->getId()][$i] = $token;
-                }
+        for ($i = $start; $remaining > 0 && $i < $end; ++$i) {
+            $token = $this[$i];
+            $id = $token->getId();
+
+            if (null !== $id && isset($elements[$id])) {
+                $elements[$id][$i] = $token;
+                --$remaining;
             }
         }
 
-        return \is_array($possibleKind) ? $elements : $elements[$possibleKind];
+        return $elements;
     }
 
     public function generateCode(): string
