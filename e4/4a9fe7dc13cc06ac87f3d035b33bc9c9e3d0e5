@@ -1,0 +1,15 @@
+tests/Fixtures/Integration/php_compat/PHP7.4.test
+  h_44235ea8856697 5-8,25-28,51,54-55,58,84
+  h_44235ea8856697 53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e44a9fe7dc13cc06ac87f3d035b33bc9c9e3d0e5",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
