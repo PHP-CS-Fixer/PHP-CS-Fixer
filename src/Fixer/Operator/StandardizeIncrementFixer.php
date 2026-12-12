@@ -89,7 +89,7 @@ final class StandardizeIncrementFixer extends AbstractIncrementOperatorFixer
 
             $startIndex = $this->findStart($tokens, $operatorIndex);
 
-            if (null === $startIndex) {
+            if ($startIndex === $operatorIndex) {
                 continue;
             }
 

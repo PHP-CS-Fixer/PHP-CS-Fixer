@@ -117,7 +117,7 @@ final class IncrementStyleFixer extends AbstractIncrementOperatorFixer implement
 
                 $startIndex = $this->findStart($tokens, $index);
 
-                if (null === $startIndex) {
+                if ($startIndex === $index) {
                     continue;
                 }
 

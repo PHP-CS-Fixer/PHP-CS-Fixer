@@ -24,15 +24,17 @@ use PhpCsFixer\Tokenizer\Tokens;
 abstract class AbstractIncrementOperatorFixer extends AbstractFixer
 {
     /**
-     * @return null|int index of the first token of the variable before the operator, `null` if the variable cannot be found
+     * @return int index of the first token of the variable before the operator, or the index of the operator if the variable cannot be found
      */
-    final protected function findStart(Tokens $tokens, int $index): ?int
+    final protected function findStart(Tokens $tokens, int $index): int
     {
+        $operatorIndex = $index;
+
         do {
             $index = $this->findOperandStart($tokens, $tokens->getPrevMeaningfulToken($index));
 
             if (null === $index) {
-                return null;
+                return $operatorIndex;
             }
 
             $prevIndex = $tokens->getPrevMeaningfulToken($index);
