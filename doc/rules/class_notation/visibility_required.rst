@@ -40,9 +40,9 @@ Default value: ``['const', 'method', 'property']``
 
 How to handle the general visibility modifier of a property that also declares a
 set-visibility modifier: ``require`` to always declare it, ``omit`` to drop the
-redundant ``public``, ``keep`` to leave it as it is.
+redundant ``public``, ``ignore`` to leave it as it is.
 
-Allowed values: ``'keep'``, ``'omit'`` and ``'require'``
+Allowed values: ``'ignore'``, ``'omit'`` and ``'require'``
 
 Default value: ``'require'``
 

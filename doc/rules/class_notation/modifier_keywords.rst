@@ -35,9 +35,9 @@ Default value: ``['const', 'method', 'property']``
 
 How to handle the general visibility modifier of a property that also declares a
 set-visibility modifier: ``require`` to always declare it, ``omit`` to drop the
-redundant ``public``, ``keep`` to leave it as it is.
+redundant ``public``, ``ignore`` to leave it as it is.
 
-Allowed values: ``'keep'``, ``'omit'`` and ``'require'``
+Allowed values: ``'ignore'``, ``'omit'`` and ``'require'``
 
 Default value: ``'require'``
 
@@ -197,11 +197,11 @@ The rule is part of the following rule sets:
 
 - `@PER <./../../ruleSets/PER.rst>`_ *(deprecated)* with config:
 
-  ``['general_visibility_when_set_visibility_present' => 'keep']``
+  ``['general_visibility_when_set_visibility_present' => 'ignore']``
 
 - `@PER-CS <./../../ruleSets/PER-CS.rst>`_ with config:
 
-  ``['general_visibility_when_set_visibility_present' => 'keep']``
+  ``['general_visibility_when_set_visibility_present' => 'ignore']``
 
 - `@PER-CS1.0 <./../../ruleSets/PER-CS1.0.rst>`_ *(deprecated)*
 - `@PER-CS1x0 <./../../ruleSets/PER-CS1x0.rst>`_
@@ -209,11 +209,11 @@ The rule is part of the following rule sets:
 - `@PER-CS2x0 <./../../ruleSets/PER-CS2x0.rst>`_
 - `@PER-CS3.0 <./../../ruleSets/PER-CS3.0.rst>`_ *(deprecated)* with config:
 
-  ``['general_visibility_when_set_visibility_present' => 'keep']``
+  ``['general_visibility_when_set_visibility_present' => 'ignore']``
 
 - `@PER-CS3x0 <./../../ruleSets/PER-CS3x0.rst>`_ with config:
 
-  ``['general_visibility_when_set_visibility_present' => 'keep']``
+  ``['general_visibility_when_set_visibility_present' => 'ignore']``
 
 - `@PHP7x1Migration <./../../ruleSets/PHP7x1Migration.rst>`_
 - `@PHP7x3Migration <./../../ruleSets/PHP7x3Migration.rst>`_

@@ -1059,7 +1059,7 @@ var_dump(Foo::CAT->test());',
                     function zex() {}
                 }
                 PHP,
-            ['general_visibility_when_set_visibility_present' => 'keep'],
+            ['general_visibility_when_set_visibility_present' => 'ignore'],
         ];
 
         yield 'property hooks' => [
