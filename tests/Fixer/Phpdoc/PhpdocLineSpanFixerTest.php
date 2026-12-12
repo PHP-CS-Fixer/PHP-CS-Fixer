@@ -294,6 +294,93 @@ class Foo
             ],
         ];
 
+        yield 'constant in namespace is kept multi when const is multi and other is single' => [
+            <<<'PHP'
+                <?php
+
+                namespace Example;
+
+                /**
+                 * @api
+                 */
+                const DEFAULT_TIMEOUT = 30;
+                PHP,
+            null,
+            [
+                'const' => 'multi',
+                'other' => 'single',
+            ],
+        ];
+
+        yield 'constant in namespace is changed to single when const is single' => [
+            <<<'PHP'
+                <?php
+
+                namespace Example;
+
+                /** @api */
+                const DEFAULT_TIMEOUT = 30;
+                PHP,
+            <<<'PHP'
+                <?php
+
+                namespace Example;
+
+                /**
+                 * @api
+                 */
+                const DEFAULT_TIMEOUT = 30;
+                PHP,
+            [
+                'const' => 'single',
+            ],
+        ];
+
+        yield 'doc block of use const import is not treated as constant' => [
+            <<<'PHP'
+                <?php
+
+                namespace Example;
+
+                /** @api */
+                use const Vendor\Package\DEFAULT_TIMEOUT;
+                PHP,
+            <<<'PHP'
+                <?php
+
+                namespace Example;
+
+                /**
+                 * @api
+                 */
+                use const Vendor\Package\DEFAULT_TIMEOUT;
+                PHP,
+            [
+                'const' => 'multi',
+                'other' => 'single',
+            ],
+        ];
+
+        yield 'constant in namespace without doc block is not changed' => [
+            <<<'PHP'
+                <?php
+
+                namespace Example;
+
+                /**
+                 * @api
+                 */
+                class Foo {}
+
+                const DEFAULT_TIMEOUT = 30;
+                PHP,
+            null,
+            [
+                'const' => 'multi',
+                'other' => 'single',
+            ],
+        ];
+
         yield 'It does change complicated doc blocks to single if configured to do so' => [
             '<?php
 

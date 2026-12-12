@@ -177,7 +177,8 @@ final class PhpdocLineSpanFixer extends AbstractFixer implements WhitespacesAwar
         $analyzer = new TokensAnalyzer($tokens);
 
         $handled = [];
-        foreach ($analyzer->getClassyElements() as $index => $element) {
+        $classyElements = $analyzer->getClassyElements();
+        foreach ($classyElements as $index => $element) {
             $type = $element['type'];
             $type = 'promoted_property' === $type ? 'property' : $type;
 
@@ -204,6 +205,23 @@ final class PhpdocLineSpanFixer extends AbstractFixer implements WhitespacesAwar
             }
 
             $token = $tokens[$index];
+
+            if (
+                $token->isGivenKind(\T_CONST)
+                && !isset($classyElements[$index])
+                && !$tokens[$tokens->getPrevMeaningfulToken($index)]->isGivenKind(\T_USE)
+            ) {
+                $docIndex = $this->getDocBlockIndex($tokens, $index);
+
+                if (null === $docIndex || isset($handled[$docIndex])) {
+                    continue;
+                }
+
+                $handled[$docIndex] = true;
+                $this->fixDocBlock($tokens, $docIndex, 'const');
+
+                continue;
+            }
 
             if ($token->isGivenKind(\T_FUNCTION) && !$analyzer->isLambda($index)) {
                 $docIndex = $this->getDocBlockIndex($tokens, $index);
