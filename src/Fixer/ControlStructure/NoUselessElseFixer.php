@@ -54,11 +54,7 @@ final class NoUselessElseFixer extends AbstractNoUselessElseFixer
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
-        foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind(\T_ELSE)) {
-                continue;
-            }
-
+        foreach ($tokens->findGivenKind(\T_ELSE) as $index => $token) {
             // `else if` vs. `else` and alternative syntax `else:` checks
             if ($tokens[$tokens->getNextMeaningfulToken($index)]->equalsAny([':', [\T_IF]])) {
                 continue;

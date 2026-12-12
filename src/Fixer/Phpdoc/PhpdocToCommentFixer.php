@@ -163,11 +163,7 @@ final class PhpdocToCommentFixer extends AbstractFixer implements ConfigurableFi
     {
         $commentsAnalyzer = new CommentsAnalyzer();
 
-        foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind(\T_DOC_COMMENT)) {
-                continue;
-            }
-
+        foreach ($tokens->findGivenKind(\T_DOC_COMMENT) as $index => $token) {
             if ($commentsAnalyzer->isHeaderComment($tokens, $index)) {
                 continue;
             }

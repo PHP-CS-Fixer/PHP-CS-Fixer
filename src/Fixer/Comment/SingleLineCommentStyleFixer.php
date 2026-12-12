@@ -124,11 +124,7 @@ final class SingleLineCommentStyleFixer extends AbstractFixer implements Configu
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
-        foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind(\T_COMMENT)) {
-                continue;
-            }
-
+        foreach ($tokens->findGivenKind(\T_COMMENT) as $index => $token) {
             $content = $token->getContent();
 
             /** @TODO PHP 8.0 - no more need for `?: ''` */
