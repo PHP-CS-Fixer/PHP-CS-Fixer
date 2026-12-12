@@ -1270,6 +1270,15 @@ var_dump(Foo::A.Foo::B);",
                 PHP,
         ];
 
+        yield 'abstract property hook with parameter' => [
+            <<<'PHP'
+                <?php interface Foo
+                {
+                    public int $a { set(int|string $value); }
+                }
+                PHP,
+        ];
+
         yield 'properties after property hook' => [
             <<<'PHP'
                 <?php class Foo

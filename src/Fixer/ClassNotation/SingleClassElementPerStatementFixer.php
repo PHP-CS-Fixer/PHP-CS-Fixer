@@ -131,12 +131,19 @@ final class SingleClassElementPerStatementFixer extends AbstractFixer implements
     {
         $endIndex = $index;
         $isRepeated = false;
+        $isClosure = false;
 
         while (true) {
             $endIndex = $tokens->getNextMeaningfulToken($endIndex);
             $token = $tokens[$endIndex];
 
-            if ($token->isGivenKind(CT::T_PROPERTY_HOOK_BRACE_OPEN)) {
+            if ($token->isGivenKind(\T_FUNCTION)) {
+                $isClosure = true;
+
+                continue;
+            }
+
+            if ($token->equalsAny(['{', [CT::T_PROPERTY_HOOK_BRACE_OPEN]]) && !$isClosure) {
                 return; // repeating is not allowed for property with hooks, no fixing needed
             }
 
@@ -154,6 +161,10 @@ final class SingleClassElementPerStatementFixer extends AbstractFixer implements
 
             if (null !== $blockType && $blockType['isStart']) {
                 $endIndex = $tokens->findBlockEnd($blockType['type'], $endIndex);
+
+                if ($token->equals('{')) {
+                    $isClosure = false;
+                }
             }
         }
 
