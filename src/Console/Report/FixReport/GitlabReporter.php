@@ -15,13 +15,13 @@ declare(strict_types=1);
 namespace PhpCsFixer\Console\Report\FixReport;
 
 use PhpCsFixer\Console\Application;
+use PhpCsFixer\Diff\Chunk;
+use PhpCsFixer\Diff\Diff;
+use PhpCsFixer\Diff\Line;
+use PhpCsFixer\Diff\Parser;
 use PhpCsFixer\Documentation\DocumentationLocator;
 use PhpCsFixer\Fixer\FixerInterface;
 use PhpCsFixer\FixerFactory;
-use SebastianBergmann\Diff\Chunk;
-use SebastianBergmann\Diff\Diff;
-use SebastianBergmann\Diff\Line;
-use SebastianBergmann\Diff\Parser;
 use Symfony\Component\Console\Formatter\OutputFormatter;
 
 /**

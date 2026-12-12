@@ -1,0 +1,23 @@
+--TEST--
+Integration of fixers: control_structure_braces,no_useless_else.
+--RULESET--
+{"control_structure_braces": true, "no_useless_else": true}
+--EXPECT--
+<?php
+
+if (true) {
+    if (1) {
+        return 1;
+    }  
+        return 2;
+     }
+
+--INPUT--
+<?php
+
+if (true)
+    if (1) {
+        return 1;
+    } else {
+        return 2;
+    }

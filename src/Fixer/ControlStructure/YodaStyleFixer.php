@@ -655,7 +655,6 @@ final class YodaStyleFixer extends AbstractFixer implements ConfigurableFixerInt
                 }
 
                 $index = $tokens->getNextMeaningfulToken($index);
-                $expectString = true;
 
                 continue;
             }

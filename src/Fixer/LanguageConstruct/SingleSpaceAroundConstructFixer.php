@@ -471,8 +471,6 @@ final class SingleSpaceAroundConstructFixer extends AbstractFixer implements Con
                 return true;
             }
         }
-
-        return LogicException('Not reachable code was reached.'); // @phpstan-ignore deadCode.unreachable
     }
 
     private function isMultilineCommaSeparatedConstant(Tokens $tokens, int $constantIndex): bool
