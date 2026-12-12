@@ -1265,7 +1265,7 @@ var_dump(Foo::A.Foo::B);",
                 <?php class Foo
                 {
                     public int $a { final get { echo 1, 2; } }
-                    public int $b = 1 { &get; }
+                    public int $b { &get => $this->b; }
                 }
                 PHP,
         ];
