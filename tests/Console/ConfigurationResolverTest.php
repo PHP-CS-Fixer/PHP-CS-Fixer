@@ -1543,7 +1543,10 @@ For more info about updating see: https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/b
         yield [
             TextReporter::class,
             '@auto',
-            ['GITLAB_CI' => '', 'AGENT_DETECTOR_DISABLE' => '1'],
+            [
+                'AGENT_DETECTOR_DISABLE' => '1',
+                'GITLAB_CI' => '',
+            ],
         ];
 
         yield [
