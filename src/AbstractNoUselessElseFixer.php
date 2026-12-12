@@ -85,7 +85,9 @@ abstract class AbstractNoUselessElseFixer extends AbstractFixer
             // implicit continue, i.e. delete candidate
         } while (!$tokens[$previousBlockStart]->isGivenKind(\T_IF));
 
-        return true;
+        // `if` used as the body of a statement without braces, e.g. `if ($a) if ($b) { return; } else { foo(); }`,
+        // keeps its `else`, otherwise `foo();` would not be part of the outer statement anymore
+        return !$tokens[$tokens->getPrevMeaningfulToken($previousBlockStart)]->equalsAny([')', [\T_DO]]);
     }
 
     /**
