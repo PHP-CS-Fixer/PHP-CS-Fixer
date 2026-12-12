@@ -902,6 +902,8 @@ class Tokens extends \SplFixedArray
         // $end defaults to the end of the collection
         $end = null === $end ? \count($this) - 1 : min($end, \count($this) - 1);
 
+        \assert($start >= 0);
+
         if ($start + $sequenceCount - 1 > $end) {
             return null;
         }
@@ -965,6 +967,8 @@ class Tokens extends \SplFixedArray
                 if (null === $currIdx || $currIdx > $end) {
                     continue 2;
                 }
+
+                \assert($currIdx >= 0);
 
                 $current = $this[$currIdx];
 
