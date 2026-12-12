@@ -693,6 +693,7 @@ final class FixerFactoryTest extends TestCase
                 'concat_space',
                 'new_expression_parentheses',
                 'no_trailing_whitespace',
+                'ternary_to_null_coalescing',
             ],
             'no_unneeded_curly_braces' => [
                 'no_useless_else',
