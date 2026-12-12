@@ -186,7 +186,12 @@ final class BraceTransformer extends AbstractTransformer
         if ($tokens[$nextNextIndex]->equals('(')) {
             $closeParenthesisIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $nextNextIndex);
             $afterCloseParenthesisIndex = $tokens->getNextMeaningfulToken($closeParenthesisIndex);
-            if (!$tokens[$afterCloseParenthesisIndex]->equalsAny(['{', [\T_DOUBLE_ARROW]])) {
+            if ($tokens[$afterCloseParenthesisIndex]->equals(';')) {
+                // abstract hook, unless the brace opens a block that starts with a call of function named `get` or `set`
+                if (!$tokens[$tokens->getPrevMeaningfulToken($index)]->isGivenKind(\T_VARIABLE)) {
+                    return;
+                }
+            } elseif (!$tokens[$afterCloseParenthesisIndex]->equalsAny(['{', [\T_DOUBLE_ARROW]])) {
                 return;
             }
         }
