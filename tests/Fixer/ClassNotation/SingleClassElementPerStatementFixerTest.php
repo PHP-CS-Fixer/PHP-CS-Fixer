@@ -898,6 +898,28 @@ class Foo
 }
 ',
         ];
+
+        yield [
+            <<<'PHP'
+                <?php class Foo {
+                    /** @var int */
+                    #[Bar(1, 2), Baz]
+                    private ?int $a;
+                    #[Bar(1, 2), Baz]
+                    private ?int $b;
+                    #[Bar] private const C = 3;
+                    #[Bar] private const D = 4;
+                }
+                PHP,
+            <<<'PHP'
+                <?php class Foo {
+                    /** @var int */
+                    #[Bar(1, 2), Baz]
+                    private ?int $a, $b;
+                    #[Bar] private const C = 3, D = 4;
+                }
+                PHP,
+        ];
     }
 
     /**
@@ -1225,6 +1247,77 @@ var_dump(Foo::A.Foo::B);",
                 <?php class Foo
                 {
                     public int $i { get {} }
+                }
+                PHP,
+        ];
+
+        yield 'property hook with modifier' => [
+            <<<'PHP'
+                <?php class Foo
+                {
+                    public int $a { final get { echo 1, 2; } }
+                    public int $b = 1 { &get; }
+                }
+                PHP,
+        ];
+
+        yield 'properties after property hook' => [
+            <<<'PHP'
+                <?php class Foo
+                {
+                    public int $a { get { return 1; } }
+                    public int $b;
+                    public int $c;
+                }
+                PHP,
+            <<<'PHP'
+                <?php class Foo
+                {
+                    public int $a { get { return 1; } }
+                    public int $b, $c;
+                }
+                PHP,
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix85Cases
+     *
+     * @requires PHP >= 8.5.0
+     */
+    #[DataProvider('provideFix85Cases')]
+    #[RequiresPhp('>= 8.5.0')]
+    public function testFix85(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix85Cases(): iterable
+    {
+        yield 'closure with comma' => [
+            <<<'PHP'
+                <?php class Foo {
+                    public const A = static function () { echo 1, 2; };
+                }
+                PHP,
+        ];
+
+        yield 'multiple closures' => [
+            <<<'PHP'
+                <?php class Foo {
+                    public const A = static function () { echo 1, 2; };
+                    public const B = [static function () { static $a, $b; return $a; }];
+                    public $c = static function () { echo 1, 2; };
+                    public $d;
+                }
+                PHP,
+            <<<'PHP'
+                <?php class Foo {
+                    public const A = static function () { echo 1, 2; }, B = [static function () { static $a, $b; return $a; }];
+                    public $c = static function () { echo 1, 2; }, $d;
                 }
                 PHP,
         ];
