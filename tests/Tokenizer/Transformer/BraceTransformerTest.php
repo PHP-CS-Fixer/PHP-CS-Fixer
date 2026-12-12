@@ -606,6 +606,20 @@ final class BraceTransformerTest extends AbstractTransformerTestCase
                 33 => CT::T_PROPERTY_HOOK_BRACE_CLOSE,
             ],
         ];
+
+        yield 'property hooks: interface property with getter returning by reference and setter' => [
+            <<<'PHP'
+                <?php
+                interface PropertyHooks
+                {
+                    public array $bar { &get; set; } // << this one
+                }
+                PHP,
+            [
+                13 => CT::T_PROPERTY_HOOK_BRACE_OPEN,
+                22 => CT::T_PROPERTY_HOOK_BRACE_CLOSE,
+            ],
+        ];
     }
 
     /**
