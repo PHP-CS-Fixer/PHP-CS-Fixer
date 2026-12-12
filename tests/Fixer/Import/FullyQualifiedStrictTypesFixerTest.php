@@ -67,6 +67,47 @@ final class FullyQualifiedStrictTypesFixerTest extends AbstractFixerTestCase
      */
     public static function provideFixCases(): iterable
     {
+        yield 'names relative to global namespace' => [
+            <<<'PHP'
+                <?php
+                function foo(namespace\Foo $x): namespace\Bar {}
+                class Y extends namespace\Z {}
+                namespace\Foo::bar();
+                try {} catch (namespace\Baz $e) {}
+                PHP,
+        ];
+
+        yield 'names relative to global namespace with leading backslash' => [
+            <<<'PHP'
+                <?php
+                function foo(namespace\Foo $x): namespace\Bar {}
+                class Y extends namespace\Z {}
+                namespace\Foo::bar();
+                try {} catch (namespace\Baz $e) {}
+                PHP,
+            null,
+            ['leading_backslash_in_global_namespace' => true],
+        ];
+
+        yield 'names relative to namespace that match import' => [
+            <<<'PHP'
+                <?php
+                namespace A;
+                use X\Foo as Bar;
+                function foo(namespace\X\Foo $x, Bar $y): namespace\X\Foo {}
+                namespace\X\Foo::bar();
+                try {} catch (namespace\X\Foo $e) {}
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace A;
+                use X\Foo as Bar;
+                function foo(namespace\X\Foo $x, \X\Foo $y): namespace\X\Foo {}
+                namespace\X\Foo::bar();
+                try {} catch (namespace\X\Foo $e) {}
+                PHP,
+        ];
+
         yield 'namespace === type name' => [
             '<?php
 namespace Foo\Bar;
