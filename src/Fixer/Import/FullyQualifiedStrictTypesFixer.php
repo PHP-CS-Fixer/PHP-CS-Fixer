@@ -256,6 +256,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
             \T_DOUBLE_COLON,
             \T_DOC_COMMENT,
             \T_EXTENDS,
+            \T_FN,
             \T_FUNCTION,
             \T_IMPLEMENTS,
             \T_INSTANCEOF,
@@ -361,7 +362,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                         }
                     } elseif ($token->isGivenKind(\T_DOUBLE_COLON)) {
                         $this->fixPrevName($tokens, $index, $uses, $namespaceName);
-                    } elseif ($token->isGivenKind(\T_FUNCTION)) {
+                    } elseif ($token->isGivenKind([\T_FN, \T_FUNCTION])) {
                         $this->fixFunction($functionsAnalyzer, $tokens, $index, $uses, $namespaceName);
                     } elseif ($token->isGivenKind(FCT::T_ATTRIBUTE)) {
                         $this->fixAttribute($tokens, $index, $uses, $namespaceName);
