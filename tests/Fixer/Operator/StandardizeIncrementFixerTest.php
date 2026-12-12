@@ -753,7 +753,25 @@ $i#3
             '<?php echo $a; ++(new Foo($a))->bar()->baz;',
             '<?php echo $a; (new Foo($a))->bar()->baz += 1;',
         ];
+    }
 
+    /**
+     * @dataProvider provideFix80Cases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testFix80(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix80Cases(): iterable
+    {
         yield 'class name in interpolated string' => [
             '<?php echo $a; "Foo$b"::$bar += 1;',
         ];
