@@ -43,7 +43,7 @@ final class ExplicitStringVariableFixerTest extends AbstractFixerTestCase
     }
 
     /**
-     * @return iterable<int, array{0: string, 1?: string}>
+     * @return iterable<array{0: string, 1?: string}>
      */
     public static function provideFixCases(): iterable
     {
@@ -143,6 +143,16 @@ EOF;
         yield [
             '<?php $a = "My name is {$array[1]} !";',
             '<?php $a = "My name is $array[1] !";',
+        ];
+
+        yield 'numeric keys' => [
+            '<?php $a = "{$b[0]} {$b[12]} {$b[-1]} {$b[9223372036854775807]}";',
+            '<?php $a = "$b[0] $b[12] $b[-1] $b[9223372036854775807]";',
+        ];
+
+        yield 'numeric keys that are strings' => [
+            '<?php $a = "{$b[\'08\']} {$b[\'007\']} {$b[\'0x1\']} {$b[\'-0\']} {$b[\'-08\']} {$b[\'9223372036854775808\']}";',
+            '<?php $a = "$b[08] $b[007] $b[0x1] $b[-0] $b[-08] $b[9223372036854775808]";',
         ];
 
         yield [
