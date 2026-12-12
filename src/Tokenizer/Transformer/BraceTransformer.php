@@ -188,7 +188,7 @@ final class BraceTransformer extends AbstractTransformer
             $afterCloseParenthesisIndex = $tokens->getNextMeaningfulToken($closeParenthesisIndex);
             if ($tokens[$afterCloseParenthesisIndex]->equals(';')) {
                 // abstract hook, unless the brace opens a block that starts with a call of function named `get` or `set`
-                if (!$tokens[$tokens->getPrevMeaningfulToken($index)]->isGivenKind(\T_VARIABLE)) {
+                if (!$this->isAfterProperty($tokens, $index)) {
                     return;
                 }
             } elseif (!$tokens[$afterCloseParenthesisIndex]->equalsAny(['{', [\T_DOUBLE_ARROW]])) {
@@ -200,6 +200,32 @@ final class BraceTransformer extends AbstractTransformer
 
         $tokens[$index] = new Token([CT::T_PROPERTY_HOOK_BRACE_OPEN, '{']);
         $tokens[$closeIndex] = new Token([CT::T_PROPERTY_HOOK_BRACE_CLOSE, '}']);
+    }
+
+    /**
+     * Checks if the brace follows a property, with or without default value.
+     */
+    private function isAfterProperty(Tokens $tokens, int $index): bool
+    {
+        $index = $tokens->getPrevMeaningfulToken($index);
+
+        if ($tokens[$index]->isGivenKind(\T_VARIABLE)) {
+            return true;
+        }
+
+        while (!$tokens[$index]->equals('=')) {
+            if ($tokens[$index]->equalsAny([';', '{', '}', [\T_CLOSE_TAG], [\T_FUNCTION], [\T_OPEN_TAG]])) {
+                return false;
+            }
+
+            if ($tokens[$index]->equals(')')) {
+                $index = $tokens->findBlockStart(Tokens::BLOCK_TYPE_PARENTHESIS, $index);
+            }
+
+            $index = $tokens->getPrevMeaningfulToken($index);
+        }
+
+        return $tokens[$tokens->getPrevMeaningfulToken($index)]->isGivenKind(\T_VARIABLE);
     }
 
     private function transformIntoCurlyIndexBraces(Tokens $tokens, int $index): void

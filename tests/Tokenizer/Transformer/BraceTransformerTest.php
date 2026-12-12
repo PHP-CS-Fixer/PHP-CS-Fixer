@@ -635,8 +635,46 @@ final class BraceTransformerTest extends AbstractTransformerTestCase
             ],
         ];
 
+        yield 'property hooks: abstract property with default value and setter with parameter' => [
+            <<<'PHP'
+                <?php
+                abstract class PropertyHooks
+                {
+                    abstract public array $bar = [1, self::B] { set(array $value); get => $this->bar; } // << this one
+                }
+                PHP,
+            [
+                28 => CT::T_PROPERTY_HOOK_BRACE_OPEN,
+                47 => CT::T_PROPERTY_HOOK_BRACE_CLOSE,
+            ],
+        ];
+
+        yield 'property hooks: abstract property with default value with parentheses and setter with parameter' => [
+            <<<'PHP'
+                <?php
+                abstract class PropertyHooks
+                {
+                    abstract public int $bar = (1 + 2) { set(int $value); get => $this->bar; } // << this one
+                }
+                PHP,
+            [
+                27 => CT::T_PROPERTY_HOOK_BRACE_OPEN,
+                46 => CT::T_PROPERTY_HOOK_BRACE_CLOSE,
+            ],
+        ];
+
         yield 'not property hooks: calls of functions named as hooks' => [
             '<?php if ($a) { set($b); } else { get($b); }',
+            [],
+        ];
+
+        yield 'not property hooks: calls of functions named as hooks after assignment in condition' => [
+            '<?php $a = 1; while ($a = foo()) { set($b); }',
+            [],
+        ];
+
+        yield 'not property hooks: calls of functions named as hooks in functions' => [
+            '<?php function foo($a = 1): int { set($a); } $b = function () use ($a): ?int { set($a); };',
             [],
         ];
     }
