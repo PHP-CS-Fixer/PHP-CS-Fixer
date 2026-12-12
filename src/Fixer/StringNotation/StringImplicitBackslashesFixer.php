@@ -162,6 +162,12 @@ final class StringImplicitBackslashesFixer extends AbstractFixer implements Conf
                     : $heredocSyntaxReservedRegex);
 
             if ($escapeBackslashes) {
+                if (!$isSingleQuotedString) {
+                    // with an escaped backslash, `{$` would start an interpolation
+                    $isBeforeVariable = $tokens[$index + 1]->isGivenKind([\T_VARIABLE, \T_DOLLAR_OPEN_CURLY_BRACES]);
+                    $reservedRegex = '(?:'.$reservedRegex.'|{\$'.($isBeforeVariable ? '|{\z' : '').')';
+                }
+
                 $regex = '/(?<!\\\)\\\((?:\\\\\\\)*)(?!'.$reservedRegex.')/';
                 $newContent = Preg::replace($regex, '\\\\\\\$1', $content);
             } else {
