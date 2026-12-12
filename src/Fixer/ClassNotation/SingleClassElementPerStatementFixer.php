@@ -129,39 +129,55 @@ final class SingleClassElementPerStatementFixer extends AbstractFixer implements
 
     private function fixElement(Tokens $tokens, string $type, int $index): void
     {
-        $tokensAnalyzer = new TokensAnalyzer($tokens);
-        $repeatIndex = $index;
+        $endIndex = $index;
+        $isRepeated = false;
+        $isClosure = false;
 
         while (true) {
-            $repeatIndex = $tokens->getNextMeaningfulToken($repeatIndex);
-            $repeatToken = $tokens[$repeatIndex];
+            $endIndex = $tokens->getNextMeaningfulToken($endIndex);
+            $token = $tokens[$endIndex];
 
-            if ($tokensAnalyzer->isArray($repeatIndex)) {
-                if ($repeatToken->isGivenKind(\T_ARRAY)) {
-                    $repeatIndex = $tokens->getNextTokenOfKind($repeatIndex, ['(']);
-                    $repeatIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $repeatIndex);
-                } else {
-                    $repeatIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_ARRAY_BRACKET, $repeatIndex);
-                }
+            if ($token->isGivenKind(\T_FUNCTION)) {
+                $isClosure = true;
 
                 continue;
             }
 
-            if ($repeatToken->equalsAny([';', [CT::T_PROPERTY_HOOK_BRACE_OPEN]])) {
-                return; // no repeating found, no fixing needed
+            if ($token->equalsAny(['{', [CT::T_PROPERTY_HOOK_BRACE_OPEN]]) && !$isClosure) {
+                return; // repeating is not allowed for property with hooks, no fixing needed
             }
 
-            if ($repeatToken->equals(',')) {
+            if ($token->equals(';')) {
                 break;
+            }
+
+            if ($token->equals(',')) {
+                $isRepeated = true;
+
+                continue;
+            }
+
+            $blockType = Tokens::detectBlockType($token);
+
+            if (null !== $blockType && $blockType['isStart']) {
+                $endIndex = $tokens->findBlockEnd($blockType['type'], $endIndex);
+
+                if ($token->equals('{')) {
+                    $isClosure = false;
+                }
             }
         }
 
-        $start = $tokens->getPrevTokenOfKind($index, [';', '{', '}']);
+        if (!$isRepeated) {
+            return; // no repeating found, no fixing needed
+        }
+
+        $start = $tokens->getPrevTokenOfKind($index, [';', '{', '}', [CT::T_PROPERTY_HOOK_BRACE_CLOSE]]);
         $this->expandElement(
             $tokens,
             $type,
             $tokens->getNextMeaningfulToken($start),
-            $tokens->getNextTokenOfKind($index, [';']),
+            $endIndex,
         );
     }
 
@@ -181,19 +197,15 @@ final class SingleClassElementPerStatementFixer extends AbstractFixer implements
         for ($i = $endIndex - 1; $i > $startIndex; --$i) {
             $token = $tokens[$i];
 
-            if ($token->equals(')')) {
-                $i = $tokens->findBlockStart(Tokens::BLOCK_TYPE_PARENTHESIS, $i);
+            $blockType = Tokens::detectBlockType($token);
+
+            if (null !== $blockType && !$blockType['isStart']) {
+                $i = $tokens->findBlockStart($blockType['type'], $i);
 
                 continue;
             }
 
-            if ($token->isGivenKind(CT::T_ARRAY_BRACKET_CLOSE)) {
-                $i = $tokens->findBlockStart(Tokens::BLOCK_TYPE_ARRAY_BRACKET, $i);
-
-                continue;
-            }
-
-            if (!$tokens[$i]->equals(',')) {
+            if (!$token->equals(',')) {
                 continue;
             }
 
@@ -247,11 +259,15 @@ final class SingleClassElementPerStatementFixer extends AbstractFixer implements
         $sequence = [];
 
         for ($i = $startIndex; $i < $endIndex - 1; ++$i) {
-            if ($tokens[$i]->isComment()) {
-                continue;
-            }
+            if ($tokens[$i]->isGivenKind(FCT::T_ATTRIBUTE)) {
+                $attributeEndIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_ATTRIBUTE, $i);
 
-            if (!$tokens[$i]->isWhitespace() && !$tokens[$i]->isGivenKind($tokenKinds)) {
+                for (; $i < $attributeEndIndex; ++$i) {
+                    $sequence[] = clone $tokens[$i];
+                }
+            } elseif ($tokens[$i]->isComment()) {
+                continue;
+            } elseif (!$tokens[$i]->isWhitespace() && !$tokens[$i]->isGivenKind($tokenKinds)) {
                 break;
             }
 
