@@ -750,8 +750,8 @@ $i#3
         ];
 
         yield 'class instantiation in parentheses' => [
-            '<?php echo $a; ++(new Foo($a))->bar;',
-            '<?php echo $a; (new Foo($a))->bar += 1;',
+            '<?php echo $a; ++(new Foo($a))->bar()->baz;',
+            '<?php echo $a; (new Foo($a))->bar()->baz += 1;',
         ];
 
         yield 'class name in interpolated string' => [

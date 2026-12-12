@@ -74,13 +74,13 @@ final class IncrementStyleFixerTest extends AbstractFixerTestCase
         }
 
         yield 'class instantiation in parentheses' => [
-            '<?php $a = 1; ++(new Foo($a))->bar;',
-            '<?php $a = 1; (new Foo($a))->bar++;',
+            '<?php $a = 1; ++(new Foo($a))->bar()->baz;',
+            '<?php $a = 1; (new Foo($a))->bar()->baz++;',
         ];
 
         yield 'array' => [
-            '<?php $a = 1; ++[$a, $b][0]->bar;',
-            '<?php $a = 1; [$a, $b][0]->bar++;',
+            '<?php $a = 1; ++[$a, $b][0]->bar()->baz;',
+            '<?php $a = 1; [$a, $b][0]->bar()->baz++;',
         ];
 
         yield 'class name in string' => [
@@ -112,12 +112,12 @@ final class IncrementStyleFixerTest extends AbstractFixerTestCase
     public static function provideFix84Cases(): iterable
     {
         yield 'class instantiation without parentheses around' => [
-            '<?php $a = 1; ++new Foo($a)->bar;',
-            '<?php $a = 1; new Foo($a)->bar++;',
+            '<?php $a = 1; ++new Foo($a)->bar()->baz;',
+            '<?php $a = 1; new Foo($a)->bar()->baz++;',
         ];
 
         yield 'anonymous class without parentheses around' => [
-            '<?php $a = 1; new class { public int $b = 1; }->b++;',
+            '<?php $a = 1; new class { public function foo() { return $this; } }->foo()->bar++;',
         ];
     }
 
@@ -315,13 +315,13 @@ final class IncrementStyleFixerTest extends AbstractFixerTestCase
         ];
 
         yield 'expression in parentheses' => [
-            '<?php $a = 1; ++($a ?? $b)->bar;',
-            '<?php $a = 1; ($a ?? $b)->bar++;',
+            '<?php $a = 1; ++($a ?? $b)->bar()->baz;',
+            '<?php $a = 1; ($a ?? $b)->bar()->baz++;',
         ];
 
         yield 'expression in parentheses after control structure' => [
-            '<?php if ($a) ++($a ?? $b)->bar;',
-            '<?php if ($a) ($a ?? $b)->bar++;',
+            '<?php if ($a) ++($a ?? $b)->bar()->baz;',
+            '<?php if ($a) ($a ?? $b)->bar()->baz++;',
         ];
 
         yield 'call of closure' => [
