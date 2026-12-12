@@ -121,9 +121,9 @@ final class NoUselessPrintfFixer extends AbstractFixer
             return;
         }
 
-        $tokens->insertSlices(array_combine(
+        $tokens->insertSlices(array_fill_keys(
             $printfIndices,
-            array_fill(0, \count($printfIndices), [new Token([\T_PRINT, 'print']), new Token([\T_WHITESPACE, ' '])]),
+            [new Token([\T_PRINT, 'print']), new Token([\T_WHITESPACE, ' '])],
         ));
     }
 }

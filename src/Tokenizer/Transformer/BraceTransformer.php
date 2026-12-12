@@ -55,21 +55,13 @@ final class BraceTransformer extends AbstractTransformer
         foreach ($tokens as $index => $token) {
             if ($token->isGivenKind(\T_CURLY_OPEN)) {
                 $this->transformIntoCurlyCloseBrace($tokens, $index);
-            }
-
-            if ($token->isGivenKind(\T_DOLLAR_OPEN_CURLY_BRACES)) {
+            } elseif ($token->isGivenKind(\T_DOLLAR_OPEN_CURLY_BRACES)) {
                 $this->transformIntoDollarCloseBrace($tokens, $index);
-            }
-
-            if ($token->isObjectOperator()) {
+            } elseif ($token->isObjectOperator()) {
                 $this->transformIntoDynamicPropBraces($tokens, $index);
-            }
-
-            if ($token->equals('$')) {
+            } elseif ($token->equals('$')) {
                 $this->transformIntoDynamicVarBraces($tokens, $index);
-            }
-
-            if ($token->equals('{')) {
+            } elseif ($token->equals('{')) {
                 $this->transformIntoPropertyHookBraces($tokens, $index);
                 $this->transformIntoCurlyIndexBraces($tokens, $index);
                 $this->transformIntoGroupUseBraces($tokens, $index);
@@ -170,6 +162,11 @@ final class BraceTransformer extends AbstractTransformer
         // skip attributes
         while ($tokens[$nextIndex]->isGivenKind(FCT::T_ATTRIBUTE)) {
             $nextIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_ATTRIBUTE, $nextIndex);
+            $nextIndex = $tokens->getNextMeaningfulToken($nextIndex);
+        }
+
+        // skip `final` and `&` (hook returning by reference)
+        while ($tokens[$nextIndex]->isGivenKind([\T_FINAL, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG])) {
             $nextIndex = $tokens->getNextMeaningfulToken($nextIndex);
         }
 
