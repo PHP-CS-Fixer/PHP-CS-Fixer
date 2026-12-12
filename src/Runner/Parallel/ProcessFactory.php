@@ -67,7 +67,7 @@ final class ProcessFactory
             $mainScript = $_SERVER['argv'][0];
         }
 
-        if (!is_file($mainScript)) {
+        if (false === $mainScript || !is_file($mainScript)) {
             throw new ParallelisationException('Cannot determine Fixer executable.');
         }
 
