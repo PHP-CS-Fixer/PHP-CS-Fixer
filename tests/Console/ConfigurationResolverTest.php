@@ -1553,6 +1553,7 @@ For more info about updating see: https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/b
             JsonReporter::class,
             '@auto',
             [
+                'AGENT_DETECTOR_DISABLE' => '',
                 'AI_AGENT' => 'true',
                 'GITLAB_CI' => '',
             ],
