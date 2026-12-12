@@ -2992,6 +2992,21 @@ function foo($a) {}',
             '<?php function foo(): \A|\B|\C {}',
         ];
 
+        yield 'union type with name relative to namespace' => [
+            <<<'PHP'
+                <?php
+                namespace A;
+                use X\Foo;
+                function foo(Foo|namespace\Bar $x): namespace\Bar|Foo {}
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace A;
+                function foo(\X\Foo|namespace\Bar $x): namespace\Bar|\X\Foo {}
+                PHP,
+            ['import_symbols' => true],
+        ];
+
         yield 'aaa' => [
             '<?php function foo(): A | B | C {}',
             '<?php function foo(): \A | \B | \C {}',
