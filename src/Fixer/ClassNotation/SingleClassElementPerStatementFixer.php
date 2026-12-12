@@ -129,6 +129,10 @@ final class SingleClassElementPerStatementFixer extends AbstractFixer implements
 
     private function fixElement(Tokens $tokens, string $type, int $index): void
     {
+        if ($tokens[$tokens->getPrevMeaningfulToken($index)]->equals(',')) {
+            return; // all elements of the statement are fixed together, starting from the first one
+        }
+
         $endIndex = $index;
         $isRepeated = false;
         $isClosure = false;
@@ -143,7 +147,11 @@ final class SingleClassElementPerStatementFixer extends AbstractFixer implements
                 continue;
             }
 
-            if ($token->equalsAny(['{', [CT::T_PROPERTY_HOOK_BRACE_OPEN]]) && !$isClosure) {
+            if (
+                $token->equalsAny(['{', [CT::T_PROPERTY_HOOK_BRACE_OPEN]])
+                && !$isClosure
+                && !$tokens[$tokens->getPrevMeaningfulToken($endIndex)]->isGivenKind(\T_DOUBLE_COLON)
+            ) {
                 return; // repeating is not allowed for property with hooks, no fixing needed
             }
 
@@ -172,7 +180,16 @@ final class SingleClassElementPerStatementFixer extends AbstractFixer implements
             return; // no repeating found, no fixing needed
         }
 
-        $start = $tokens->getPrevTokenOfKind($index, [';', '{', '}', [CT::T_PROPERTY_HOOK_BRACE_CLOSE]]);
+        $start = $tokens->getPrevMeaningfulToken($index);
+
+        while (!$tokens[$start]->equalsAny([';', '{', '}', [CT::T_PROPERTY_HOOK_BRACE_CLOSE]])) {
+            if ($tokens[$start]->isGivenKind(CT::T_ATTRIBUTE_CLOSE)) {
+                $start = $tokens->findBlockStart(Tokens::BLOCK_TYPE_ATTRIBUTE, $start);
+            }
+
+            $start = $tokens->getPrevMeaningfulToken($start);
+        }
+
         $this->expandElement(
             $tokens,
             $type,

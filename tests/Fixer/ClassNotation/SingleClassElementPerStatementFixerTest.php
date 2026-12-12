@@ -1189,6 +1189,26 @@ var_dump(Foo::A.Foo::B);",
                 }
                 PHP,
         ];
+
+        yield 'dynamic class constant fetch' => [
+            <<<'PHP'
+                <?php class Foo {
+                    public const A = self::{'X'}.'a';
+                    public const B = 2;
+                    public $a = [self::{'X'}];
+                    public $b;
+                    public $c = self::{'Y'}.'c';
+                    public $d;
+                    public $e;
+                }
+                PHP,
+            <<<'PHP'
+                <?php class Foo {
+                    public const A = self::{'X'}.'a', B = 2;
+                    public $a = [self::{'X'}], $b, $c = self::{'Y'}.'c', $d, $e;
+                }
+                PHP,
+        ];
     }
 
     /**
@@ -1336,6 +1356,36 @@ var_dump(Foo::A.Foo::B);",
                 <?php class Foo {
                     public const A = static function () { echo 1, 2; }, B = [static function () { static $a, $b; return $a; }];
                     public $c = static function () { echo 1, 2; }, $d;
+                }
+                PHP,
+        ];
+
+        yield 'more than one element after closure' => [
+            <<<'PHP'
+                <?php class Foo {
+                    public $a = static function () { echo 1, 2; };
+                    public $b;
+                    public $c = static function () { echo 3, 4; };
+                    public $d = static function () { echo 5, 6; };
+                }
+                PHP,
+            <<<'PHP'
+                <?php class Foo {
+                    public $a = static function () { echo 1, 2; }, $b, $c = static function () { echo 3, 4; }, $d = static function () { echo 5, 6; };
+                }
+                PHP,
+        ];
+
+        yield 'closure in attribute' => [
+            <<<'PHP'
+                <?php class Foo {
+                    #[Bar(static function () { echo 1, 2; })] public $a;
+                    #[Bar(static function () { echo 1, 2; })] public $b;
+                }
+                PHP,
+            <<<'PHP'
+                <?php class Foo {
+                    #[Bar(static function () { echo 1, 2; })] public $a, $b;
                 }
                 PHP,
         ];
