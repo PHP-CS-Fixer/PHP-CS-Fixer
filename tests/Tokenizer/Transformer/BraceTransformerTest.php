@@ -620,6 +620,25 @@ final class BraceTransformerTest extends AbstractTransformerTestCase
                 22 => CT::T_PROPERTY_HOOK_BRACE_CLOSE,
             ],
         ];
+
+        yield 'property hooks: interface property with setter with parameter and getter' => [
+            <<<'PHP'
+                <?php
+                interface PropertyHooks
+                {
+                    public string $bar { set(string $value); get; } // << this one
+                }
+                PHP,
+            [
+                13 => CT::T_PROPERTY_HOOK_BRACE_OPEN,
+                26 => CT::T_PROPERTY_HOOK_BRACE_CLOSE,
+            ],
+        ];
+
+        yield 'not property hooks: calls of functions named as hooks' => [
+            '<?php if ($a) { set($b); } else { get($b); }',
+            [],
+        ];
     }
 
     /**
