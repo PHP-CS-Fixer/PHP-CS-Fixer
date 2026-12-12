@@ -476,6 +476,10 @@ final class FixerFactoryTest extends TestCase
                 'protected_to_private',
                 'self_static_accessor',
             ],
+            'fully_multiline_array' => [
+                'array_indentation',
+                'trailing_comma_in_multiline',
+            ],
             'fully_qualified_strict_types' => [
                 'no_superfluous_phpdoc_tags',
                 'ordered_attributes',
@@ -651,6 +655,7 @@ final class FixerFactoryTest extends TestCase
             ],
             'no_multiline_whitespace_around_double_arrow' => [
                 'binary_operator_spaces',
+                'fully_multiline_array',
                 'method_argument_space',
             ],
             'no_multiple_statements_per_line' => [
