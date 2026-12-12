@@ -18,6 +18,7 @@ use PhpCsFixer\Fixer\PhpTag\NoClosingTagFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -150,6 +151,54 @@ if (true) {
 
         yield [
             '<?php ?>aa',
+        ];
+
+        yield 'anonymous class' => [
+            '<?php return new class($a) extends Foo implements Bar {};',
+            '<?php return new class($a) extends Foo implements Bar {} ?>',
+        ];
+
+        yield 'closure' => [
+            '<?php $a = static function &($b) use ($c): ?int { return 1; };',
+            '<?php $a = static function &($b) use ($c): ?int { return 1; } ?>',
+        ];
+
+        yield 'function returning reference' => [
+            '<?php function &foo(): ?int { return 1; }',
+            '<?php function &foo(): ?int { return 1; } ?>',
+        ];
+
+        yield 'control structure with closure in condition' => [
+            '<?php if ($a = function () {}) { foo(); }',
+            '<?php if ($a = function () {}) { foo(); } ?>',
+        ];
+
+        yield 'control structure after closure' => [
+            '<?php $a = function () {}; { $b = 1; }',
+            '<?php $a = function () {}; { $b = 1; } ?>',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix80Cases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testFix80(string $expected, string $input): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideFix80Cases(): iterable
+    {
+        yield 'match' => [
+            '<?php return match ($a) { default => 1 };',
+            '<?php return match ($a) { default => 1 } ?>',
         ];
     }
 
