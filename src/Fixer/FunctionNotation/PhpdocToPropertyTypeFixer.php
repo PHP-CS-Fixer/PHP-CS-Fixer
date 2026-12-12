@@ -52,6 +52,7 @@ final class PhpdocToPropertyTypeFixer extends AbstractPhpdocToTypeDeclarationFix
     private array $skippedTypes = [
         'resource' => true,
         'null' => true,
+        'callable' => true,
     ];
 
     public function getDefinition(): FixerDefinitionInterface
@@ -199,7 +200,7 @@ final class PhpdocToPropertyTypeFixer extends AbstractPhpdocToTypeDeclarationFix
             $propertyType = $typeInfo['commonType'];
             $isNullable = $typeInfo['isNullable'];
 
-            if (\in_array($propertyType, ['callable', 'never', 'void'], true)) {
+            if (\in_array($propertyType, ['never', 'void'], true)) {
                 continue;
             }
 
