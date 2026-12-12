@@ -51,7 +51,6 @@ final class Tokens extends \SplFixedArray
         $content = $input->getContent();
         $ignoredTextPosition = 0;
         $currentPosition = 0;
-        $token = null;
         while (false !== $nextAtPosition = strpos($content, '@', $currentPosition)) {
             if (0 !== $nextAtPosition && !Preg::match('/\s/', $content[$nextAtPosition - 1])) {
                 $currentPosition = $nextAtPosition + 1;

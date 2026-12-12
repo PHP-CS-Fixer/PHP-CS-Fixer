@@ -145,6 +145,19 @@ public function __construct($bar)
             ],
         ];
 
+        yield 'anonymous class with closure as constructor argument' => [
+            '<?php
+
+$foo = new class(function () use ($a, $b): void {}) {
+    use Bar;
+};
+',
+            [
+                15 => CT::T_USE_LAMBDA,
+                33 => CT::T_USE_TRAIT,
+            ],
+        ];
+
         yield [
             '<?php
 use A\{B,};
@@ -155,6 +168,15 @@ use C\{D,E,};
                 1 => \T_USE,
                 11 => \T_USE,
                 18 => \T_USE,
+            ],
+        ];
+
+        yield 'imports, classes and closures' => [
+            '<?php use Foo; class Bar {} $baz = function () use ($qux) {}; class Quux { use Corge; }',
+            [
+                1 => \T_USE,
+                22 => CT::T_USE_LAMBDA,
+                38 => CT::T_USE_TRAIT,
             ],
         ];
     }
