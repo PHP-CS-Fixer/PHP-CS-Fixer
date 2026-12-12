@@ -16,6 +16,9 @@ namespace PhpCsFixer\Tests\Tokenizer\Transformer;
 
 use PhpCsFixer\Tests\Test\AbstractTransformerTestCase;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\FCT;
+use PhpCsFixer\Tokenizer\Token;
+use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\Transformer\ReturnRefTransformer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -81,5 +84,33 @@ final class ReturnRefTransformerTest extends AbstractTransformerTestCase
         yield [
             '<?php fn (array & $arr) => null;',
         ];
+    }
+
+    /**
+     * @param array{int, string}|string $ampersand
+     *
+     * @dataProvider provideAmpersandCases
+     */
+    #[DataProvider('provideAmpersandCases')]
+    public function testProcessAmpersand(int $functionKind, $ampersand, int $expectedKind): void
+    {
+        $tokens = Tokens::fromArray([
+            new Token([$functionKind, 'function']),
+            new Token([T_WHITESPACE, ' ']),
+            new Token($ampersand),
+        ]);
+
+        $this->transformer->process($tokens);
+
+        self::assertSame($expectedKind, $tokens[2]->getId());
+    }
+
+    public static function provideAmpersandCases(): iterable
+    {
+        yield 'plain function reference' => [T_FUNCTION, '&', CT::T_RETURN_REF];
+        yield 'plain arrow reference' => [T_FN, '&', CT::T_RETURN_REF];
+        yield 'followed by variable' => [T_FUNCTION, [FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, '&'], CT::T_RETURN_REF];
+        yield 'not followed by variable' => [T_FUNCTION, [FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG, '&'], CT::T_RETURN_REF];
+        yield 'custom token' => [T_FUNCTION, [CT::T_TYPE_INTERSECTION, '&'], CT::T_TYPE_INTERSECTION];
     }
 }

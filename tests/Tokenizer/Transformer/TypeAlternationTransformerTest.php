@@ -17,6 +17,9 @@ namespace PhpCsFixer\Tests\Tokenizer\Transformer;
 use PhpCsFixer\Tests\Test\AbstractTransformerTestCase;
 use PhpCsFixer\Tokenizer\AbstractTypeTransformer;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\FCT;
+use PhpCsFixer\Tokenizer\Token;
+use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\Transformer\TypeAlternationTransformer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -135,6 +138,41 @@ final class TypeAlternationTransformerTest extends AbstractTransformerTestCase
                 17 => '|',
             ],
         ];
+    }
+
+    /**
+     * @param array{int, string}|string $ampersand
+     *
+     * @dataProvider provideAmpersandCases
+     */
+    #[DataProvider('provideAmpersandCases')]
+    public function testProcessAmpersand(int $firstKind, $ampersand, bool $isType): void
+    {
+        $tokens = Tokens::fromArray([
+            new Token([T_OPEN_TAG, '<?php ']),
+            new Token([$firstKind, 'f']),
+            new Token('('),
+            new Token([T_STRING, 'A']),
+            new Token('|'),
+            new Token([T_STRING, 'B']),
+            new Token($ampersand),
+            new Token([T_VARIABLE, '$x']),
+            new Token(')'),
+        ]);
+
+        $this->transformer->process($tokens);
+
+        self::assertSame($isType ? CT::T_TYPE_ALTERNATION : null, $tokens[4]->getId());
+    }
+
+    public static function provideAmpersandCases(): iterable
+    {
+        yield 'plain function parameter' => [T_FUNCTION, '&', true];
+        yield 'plain arrow function parameter' => [T_FN, '&', true];
+        yield 'plain bitwise expression' => [T_STRING, '&', false];
+        yield 'followed by variable' => [T_FUNCTION, [FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, '&'], true];
+        yield 'not followed by variable' => [T_FUNCTION, [FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG, '&'], true];
+        yield 'bitwise expression' => [T_STRING, [FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, '&'], false];
     }
 
     /**
