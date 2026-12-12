@@ -89,6 +89,10 @@ final class StandardizeIncrementFixer extends AbstractIncrementOperatorFixer
 
             $startIndex = $this->findStart($tokens, $operatorIndex);
 
+            if (null === $startIndex) {
+                continue;
+            }
+
             $this->clearRangeLeaveComments(
                 $tokens,
                 $tokens->getPrevMeaningfulToken($operatorIndex) + 1,
