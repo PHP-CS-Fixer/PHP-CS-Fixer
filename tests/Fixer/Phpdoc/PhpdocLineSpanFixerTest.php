@@ -442,6 +442,78 @@ class Foo
             ],
         ];
 
+        yield 'It applies const configuration to namespace-level constants' => [
+            '<?php
+
+namespace Example;
+
+/**
+ * @api
+ */
+const DEFAULT_TIMEOUT = 30;
+
+final class Defaults
+{
+    /**
+     * @api
+     */
+    public const TIMEOUT = 30;
+}
+
+function timeout()
+{
+    /** @var int */
+    $timeout = DEFAULT_TIMEOUT;
+}
+',
+            '<?php
+
+namespace Example;
+
+/** @api */
+const DEFAULT_TIMEOUT = 30;
+
+final class Defaults
+{
+    /** @api */
+    public const TIMEOUT = 30;
+}
+
+function timeout()
+{
+    /**
+     * @var int
+     */
+    $timeout = DEFAULT_TIMEOUT;
+}
+',
+            [
+                'const' => 'multi',
+                'other' => 'single',
+            ],
+        ];
+
+        yield 'It applies const configuration to global constants without other configuration' => [
+            '<?php
+
+/** Important */
+const FOO_BAR = "foobar";
+',
+            '<?php
+
+/**
+ * Important
+ */
+const FOO_BAR = "foobar";
+',
+            [
+                'class' => null,
+                'const' => 'single',
+                'function' => null,
+                'other' => null,
+            ],
+        ];
+
         yield 'It updates doc blocks correctly, even with more indentation' => [
             '<?php
 
