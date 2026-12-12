@@ -95,6 +95,33 @@ final class IncrementStyleFixerTest extends AbstractFixerTestCase
     }
 
     /**
+     * @dataProvider provideFix84Cases
+     *
+     * @requires PHP >= 8.4.0
+     */
+    #[DataProvider('provideFix84Cases')]
+    #[RequiresPhp('>= 8.4.0')]
+    public function testFix84(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix84Cases(): iterable
+    {
+        yield 'class instantiation without parentheses around' => [
+            '<?php $a = 1; ++new Foo($a)->bar;',
+            '<?php $a = 1; new Foo($a)->bar++;',
+        ];
+
+        yield 'anonymous class without parentheses around' => [
+            '<?php $a = 1; new class { public int $b = 1; }->b++;',
+        ];
+    }
+
+    /**
      * @dataProvider provideFixPre80Cases
      *
      * @requires PHP < 8.0.0

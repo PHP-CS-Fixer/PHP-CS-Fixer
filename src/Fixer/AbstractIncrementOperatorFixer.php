@@ -57,10 +57,6 @@ abstract class AbstractIncrementOperatorFixer extends AbstractFixer
     private function findOperandStart(Tokens $tokens, int $index): ?int
     {
         while (null !== $blockType = Tokens::detectBlockType($tokens[$index])) {
-            if ($blockType['isStart']) {
-                return null;
-            }
-
             $index = $tokens->findBlockStart($blockType['type'], $index);
 
             if ($tokens[$index]->equals('{')) {
