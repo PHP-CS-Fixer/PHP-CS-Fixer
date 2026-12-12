@@ -48,7 +48,7 @@ final class NativeFunctionInvocationFixerTest extends AbstractFixerTestCase
         $this->expectException(InvalidFixerConfigurationException::class);
         $this->expectExceptionMessage($expectedExceptionMessage);
 
-        $this->fixer->configure($configuration);
+        $this->fixer->configure($configuration); // @phpstan-ignore argument.type
     }
 
     /**
@@ -458,6 +458,8 @@ namespace {
                     // fix
                     $c = \get_class($d);
                     $e = \intval($f);
+                    $g = \array_map($h, $i);
+                    \printf($j, $k);
                 ',
             '<?php
                     // do not fix
@@ -467,6 +469,8 @@ namespace {
                     // fix
                     $c = get_class($d);
                     $e = intval($f);
+                    $g = array_map($h, $i);
+                    printf($j, $k);
                 ',
             [
                 'include' => [NativeFunctionInvocationFixer::SET_COMPILER_OPTIMIZED],

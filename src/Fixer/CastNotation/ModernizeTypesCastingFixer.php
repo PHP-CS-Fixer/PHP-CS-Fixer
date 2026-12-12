@@ -19,6 +19,7 @@ use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Analyzer\ArgumentsAnalyzer;
+use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -74,7 +75,7 @@ final class ModernizeTypesCastingFixer extends AbstractFunctionReferenceFixer
         ] as $functionIdentity => $newToken) {
             $currIndex = 0;
 
-            do {
+            while (true) {
                 // try getting function reference and translate boundaries for humans
                 $boundaries = $this->find($functionIdentity, $tokens, $currIndex, $tokens->count() - 1);
 
@@ -90,6 +91,17 @@ final class ModernizeTypesCastingFixer extends AbstractFunctionReferenceFixer
 
                 // indicator that the function is overridden
                 if (1 !== $argumentsAnalyzer->countArguments($tokens, $openParenthesis, $closeParenthesis)) {
+                    continue;
+                }
+
+                // a call with a partial function application placeholder is a closure, not a value, so leave such call as is
+                $argumentIndex = $tokens->getNextMeaningfulToken($openParenthesis);
+
+                if ($tokens[$argumentIndex]->isGivenKind(CT::T_NAMED_ARGUMENT_NAME)) {
+                    $argumentIndex = $tokens->getNextMeaningfulToken($tokens->getNextMeaningfulToken($argumentIndex));
+                }
+
+                if ($tokens[$argumentIndex]->isGivenKind(CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER)) {
                     continue;
                 }
 
@@ -159,7 +171,7 @@ final class ModernizeTypesCastingFixer extends AbstractFunctionReferenceFixer
 
                 // nested transformations support
                 $currIndex = $functionName;
-            } while (null !== $currIndex);
+            }
         }
     }
 }

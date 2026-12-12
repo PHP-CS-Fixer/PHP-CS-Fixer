@@ -162,7 +162,7 @@ final class GroupImportFixer extends AbstractFixer implements ConfigurableFixerI
             return [];
         }
 
-        $allNamespaceAndType = array_map(
+        $allNamespaceAndType = \array_map(
             fn (NamespaceUseAnalysis $useDeclaration): string => $this->getNamespaceNameWithSlash($useDeclaration).$useDeclaration->getType(),
             $useDeclarations,
         );
@@ -227,7 +227,7 @@ final class GroupImportFixer extends AbstractFixer implements ConfigurableFixerI
     }
 
     /**
-     * @param list<NamespaceUseAnalysis> $statements
+     * @param non-empty-list<NamespaceUseAnalysis> $statements
      */
     private function addGroupUseStatements(array $statements, Tokens $tokens): void
     {

@@ -100,7 +100,7 @@ final class ComposerJsonReader
         /** @var non-empty-list<string> $arr */
         $arr = Preg::split('/\s*\|\|?\s*/', trim($version));
 
-        $arr = array_map(static function ($v) {
+        $arr = \array_map(static function ($v) {
             $v = ltrim($v, 'v^~>= ');
 
             $v = substr($v, 0, strcspn($v, ' ,-'));
@@ -134,16 +134,20 @@ final class ComposerJsonReader
     {
         $version = [];
 
-        if (isset($composerJson['config']['platform']['php'])) {
-            $version[] = $composerJson['config']['platform']['php'];
-        }
+        // @see https://getcomposer.org/doc/articles/composer-platform-dependencies.md#different-types-of-platform-packages
+        foreach (['php', 'php-64bit', 'php-ipv6', 'php-zts', 'php-debug'] as $platform) {
+            $platformVersion = $composerJson['config']['platform'][$platform] ?? null;
+            if (\is_string($platformVersion)) {
+                $version[] = $platformVersion;
+            }
 
-        if (isset($composerJson['require-dev']['php'])) {
-            $version[] = $composerJson['require-dev']['php'];
-        }
+            if (isset($composerJson['require-dev'][$platform])) {
+                $version[] = $composerJson['require-dev'][$platform];
+            }
 
-        if (isset($composerJson['require']['php'])) {
-            $version[] = $composerJson['require']['php'];
+            if (isset($composerJson['require'][$platform])) {
+                $version[] = $composerJson['require'][$platform];
+            }
         }
 
         if (\count($version) > 0) {

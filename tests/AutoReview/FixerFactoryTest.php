@@ -312,7 +312,7 @@ final class FixerFactoryTest extends TestCase
         $factory->registerBuiltInFixers();
         $fixers = $factory->getFixers();
 
-        $fixerNamesWithTests = array_map(static fn () => true, self::getFixerWithFixedPosition());
+        $fixerNamesWithTests = \array_map(static fn () => true, self::getFixerWithFixedPosition());
 
         foreach ([
             self::getFixersPriorityGraph(),
@@ -345,7 +345,7 @@ final class FixerFactoryTest extends TestCase
             }
         }
 
-        self::assertEmpty($missing, 'Fixers with non-default priority and yet without priority unit tests [vide "getFixersPriorityGraph()" and "getPhpDocFixersPriorityGraph()"]: "'.implode('", "', array_keys($missing)).'."');
+        self::assertCount(0, $missing, 'Fixers with non-default priority and yet without priority unit tests [vide "getFixersPriorityGraph()" and "getPhpDocFixersPriorityGraph()"]: "'.implode('", "', array_keys($missing)).'."');
     }
 
     /**
@@ -431,6 +431,8 @@ final class FixerFactoryTest extends TestCase
                 'control_structure_continuation_position',
                 'curly_braces_position',
                 'no_multiple_statements_per_line',
+                'no_superfluous_elseif',
+                'no_useless_else',
             ],
             'curly_braces_position' => [
                 'single_line_empty_body',
@@ -678,6 +680,7 @@ final class FixerFactoryTest extends TestCase
             ],
             'no_superfluous_phpdoc_tags' => [
                 'no_empty_phpdoc',
+                'phpdoc_line_span',
                 'void_return',
             ],
             'no_unneeded_braces' => [
@@ -837,9 +840,6 @@ final class FixerFactoryTest extends TestCase
                 'phpdoc_no_duplicate_types',
                 'phpdoc_types_order',
             ],
-            'phpdoc_line_span' => [
-                'no_superfluous_phpdoc_tags',
-            ],
             'phpdoc_list_type' => [
                 'phpdoc_no_duplicate_types',
                 'phpdoc_types_order',
@@ -931,10 +931,6 @@ final class FixerFactoryTest extends TestCase
             ],
             'semicolon_after_instruction' => [
                 'simplified_if_return',
-            ],
-            'simplified_if_return' => [
-                'multiline_whitespace_before_semicolons',
-                'no_singleline_whitespace_before_semicolons',
             ],
             'simplified_null_return' => [
                 'no_useless_return',

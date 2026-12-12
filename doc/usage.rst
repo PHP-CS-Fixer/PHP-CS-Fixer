@@ -21,19 +21,16 @@ If you do not have config file, you can run following command to fix non-hidden,
 
     php php-cs-fixer.phar fix .
 
-You can also fix files in parallel, utilising more CPU cores. You can do this by using config class that implements
-`PhpCsFixer\\ParallelAwareConfigInterface <./../src/ParallelAwareConfigInterface.php>`_, and use ``setParallelConfig()`` method.
-Recommended way is to utilise auto-detecting parallel configuration:
+You can also specify a path to execute a command only over a nested directory or a file.
+By default ``--path-mode`` is set to ``override``, which means, that if you specify the path to a directory or a file via
+command arguments, then the paths provided to a ``Finder`` in config file will be ignored. You can use ``--path-mode=intersection``,
+which will use the intersection of the paths from the config file and from the argument:
 
-.. code-block:: php
+.. code-block:: console
 
-    <?php
+    php php-cs-fixer.phar fix --path-mode=intersection /path/to/dir
 
-    return (new PhpCsFixer\Config())
-        ->setParallelConfig(PhpCsFixer\Runner\Parallel\ParallelConfigFactory::detect())
-    ;
-
-However, in some case you may want to fine-tune parallelisation with explicit values (e.g. in environments where auto-detection does not work properly and suggests more cores than it should):
+PHP CS Fixer executes in parallel by default, utilising more CPU cores. You can also fine-tune parallelisation with explicit values (e.g. if you want to disable it, or in environments where auto-detection does not work properly and suggests more cores than it should):
 
 .. code-block:: php
 
@@ -43,30 +40,16 @@ However, in some case you may want to fine-tune parallelisation with explicit va
         ->setParallelConfig(new PhpCsFixer\Runner\Parallel\ParallelConfig(4, 20))
     ;
 
-You can limit process to given file or files in a given directory and its subdirectories:
-
-.. code-block:: console
-
-    php php-cs-fixer.phar fix /path/to/dir
-    php php-cs-fixer.phar fix /path/to/file
-
-By default ``--path-mode`` is set to ``override``, which means, that if you specify the path to a file or a directory via
-command arguments, then the paths provided to a ``Finder`` in config file will be ignored. You can also use ``--path-mode=intersection``,
-which will use the intersection of the paths from the config file and from the argument:
-
-.. code-block:: console
-
-    php php-cs-fixer.phar fix --path-mode=intersection /path/to/dir
-
 The ``--format`` option for the output format. Supported formats are ``@auto`` (default one on v4+), ``txt`` (default one on v3), ``checkstyle``, ``gitlab``, ``json``, ``junit`` and ``xml``.
 
 * ``@auto`` aims to auto-select best reporter for given CI or local execution (resolution into best format is outside of BC promise and is future-ready)
 
-  * ``gitlab`` for GitLab
+  * ``gitlab`` when running in GitLab CI
+  * best fit for the AI agent (currently: ``json``) when running in an AI agent (for example, when the ``AI_AGENT`` environment variable, or another popular one, is set), unless running in GitLab CI
 
 * ``@auto,{format}`` takes ``@auto`` under CI, and {format} otherwise
 
-When the ``AI_AGENT`` environment variable (or another popular one) is set, the format is unconditionally resolved to the selected best fit for the AI agent (currently ``json``).
+Agent detection only applies when the format is resolved automatically (``@auto``); an explicitly selected format (for example, ``--format=txt``) is never overridden. When both GitLab CI and an AI agent are detected, GitLab CI takes precedence and the format resolves to ``gitlab``.
 
 NOTE: the output for the following formats are generated in accordance with schemas
 
@@ -294,7 +277,7 @@ NOTE: Execution may be unstable when used.
 
 .. code-block:: console
 
-    PHP_CS_FIXER_IGNORE_ENV=1 php php-cs-fixer.phar fix /path/to/dir
+    PHP_CS_FIXER_IGNORE_ENV=1 php php-cs-fixer.phar fix
 
 Exit code
 ---------

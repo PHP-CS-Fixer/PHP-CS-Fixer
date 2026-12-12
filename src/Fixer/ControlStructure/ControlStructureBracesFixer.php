@@ -42,6 +42,29 @@ final class ControlStructureBracesFixer extends AbstractFixer
         \T_SWITCH,
     ];
 
+    /**
+     * Control structures that take no condition, so that a parenthesis
+     * following one of them opens their body rather than closing a condition.
+     */
+    private const CONDITIONLESS_CONTROL_TOKENS = [
+        \T_DO,
+        \T_ELSE,
+        \T_FINALLY,
+        \T_TRY,
+    ];
+
+    private const CONTROL_CONTINUATION_TOKENS = [
+        \T_IF => [\T_ELSE, \T_ELSEIF],
+        \T_DO => [\T_WHILE],
+        \T_TRY => [\T_CATCH, \T_FINALLY],
+    ];
+
+    private const FINAL_CONTROL_CONTINUATION_TOKENS = [
+        \T_IF => [\T_ELSE],
+        \T_DO => [],
+        \T_TRY => [\T_FINALLY],
+    ];
+
     public function getDefinition(): FixerDefinitionInterface
     {
         return new FixerDefinition(
@@ -58,11 +81,11 @@ final class ControlStructureBracesFixer extends AbstractFixer
     /**
      * {@inheritdoc}
      *
-     * Must run before BracesPositionFixer, ControlStructureContinuationPositionFixer, CurlyBracesPositionFixer, NoMultipleStatementsPerLineFixer.
+     * Must run before BracesPositionFixer, ControlStructureContinuationPositionFixer, CurlyBracesPositionFixer, NoMultipleStatementsPerLineFixer, NoSuperfluousElseifFixer, NoUselessElseFixer.
      */
     public function getPriority(): int
     {
-        return 1;
+        return 40;
     }
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
@@ -95,7 +118,7 @@ final class ControlStructureBracesFixer extends AbstractFixer
 
             if ($tokenAfterParenthesis->isGivenKind([\T_IF, \T_FOR, \T_FOREACH, \T_SWITCH, \T_WHILE])) {
                 $tokenAfterParenthesisBlockEnd = $tokens->findBlockEnd( // go to ')'
-                    Tokens::BLOCK_TYPE_PARENTHESIS_BRACE,
+                    Tokens::BLOCK_TYPE_PARENTHESIS,
                     $tokens->getNextMeaningfulToken($nextAfterParenthesisEndIndex),
                 );
 
@@ -134,6 +157,10 @@ final class ControlStructureBracesFixer extends AbstractFixer
 
     private function findParenthesisEnd(Tokens $tokens, int $structureTokenIndex): int
     {
+        if ($tokens[$structureTokenIndex]->isGivenKind(self::CONDITIONLESS_CONTROL_TOKENS)) {
+            return $structureTokenIndex;
+        }
+
         $nextIndex = $tokens->getNextMeaningfulToken($structureTokenIndex);
         $nextToken = $tokens[$nextIndex];
 
@@ -141,20 +168,18 @@ final class ControlStructureBracesFixer extends AbstractFixer
             return $structureTokenIndex;
         }
 
-        return $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $nextIndex);
+        return $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $nextIndex);
     }
 
     private function findStatementEnd(Tokens $tokens, int $parenthesisEndIndex): int
     {
         $nextIndex = $tokens->getNextMeaningfulToken($parenthesisEndIndex);
-        if (null === $nextIndex) {
-            return $parenthesisEndIndex;
-        }
+        \assert(\is_int($nextIndex));
 
         $nextToken = $tokens[$nextIndex];
 
         if ($nextToken->equals('{')) {
-            return $tokens->findBlockEnd(Tokens::BLOCK_TYPE_CURLY_BRACE, $nextIndex);
+            return $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $nextIndex);
         }
 
         if ($nextToken->isGivenKind(self::CONTROL_TOKENS)) {
@@ -167,12 +192,14 @@ final class ControlStructureBracesFixer extends AbstractFixer
 
                 while (true) {
                     $nextIndex = $tokens->getNextMeaningfulToken($endIndex);
-                    if (null !== $nextIndex && $tokens[$nextIndex]->isGivenKind($this->getControlContinuationTokensForOpeningToken($openingTokenKind))) {
+                    \assert(isset(self::CONTROL_CONTINUATION_TOKENS[$openingTokenKind]));
+                    if (null !== $nextIndex && $tokens[$nextIndex]->isGivenKind(self::CONTROL_CONTINUATION_TOKENS[$openingTokenKind])) {
                         $parenthesisEndIndex = $this->findParenthesisEnd($tokens, $nextIndex);
 
                         $endIndex = $this->findStatementEnd($tokens, $parenthesisEndIndex);
 
-                        if ($tokens[$nextIndex]->isGivenKind($this->getFinalControlContinuationTokensForOpeningToken($openingTokenKind))) {
+                        \assert(isset(self::FINAL_CONTROL_CONTINUATION_TOKENS[$openingTokenKind]));
+                        if ($tokens[$nextIndex]->isGivenKind(self::FINAL_CONTROL_CONTINUATION_TOKENS[$openingTokenKind])) {
                             return $endIndex;
                         }
                     } else {
@@ -191,7 +218,7 @@ final class ControlStructureBracesFixer extends AbstractFixer
 
             // if there is some block in statement (eg lambda function) we need to skip it
             if ($token->equals('{')) {
-                $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_CURLY_BRACE, $index);
+                $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $index);
 
                 continue;
             }
@@ -204,47 +231,5 @@ final class ControlStructureBracesFixer extends AbstractFixer
                 return $tokens->getPrevNonWhitespace($index);
             }
         }
-    }
-
-    /**
-     * @return list<int>
-     */
-    private function getControlContinuationTokensForOpeningToken(int $openingTokenKind): array
-    {
-        if (\T_IF === $openingTokenKind) {
-            return [
-                \T_ELSE,
-                \T_ELSEIF,
-            ];
-        }
-
-        if (\T_DO === $openingTokenKind) {
-            return [\T_WHILE];
-        }
-
-        if (\T_TRY === $openingTokenKind) {
-            return [
-                \T_CATCH,
-                \T_FINALLY,
-            ];
-        }
-
-        return [];
-    }
-
-    /**
-     * @return list<int>
-     */
-    private function getFinalControlContinuationTokensForOpeningToken(int $openingTokenKind): array
-    {
-        if (\T_IF === $openingTokenKind) {
-            return [\T_ELSE];
-        }
-
-        if (\T_TRY === $openingTokenKind) {
-            return [\T_FINALLY];
-        }
-
-        return [];
     }
 }

@@ -330,7 +330,7 @@ final class SingleSpaceAroundConstructFixer extends AbstractFixer implements Con
 
             $whitespaceTokenIndex = $index + 1;
 
-            if ($tokens[$whitespaceTokenIndex]->equalsAny([',', ':', ';', ')', [CT::T_ARRAY_SQUARE_BRACE_CLOSE], [CT::T_DESTRUCTURING_SQUARE_BRACE_CLOSE]])) {
+            if ($tokens[$whitespaceTokenIndex]->equalsAny([',', ':', ';', ')', [CT::T_ARRAY_BRACKET_CLOSE], [CT::T_DESTRUCTURING_BRACKET_CLOSE]])) {
                 continue;
             }
 
@@ -350,6 +350,10 @@ final class SingleSpaceAroundConstructFixer extends AbstractFixer implements Con
             }
 
             if ($token->isGivenKind(\T_CLASS) && $tokens[$tokens->getNextMeaningfulToken($index)]->equals('(')) {
+                continue;
+            }
+
+            if ($token->isGivenKind(\T_CLONE) && $tokens[$whitespaceTokenIndex]->equals('(')) {
                 continue;
             }
 
@@ -467,8 +471,6 @@ final class SingleSpaceAroundConstructFixer extends AbstractFixer implements Con
                 return true;
             }
         }
-
-        return LogicException('Not reachable code was reached.'); // @phpstan-ignore deadCode.unreachable
     }
 
     private function isMultilineCommaSeparatedConstant(Tokens $tokens, int $constantIndex): bool

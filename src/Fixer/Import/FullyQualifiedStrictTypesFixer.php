@@ -25,6 +25,8 @@ use PhpCsFixer\FixerConfiguration\FixerOptionBuilder;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\FixerDefinition\VersionSpecification;
+use PhpCsFixer\FixerDefinition\VersionSpecificCodeSample;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\TypeAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\AttributeAnalyzer;
@@ -82,15 +84,6 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
      * }
      */
     private ?array $discoveredSymbols;
-
-    /**
-     * @var array{
-     *     constant?: array<string, non-empty-string>,
-     *     class?: array<string, non-empty-string>,
-     *     function?: array<string, non-empty-string>
-     * }
-     */
-    private array $symbolsForImport = [];
 
     /**
      * @var array<int<0, max>, array<string, true>>
@@ -224,6 +217,21 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                         PHP,
                     ['import_symbols' => true],
                 ),
+                new VersionSpecificCodeSample(
+                    <<<'PHP'
+                        <?php
+
+                        namespace Foo\Test;
+
+                        #[\Some\Attribute]
+                        class Foo
+                        {
+                        }
+
+                        PHP,
+                    new VersionSpecification(8_00_00),
+                    ['import_symbols' => true],
+                ),
             ],
         );
     }
@@ -309,8 +317,6 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
         $namespaceUsesAnalyzer = new NamespaceUsesAnalyzer();
         $functionsAnalyzer = new FunctionsAnalyzer();
 
-        $this->symbolsForImport = [];
-
         foreach ($tokens->getNamespaceDeclarations() as $namespaceIndex => $namespace) {
             $namespace = $tokens->getNamespaceDeclarations()[$namespaceIndex];
 
@@ -331,6 +337,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
             }
 
             $indexDiff = 0;
+            $symbolsForImport = [];
             foreach (true === $this->configuration['import_symbols'] ? [true, false] : [false] as $discoverSymbolsPhase) {
                 $this->discoveredSymbols = $discoverSymbolsPhase ? [] : null;
 
@@ -384,11 +391,11 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                 $this->reservedIdentifiersByLevel = [];
 
                 if ($discoverSymbolsPhase) {
-                    $this->setupUsesFromDiscoveredSymbols($uses, $namespaceName);
+                    $symbolsForImport = $this->setupUsesFromDiscoveredSymbols($uses, $namespaceName);
                 }
             }
 
-            if ([] !== $this->symbolsForImport) { // @phpstan-ignore-line notIdentical.alwaysFalse PHP started to complain, please fix me
+            if ([] !== $symbolsForImport) {
                 if (null !== $lastUse) {
                     $atIndex = $lastUse->getEndIndex() + 1;
                 } elseif (0 !== $namespace->getEndIndex()) {
@@ -403,9 +410,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                 }
 
                 // Insert all registered FQCNs
-                $this->createImportProcessor()->insertImports($tokens, $this->symbolsForImport, $atIndex);
-
-                $this->symbolsForImport = [];
+                $this->createImportProcessor()->insertImports($tokens, $symbolsForImport, $atIndex);
             }
         }
     }
@@ -524,6 +529,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
             }
 
             if ($i > 0) {
+                \assert(false !== strrpos($tmp, '\\'));
                 $tmp = substr($tmp, 0, strrpos($tmp, '\\'));
             }
         }
@@ -552,10 +558,19 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
 
     /**
      * @param _Uses $uses
+     *
+     * @return array{
+     *     const?: array<string, non-empty-string>,
+     *     class?: array<string, non-empty-string>,
+     *     function?: array<string, non-empty-string>
+     * }
      */
-    private function setupUsesFromDiscoveredSymbols(array &$uses, string $namespaceName): void
+    private function setupUsesFromDiscoveredSymbols(array &$uses, string $namespaceName): array
     {
+        $symbolsForImport = [];
+
         foreach ($this->discoveredSymbols as $kind => $discoveredSymbols) {
+            $importType = 'constant' === $kind ? 'const' : $kind;
             $discoveredFqcnByShortNameLower = [];
 
             if ('' === $namespaceName) {
@@ -605,6 +620,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                         break;
                     }
 
+                    \assert(false !== strrpos($symbol, '\\'));
                     $symbol = substr($symbol, 0, strrpos($symbol, '\\'));
                 }
             }
@@ -621,15 +637,22 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                 if (str_contains($shortenedName, '\\')) { // prevent importing non-namespaced names in global namespace
                     $shortEndName = str_contains($fqcn, '\\') ? substr($fqcn, (int) strrpos($fqcn, '\\') + 1) : $fqcn;
                     \assert('' !== $shortEndName);
+
+                    if ($this->isReservedIdentifier($shortEndName)) {
+                        continue; // symbols are never shortened to a reserved name, so the import would be unused or would clash with a class of the same name
+                    }
+
                     $uses[$kind][$fqcn] = $shortEndName;
-                    $this->symbolsForImport[$kind][$shortEndName] = $fqcn;
+                    $symbolsForImport[$importType][$shortEndName] = $fqcn;
                 }
             }
 
-            if (isset($this->symbolsForImport[$kind])) {
-                ksort($this->symbolsForImport[$kind], \SORT_NATURAL);
+            if (isset($symbolsForImport[$importType])) {
+                ksort($symbolsForImport[$importType], \SORT_NATURAL);
             }
         }
+
+        return $symbolsForImport;
     }
 
     /**
@@ -668,7 +691,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
         $phpDoc = $tokens[$index];
         $phpDocContent = $phpDoc->getContent();
         $phpDocContentNew = Preg::replaceCallback('/([*{]\h*@)(\S+)(\h+)('.TypeExpression::REGEX_TYPES.')(?!(?!\})\S)/', function ($matches) use ($allowedTags, $uses, $namespaceName) {
-            if (!\in_array($matches[2], $allowedTags, true)) {
+            if (!\in_array($matches[2], $allowedTags, true) || ('see' === $matches[2] && str_ends_with($matches[4], '()'))) {
                 return $matches[0];
             }
 
@@ -702,14 +725,13 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                 return $type;
             }
 
-            /** @var non-empty-string $currentTypeValue */
             $shortTokens = $this->determineShortType($currentTypeValue, 'class', $uses, $namespaceName);
 
             if (null === $shortTokens) {
                 return $type;
             }
 
-            $newTypeValue = implode('', array_map(
+            $newTypeValue = implode('', \array_map(
                 static fn (Token $token) => $token->getContent(),
                 $shortTokens,
             ));

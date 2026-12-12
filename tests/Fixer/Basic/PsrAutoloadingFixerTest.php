@@ -366,7 +366,7 @@ class PsrAutoloadingFixer {}
             $cases[] = strtolower($magicConstant).'.php';
         }
 
-        yield from array_map(static fn ($case): array => [
+        yield from \array_map(static fn ($case): array => [
             '<?php
 namespace Aaa;
 class Bar {}',
@@ -429,6 +429,20 @@ class ClassTwo {};
             '<?php namespace Foo; class Bar {}',
             ['dir' => __FILE__],
             new \SplFileInfo(__FILE__),
+        ];
+
+        yield 'file that does not exist, but has a name that can be a class name' => [
+            '<?php namespace Aaa; class Foo {}',
+            null,
+            [],
+            new \SplFileInfo('Bar.php'),
+        ];
+
+        yield 'file that does not exist, but has a name that can be a class name, with "dir" configured' => [
+            '<?php namespace Aaa; class Foo {}',
+            null,
+            ['dir' => __DIR__],
+            new \SplFileInfo('Bar.php'),
         ];
     }
 

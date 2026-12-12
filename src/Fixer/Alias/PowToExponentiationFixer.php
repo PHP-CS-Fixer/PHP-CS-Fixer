@@ -84,7 +84,7 @@ final class PowToExponentiationFixer extends AbstractFunctionReferenceFixer
             }
 
             for ($i = $candidate[1]; $i < $candidate[2]; ++$i) {
-                if ($tokens[$i]->isGivenKind(\T_ELLIPSIS)) {
+                if ($tokens[$i]->isGivenKind([\T_ELLIPSIS, CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER])) {
                     continue 2;
                 }
             }
@@ -133,6 +133,7 @@ final class PowToExponentiationFixer extends AbstractFunctionReferenceFixer
     {
         // find the argument separator ',' directly after the last token of the first argument;
         // replace it with T_POW '**'
+        \assert(false !== reset($arguments));
         $tokens[$tokens->getNextTokenOfKind(reset($arguments), [','])] = new Token([\T_POW, '**']);
 
         // clean up the function call tokens prt. I
@@ -156,7 +157,7 @@ final class PowToExponentiationFixer extends AbstractFunctionReferenceFixer
 
         // clean up the function call tokens prt. II
         $tokens->clearAt($openParenthesisIndex);
-        $tokens->clearAt($functionNameIndex);
+        $tokens->clearTokenAndMergeSurroundingWhitespace($functionNameIndex);
 
         $prevMeaningfulTokenIndex = $tokens->getPrevMeaningfulToken($functionNameIndex);
 
