@@ -663,6 +663,20 @@ final class BraceTransformerTest extends AbstractTransformerTestCase
             ],
         ];
 
+        yield 'property hooks: property with default value and setter that starts with call of function named as hook' => [
+            <<<'PHP'
+                <?php
+                class PropertyHooks
+                {
+                    public int $bar = 1 { set(int $value) { set($value); } } // << this one
+                }
+                PHP,
+            [
+                17 => CT::T_PROPERTY_HOOK_BRACE_OPEN,
+                36 => CT::T_PROPERTY_HOOK_BRACE_CLOSE,
+            ],
+        ];
+
         yield 'not property hooks: calls of functions named as hooks' => [
             '<?php if ($a) { set($b); } else { get($b); }',
             [],

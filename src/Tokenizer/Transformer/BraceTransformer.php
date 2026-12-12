@@ -214,7 +214,7 @@ final class BraceTransformer extends AbstractTransformer
         }
 
         while (!$tokens[$index]->equals('=')) {
-            if ($tokens[$index]->equalsAny([';', '{', '}', [\T_CLOSE_TAG], [\T_FUNCTION], [\T_OPEN_TAG]])) {
+            if ($tokens[$index]->equalsAny([';', '{', '}', [CT::T_PROPERTY_HOOK_BRACE_OPEN], [\T_CLOSE_TAG], [\T_FUNCTION], [\T_OPEN_TAG]])) {
                 return false;
             }
 
