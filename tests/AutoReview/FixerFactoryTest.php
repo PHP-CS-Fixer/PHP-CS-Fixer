@@ -466,7 +466,9 @@ final class FixerFactoryTest extends TestCase
                 'single_quote',
             ],
             'explicit_string_variable' => [
+                'escape_implicit_backslashes',
                 'no_useless_concat_operator',
+                'string_implicit_backslashes',
             ],
             'final_class' => [
                 'protected_to_private',

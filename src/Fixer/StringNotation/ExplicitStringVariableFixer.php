@@ -54,12 +54,12 @@ final class ExplicitStringVariableFixer extends AbstractFixer
     /**
      * {@inheritdoc}
      *
-     * Must run before NoUselessConcatOperatorFixer.
+     * Must run before EscapeImplicitBackslashesFixer, NoUselessConcatOperatorFixer, StringImplicitBackslashesFixer.
      * Must run after BacktickToShellExecFixer.
      */
     public function getPriority(): int
     {
-        return 6;
+        return 16;
     }
 
     public function isCandidate(Tokens $tokens): bool

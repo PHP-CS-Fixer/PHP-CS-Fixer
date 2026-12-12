@@ -102,7 +102,7 @@ final class StringImplicitBackslashesFixer extends AbstractFixer implements Conf
      * {@inheritdoc}
      *
      * Must run before HeredocToNowdocFixer, SingleQuoteFixer.
-     * Must run after MultilineStringToHeredocFixer.
+     * Must run after ExplicitStringVariableFixer, MultilineStringToHeredocFixer.
      */
     public function getPriority(): int
     {
