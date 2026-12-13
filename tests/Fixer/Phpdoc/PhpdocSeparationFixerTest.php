@@ -231,6 +231,36 @@ final class PhpdocSeparationFixerTest extends AbstractFixerTestCase
                 EOF,
         ];
 
+        yield 'multiline annotation without leading asterisk' => [
+            <<<'EOF'
+                <?php
+                /**
+                 * Summary.
+                 *
+                 * @param string $a "
+                First line.
+                Second line."
+                 * @param int $b
+                 */
+                function a($a, $b) {}
+
+                EOF,
+            <<<'EOF'
+                <?php
+                /**
+                 * Summary.
+                 *
+                 * @param string $a "
+                First line.
+                Second line."
+                 *
+                 * @param int $b
+                 */
+                function a($a, $b) {}
+
+                EOF,
+        ];
+
         yield 'Doctrine example' => [
             <<<'EOF'
                 <?php
