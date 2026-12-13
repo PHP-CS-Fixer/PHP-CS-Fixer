@@ -99,6 +99,48 @@ final class RunnerTest extends TestCase
     }
 
     /**
+     * @dataProvider provideParallelFixProcessesSingleRemainingChunkLocallyCases
+     */
+    #[DataProvider('provideParallelFixProcessesSingleRemainingChunkLocallyCases')]
+    public function testParallelFixProcessesSingleRemainingChunkLocally(bool $stopOnViolation, int $expectedChanges): void
+    {
+        $path = __DIR__.'/../Fixtures/FixerTest/fix';
+        $files = new \ArrayIterator([
+            new \SplFileInfo($path.'/somefile.php'),
+            new \SplFileInfo(__DIR__.'/../Fixtures/empty.php'),
+            new \SplFileInfo($path.'/somefile2.php'),
+        ]);
+
+        $runner = new Runner(
+            $files,
+            [new Fixer\ClassNotation\ModifierKeywordsFixer()],
+            new NullDiffer(),
+            null,
+            new ErrorsManager(),
+            new Linter(),
+            true,
+            new NullCacheManager(),
+            null,
+            $stopOnViolation,
+            new ParallelConfig(2, 2),
+            new ArrayInput([]), // No worker command options should be read.
+        );
+
+        self::assertCount($expectedChanges, $runner->fix());
+        self::assertSame(0, $runner->getWorkersMemoryUsage());
+    }
+
+    /**
+     * @return iterable<string, array{bool, int}>
+     */
+    public static function provideParallelFixProcessesSingleRemainingChunkLocallyCases(): iterable
+    {
+        yield 'whole chunk' => [false, 2];
+
+        yield 'stop on first violation' => [true, 1];
+    }
+
+    /**
      * @covers \PhpCsFixer\Runner\Runner::fix
      * @covers \PhpCsFixer\Runner\Runner::fixFile
      */
