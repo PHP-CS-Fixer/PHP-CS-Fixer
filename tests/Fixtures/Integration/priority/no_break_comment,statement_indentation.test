@@ -1,0 +1,32 @@
+--TEST--
+Integration of fixers: no_break_comment,statement_indentation.
+--RULESET--
+{"no_break_comment": true, "statement_indentation": {"stick_comment_to_next_continuous_control_statement": true}}
+--EXPECT--
+<?php
+
+switch ($foo) {
+    case 1:
+        foo();
+        // no break
+    // comment
+    case 2:
+        bar();
+        break;
+    default:
+        baz();
+}
+
+--INPUT--
+<?php
+
+switch ($foo) {
+    case 1:
+        foo();
+// comment
+    case 2:
+        bar();
+        break;
+    default:
+        baz();
+}
