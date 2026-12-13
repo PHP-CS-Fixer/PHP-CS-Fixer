@@ -140,6 +140,50 @@ final class RunnerTest extends TestCase
         yield 'stop on first violation' => [true, 1];
     }
 
+    public function testParallelFixStartsOnlyOneWorkerPerRemainingChunk(): void
+    {
+        $path = __DIR__.'/../Fixtures/FixerTest/fix';
+        $files = new \ArrayIterator([
+            new \SplFileInfo($path.'/somefile.php'),
+            new \SplFileInfo(__DIR__.'/../Fixtures/empty.php'),
+            new \SplFileInfo($path.'/somefile2.php'),
+        ]);
+
+        $input = new class([]) extends ArrayInput {
+            public int $workerCount = 0;
+
+            public function getOption($name): ?string
+            {
+                // ProcessFactory reads the config option once per worker command.
+                if ('config' === $name) {
+                    ++$this->workerCount;
+
+                    return ConfigurationResolver::IGNORE_CONFIG_FILE;
+                }
+
+                return null;
+            }
+        };
+
+        $runner = new Runner(
+            $files,
+            [new Fixer\ClassNotation\ModifierKeywordsFixer()],
+            new NullDiffer(),
+            null,
+            new ErrorsManager(),
+            new Linter(),
+            true,
+            new NullCacheManager(),
+            null,
+            false,
+            new ParallelConfig(3, 1),
+            $input,
+        );
+
+        self::assertCount(2, $runner->fix());
+        self::assertSame(2, $input->workerCount);
+    }
+
     /**
      * @covers \PhpCsFixer\Runner\Runner::fix
      * @covers \PhpCsFixer\Runner\Runner::fixFile

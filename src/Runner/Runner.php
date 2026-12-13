@@ -302,6 +302,38 @@ final class Runner
             return $this->fixFilteredFiles(new \ArrayIterator($firstChunk));
         }
 
+        $readFileChunk = static function () use ($fileIterator, $maxFilesPerProcess): array {
+            $files = [];
+
+            while (\count($files) < $maxFilesPerProcess) {
+                $current = $fileIterator->current();
+
+                if (null === $current) {
+                    break;
+                }
+
+                $files[] = $current->getPathname();
+
+                $fileIterator->next();
+            }
+
+            return $files;
+        };
+
+        /** @var \SplQueue<list<string>> $pendingChunks */
+        $pendingChunks = new \SplQueue();
+        $pendingChunks->enqueue(\array_map(static fn (\SplFileInfo $file): string => $file->getPathname(), $firstChunk));
+        unset($firstChunk);
+
+        // Buffer at most one chunk per worker. Leave the rest for workers to request.
+        $maxProcesses = $this->parallelConfig->getMaxProcesses();
+        while ($pendingChunks->count() < $maxProcesses && $fileIterator->valid()) {
+            $pendingChunks->enqueue($readFileChunk());
+        }
+
+        $processesToSpawn = $pendingChunks->count();
+        $getFileChunk = static fn (): array => $pendingChunks->isEmpty() ? $readFileChunk() : $pendingChunks->dequeue();
+
         $changed = [];
         $streamSelectLoop = new StreamSelectLoop();
         $server = new TcpServer('127.0.0.1:0', $streamSelectLoop);
@@ -320,31 +352,6 @@ final class Runner
                 $streamSelectLoop->stop();
             },
         );
-
-        $getFileChunk = static function () use ($fileIterator, $maxFilesPerProcess, &$firstChunk): array {
-            if ([] !== $firstChunk) {
-                $files = \array_map(static fn (\SplFileInfo $file): string => $file->getPathname(), $firstChunk);
-                $firstChunk = [];
-
-                return $files;
-            }
-
-            $files = [];
-
-            while (\count($files) < $maxFilesPerProcess) {
-                $current = $fileIterator->current();
-
-                if (null === $current) {
-                    break;
-                }
-
-                $files[] = $current->getPathname();
-
-                $fileIterator->next();
-            }
-
-            return $files;
-        };
 
         // [REACT] Handle worker's handshake (init connection)
         $server->on('connection', static function (ConnectionInterface $connection) use ($processPool, $getFileChunk): void {
@@ -395,13 +402,6 @@ final class Runner
             });
         });
 
-        $processesToSpawn = min(
-            $this->parallelConfig->getMaxProcesses(),
-            max(
-                1,
-                (int) ceil($this->fileCount / $this->parallelConfig->getFilesPerProcess()),
-            ),
-        );
         $processFactory = new ProcessFactory();
 
         for ($i = 0; $i < $processesToSpawn; ++$i) {
