@@ -97,12 +97,18 @@ final class NoUselessPrintfFixer extends AbstractFixer
                 continue;
             }
 
+            $lastIndex = $tokens->getPrevMeaningfulToken($closeParenthesisIndex);
+            $hasTrailingComma = $tokens[$lastIndex]->equals(',');
+            $argumentEndIndex = $hasTrailingComma ? $tokens->getPrevMeaningfulToken($lastIndex) : $lastIndex;
+
+            if ($tokens[$argumentEndIndex]->isGivenKind(CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER)) {
+                continue;
+            }
+
             $tokens->clearTokenAndMergeSurroundingWhitespace($closeParenthesisIndex);
 
-            $prevMeaningfulTokenIndex = $tokens->getPrevMeaningfulToken($closeParenthesisIndex);
-
-            if ($tokens[$prevMeaningfulTokenIndex]->equals(',')) {
-                $tokens->clearTokenAndMergeSurroundingWhitespace($prevMeaningfulTokenIndex);
+            if ($hasTrailingComma) {
+                $tokens->clearTokenAndMergeSurroundingWhitespace($lastIndex);
             }
 
             $tokens->clearTokenAndMergeSurroundingWhitespace($openParenthesisIndex);
