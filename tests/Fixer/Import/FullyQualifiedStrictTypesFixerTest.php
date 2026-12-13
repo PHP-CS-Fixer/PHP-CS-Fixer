@@ -3042,6 +3042,219 @@ function foo($a) {}',
             null,
             ['import_symbols' => true],
         ];
+
+        yield 'shorten function call in file without other candidate tokens' => [
+            <<<'PHP'
+                <?php
+
+                namespace App;
+
+                use function Foo\bar;
+
+                bar();
+                PHP,
+            <<<'PHP'
+                <?php
+
+                namespace App;
+
+                use function Foo\bar;
+
+                \Foo\bar();
+                PHP,
+        ];
+
+        yield 'do not import function with the same short name as function declared in the namespace' => [
+            <<<'PHP'
+                <?php
+
+                namespace App;
+
+                function helper1() {}
+
+                function &Helper2() {}
+
+                class Bar
+                {
+                    public function baz()
+                    {
+                        function helper3() {}
+                    }
+                }
+
+                \Foo\helper1('x');
+                \Foo\helper2('x');
+                \Foo\helper3('x');
+                PHP,
+            null,
+            ['import_symbols' => true],
+        ];
+
+        yield 'import function with the same short name as method, method call, static method call or class' => [
+            <<<'PHP'
+                <?php
+
+                namespace App;
+                use function Foo\helper;
+
+                class Bar
+                {
+                    public function helper() {}
+                }
+
+                $baz = new class() {
+                    public function helper() {}
+                };
+
+                helper();
+                $baz->helper();
+                Bar::helper();
+                new helper();
+                PHP,
+            <<<'PHP'
+                <?php
+
+                namespace App;
+
+                class Bar
+                {
+                    public function helper() {}
+                }
+
+                $baz = new class() {
+                    public function helper() {}
+                };
+
+                \Foo\helper();
+                $baz->helper();
+                Bar::helper();
+                new helper();
+                PHP,
+            ['import_symbols' => true],
+        ];
+
+        yield 'do not import function with the same short name as unqualified function call or PHPDoc reference' => [
+            <<<'PHP'
+                <?php
+
+                namespace App;
+
+                function foo()
+                {
+                    \Foo\helper1();
+                    helper1();
+                }
+
+                \Foo\helper2();
+                helper2();
+
+                /**
+                 * @see \Foo\helper3()
+                 */
+                function bar()
+                {
+                    helper3();
+                }
+
+                /**
+                 * @see helper4()
+                 */
+                function baz()
+                {
+                    \Foo\helper4();
+                }
+                PHP,
+            null,
+            ['import_symbols' => true],
+        ];
+
+        yield 'do not import function with the same short name as unqualified function call in global namespace' => [
+            <<<'PHP'
+                <?php
+
+                Foo\helper();
+                helper();
+                PHP,
+            <<<'PHP'
+                <?php
+
+                \Foo\helper();
+                helper();
+                PHP,
+            ['import_symbols' => true],
+        ];
+
+        yield 'shorten function using class import of its namespace' => [
+            <<<'PHP'
+                <?php
+
+                namespace App;
+
+                use Foo\Bar;
+
+                Bar\baz();
+                new Bar();
+                PHP,
+            <<<'PHP'
+                <?php
+
+                namespace App;
+
+                use Foo\Bar;
+
+                \Foo\Bar\baz();
+                new Bar();
+                PHP,
+        ];
+
+        yield 'do not shorten function using namespace when first part of shortened name is imported class' => [
+            <<<'PHP'
+                <?php
+
+                namespace App;
+
+                use Other\Sub;
+
+                \App\Sub\func();
+                Sub\func();
+                new Sub();
+                PHP,
+        ];
+
+        yield 'do not remove leading backslash of function in global namespace when its first part is imported class' => [
+            <<<'PHP'
+                <?php
+
+                use Other\Foo;
+
+                \Foo\bar();
+                new Foo();
+                PHP,
+        ];
+
+        yield 'do not shorten function using function import of its namespace' => [
+            <<<'PHP'
+                <?php
+
+                namespace App;
+
+                use function Foo\Bar;
+
+                \Foo\Bar\baz($qux);
+                Bar();
+                PHP,
+        ];
+
+        yield 'do not shorten global function reference in PHPDoc in global namespace' => [
+            <<<'PHP'
+                <?php
+
+                /**
+                 * @see \strlen()
+                 */
+                function foo() {}
+                PHP,
+        ];
     }
 
     /**
@@ -3173,6 +3386,49 @@ class Foo
                 echo $x?->baz::CONSTANT_1;
                 EOD,
         ];
+
+        yield 'do not import attribute with arguments in attribute group as function' => [
+            <<<'PHP'
+                <?php
+
+                namespace App;
+                use Foo\A;
+                use Foo\B;
+
+                #[A(1), B(2)]
+                class Bar {}
+                PHP,
+            <<<'PHP'
+                <?php
+
+                namespace App;
+
+                #[\Foo\A(1), \Foo\B(2)]
+                class Bar {}
+                PHP,
+            ['import_symbols' => true],
+        ];
+
+        yield 'import function with the same short name as nullsafe method call' => [
+            <<<'PHP'
+                <?php
+
+                namespace App;
+                use function Foo\helper;
+
+                helper();
+                $bar?->helper();
+                PHP,
+            <<<'PHP'
+                <?php
+
+                namespace App;
+
+                \Foo\helper();
+                $bar?->helper();
+                PHP,
+            ['import_symbols' => true],
+        ];
     }
 
     /**
@@ -3258,6 +3514,25 @@ class SomeClass
                 $b = $a?->callMethodWithNullSafeOperator();
                 PHP,
             null,
+            ['import_symbols' => true],
+        ];
+
+        yield 'import function used as first-class callable' => [
+            <<<'PHP'
+                <?php
+
+                namespace App;
+                use function Foo\helper;
+
+                $bar = helper(...);
+                PHP,
+            <<<'PHP'
+                <?php
+
+                namespace App;
+
+                $bar = \Foo\helper(...);
+                PHP,
             ['import_symbols' => true],
         ];
     }
