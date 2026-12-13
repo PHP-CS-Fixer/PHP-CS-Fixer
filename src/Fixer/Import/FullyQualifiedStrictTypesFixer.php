@@ -86,15 +86,6 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
     private ?array $discoveredSymbols;
 
     /**
-     * @var array{
-     *     constant?: array<string, non-empty-string>,
-     *     class?: array<string, non-empty-string>,
-     *     function?: array<string, non-empty-string>
-     * }
-     */
-    private array $symbolsForImport = [];
-
-    /**
      * @var array<int<0, max>, array<string, true>>
      */
     private array $reservedIdentifiersByLevel;
@@ -326,8 +317,6 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
         $namespaceUsesAnalyzer = new NamespaceUsesAnalyzer();
         $functionsAnalyzer = new FunctionsAnalyzer();
 
-        $this->symbolsForImport = [];
-
         foreach ($tokens->getNamespaceDeclarations() as $namespaceIndex => $namespace) {
             $namespace = $tokens->getNamespaceDeclarations()[$namespaceIndex];
 
@@ -348,6 +337,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
             }
 
             $indexDiff = 0;
+            $symbolsForImport = [];
             foreach (true === $this->configuration['import_symbols'] ? [true, false] : [false] as $discoverSymbolsPhase) {
                 $this->discoveredSymbols = $discoverSymbolsPhase ? [] : null;
 
@@ -401,11 +391,11 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                 $this->reservedIdentifiersByLevel = [];
 
                 if ($discoverSymbolsPhase) {
-                    $this->setupUsesFromDiscoveredSymbols($uses, $namespaceName);
+                    $symbolsForImport = $this->setupUsesFromDiscoveredSymbols($uses, $namespaceName);
                 }
             }
 
-            if ([] !== $this->symbolsForImport) { // @phpstan-ignore-line notIdentical.alwaysFalse PHP started to complain, please fix me
+            if ([] !== $symbolsForImport) {
                 if (null !== $lastUse) {
                     $atIndex = $lastUse->getEndIndex() + 1;
                 } elseif (0 !== $namespace->getEndIndex()) {
@@ -420,9 +410,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                 }
 
                 // Insert all registered FQCNs
-                $this->createImportProcessor()->insertImports($tokens, $this->symbolsForImport, $atIndex);
-
-                $this->symbolsForImport = [];
+                $this->createImportProcessor()->insertImports($tokens, $symbolsForImport, $atIndex);
             }
         }
     }
@@ -570,10 +558,19 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
 
     /**
      * @param _Uses $uses
+     *
+     * @return array{
+     *     const?: array<string, non-empty-string>,
+     *     class?: array<string, non-empty-string>,
+     *     function?: array<string, non-empty-string>
+     * }
      */
-    private function setupUsesFromDiscoveredSymbols(array &$uses, string $namespaceName): void
+    private function setupUsesFromDiscoveredSymbols(array &$uses, string $namespaceName): array
     {
+        $symbolsForImport = [];
+
         foreach ($this->discoveredSymbols as $kind => $discoveredSymbols) {
+            $importType = 'constant' === $kind ? 'const' : $kind;
             $discoveredFqcnByShortNameLower = [];
 
             if ('' === $namespaceName) {
@@ -646,14 +643,16 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                     }
 
                     $uses[$kind][$fqcn] = $shortEndName;
-                    $this->symbolsForImport[$kind][$shortEndName] = $fqcn;
+                    $symbolsForImport[$importType][$shortEndName] = $fqcn;
                 }
             }
 
-            if (isset($this->symbolsForImport[$kind])) {
-                ksort($this->symbolsForImport[$kind], \SORT_NATURAL);
+            if (isset($symbolsForImport[$importType])) {
+                ksort($symbolsForImport[$importType], \SORT_NATURAL);
             }
         }
+
+        return $symbolsForImport;
     }
 
     /**
