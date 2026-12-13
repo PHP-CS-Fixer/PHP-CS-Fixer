@@ -47,7 +47,7 @@ final class ConfiguredProcessingBench
 
     public function __construct()
     {
-        $rootPath = dirname(__DIR__, 2);
+        $rootPath = \dirname(__DIR__, 2);
         $this->sourcePath = $rootPath.\DIRECTORY_SEPARATOR.'src';
         $configPath = $rootPath.\DIRECTORY_SEPARATOR.'.php-cs-fixer.dist.php';
 
