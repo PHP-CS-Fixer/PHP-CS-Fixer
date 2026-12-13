@@ -826,18 +826,32 @@ class Tokens extends \SplFixedArray
     }
 
     /**
-     * Get index for closest sibling token that is not a whitespace, comment or attribute.
+     * Get the closest sibling index, skipping empty tokens, whitespace and comments.
      *
      * @param int  $index     token index
      * @param -1|1 $direction
      */
     public function getMeaningfulTokenSibling(int $index, int $direction): ?int
     {
-        return $this->getTokenNotOfKindsSibling(
-            $index,
-            $direction,
-            [\T_WHITESPACE, \T_COMMENT, \T_DOC_COMMENT],
-        );
+        while (true) {
+            $index += $direction;
+            if (!$this->offsetExists($index)) {
+                return null;
+            }
+
+            $token = $this[$index];
+            $id = $token->getId();
+            if (
+                \T_WHITESPACE === $id
+                || \T_COMMENT === $id
+                || \T_DOC_COMMENT === $id
+                || (null === $id && '' === $token->getContent())
+            ) {
+                continue;
+            }
+
+            return $index;
+        }
     }
 
     /**

@@ -1680,6 +1680,16 @@ $bar;',
         yield [null, 0, -1, '<?php /**/ foo();'];
     }
 
+    public function testMeaningfulTokenSiblingsSkipClearedTokensAndComments(): void
+    {
+        $tokens = Tokens::fromCode('<?php foo /** doc */ /* comment */ ;');
+        $tokens->clearAt(1);
+        $semicolon = \count($tokens) - 1;
+
+        self::assertSame($semicolon, $tokens->getNextMeaningfulToken(0));
+        self::assertSame(0, $tokens->getPrevMeaningfulToken($semicolon));
+    }
+
     /**
      * @dataProvider provideInsertSlicesAtMultiplePlacesCases
      *
