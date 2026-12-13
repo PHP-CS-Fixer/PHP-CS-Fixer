@@ -16,6 +16,7 @@ namespace PhpCsFixer\Tests\Tokenizer\Transformer;
 
 use PhpCsFixer\Tests\Test\AbstractTransformerTestCase;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\Transformer\ImportTransformer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -34,6 +35,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(ImportTransformer::class)]
 final class ImportTransformerTest extends AbstractTransformerTestCase
 {
+    public function testIsNotCandidateWithoutUse(): void
+    {
+        self::assertFalse($this->transformer->isCandidate(Tokens::fromCode('<?php function foo() {} const BAR = 1;')));
+    }
+
     /**
      * @param _TransformerTestExpectedKindsUnderIndex $expectedTokens
      *

@@ -47,11 +47,13 @@ final class ImportTransformer extends AbstractTransformer
 
     public function isCandidate(Tokens $tokens): bool
     {
-        return $tokens->isAnyTokenKindsFound([\T_CONST, \T_FUNCTION]);
+        return $tokens->isTokenKindFound(\T_USE) && $tokens->isAnyTokenKindsFound([\T_CONST, \T_FUNCTION]);
     }
 
     public function process(Tokens $tokens): void
     {
+        $hasGroupImports = $tokens->isTokenKindFound(CT::T_GROUP_IMPORT_BRACE_CLOSE);
+
         foreach ($tokens as $index => $token) {
             if (!$token->isGivenKind([\T_CONST, \T_FUNCTION])) {
                 continue;
@@ -60,6 +62,10 @@ final class ImportTransformer extends AbstractTransformer
             $prevToken = $tokens[$tokens->getPrevMeaningfulToken($index)];
 
             if (!$prevToken->isGivenKind(\T_USE)) {
+                if (!$hasGroupImports) {
+                    continue;
+                }
+
                 $nextToken = $tokens[$tokens->getNextTokenOfKind($index, ['=', '(', [CT::T_RETURN_REF], [CT::T_GROUP_IMPORT_BRACE_CLOSE]])];
 
                 if (!$nextToken->isGivenKind(CT::T_GROUP_IMPORT_BRACE_CLOSE)) {

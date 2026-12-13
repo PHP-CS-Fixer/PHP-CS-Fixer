@@ -47,7 +47,7 @@ final class NamedArgumentTransformer extends AbstractTransformer
     public function process(Tokens $tokens): void
     {
         foreach ($tokens as $index => $token) {
-            if (!$tokens[$index]->equals(':')) {
+            if (':' !== $token->getContent() || null !== $token->getId()) {
                 continue;
             }
 

@@ -43,7 +43,7 @@ final class ConstructorPromotionTransformer extends AbstractTransformer
     public function process(Tokens $tokens): void
     {
         foreach ($tokens as $index => $token) {
-            if (!$tokens[$index]->isGivenKind(\T_FUNCTION)) {
+            if (\T_FUNCTION !== $token->getId()) {
                 continue;
             }
 

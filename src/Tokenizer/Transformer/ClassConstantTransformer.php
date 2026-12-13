@@ -37,16 +37,14 @@ final class ClassConstantTransformer extends AbstractTransformer
 
     public function isCandidate(Tokens $tokens): bool
     {
-        return $tokens->isAnyTokenKindsFound([\T_CLASS, \T_STRING]);
+        return $tokens->isTokenKindFound(\T_DOUBLE_COLON) && $tokens->isAnyTokenKindsFound([\T_CLASS, \T_STRING]);
     }
 
     public function process(Tokens $tokens): void
     {
         foreach ($tokens as $index => $token) {
-            if (!$token->equalsAny([
-                [\T_CLASS, 'class'],
-                [\T_STRING, 'class'],
-            ], false)) {
+            $id = $token->getId();
+            if ((\T_CLASS !== $id && \T_STRING !== $id) || 0 !== strcasecmp($token->getContent(), 'class')) {
                 continue;
             }
 
