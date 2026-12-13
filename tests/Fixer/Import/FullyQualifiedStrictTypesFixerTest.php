@@ -752,6 +752,33 @@ class Foo extends \A\A implements \B\A, \C\A
             ['import_symbols' => true],
         ];
 
+        yield 'do not import if short name is reserved type' => [
+            <<<'EOD'
+                <?php
+
+                namespace Ns;
+                use Ns2\City;
+
+                class Resource
+                {
+                    public \Ns2\Resource $resource;
+                    public City $city;
+                }
+                EOD,
+            <<<'EOD'
+                <?php
+
+                namespace Ns;
+
+                class Resource
+                {
+                    public \Ns2\Resource $resource;
+                    public \Ns2\City $city;
+                }
+                EOD,
+            ['import_symbols' => true],
+        ];
+
         yield 'do not import if already implicitly used by short name usage in class instantiation' => [
             <<<'EOD'
                 <?php
@@ -2836,6 +2863,19 @@ interface SomeClass
 define(\'FOO_BAR\', true);',
         ];
 
+        yield 'ignore @see with function reference' => [
+            '<?php
+
+use Foo\Bar;
+
+/**
+ * @see bar()
+ * {@see bar()}
+ * @see \Foo\Bar()
+ */
+function baz(Bar $bar): void {}',
+        ];
+
         yield 'Respect whitespace between phpDoc annotation and value' => [
             '<?php
 
@@ -2904,6 +2944,23 @@ function foo($a) {}',
                 <?php
                 namespace Foo;
                 $function = fn (): \Lib\Package\Bar => new \Lib\Package\Bar();
+                PHP,
+            ['import_symbols' => true],
+        ];
+
+        yield 'fix closure return type when closure has a use clause' => [
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use Lib\Package\Bar;
+                $bar = new Bar();
+                $function = function () use ($bar): ?Bar { return $bar; };
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                $bar = new \Lib\Package\Bar();
+                $function = function () use ($bar): ?\Lib\Package\Bar { return $bar; };
                 PHP,
             ['import_symbols' => true],
         ];

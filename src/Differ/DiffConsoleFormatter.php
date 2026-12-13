@@ -50,14 +50,13 @@ final class DiffConsoleFormatter
             $template,
             implode(
                 \PHP_EOL,
-                array_map(
+                \array_map(
                     static function (string $line) use ($isDecorated, $lineTemplate): string {
                         if ($isDecorated) {
                             $count = 0;
                             $line = Preg::replaceCallback(
                                 '/^([+\-@].*)/',
                                 static function (array $matches): string {
-                                    \assert(isset($matches[0]));
                                     if ('+' === $matches[0][0]) {
                                         $colour = 'green';
                                     } elseif ('-' === $matches[0][0]) {

@@ -19,9 +19,9 @@ Example #1
      * Annotations in wrong order
      *
      * @param int   $a
-   + * @param array $b
-     * @param Foo   $c
-   - * @param array $b
+   - * @param Foo   $c
+     * @param array $b
+   + * @param Foo   $c
      */
     function m($a, array $b, Foo $c) {}
 

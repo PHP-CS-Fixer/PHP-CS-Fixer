@@ -185,7 +185,7 @@ final class FinalInternalClassFixer extends AbstractFixer implements Configurabl
                 ->setAllowedTypes(['string[]'])
                 ->setAllowedValues($annotationsAsserts)
                 ->setDefault(
-                    array_map(
+                    \array_map(
                         static fn (string $string) => '@'.$string,
                         self::DEFAULTS['include'],
                     ),
@@ -197,7 +197,7 @@ final class FinalInternalClassFixer extends AbstractFixer implements Configurabl
                 ->setAllowedTypes(['string[]'])
                 ->setAllowedValues($annotationsAsserts)
                 ->setDefault(
-                    array_map(
+                    \array_map(
                         static fn (string $string) => '@'.$string,
                         self::DEFAULTS['exclude'],
                     ),
@@ -353,7 +353,7 @@ final class FinalInternalClassFixer extends AbstractFixer implements Configurabl
             }
 
             if ($oldConfigIsSet) {
-                $this->configuration[$newConfigKey] = $this->configuration[$oldConfigKey]; // @phpstan-ignore-line crazy mapping, to be removed while cleaning up deprecated options
+                $this->configuration[$newConfigKey] = $this->configuration[$oldConfigKey];
                 $this->checkAttributes = false; // run in old mode
             }
 

@@ -353,6 +353,10 @@ final class SingleSpaceAroundConstructFixer extends AbstractFixer implements Con
                 continue;
             }
 
+            if ($token->isGivenKind(\T_CLONE) && $tokens[$whitespaceTokenIndex]->equals('(')) {
+                continue;
+            }
+
             if ($token->isGivenKind([\T_EXTENDS, \T_IMPLEMENTS]) && $this->isMultilineExtendsOrImplementsWithMoreThanOneAncestor($tokens, $index)) {
                 continue;
             }
@@ -467,8 +471,6 @@ final class SingleSpaceAroundConstructFixer extends AbstractFixer implements Con
                 return true;
             }
         }
-
-        return LogicException('Not reachable code was reached.'); // @phpstan-ignore deadCode.unreachable
     }
 
     private function isMultilineCommaSeparatedConstant(Tokens $tokens, int $constantIndex): bool
