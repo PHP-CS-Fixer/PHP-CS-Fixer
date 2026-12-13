@@ -1112,10 +1112,13 @@ switch ($foo) {
         // about one
         // still about one
         echo "one";
+        // no break
     // about two
     // still about two
     case 2:
+        # No break
     case 3:
+        // NO BREAK
     // about default
     default:
         echo "other";
@@ -1126,10 +1129,13 @@ switch ($foo) {
             // about one
   // still about one
         echo "one";
+          // no break
             // about two
   // still about two
     case 2:
+  # No break
     case 3:
+        // NO BREAK
         // about default
     default:
         echo "other";
