@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Runner;
 
+use PhpCsFixer\Cache\CacheManagerInterface;
 use PhpCsFixer\Cache\Directory;
 use PhpCsFixer\Cache\NullCacheManager;
 use PhpCsFixer\Config\RuleCustomisationPolicyInterface;
@@ -30,6 +31,7 @@ use PhpCsFixer\Linter\LinterInterface;
 use PhpCsFixer\Linter\LintingException;
 use PhpCsFixer\Linter\LintingResultInterface;
 use PhpCsFixer\Runner\Event\AnalysisStarted;
+use PhpCsFixer\Runner\Event\FileProcessed;
 use PhpCsFixer\Runner\Parallel\ParallelConfig;
 use PhpCsFixer\Runner\Runner;
 use PhpCsFixer\Tests\TestCase;
@@ -52,6 +54,50 @@ use Symfony\Component\Finder\Finder;
 #[CoversClass(Runner::class)]
 final class RunnerTest extends TestCase
 {
+    public function testParallelFixSkipsWorkersWhenAllFilesAreCached(): void
+    {
+        $cacheManager = new class implements CacheManagerInterface {
+            public function needFixing(string $file, string $fileContent): bool
+            {
+                return false;
+            }
+
+            public function setFile(string $file, string $fileContent): void
+            {
+                throw new \LogicException('Cached files should not be updated.');
+            }
+
+            public function setFileHash(string $file, string $hash): void
+            {
+                throw new \LogicException('Cached files should not be updated.');
+            }
+        };
+
+        $statuses = [];
+        $dispatcher = new EventDispatcher();
+        $dispatcher->addListener(FileProcessed::NAME, static function (FileProcessed $event) use (&$statuses): void {
+            $statuses[] = $event->getStatus();
+        });
+
+        $runner = new Runner(
+            Finder::create()->in(__DIR__.'/../Fixtures/FixerTest/fix'),
+            [],
+            new NullDiffer(),
+            $dispatcher,
+            new ErrorsManager(),
+            new Linter(),
+            true,
+            $cacheManager,
+            null,
+            false,
+            new ParallelConfig(2, 1),
+            new ArrayInput([]), // No worker command options should be read.
+        );
+
+        self::assertSame([], $runner->fix());
+        self::assertSame([FileProcessed::STATUS_SKIPPED, FileProcessed::STATUS_SKIPPED], $statuses);
+    }
+
     /**
      * @covers \PhpCsFixer\Runner\Runner::fix
      * @covers \PhpCsFixer\Runner\Runner::fixFile
