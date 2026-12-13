@@ -16,6 +16,7 @@ namespace PhpCsFixer\Tests\Fixer\Phpdoc;
 
 use PhpCsFixer\Fixer\Phpdoc\PhpdocLineSpanFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PhpCsFixer\WhitespacesFixerConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhp;
@@ -36,6 +37,17 @@ use PHPUnit\Framework\Attributes\RequiresPhp;
 #[CoversClass(PhpdocLineSpanFixer::class)]
 final class PhpdocLineSpanFixerTest extends AbstractFixerTestCase
 {
+    public function testWithWhitespacesConfig(): void
+    {
+        $this->fixer->configure(['function' => 'multi']);
+        $this->fixer->setWhitespacesConfig(new WhitespacesFixerConfig('    ', "\r\n"));
+
+        $this->doTest(
+            "<?php\r\n    /**\r\n     * Description\r\n     */\r\n    function example(): void {}\r\n",
+            "<?php\r\n    /**\r\n     * Description */\r\n    function example(): void {}\r\n",
+        );
+    }
+
     /**
      * @dataProvider provideFixCases
      *
@@ -162,7 +174,7 @@ class Foo
 ',
         ];
 
-        yield 'It normalizes boundary lines of an already multi line doc block' => [
+        yield 'It puts both delimiters on separate lines when function is configured to multi' => [
             '<?php
 
 /**
@@ -176,6 +188,25 @@ function example($first, $second): void {}
 /** @param string $first
  * @param string $second */
 function example($first, $second): void {}
+',
+            ['function' => 'multi'],
+        ];
+
+        yield 'It separates content from the opening delimiter of a multi line doc block' => [
+            '<?php
+
+/**
+ * Description
+ * continued
+ */
+function example(): void {}
+',
+            '<?php
+
+/** Description
+ * continued
+ */
+function example(): void {}
 ',
         ];
 
