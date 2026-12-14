@@ -274,7 +274,7 @@ final class AnnotationTest extends TestCase
     }
 
     /**
-     * @return iterable<array{list<string>, string}>
+     * @return iterable<int, array{list<string>, string}>
      */
     public static function provideTypeParsingCases(): iterable
     {
@@ -368,17 +368,17 @@ final class AnnotationTest extends TestCase
             ' * @method null|gen<int,  gener<string, bool>>|int|array<int, string>|string[] method() foo <a >',
         ];
 
-        yield 'static method with a nullable intersection return type' => [
+        yield [
             ['(Foo&Bar)', 'null'],
             ' * @method static (Foo&Bar)|null method()',
         ];
 
-        yield 'static method with a callable return type' => [
+        yield [
             ['callable(int): string'],
             ' * @method static callable(int): string method()',
         ];
 
-        yield 'static return type without a static modifier' => [
+        yield [
             ['static'],
             ' * @method static method() description()',
         ];
@@ -571,7 +571,7 @@ final class AnnotationTest extends TestCase
     }
 
     /**
-     * @return iterable<array{list<string>, list<string>, string, string}>
+     * @return iterable<int, array{list<string>, list<string>, string, string}>
      */
     public static function provideTypesCases(): iterable
     {
@@ -587,12 +587,7 @@ final class AnnotationTest extends TestCase
 
         yield [['string'], ['string', 'null'], ' * @method string getString()', ' * @method string|null getString()'];
 
-        yield 'replace the return type after the static modifier' => [
-            ['static'],
-            ['self'],
-            ' * @method static static method(static $value) static',
-            ' * @method static self method(static $value) static',
-        ];
+        yield [['static'], ['self'], ' * @method static static method(static $value) static', ' * @method static self method(static $value) static'];
 
         yield [['Foo', 'Bar'], ['Bar', 'Foo'], ' * @param Foo&Bar $x', ' * @param Bar&Foo $x'];
     }
