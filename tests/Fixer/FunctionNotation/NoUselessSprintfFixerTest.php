@@ -102,10 +102,10 @@ final class NoUselessSprintfFixerTest extends AbstractFixerTestCase
                 echo \Foo\sprintf("abc");
                 echo $bar->sprintf($foo);
                 echo Bar::sprintf($foo);
-                echo sprint(...$foo);
-                echo sprint("%d", 1);
-                echo sprint("%d%d%d", 1, 2, 3);
-                echo sprint();
+                echo sprintf(...$foo);
+                echo sprintf("%d", 1);
+                echo sprintf("%d%d%d", 1, 2, 3);
+                echo sprintf();
             ',
         ];
 
