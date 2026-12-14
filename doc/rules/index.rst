@@ -967,6 +967,9 @@ Whitespace
 - `blank_line_between_import_groups <./whitespace/blank_line_between_import_groups.rst>`_
 
   Putting blank lines between ``use`` statement groups.
+- `blank_line_between_statement_groups <./whitespace/blank_line_between_statement_groups.rst>`_
+
+  Groups of statements of different kinds, and invocations on different targets, must be separated by a blank line.
 - `compact_nullable_type_declaration <./whitespace/compact_nullable_type_declaration.rst>`_
 
   Remove extra spaces in a nullable type declaration.

@@ -1,0 +1,343 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of PHP CS Fixer.
+ *
+ * (c) Fabien Potencier <fabien@symfony.com>
+ *     Dariusz Rumiński <dariusz.ruminski@gmail.com>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
+namespace PhpCsFixer\Fixer\Whitespace;
+
+use PhpCsFixer\AbstractFixer;
+use PhpCsFixer\Fixer\WhitespacesAwareFixerInterface;
+use PhpCsFixer\FixerDefinition\CodeSample;
+use PhpCsFixer\FixerDefinition\FixerDefinition;
+use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\FCT;
+use PhpCsFixer\Tokenizer\Token;
+use PhpCsFixer\Tokenizer\Tokens;
+
+/**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ */
+final class BlankLineBetweenStatementGroupsFixer extends AbstractFixer implements WhitespacesAwareFixerInterface
+{
+    private const KIND_INITIALIZATION = 'initialization';
+
+    private const KIND_ASSIGNMENT = 'assignment';
+
+    private const KIND_INVOCATION = 'invocation';
+
+    private const COMPOUND_ASSIGNMENT_KINDS = [
+        \T_AND_EQUAL,
+        \T_COALESCE_EQUAL,
+        \T_CONCAT_EQUAL,
+        \T_DIV_EQUAL,
+        \T_MINUS_EQUAL,
+        \T_MOD_EQUAL,
+        \T_MUL_EQUAL,
+        \T_OR_EQUAL,
+        \T_PLUS_EQUAL,
+        \T_POW_EQUAL,
+        \T_SL_EQUAL,
+        \T_SR_EQUAL,
+        \T_XOR_EQUAL,
+        \T_INC,
+        \T_DEC,
+    ];
+
+    private const EXPRESSION_START_KINDS = [
+        \T_DEC,
+        \T_INC,
+        \T_LIST,
+        \T_NS_SEPARATOR,
+        \T_STATIC,
+        \T_STRING,
+        \T_UNSET,
+        \T_VARIABLE,
+        CT::T_DESTRUCTURING_BRACKET_OPEN,
+    ];
+
+    public function getDefinition(): FixerDefinitionInterface
+    {
+        return new FixerDefinition(
+            'Groups of statements of different kinds, and invocations on different targets, must be separated by a blank line.',
+            [
+                new CodeSample(
+                    <<<'PHP'
+                        <?php
+                        function foo() {
+                            $foo = new Foo();
+                            $bar = Bar::fromString('x');
+                            $foo->baz = 5;
+                            $foo->setBar($bar);
+                            $foo->qux();
+                            self::assertSame(5, $foo->baz);
+                            self::assertTrue($foo->isQux());
+                            $result = $foo->result();
+                            self::assertSame('x', $result);
+                        }
+
+                        PHP,
+                ),
+            ],
+            'A statement directly inside a function, method or closure body is an initialization (`$foo = ...;`), an assignment (to a property, an array element or a static property, a compound assignment, an increment or decrement, or `unset()`), or an invocation (a call). Invocations on different targets form different groups: the target is the variable a call chain starts from, or the class of a static call, where `$this`, `self`, `static` and `parent` are the same target. Any other statement ends a group and gets no blank line from this rule.',
+        );
+    }
+
+    public function isCandidate(Tokens $tokens): bool
+    {
+        return $tokens->isTokenKindFound(\T_FUNCTION) && !$tokens->isTokenKindFound(\T_INLINE_HTML);
+    }
+
+    protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
+    {
+        for ($index = 0, $count = $tokens->count(); $index < $count; ++$index) {
+            if (!$tokens[$index]->isGivenKind(\T_FUNCTION)) {
+                continue;
+            }
+
+            $bodyStartIndex = $this->findBodyStart($tokens, $index);
+
+            if (null === $bodyStartIndex) {
+                continue;
+            }
+
+            $this->fixBody($tokens, $bodyStartIndex, $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $bodyStartIndex));
+        }
+    }
+
+    private function findBodyStart(Tokens $tokens, int $functionIndex): ?int
+    {
+        $parenthesisStartIndex = $tokens->getNextTokenOfKind($functionIndex, ['(']);
+        $parenthesisEndIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $parenthesisStartIndex);
+        $bodyStartIndex = $tokens->getNextTokenOfKind($parenthesisEndIndex, ['{', ';']);
+
+        if (null === $bodyStartIndex || !$tokens[$bodyStartIndex]->equals('{')) {
+            return null;
+        }
+
+        return $bodyStartIndex;
+    }
+
+    private function fixBody(Tokens $tokens, int $bodyStartIndex, int $bodyEndIndex): void
+    {
+        $previousKind = null;
+        $previousStatementEndIndex = null;
+        $index = $tokens->getNextMeaningfulToken($bodyStartIndex);
+
+        while (null !== $index && $index < $bodyEndIndex) {
+            $statementEndIndex = $this->findStatementEnd($tokens, $index, $bodyEndIndex);
+            $kind = $tokens[$statementEndIndex]->equals(';') ? $this->classify($tokens, $index, $statementEndIndex) : null;
+
+            if (null !== $kind && null !== $previousKind && $kind !== $previousKind) {
+                $this->ensureBlankLine($tokens, $previousStatementEndIndex, $index);
+            }
+
+            $previousKind = $kind;
+            $previousStatementEndIndex = $statementEndIndex;
+            $index = $tokens->getNextMeaningfulToken($statementEndIndex);
+        }
+    }
+
+    /**
+     * A statement ends with a semicolon. A statement that does not start like an expression (a control structure,
+     * for example) also ends with a curly brace block on its own level, so that an `else`, `catch` or `finally`
+     * part counts as a statement of its own.
+     */
+    private function findStatementEnd(Tokens $tokens, int $startIndex, int $bodyEndIndex): int
+    {
+        $isExpression = $tokens[$startIndex]->isGivenKind(self::EXPRESSION_START_KINDS);
+        $index = $startIndex;
+
+        while (true) {
+            if ($tokens[$index]->equals(';')) {
+                return $index;
+            }
+
+            $isCurlyBraceBlock = $tokens[$index]->equals('{');
+            $index = $this->skipBlock($tokens, $index);
+
+            if ($isCurlyBraceBlock && !$isExpression) {
+                return $index;
+            }
+
+            $nextIndex = $tokens->getNextMeaningfulToken($index);
+
+            if (null === $nextIndex || $nextIndex >= $bodyEndIndex) {
+                return $index;
+            }
+
+            $index = $nextIndex;
+        }
+    }
+
+    private function skipBlock(Tokens $tokens, int $index): int
+    {
+        $blockType = Tokens::detectBlockType($tokens[$index]);
+
+        if (null !== $blockType && $blockType['isStart']) {
+            return $tokens->findBlockEnd($blockType['type'], $index);
+        }
+
+        return $index;
+    }
+
+    /**
+     * Returns the group of the statement: its kind, and for an invocation also its target.
+     */
+    private function classify(Tokens $tokens, int $startIndex, int $endIndex): ?string
+    {
+        $startToken = $tokens[$startIndex];
+
+        if ($startToken->isGivenKind([\T_INC, \T_DEC, \T_UNSET])) {
+            return self::KIND_ASSIGNMENT;
+        }
+
+        if ($startToken->isGivenKind([\T_LIST, CT::T_DESTRUCTURING_BRACKET_OPEN])) {
+            return self::KIND_INITIALIZATION;
+        }
+
+        $callNames = [];
+        $accessCount = 0;
+        $firstPropertyName = null;
+        $index = $startIndex;
+
+        if ($startToken->isGivenKind(\T_VARIABLE)) {
+            $receiver = $startToken->getContent();
+            $index = $tokens->getNextMeaningfulToken($index);
+        } elseif ($startToken->isGivenKind([\T_STRING, \T_NS_SEPARATOR, \T_STATIC])) {
+            $receiver = '';
+
+            while ($tokens[$index]->isGivenKind([\T_STRING, \T_NS_SEPARATOR, \T_STATIC])) {
+                $receiver .= $tokens[$index]->getContent();
+                $index = $tokens->getNextMeaningfulToken($index);
+            }
+
+            if ($tokens[$index]->equals('(')) {
+                $callNames[] = $receiver;
+                $receiver = null;
+                $index = $tokens->getNextMeaningfulToken($tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $index));
+            } elseif (!$tokens[$index]->isGivenKind(\T_DOUBLE_COLON)) {
+                return null;
+            }
+        } else {
+            return null;
+        }
+
+        while (true) {
+            $token = $tokens[$index];
+
+            if ($token->isGivenKind([\T_OBJECT_OPERATOR, FCT::T_NULLSAFE_OBJECT_OPERATOR, \T_DOUBLE_COLON])) {
+                $nameIndex = $tokens->getNextMeaningfulToken($index);
+                $nextIndex = $tokens->getNextMeaningfulToken($nameIndex);
+
+                if (!$tokens[$nameIndex]->isGivenKind([\T_STRING, \T_VARIABLE, \T_CLASS])) {
+                    return null;
+                }
+
+                if ($tokens[$nextIndex]->equals('(')) {
+                    $callNames[] = $tokens[$nameIndex]->getContent();
+                    $index = $tokens->getNextMeaningfulToken($tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $nextIndex));
+
+                    continue;
+                }
+
+                if (0 === $accessCount && [] === $callNames && $tokens[$nameIndex]->isGivenKind(\T_STRING)) {
+                    $firstPropertyName = $tokens[$nameIndex]->getContent();
+                }
+
+                ++$accessCount;
+                $index = $nextIndex;
+
+                continue;
+            }
+
+            if ($token->equals('[') || $token->isGivenKind(CT::T_ARRAY_INDEX_BRACE_OPEN)) {
+                ++$accessCount;
+                $index = $tokens->getNextMeaningfulToken($this->skipBlock($tokens, $index));
+
+                continue;
+            }
+
+            break;
+        }
+
+        $token = $tokens[$index];
+
+        if ($token->equals('=')) {
+            return [] === $callNames && 0 === $accessCount && null !== $receiver && '$' === $receiver[0]
+                ? self::KIND_INITIALIZATION
+                : self::KIND_ASSIGNMENT;
+        }
+
+        if ($token->isGivenKind(self::COMPOUND_ASSIGNMENT_KINDS)) {
+            return self::KIND_ASSIGNMENT;
+        }
+
+        if ($index !== $endIndex || [] === $callNames) {
+            return null;
+        }
+
+        return self::KIND_INVOCATION.':'.$this->resolveTarget($receiver, $firstPropertyName);
+    }
+
+    /**
+     * Returns the target of an invocation: the variable the call chain starts from, or the class of a static call.
+     * `$this`, `self`, `static` and `parent` are one target, the object itself, except that `$this->foo->bar()`
+     * targets `$this->foo`. Function calls share one empty target.
+     */
+    private function resolveTarget(?string $receiver, ?string $firstPropertyName): string
+    {
+        if (null === $receiver) {
+            return '';
+        }
+
+        if ('$this' === $receiver || \in_array(strtolower($receiver), ['self', 'static', 'parent'], true)) {
+            return null !== $firstPropertyName && '$this' === $receiver ? '$this->'.$firstPropertyName : '$this';
+        }
+
+        if ('$' === $receiver[0]) {
+            return $receiver;
+        }
+
+        return strtolower(ltrim($receiver, '\\'));
+    }
+
+    private function ensureBlankLine(Tokens $tokens, int $previousStatementEndIndex, int $statementStartIndex): void
+    {
+        $firstLineBreakIndex = null;
+
+        for ($index = $previousStatementEndIndex + 1; $index < $statementStartIndex; ++$index) {
+            if (!$tokens[$index]->isWhitespace()) {
+                continue;
+            }
+
+            $lineBreakCount = substr_count($tokens[$index]->getContent(), "\n");
+
+            if ($lineBreakCount > 1) {
+                return;
+            }
+
+            if (1 === $lineBreakCount && null === $firstLineBreakIndex) {
+                $firstLineBreakIndex = $index;
+            }
+        }
+
+        if (null === $firstLineBreakIndex) {
+            return;
+        }
+
+        $tokens[$firstLineBreakIndex] = new Token([
+            \T_WHITESPACE,
+            $this->whitespacesConfig->getLineEnding().ltrim($tokens[$firstLineBreakIndex]->getContent(), " \t"),
+        ]);
+    }
+}
