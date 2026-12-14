@@ -194,27 +194,42 @@ final class PhpdocToCommentFixer extends AbstractFixer implements ConfigurableFi
     }
 
     /**
-     * Since PHP 8.6 a docblock anywhere in a parameter list documents a parameter.
+     * Since PHP 8.6 a docblock anywhere in a parameter list documents a parameter,
+     * including inside a type or a default value, but not inside an attribute.
      */
     private function isInParameterList(Tokens $tokens, int $index): bool
     {
         while (null !== $index = $tokens->getPrevMeaningfulToken($index)) {
+            if ($tokens[$index]->equals(';')) {
+                return false;
+            }
+
             $blockType = Tokens::detectBlockType($tokens[$index]);
 
             if (null === $blockType) {
-                // neither can appear directly in a parameter list
-                if ($tokens[$index]->equalsAny([';', [\T_DOUBLE_ARROW]])) {
-                    return false;
-                }
+                continue;
+            }
+
+            if (!$blockType['isStart']) {
+                $index = $tokens->findBlockStart($blockType['type'], $index);
 
                 continue;
             }
 
-            if ($blockType['isStart']) {
-                return $tokens[$index]->equals('(') && $this->isFunctionDeclarationParenthesis($tokens, $index);
+            if ($tokens[$index]->equals('(') && $this->isFunctionDeclarationParenthesis($tokens, $index)) {
+                return true;
             }
 
-            $index = $tokens->findBlockStart($blockType['type'], $index);
+            // blocks a type or a default value can contain; any other block ends the search
+            if (!\in_array($blockType['type'], [
+                Tokens::BLOCK_TYPE_PARENTHESIS,
+                Tokens::BLOCK_TYPE_ARRAY_BRACKET,
+                Tokens::BLOCK_TYPE_INDEX_BRACKET,
+                Tokens::BLOCK_TYPE_CLASS_INSTANTIATION_PARENTHESIS,
+                Tokens::BLOCK_TYPE_DISJUNCTIVE_NORMAL_FORM_TYPE_PARENTHESIS,
+            ], true)) {
+                return false;
+            }
         }
 
         return false;

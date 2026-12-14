@@ -717,6 +717,18 @@ foreach($connections as $key => $sqlite) {
                 PHP,
         ];
 
+        yield 'do not convert in default value' => [
+            <<<'PHP'
+                <?php
+                function foo(
+                    $a = [/** In array */ 1],
+                    $b = [1 => /** After double arrow */ 2],
+                    $c = Bar::BAZ[/** In index */ 0],
+                    $d = new Bar(/** In class instantiation */ 1)
+                ) {}
+                PHP,
+        ];
+
         yield 'convert in call arguments and closure use list' => [
             <<<'PHP'
                 <?php
@@ -949,6 +961,17 @@ class Foo
 }
 ',
         ];
+
+        yield [
+            <<<'PHP'
+                <?php
+                function foo(#[Bar(/* In attribute arguments */ 1)] $a) {}
+                PHP,
+            <<<'PHP'
+                <?php
+                function foo(#[Bar(/** In attribute arguments */ 1)] $a) {}
+                PHP,
+        ];
     }
 
     /**
@@ -1034,6 +1057,7 @@ enum Foo: int
                         public string $b { get => $this->b; },
                         /** After property hook */
                         int $c,
+                        (A /** In DNF type */ &B)|null $d,
                     ) {}
                 }
                 PHP,
