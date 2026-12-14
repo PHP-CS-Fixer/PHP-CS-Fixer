@@ -152,10 +152,7 @@ final class RunnerTest extends TestCase
         $input = new class([]) extends ArrayInput {
             public int $workerCount = 0;
 
-            /**
-             * @param string $name
-             */
-            public function getOption($name): ?string
+            public function getOption(string $name): ?string
             {
                 // ProcessFactory reads the config option once per worker command.
                 if ('config' === $name) {
