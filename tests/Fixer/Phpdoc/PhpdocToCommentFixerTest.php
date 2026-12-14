@@ -728,6 +728,41 @@ foreach($connections as $key => $sqlite) {
                 PHP,
         ];
 
+        yield 'do not convert in parameter list of interface method, abstract method and static closures' => [
+            <<<'PHP'
+                <?php
+                interface Foo
+                {
+                    public function bar(/** Interface method */ $a);
+                }
+                abstract class Baz
+                {
+                    abstract public function qux(/** Abstract method */ $a);
+                }
+                $closure = static function (/** Static closure */ $a) {};
+                $arrowFunction = static fn (/** Static arrow function */ $a) => $a;
+                PHP,
+        ];
+
+        yield 'convert in attribute arguments and anonymous class arguments' => [
+            <<<'PHP'
+                <?php
+                #[Baz(/* Attribute argument */ 1)]
+                function qux() {}
+                $object = new class(/* Anonymous class argument */ 1) {
+                    public function __construct($a) {}
+                };
+                PHP,
+            <<<'PHP'
+                <?php
+                #[Baz(/** Attribute argument */ 1)]
+                function qux() {}
+                $object = new class(/** Anonymous class argument */ 1) {
+                    public function __construct($a) {}
+                };
+                PHP,
+        ];
+
         yield 'convert in call arguments and closure use list' => [
             <<<'PHP'
                 <?php
