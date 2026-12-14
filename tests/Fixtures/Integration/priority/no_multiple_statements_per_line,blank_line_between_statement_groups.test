@@ -1,0 +1,13 @@
+--TEST--
+Integration of fixers: no_multiple_statements_per_line,blank_line_between_statement_groups.
+--RULESET--
+{"no_multiple_statements_per_line": true, "blank_line_between_statement_groups": true}
+--EXPECT--
+<?php
+$a = new A();
+
+$a->x();
+
+--INPUT--
+<?php
+$a = new A(); $a->x();
