@@ -723,8 +723,7 @@ foreach($connections as $key => $sqlite) {
                 function foo(
                     $a = [/** In array */ 1],
                     $b = [1 => /** After double arrow */ 2],
-                    $c = Bar::BAZ[/** In index */ 0],
-                    $d = new Bar(/** In class instantiation */ 1)
+                    $c = Bar::BAZ[/** In index */ 0]
                 ) {}
                 PHP,
         ];
@@ -1013,6 +1012,15 @@ enum Foo: int
     case BAR = 1;
 }
 ',
+        ];
+
+        yield 'do not convert in new in initializer' => [
+            <<<'PHP'
+                <?php
+                function foo(
+                    $a = new Bar(/** In class instantiation */ 1)
+                ) {}
+                PHP,
         ];
     }
 
