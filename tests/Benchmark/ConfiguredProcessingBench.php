@@ -14,16 +14,16 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Benchmark;
 
+use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\Config;
 use PhpCsFixer\Console\ConfigurationResolver;
-use PhpCsFixer\Fixer\AbstractFixer;
 use PhpCsFixer\Fixer\FixerInterface;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\ToolInfo;
 use Symfony\Component\Finder\Finder;
 
 /**
- * @example PHP_CS_FIXER_BENCH_FILES_LIMIT=500 ./vendor/bin/phpbench run tests/Benchmark/ConfiguredProcessingBench.php
+ * @example ./vendor/bin/phpbench run tests/Benchmark/ConfiguredProcessingBench.php
  *
  * @BeforeMethods("setUp")
  *
