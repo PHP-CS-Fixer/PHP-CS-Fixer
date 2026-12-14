@@ -744,19 +744,15 @@ foreach($connections as $key => $sqlite) {
                 PHP,
         ];
 
-        yield 'convert in attribute arguments and anonymous class arguments' => [
+        yield 'convert in anonymous class arguments' => [
             <<<'PHP'
                 <?php
-                #[Baz(/* Attribute argument */ 1)]
-                function qux() {}
                 $object = new class(/* Anonymous class argument */ 1) {
                     public function __construct($a) {}
                 };
                 PHP,
             <<<'PHP'
                 <?php
-                #[Baz(/** Attribute argument */ 1)]
-                function qux() {}
                 $object = new class(/** Anonymous class argument */ 1) {
                     public function __construct($a) {}
                 };
@@ -1004,6 +1000,19 @@ class Foo
             <<<'PHP'
                 <?php
                 function foo(#[Bar(/** In attribute arguments */ 1)] $a) {}
+                PHP,
+        ];
+
+        yield [
+            <<<'PHP'
+                <?php
+                #[Baz(/* Attribute argument */ 1)]
+                function qux() {}
+                PHP,
+            <<<'PHP'
+                <?php
+                #[Baz(/** Attribute argument */ 1)]
+                function qux() {}
                 PHP,
         ];
     }
