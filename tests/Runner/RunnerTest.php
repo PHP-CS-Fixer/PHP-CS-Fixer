@@ -574,6 +574,40 @@ final class RunnerTest extends TestCase
         ];
     }
 
+    public function testFileIteratorIsTraversedOnlyOnce(): void
+    {
+        $path = __DIR__.\DIRECTORY_SEPARATOR.'..'.\DIRECTORY_SEPARATOR.'Fixtures'.\DIRECTORY_SEPARATOR.'FixerTest'.\DIRECTORY_SEPARATOR.'fix';
+
+        $createGenerator = static function (int &$iterations) use ($path): \Generator {
+            ++$iterations;
+
+            yield from Finder::create()->in($path);
+        };
+
+        $constructorIterations = 0;
+        $runner = new Runner(
+            $createGenerator($constructorIterations),
+            [new Fixer\ClassNotation\ModifierKeywordsFixer()],
+            new NullDiffer(),
+            null,
+            new ErrorsManager(),
+            $this->createLinterDouble(),
+            true,
+            new NullCacheManager(),
+            new Directory($path),
+            false,
+        );
+
+        self::assertCount(2, $runner->fix());
+        self::assertSame(1, $constructorIterations);
+
+        $setterIterations = 0;
+        $runner->setFileIterator($createGenerator($setterIterations));
+
+        self::assertCount(2, $runner->fix());
+        self::assertSame(1, $setterIterations);
+    }
+
     private function createDifferDouble(): DifferInterface
     {
         return new class implements DifferInterface {
