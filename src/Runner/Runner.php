@@ -570,9 +570,7 @@ final class Runner
     private function fixFilteredFiles(\Iterator $files): array
     {
         $changed = [];
-        $collection = $this->linter->isAsync()
-            ? new FileCachingLintingFileIterator($files, $this->linter)
-            : new LintingFileIterator($files, $this->linter);
+        $collection = $this->getLintingFileIterator($files);
 
         foreach ($collection as $file) {
             $fixInfo = $this->fixFile($file, $collection->currentLintingResult());
@@ -824,6 +822,16 @@ final class Runner
         }
 
         $this->eventDispatcher->dispatch($event, $name);
+    }
+
+    /**
+     * @param \Iterator<mixed, \SplFileInfo> $files
+     */
+    private function getLintingFileIterator(\Iterator $files): LintingResultAwareFileIteratorInterface
+    {
+        return $this->linter->isAsync()
+            ? new FileCachingLintingFileIterator($files, $this->linter)
+            : new LintingFileIterator($files, $this->linter);
     }
 
     private function getFilteringFileIterator(): FileFilterIterator
