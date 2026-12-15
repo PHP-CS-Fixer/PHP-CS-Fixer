@@ -1,0 +1,20 @@
+src/Fixer/AbstractPhpUnitFixer.php
+  h_44235ea8856697 37
+src/Tokenizer/Analyzer/NamespaceUsesAnalyzer.php
+  h_44235ea8856697 93,133
+src/Tokenizer/Analyzer/PhpUnitTestCaseAnalyzer.php
+  h_44235ea8856697 37
+src/Tokenizer/TokensAnalyzer.php
+  h_44235ea8856697 118-121,136
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "3f0f8a4b55a28a8b11bdbc033c142c20b636077c",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
