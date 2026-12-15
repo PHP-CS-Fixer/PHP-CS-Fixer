@@ -93,15 +93,13 @@ final class NoUselessPrintfFixer extends AbstractFixer
 
             $closeParenthesisIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openParenthesisIndex);
 
-            if (1 !== $argumentsAnalyzer->countArguments($tokens, $openParenthesisIndex, $closeParenthesisIndex)) {
-                continue;
-            }
-
             $lastIndex = $tokens->getPrevMeaningfulToken($closeParenthesisIndex);
             $hasTrailingComma = $tokens[$lastIndex]->equals(',');
             $argumentEndIndex = $hasTrailingComma ? $tokens->getPrevMeaningfulToken($lastIndex) : $lastIndex;
 
-            if ($tokens[$argumentEndIndex]->isGivenKind(CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER)) {
+            if (1 !== $argumentsAnalyzer->countArguments($tokens, $openParenthesisIndex, $closeParenthesisIndex)
+                || $tokens[$argumentEndIndex]->isGivenKind(CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER)
+            ) {
                 continue;
             }
 

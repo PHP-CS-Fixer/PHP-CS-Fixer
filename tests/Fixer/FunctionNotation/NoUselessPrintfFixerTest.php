@@ -161,6 +161,10 @@ final class NoUselessPrintfFixerTest extends AbstractFixerTestCase
             '<?php $f = \printf(?,);',
         ];
 
+        yield 'placeholder with comments and trailing comma' => [
+            '<?php $f = printf(/* format */ ? /* value */, /* end */);',
+        ];
+
         yield 'partial function application placeholder as named argument' => [
             '<?php $f = printf(format: ?);',
         ];
