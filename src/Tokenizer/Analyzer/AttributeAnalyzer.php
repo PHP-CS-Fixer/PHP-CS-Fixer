@@ -143,6 +143,11 @@ final class AttributeAnalyzer
 
         [$namespaceAnalysis, $namespaceUseAnalyses] = NamespacesAnalyzer::collectNamespaceAnalysis($tokens, $index);
         $namespace = $namespaceAnalysis->getFullName();
+
+        if (str_starts_with(strtolower($name), 'namespace\\')) {
+            return $namespace.substr($name, \strlen('namespace'));
+        }
+
         $firstTokenOfName = $tokens[$index]->getContent();
         $namespaceUseAnalysis = $namespaceUseAnalyses[$firstTokenOfName] ?? false;
 
@@ -169,7 +174,7 @@ final class AttributeAnalyzer
         do {
             $attributeStartIndex = $index + 1;
 
-            $nameStartIndex = $tokens->getNextTokenOfKind($index, [[\T_STRING], [\T_NS_SEPARATOR]]);
+            $nameStartIndex = $tokens->getNextTokenOfKind($index, [[\T_STRING], [\T_NS_SEPARATOR], [CT::T_NAMESPACE_OPERATOR]]);
             $index = $tokens->getNextTokenOfKind($attributeStartIndex, ['(', ',', [CT::T_ATTRIBUTE_CLOSE]]);
             $attributeName = $tokens->generatePartialCode($nameStartIndex, $tokens->getPrevMeaningfulToken($index));
 

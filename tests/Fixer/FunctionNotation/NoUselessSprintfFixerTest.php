@@ -102,10 +102,10 @@ final class NoUselessSprintfFixerTest extends AbstractFixerTestCase
                 echo \Foo\sprintf("abc");
                 echo $bar->sprintf($foo);
                 echo Bar::sprintf($foo);
-                echo sprint(...$foo);
-                echo sprint("%d", 1);
-                echo sprint("%d%d%d", 1, 2, 3);
-                echo sprint();
+                echo sprintf(...$foo);
+                echo sprintf("%d", 1);
+                echo sprintf("%d%d%d", 1, 2, 3);
+                echo sprintf();
             ',
         ];
 
@@ -143,6 +143,53 @@ final class NoUselessSprintfFixerTest extends AbstractFixerTestCase
 
         yield [
             '<?php echo A /* 1 */ \ B \ sprintf("bar");',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'partial function application placeholder' => [
+            '<?php $f = sprintf(?);',
+        ];
+
+        yield 'partial function application placeholder with leading slash' => [
+            '<?php $f = \sprintf(?);',
+        ];
+
+        yield 'partial function application placeholder as named argument' => [
+            '<?php $f = sprintf(format: ?);',
+        ];
+
+        yield 'partial function application placeholder with trailing comma' => [
+            '<?php $f = sprintf(?,);',
+        ];
+
+        yield 'partial function application placeholder after comment' => [
+            '<?php $f = sprintf(/* foo */ ?);',
+        ];
+
+        yield 'partial function application placeholder as named argument after comment' => [
+            '<?php $f = sprintf(format: /* foo */ ?);',
+        ];
+
+        yield 'partial function application placeholder next to call with value' => [
+            '<?php $f = sprintf(?); echo "bar";',
+            '<?php $f = sprintf(?); echo sprintf("bar");',
         ];
     }
 }
