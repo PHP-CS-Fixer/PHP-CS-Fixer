@@ -470,5 +470,43 @@ final class GeneralAttributeRemoveFixerTest extends AbstractFixerTestCase
                 'attributes' => ['A\B\Foo', 'Test\Corge'],
             ],
         ];
+
+        yield 'Relative name referring to configured attribute' => [
+            '<?php
+            namespace Test;
+
+            #[\Corge]
+            function f() {}
+            ',
+            '<?php
+            namespace Test;
+
+            #[namespace\Corge]
+            #[\Corge]
+            function f() {}
+            ',
+            [
+                'attributes' => ['Test\Corge'],
+            ],
+        ];
+
+        yield 'Relative name not referring to configured attribute' => [
+            '<?php
+            namespace Test;
+
+            #[namespace\Corge]
+            function f() {}
+            ',
+            '<?php
+            namespace Test;
+
+            #[namespace\Corge]
+            #[\Corge]
+            function f() {}
+            ',
+            [
+                'attributes' => ['\Corge'],
+            ],
+        ];
     }
 }

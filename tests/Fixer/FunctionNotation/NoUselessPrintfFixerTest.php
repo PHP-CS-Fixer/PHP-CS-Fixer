@@ -73,6 +73,30 @@ final class NoUselessPrintfFixerTest extends AbstractFixerTestCase
             '<?php \printf("bar");',
         ];
 
+        yield 'variable' => [
+            '<?php printf($bar);',
+        ];
+
+        yield 'integer' => [
+            '<?php printf(1);',
+        ];
+
+        yield 'escaped percent sign' => [
+            '<?php printf("100%%");',
+        ];
+
+        yield 'conversion specification without value' => [
+            "<?php printf('%s');",
+        ];
+
+        yield 'interpolated string' => [
+            '<?php printf("bar $baz");',
+        ];
+
+        yield 'concatenation' => [
+            '<?php printf("bar" . "baz");',
+        ];
+
         yield 'skip not global function' => [
             <<<'PHP'
                 <?php
@@ -115,6 +139,28 @@ final class NoUselessPrintfFixerTest extends AbstractFixerTestCase
     }
 
     /**
+     * @dataProvider provideFix80Cases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testFix80(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix80Cases(): iterable
+    {
+        yield 'named argument' => [
+            '<?php printf(format: "bar");',
+        ];
+    }
+
+    /**
      * @dataProvider provideFix81Cases
      *
      * @requires PHP >= 8.1.0
@@ -133,6 +179,45 @@ final class NoUselessPrintfFixerTest extends AbstractFixerTestCase
     {
         yield 'skip first class callable' => [
             '<?php return printf(...);',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'partial function application placeholder' => [
+            '<?php $f = printf(?);',
+        ];
+
+        yield 'partial function application placeholder with leading slash' => [
+            '<?php $f = \printf(?,);',
+        ];
+
+        yield 'placeholder with comments and trailing comma' => [
+            '<?php $f = printf(/* format */ ? /* value */, /* end */);',
+        ];
+
+        yield 'partial function application placeholder as named argument' => [
+            '<?php $f = printf(format: ?);',
+        ];
+
+        yield 'partial function application placeholder next to call with value' => [
+            '<?php $f = printf(?); print "bar";',
+            '<?php $f = printf(?); printf("bar");',
         ];
     }
 }
