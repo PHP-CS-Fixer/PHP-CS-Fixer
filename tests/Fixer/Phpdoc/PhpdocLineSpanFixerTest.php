@@ -490,6 +490,24 @@ class Foo
             ],
         ];
 
+        yield 'It wont change a doc block to single line if it has a line without leading asterisk' => [
+            '<?php
+
+class Foo
+{
+    /**
+     * @var string
+Some text.
+     */
+    public $variable;
+}
+',
+            null,
+            [
+                'property' => 'single',
+            ],
+        ];
+
         yield 'It updates doc blocks correctly, even with more indentation' => [
             '<?php
 

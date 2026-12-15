@@ -61,7 +61,7 @@ final class Line implements \Stringable
      */
     public function containsUsefulContent(): bool
     {
-        return Preg::match('/\*\s*\S+/', $this->content) && '' !== trim(str_replace(['/', '*'], ' ', $this->content));
+        return '' !== trim(str_replace(['/', '*'], ' ', $this->content));
     }
 
     /**
