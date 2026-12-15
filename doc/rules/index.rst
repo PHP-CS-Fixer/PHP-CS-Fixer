@@ -392,6 +392,9 @@ Function Notation
 - `date_time_create_from_format_call <./function_notation/date_time_create_from_format_call.rst>`_ *(risky)*
 
   The first argument of ``DateTime::createFromFormat`` method must start with ``!``.
+- `define_call <./function_notation/define_call.rst>`_ *(risky)*
+
+  Function ``define`` must not be called with ``false`` as the deprecated ``case_insensitive`` argument.
 - `fopen_flag_order <./function_notation/fopen_flag_order.rst>`_ *(risky)*
 
   Order the flags in ``fopen`` calls, ``b`` and ``t`` must be last.
