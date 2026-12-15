@@ -108,6 +108,11 @@ final class NoUselessPrintfFixer extends AbstractFixer
                 continue;
             }
 
+            // printf() returns the length of the output, but print always returns 1, so leave a call whose return value is used as is
+            if (!$this->isStatement($tokens, $index, $closeParenthesisIndex)) {
+                continue;
+            }
+
             $tokens->clearTokenAndMergeSurroundingWhitespace($closeParenthesisIndex);
 
             if ($hasTrailingComma) {
@@ -155,5 +160,26 @@ final class NoUselessPrintfFixer extends AbstractFixer
         }
 
         return $closeParenthesisIndex === $nextIndex;
+    }
+
+    private function isStatement(Tokens $tokens, int $index, int $closeParenthesisIndex): bool
+    {
+        $prevIndex = $tokens->getPrevMeaningfulToken($index);
+
+        if ($tokens[$prevIndex]->isGivenKind(\T_NS_SEPARATOR)) {
+            $prevIndex = $tokens->getPrevMeaningfulToken($prevIndex);
+        }
+
+        if (!$tokens[$prevIndex]->equalsAny([';', '{', '}', [\T_OPEN_TAG]])) {
+            return false;
+        }
+
+        $nextIndex = $tokens->getNextMeaningfulToken($closeParenthesisIndex);
+
+        if (null === $nextIndex) {
+            return false;
+        }
+
+        return $tokens[$nextIndex]->equalsAny([';', [\T_CLOSE_TAG]]);
     }
 }
