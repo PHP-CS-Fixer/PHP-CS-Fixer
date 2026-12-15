@@ -73,6 +73,30 @@ final class NoUselessPrintfFixerTest extends AbstractFixerTestCase
             '<?php \printf("bar");',
         ];
 
+        yield 'variable' => [
+            '<?php printf($bar);',
+        ];
+
+        yield 'integer' => [
+            '<?php printf(1);',
+        ];
+
+        yield 'escaped percent sign' => [
+            '<?php printf("100%%");',
+        ];
+
+        yield 'conversion specification without value' => [
+            "<?php printf('%s');",
+        ];
+
+        yield 'interpolated string' => [
+            '<?php printf("bar $baz");',
+        ];
+
+        yield 'concatenation' => [
+            '<?php printf("bar" . "baz");',
+        ];
+
         yield 'skip not global function' => [
             <<<'PHP'
                 <?php
@@ -111,6 +135,28 @@ final class NoUselessPrintfFixerTest extends AbstractFixerTestCase
                 (new Foo())->printf('bar');
                 Bar::printf('bar');
                 PHP,
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix80Cases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testFix80(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix80Cases(): iterable
+    {
+        yield 'named argument' => [
+            '<?php printf(format: "bar");',
         ];
     }
 
@@ -170,8 +216,8 @@ final class NoUselessPrintfFixerTest extends AbstractFixerTestCase
         ];
 
         yield 'partial function application placeholder next to call with value' => [
-            '<?php $f = printf(?); print $y;',
-            '<?php $f = printf(?); printf($y);',
+            '<?php $f = printf(?); print "bar";',
+            '<?php $f = printf(?); printf("bar");',
         ];
     }
 }

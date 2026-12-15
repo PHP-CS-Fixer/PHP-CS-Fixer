@@ -103,6 +103,11 @@ final class NoUselessSprintfFixer extends AbstractFixer
                 continue;
             }
 
+            // only a string literal without a percent sign has neither a conversion specification nor an escaped percent sign, so leave any other argument as is
+            if (!$this->isStringLiteralWithoutPercentSign($tokens, $openParenthesisIndex, $closeParenthesisIndex)) {
+                continue;
+            }
+
             $tokens->clearTokenAndMergeSurroundingWhitespace($closeParenthesisIndex);
 
             $prevMeaningfulTokenIndex = $tokens->getPrevMeaningfulToken($closeParenthesisIndex);
@@ -120,5 +125,26 @@ final class NoUselessSprintfFixer extends AbstractFixer
                 $tokens->clearTokenAndMergeSurroundingWhitespace($prevMeaningfulTokenIndex);
             }
         }
+    }
+
+    private function isStringLiteralWithoutPercentSign(Tokens $tokens, int $openParenthesisIndex, int $closeParenthesisIndex): bool
+    {
+        $argumentIndex = $tokens->getNextMeaningfulToken($openParenthesisIndex);
+
+        if (!$tokens[$argumentIndex]->isGivenKind(\T_CONSTANT_ENCAPSED_STRING)) {
+            return false;
+        }
+
+        if (str_contains($tokens[$argumentIndex]->getContent(), '%')) {
+            return false;
+        }
+
+        $nextIndex = $tokens->getNextMeaningfulToken($argumentIndex);
+
+        if ($tokens[$nextIndex]->equals(',')) {
+            $nextIndex = $tokens->getNextMeaningfulToken($nextIndex);
+        }
+
+        return $closeParenthesisIndex === $nextIndex;
     }
 }
