@@ -93,10 +93,10 @@ return (new Config())
                 'see',
             ],
         ],
-        'phpdoc_type_indentation' => true,
         'phpdoc_tag_no_named_arguments' => [
             'description' => 'Parameter names are not covered by the backward compatibility promise.',
         ],
+        'phpdoc_type_indentation' => true,
         'php_unit_attributes' => [
             'keep_annotations' => true, // @TODO v4: remove me and related annotations from tests
         ],
