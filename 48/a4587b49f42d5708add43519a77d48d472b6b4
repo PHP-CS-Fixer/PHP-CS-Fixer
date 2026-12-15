@@ -1,0 +1,168 @@
+composer.json
+  h_44235ea8856697 58,60-61
+dev-tools/composer.lock
+  h_44235ea8856697 48,52,56-57
+dev-tools/install.sh
+  h_44235ea8856697 22-23
+doc/installation.rst
+  h_44235ea8856697 76-78
+doc/rules/basic/braces.rst
+  h_44235ea8856697 14
+doc/usage.rst
+  h_44235ea8856697 146-147
+src/AbstractNoUselessElseFixer.php
+  h_44235ea8856697 88-90
+src/Console/Command/ListFilesCommand.php
+  h_44235ea8856697 35,45
+src/Fixer/Alias/ModernizeStrposFixer.php
+  h_44235ea8856697 29,171-177,309-323
+src/Fixer/Alias/PowToExponentiationFixer.php
+  h_44235ea8856697 87
+src/Fixer/Casing/LowercaseKeywordsFixer.php
+  h_44235ea8856697 60
+src/Fixer/CastNotation/ModernizeTypesCastingFixer.php
+  h_44235ea8856697 22,97-107
+src/Fixer/ControlStructure/ControlStructureBracesFixer.php
+  h_44235ea8856697 84,88
+src/Fixer/ControlStructure/NoSuperfluousElseifFixer.php
+  h_44235ea8856697 49
+src/Fixer/ControlStructure/NoUselessElseFixer.php
+  h_44235ea8856697 48
+src/Fixer/FunctionNotation/CombineNestedDirnameFixer.php
+  h_44235ea8856697 22,145-155
+src/Fixer/FunctionNotation/MethodArgumentSpaceFixer.php
+  h_44235ea8856697 579-584
+src/Fixer/FunctionNotation/NativeFunctionInvocationFixer.php
+  h_44235ea8856697 307-312,315-316,416-418
+src/Fixer/FunctionNotation/NoSpacesAfterFunctionNameFixer.php
+  h_44235ea8856697 34-48,141-144,152-167
+src/Fixer/FunctionNotation/NoUselessPrintfFixer.php
+  h_44235ea8856697 96-102,106-109,111,113-114,138-158
+src/Fixer/FunctionNotation/NoUselessSprintfFixer.php
+  h_44235ea8856697 23,95-110,129-149
+src/Fixer/Import/FullyQualifiedStrictTypesFixer.php
+  h_44235ea8856697 340,394,398,413,561-566,568,570-571,573,646,650-651,654-655
+src/Fixer/Internal/ConfigurableFixerTemplateFixer.php
+  h_44235ea8856697 50,478
+src/Fixer/Operator/ConcatSpaceFixer.php
+  h_44235ea8856697 117
+src/Fixer/Phpdoc/PhpdocLineSpanFixer.php
+  h_44235ea8856697 28,264-269,271,274-297
+src/Fixer/Phpdoc/PhpdocToCommentFixer.php
+  h_44235ea8856697 29,180,195-251
+src/Fixer/Whitespace/StatementIndentationFixer.php
+  h_44235ea8856697 34,644-650,695-721
+src/Tokenizer/Analyzer/AttributeAnalyzer.php
+  h_44235ea8856697 146-150,177
+src/Tokenizer/Analyzer/FullyQualifiedNameAnalyzer.php
+  h_44235ea8856697 64-67
+src/Tokenizer/Analyzer/FunctionsAnalyzer.php
+  h_44235ea8856697 50-109,238-239
+src/Tokenizer/Token.php
+  h_44235ea8856697 310
+src/Tokenizer/Transformer/BraceTransformer.php
+  h_44235ea8856697 168-172
+src/Tokenizer/Transformer/DisjunctiveNormalFormTypeParenthesisTransformer.php
+  h_44235ea8856697 52,56-73
+src/Tokenizer/Transformer/UseTransformer.php
+  h_44235ea8856697 55,57-58,60-65,73,77,91,94,103-104
+tests/AbstractNoUselessElseFixerTest.php
+  h_44235ea8856697 1-97
+tests/AutoReview/FixerFactoryTest.php
+  h_44235ea8856697 434-435
+tests/Console/ConfigurationResolverTest.php
+  h_44235ea8856697 1546-1549,1556,1580,1586-1589
+tests/DocBlock/DocBlockTest.php
+  h_44235ea8856697 190-193
+tests/Fixer/Alias/ModernizeStrposFixerTest.php
+  h_44235ea8856697 22,430-477
+tests/Fixer/Alias/PowToExponentiationFixerTest.php
+  h_44235ea8856697 370-412
+tests/Fixer/AttributeNotation/GeneralAttributeRemoveFixerTest.php
+  h_44235ea8856697 473-510
+tests/Fixer/CastNotation/ModernizeTypesCastingFixerTest.php
+  h_44235ea8856697 294-344
+tests/Fixer/ClassNotation/SingleClassElementPerStatementFixerTest.php
+  h_44235ea8856697 1231-1239
+tests/Fixer/ControlStructure/NoSuperfluousElseifFixerTest.php
+  h_44235ea8856697 286-296
+tests/Fixer/ControlStructure/NoUselessElseFixerTest.php
+  h_44235ea8856697 320-344
+tests/Fixer/ControlStructure/SimplifiedIfReturnFixerTest.php
+  h_44235ea8856697 329-332
+tests/Fixer/FunctionNotation/CombineNestedDirnameFixerTest.php
+  h_44235ea8856697 154-192
+tests/Fixer/FunctionNotation/MethodArgumentSpaceFixerTest.php
+  h_44235ea8856697 1422-1477
+tests/Fixer/FunctionNotation/NativeFunctionInvocationFixerTest.php
+  h_44235ea8856697 461-462,472-473,503-587
+tests/Fixer/FunctionNotation/NoSpacesAfterFunctionNameFixerTest.php
+  h_44235ea8856697 56-79
+tests/Fixer/FunctionNotation/NoUselessPrintfFixerTest.php
+  h_44235ea8856697 76-99,141-162,184-222
+tests/Fixer/FunctionNotation/NoUselessSprintfFixerTest.php
+  h_44235ea8856697 71-86,118-121,161-229
+tests/Fixer/Operator/ConcatSpaceFixerTest.php
+  h_44235ea8856697 104-115
+tests/Fixer/Phpdoc/PhpdocLineSpanFixerTest.php
+  h_44235ea8856697 19,40-50,177-212
+tests/Fixer/Phpdoc/PhpdocToCommentFixerTest.php
+  h_44235ea8856697 702-774,994-1017,1060-1068,1101-1117
+tests/Fixer/Semicolon/NoEmptyStatementFixerTest.php
+  h_44235ea8856697 689-697
+tests/Fixer/Whitespace/StatementIndentationFixerTest.php
+  h_44235ea8856697 1649-1723,1761-1792
+tests/Fixtures/Integration/php_compat/PHP7.4.test
+  h_44235ea8856697 5-8,15-18,27,29-30,33,38,41-42,44-46,49,75
+tests/Fixtures/Integration/php_compat/PHP8.1.test
+  h_44235ea8856697 6-8,15-16
+tests/Fixtures/Integration/php_compat/PHP8.2.test
+  h_44235ea8856697 6-8,15-16,64-65,92,103
+tests/Fixtures/Integration/php_compat/PHP8.3.test
+  h_44235ea8856697 9-11,18-19,21
+tests/Fixtures/Integration/php_compat/PHP8.4.test
+  h_44235ea8856697 6-8,15-16,37
+tests/Fixtures/Integration/php_compat/PHP8.5.test
+  h_44235ea8856697 6-8,15-16,31,40,59-62,110-113
+tests/Fixtures/Integration/php_compat/PHP8.6.test
+  h_44235ea8856697 6-8,15-16,25-36,82,89-100
+tests/Fixtures/Integration/priority/control_structure_braces,no_superfluous_elseif.test
+  h_44235ea8856697 2,4,6,8-14,19-24
+tests/Fixtures/Integration/priority/control_structure_braces,no_useless_else.test
+  h_44235ea8856697 2,4,6,8-13,18-23
+tests/Fixtures/Integration/priority/no_useless_printf,echo_tag_syntax.test
+  h_44235ea8856697 6,9
+tests/Fixtures/Integration/priority/no_useless_printf,no_extra_blank_lines.test
+  h_44235ea8856697 10,21
+tests/Fixtures/Integration/priority/no_useless_printf,no_mixed_echo_print.test
+  h_44235ea8856697 8,13
+tests/Fixtures/Integration/priority/no_useless_sprintf,method_argument_space.test
+  h_44235ea8856697 8,11
+tests/Fixtures/Integration/priority/no_useless_sprintf,no_extra_blank_lines.test
+  h_44235ea8856697 10,21
+tests/Fixtures/Integration/priority/no_useless_sprintf,no_spaces_inside_parenthesis.test
+  h_44235ea8856697 8,13
+tests/Fixtures/Integration/priority/no_useless_sprintf,spaces_inside_parentheses.test
+  h_44235ea8856697 8,13
+tests/Tokenizer/Analyzer/AttributeAnalyzerTest.php
+  h_44235ea8856697 352-366
+tests/Tokenizer/Analyzer/FullyQualifiedNameAnalyzerTest.php
+  h_44235ea8856697 150-173
+tests/Tokenizer/Analyzer/FunctionsAnalyzerTest.php
+  h_44235ea8856697 812-858
+tests/Tokenizer/Transformer/BraceTransformerTest.php
+  h_44235ea8856697 542-622
+tests/Tokenizer/Transformer/UseTransformerTest.php
+  h_44235ea8856697 173-181
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "48a4587b49f42d5708add43519a77d48d472b6b4",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
