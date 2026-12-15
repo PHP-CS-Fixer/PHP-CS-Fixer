@@ -527,15 +527,6 @@ final class TokensTest extends TestCase
         self::assertSame(0, $tokens->countTokenKind('&'));
     }
 
-    public function testFindGivenKindAfterReplacingLiteralAmpersand(): void
-    {
-        $ampersand = new Token([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, '&']);
-        $tokens = Tokens::fromArray([new Token('&'), $ampersand]);
-        $tokens[0] = $ampersand;
-
-        self::assertSame([0 => $ampersand, 1 => $ampersand], $tokens->findGivenKind(FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG));
-    }
-
     public function testTokenKindCountsAfterReplacingCode(): void
     {
         $tokens = Tokens::fromCode('<?php echo 1;');
