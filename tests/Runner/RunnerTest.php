@@ -102,7 +102,7 @@ final class RunnerTest extends TestCase
      * @dataProvider provideParallelFixProcessesSingleRemainingChunkLocallyCases
      */
     #[DataProvider('provideParallelFixProcessesSingleRemainingChunkLocallyCases')]
-    public function testParallelFixProcessesSingleRemainingChunkLocally(bool $stopOnViolation, int $expectedChanges): void
+    public function testParallelFixProcessesSingleRemainingChunkLocally(bool $stopOnViolation, int $expectedChanges, bool $async = false): void
     {
         $path = __DIR__.'/../Fixtures/FixerTest/fix';
         $files = new \ArrayIterator([
@@ -117,7 +117,7 @@ final class RunnerTest extends TestCase
             new NullDiffer(),
             null,
             new ErrorsManager(),
-            new Linter(),
+            $async ? $this->createLinterDouble(true) : new Linter(),
             true,
             new NullCacheManager(),
             null,
@@ -131,11 +131,13 @@ final class RunnerTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{bool, int}>
+     * @return iterable<string, array{bool, int, 2?: bool}>
      */
     public static function provideParallelFixProcessesSingleRemainingChunkLocallyCases(): iterable
     {
         yield 'whole chunk' => [false, 2];
+
+        yield 'asynchronous linter' => [false, 2, true];
 
         yield 'stop on first violation' => [true, 1];
     }
@@ -720,12 +722,19 @@ final class RunnerTest extends TestCase
         };
     }
 
-    private function createLinterDouble(): LinterInterface
+    private function createLinterDouble(bool $async = false): LinterInterface
     {
-        return new class implements LinterInterface {
+        return new class($async) implements LinterInterface {
+            private bool $async;
+
+            public function __construct(bool $async)
+            {
+                $this->async = $async;
+            }
+
             public function isAsync(): bool
             {
-                return false;
+                return $this->async;
             }
 
             public function lintFile(string $path): LintingResultInterface

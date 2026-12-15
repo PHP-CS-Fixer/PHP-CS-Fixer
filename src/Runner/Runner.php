@@ -302,6 +302,25 @@ final class Runner
             return $this->fixFilteredFiles(new \ArrayIterator($firstChunk));
         }
 
+        $changed = [];
+        $streamSelectLoop = new StreamSelectLoop();
+        $server = new TcpServer('127.0.0.1:0', $streamSelectLoop);
+        $serverPort = parse_url($server->getAddress() ?? '', \PHP_URL_PORT);
+
+        if (!is_numeric($serverPort)) {
+            throw new ParallelisationException(\sprintf(
+                'Unable to parse server port from "%s"',
+                $server->getAddress() ?? '',
+            ));
+        }
+
+        $processPool = new ProcessPool(
+            $server,
+            static function () use ($streamSelectLoop): void {
+                $streamSelectLoop->stop();
+            },
+        );
+
         $readFileChunk = static function () use ($fileIterator, $maxFilesPerProcess): array {
             $files = [];
 
@@ -333,25 +352,6 @@ final class Runner
 
         $processesToSpawn = $pendingChunks->count();
         $getFileChunk = static fn (): array => $pendingChunks->isEmpty() ? $readFileChunk() : $pendingChunks->dequeue();
-
-        $changed = [];
-        $streamSelectLoop = new StreamSelectLoop();
-        $server = new TcpServer('127.0.0.1:0', $streamSelectLoop);
-        $serverPort = parse_url($server->getAddress() ?? '', \PHP_URL_PORT);
-
-        if (!is_numeric($serverPort)) {
-            throw new ParallelisationException(\sprintf(
-                'Unable to parse server port from "%s"',
-                $server->getAddress() ?? '',
-            ));
-        }
-
-        $processPool = new ProcessPool(
-            $server,
-            static function () use ($streamSelectLoop): void {
-                $streamSelectLoop->stop();
-            },
-        );
 
         // [REACT] Handle worker's handshake (init connection)
         $server->on('connection', static function (ConnectionInterface $connection) use ($processPool, $getFileChunk): void {
