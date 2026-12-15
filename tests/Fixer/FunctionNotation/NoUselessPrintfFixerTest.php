@@ -97,6 +97,54 @@ final class NoUselessPrintfFixerTest extends AbstractFixerTestCase
             '<?php printf("bar" . "baz");',
         ];
 
+        yield 'statement after statement' => [
+            '<?php $a = 1; print "bar";',
+            '<?php $a = 1; printf("bar");',
+        ];
+
+        yield 'statement at start of block' => [
+            '<?php if ($a) { print "bar"; }',
+            '<?php if ($a) { printf("bar"); }',
+        ];
+
+        yield 'statement after block' => [
+            '<?php if ($a) {} print "bar";',
+            '<?php if ($a) {} printf("bar");',
+        ];
+
+        yield 'statement before close tag' => [
+            '<?php print "bar" ?>',
+            '<?php printf("bar") ?>',
+        ];
+
+        yield 'skip assignment' => [
+            '<?php $length = printf("bar");',
+        ];
+
+        yield 'skip condition' => [
+            '<?php if (printf("bar")) {}',
+        ];
+
+        yield 'skip logical operator' => [
+            '<?php printf("bar") or die();',
+        ];
+
+        yield 'skip argument' => [
+            '<?php foo(printf("bar"));',
+        ];
+
+        yield 'skip return' => [
+            '<?php return printf("bar");',
+        ];
+
+        yield 'skip echo' => [
+            '<?php echo printf("bar");',
+        ];
+
+        yield 'skip ternary' => [
+            '<?php $a ? printf("bar") : printf("baz");',
+        ];
+
         yield 'skip not global function' => [
             <<<'PHP'
                 <?php
