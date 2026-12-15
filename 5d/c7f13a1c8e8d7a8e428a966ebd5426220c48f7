@@ -1,0 +1,16 @@
+dev-tools/composer.json
+  h_44235ea8856697 14
+dev-tools/composer.lock
+  h_44235ea8856697 7,48,52,56-57,887,891,895-896,1196,1200,1204-1205,1229,1233,1237-1238,1303,1307,1311-1312
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "5dc7f13a1c8e8d7a8e428a966ebd5426220c48f7",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
