@@ -1,0 +1,14 @@
+src/Fixer/Internal/ConfigurableFixerTemplateFixer.php
+  h_44235ea8856697 347-348
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "b17a1ad1b5f6e02bf70e8f51538ce4f13b1c10c0",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
