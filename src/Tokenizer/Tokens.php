@@ -605,12 +605,13 @@ class Tokens extends \SplFixedArray
         $elements = array_fill_keys((array) $possibleKind, []);
         $remaining = 0;
         foreach ($elements as $kind => $dummy) {
-            $remaining += $this->countTokenKind($kind);
+            $remaining += $this->foundTokenKinds[$kind] ?? 0;
         }
 
         for ($i = $start; $remaining > 0 && $i < $end; ++$i) {
             $token = $this[$i];
             $id = $token->getId();
+
             if (null !== $id && isset($elements[$id])) {
                 $elements[$id][$i] = $token;
                 --$remaining;
@@ -830,14 +831,17 @@ class Tokens extends \SplFixedArray
      */
     public function getMeaningfulTokenSibling(int $index, int $direction): ?int
     {
-        while ($this->offsetExists($index += $direction)) {
+        while (true) {
+            $index += $direction;
+            if (!$this->offsetExists($index)) {
+                return null;
+            }
+
             $token = $this[$index];
             if ('' !== $token->getContent() && !$token->isGivenKind([\T_WHITESPACE, \T_COMMENT, \T_DOC_COMMENT])) {
                 return $index;
             }
         }
-
-        return null;
     }
 
     /**
