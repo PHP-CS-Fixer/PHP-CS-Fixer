@@ -32,7 +32,7 @@ use Symfony\Component\Filesystem\Path;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
-#[AsCommand(name: 'list-files', description: 'List all files being fixed by the given config.')]
+#[AsCommand(name: 'list-files', description: 'List all files selected by the finder of the given config.')]
 final class ListFilesCommand extends Command
 {
     private ConfigInterface $defaultConfig;
@@ -42,7 +42,7 @@ final class ListFilesCommand extends Command
     public function __construct(ToolInfoInterface $toolInfo)
     {
         parent::__construct('list-files');
-        $this->setDescription('List all files being fixed by the given config.');
+        $this->setDescription('List all files selected by the finder of the given config.');
 
         $this->defaultConfig = new Config();
         $this->toolInfo = $toolInfo;

@@ -1,0 +1,12 @@
+--TEST--
+Integration of fixers: no_multiline_whitespace_around_double_arrow,fully_multiline_array.
+--RULESET--
+{"fully_multiline_array": true, "no_multiline_whitespace_around_double_arrow": true}
+--EXPECT--
+<?php
+$foo = ['bar' => $bar];
+
+--INPUT--
+<?php
+$foo = ['bar' =>
+    $bar];
