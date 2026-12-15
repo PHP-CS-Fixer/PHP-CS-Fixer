@@ -57,18 +57,31 @@ final class NoUselessSprintfFixerTest extends AbstractFixerTestCase
         ];
 
         yield 'simple III' => [
-            '<?php echo $bar;',
             '<?php echo sprintf($bar);',
         ];
 
         yield 'simple IV' => [
-            '<?php echo 1;',
             '<?php echo sprintf(1);',
         ];
 
         yield 'minimal' => [
-            '<?php $foo;',
             '<?php sprintf($foo);',
+        ];
+
+        yield 'escaped percent sign' => [
+            '<?php echo sprintf("100%%");',
+        ];
+
+        yield 'conversion specification without value' => [
+            "<?php echo sprintf('%s');",
+        ];
+
+        yield 'interpolated string' => [
+            '<?php echo sprintf("bar $baz");',
+        ];
+
+        yield 'concatenation' => [
+            '<?php echo sprintf("bar" . "baz");',
         ];
 
         yield 'case insensitive' => [
@@ -143,6 +156,28 @@ final class NoUselessSprintfFixerTest extends AbstractFixerTestCase
 
         yield [
             '<?php echo A /* 1 */ \ B \ sprintf("bar");',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix80Cases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testFix80(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix80Cases(): iterable
+    {
+        yield 'named argument' => [
+            '<?php echo sprintf(format: "bar");',
         ];
     }
 
