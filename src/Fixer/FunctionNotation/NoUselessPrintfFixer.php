@@ -93,16 +93,25 @@ final class NoUselessPrintfFixer extends AbstractFixer
 
             $closeParenthesisIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openParenthesisIndex);
 
-            if (1 !== $argumentsAnalyzer->countArguments($tokens, $openParenthesisIndex, $closeParenthesisIndex)) {
+            $lastIndex = $tokens->getPrevMeaningfulToken($closeParenthesisIndex);
+            $hasTrailingComma = $tokens[$lastIndex]->equals(',');
+            $argumentEndIndex = $hasTrailingComma ? $tokens->getPrevMeaningfulToken($lastIndex) : $lastIndex;
+
+            if (1 !== $argumentsAnalyzer->countArguments($tokens, $openParenthesisIndex, $closeParenthesisIndex)
+                || $tokens[$argumentEndIndex]->isGivenKind(CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER)
+            ) {
+                continue;
+            }
+
+            // only a string literal without a percent sign has neither a conversion specification nor an escaped percent sign, so leave any other argument as is
+            if (!$this->isStringLiteralWithoutPercentSign($tokens, $openParenthesisIndex, $closeParenthesisIndex)) {
                 continue;
             }
 
             $tokens->clearTokenAndMergeSurroundingWhitespace($closeParenthesisIndex);
 
-            $prevMeaningfulTokenIndex = $tokens->getPrevMeaningfulToken($closeParenthesisIndex);
-
-            if ($tokens[$prevMeaningfulTokenIndex]->equals(',')) {
-                $tokens->clearTokenAndMergeSurroundingWhitespace($prevMeaningfulTokenIndex);
+            if ($hasTrailingComma) {
+                $tokens->clearTokenAndMergeSurroundingWhitespace($lastIndex);
             }
 
             $tokens->clearTokenAndMergeSurroundingWhitespace($openParenthesisIndex);
@@ -121,9 +130,30 @@ final class NoUselessPrintfFixer extends AbstractFixer
             return;
         }
 
-        $tokens->insertSlices(array_combine(
+        $tokens->insertSlices(array_fill_keys(
             $printfIndices,
-            array_fill(0, \count($printfIndices), [new Token([\T_PRINT, 'print']), new Token([\T_WHITESPACE, ' '])]),
+            [new Token([\T_PRINT, 'print']), new Token([\T_WHITESPACE, ' '])],
         ));
+    }
+
+    private function isStringLiteralWithoutPercentSign(Tokens $tokens, int $openParenthesisIndex, int $closeParenthesisIndex): bool
+    {
+        $argumentIndex = $tokens->getNextMeaningfulToken($openParenthesisIndex);
+
+        if (!$tokens[$argumentIndex]->isGivenKind(\T_CONSTANT_ENCAPSED_STRING)) {
+            return false;
+        }
+
+        if (str_contains($tokens[$argumentIndex]->getContent(), '%')) {
+            return false;
+        }
+
+        $nextIndex = $tokens->getNextMeaningfulToken($argumentIndex);
+
+        if ($tokens[$nextIndex]->equals(',')) {
+            $nextIndex = $tokens->getNextMeaningfulToken($nextIndex);
+        }
+
+        return $closeParenthesisIndex === $nextIndex;
     }
 }
