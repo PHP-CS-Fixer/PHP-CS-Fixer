@@ -107,7 +107,7 @@ final class WorkerCommand extends Command
         $loop = new StreamSelectLoop();
         $tcpConnector = new TcpConnector($loop);
         $tcpConnector
-            ->connect(\sprintf('127.0.0.1:%d', $port))
+            ->connect(\sprintf('127.0.0.1:%d', (int) $port))
             // @codeCoverageIgnoreStart
             ->then(
                 function (ConnectionInterface $connection) use ($loop, $runner, $identifier): void {

@@ -304,9 +304,15 @@ final class NativeFunctionInvocationFixer extends AbstractFixer implements Confi
                     continue;
                 }
 
-                if ($tokens[$prevIndex]->isGivenKind(\T_NS_SEPARATOR)) {
-                    $tokens->clearTokenAndMergeSurroundingWhitespace($prevIndex);
+                if (!$tokens[$prevIndex]->isGivenKind(\T_NS_SEPARATOR)) {
+                    continue;
                 }
+
+                if ($functionsAnalyzer->isNamespacedFunctionInScope($tokens, $index)) {
+                    continue; // without the leading namespace separator, the call would resolve to another function
+                }
+
+                $tokens->clearTokenAndMergeSurroundingWhitespace($prevIndex);
 
                 continue;
             }
@@ -407,6 +413,9 @@ final class NativeFunctionInvocationFixer extends AbstractFixer implements Confi
             'function_exists',
             'is_callable',
             'ini_get',
+            // @see https://github.com/php/php-src/blob/PHP-8.6/Zend/zend_compile.c "zend_try_compile_special_func"
+            'array_map',
+            'printf',
         ]);
     }
 
