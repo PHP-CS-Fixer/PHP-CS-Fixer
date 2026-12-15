@@ -102,7 +102,7 @@ final class TrailingCommaInMultilineFixer extends AbstractFixer implements Confi
     /**
      * {@inheritdoc}
      *
-     * Must run after MultilinePromotedPropertiesFixer.
+     * Must run after FullyMultilineArrayFixer, MultilinePromotedPropertiesFixer.
      */
     public function getPriority(): int
     {
