@@ -75,6 +75,89 @@ const CONFIG = new Config();
 CONFIG->debug = true;
 Settings::DEFAULTS->timeout = 30;
 
+// https://wiki.php.net/rfc/parameter-doccomments
+$examplesForParameterDocs = [
+    'Official RFC example 1' => static function (
+        /** Terms to search for in database    */
+        string $query,
+        /** Maximum number of entries returned */
+        int $num = 10
+    ): void {
+        var_dump(__LINE__);
+    },
+    'Official RFC example 2' => static function (
+        string $query /** Terms to search for in database    */,
+        int $num = 10 /** Maximum number of entries returned */
+    ): void {
+        var_dump(__LINE__);
+    },
+    'Promoted Properties + Attributes + Asymmetric Visibility + Default Expressions' => new class {
+        public function __construct(
+            #[SensitiveParameter]
+            /** Primary API bearer token; must not be logged. */
+            public string $apiToken,
+            /**
+             * Retry budget in milliseconds before circuit opens.
+             *
+             * @var int
+             */
+            private readonly int $timeoutMs = 250 * 4 + 50,
+            /** Optional callback invoked on transport failure. */
+            public ?Closure $onFailure = null,
+        ) {}
+    },
+    'Docblock Placement Variants' => static function (
+        /** Before variadic & union type */
+        int|string ...$chunks,
+        /** After type, before variable */
+        string $encoding = 'UTF-8',
+        array /** Between type and by-ref ampersand */ &$diagnostics = [],
+        /** Trailing docblock placed after default value */
+        int $maxDepth = 16,
+    ): array {
+        var_dump(__LINE__);
+
+        return [$chunks, $encoding, $diagnostics, $maxDepth];
+    },
+    'Closures, Arrow Functions, and Nested Callables with Parameter Docblocks' => static function (
+        /** Input stream reader */
+        callable $reader,
+        /** Step processor receiving item and index */
+        callable $step = static function (
+            /** Current element under evaluation */
+            mixed $item,
+            /** Zero-based position */
+            int $index = 0,
+        ): mixed {
+            var_dump(__LINE__);
+
+            return $item;
+        },
+        /** Finalizer flag */
+        bool $flush = true,
+    ): mixed {
+        var_dump(__LINE__);
+
+        return $step($reader(), $flush ? 1 : 0);
+    },
+    'Multi-Line / Multi-Paragraph Docblocks + Default Value Spacing' => static fn (
+        /**
+         * Report identifier in slug format.
+         *
+         * Must match `[a-z0-9-]+`.
+         */
+        string $reportId,
+        /**
+         * Output format options.
+         * Defaults to an empty associative array.
+         */
+        array $options = [
+            'precision' => 2,
+            'include_meta' => false,
+        ],
+    ): string => $reportId.json_encode($options, JSON_THROW_ON_ERROR),
+];
+
 --INPUT--
 <?php
 
@@ -137,3 +220,86 @@ enum Suit
 const CONFIG = new Config();
 CONFIG  ->  debug = true;
 Settings::DEFAULTS->timeout  =  30;
+
+// https://wiki.php.net/rfc/parameter-doccomments
+$examplesForParameterDocs = [
+    'Official RFC example 1' => static function (
+        /** Terms to search for in database    */
+        string $query,
+        /** Maximum number of entries returned */
+        int $num = 10
+    ): void {
+        var_dump(__LINE__);
+    },
+    'Official RFC example 2' => static function (
+        string $query /** Terms to search for in database    */,
+        int $num = 10 /** Maximum number of entries returned */
+    ): void {
+        var_dump(__LINE__);
+    },
+    'Promoted Properties + Attributes + Asymmetric Visibility + Default Expressions' => new class() {
+        public function __construct(
+            #[SensitiveParameter]
+            /** Primary API bearer token; must not be logged. */
+            public string $apiToken,
+            /**
+             * Retry budget in milliseconds before circuit opens.
+             *
+             * @var int
+             */
+            private readonly int $timeoutMs = 250 * 4 + 50,
+            /** Optional callback invoked on transport failure. */
+            public ?Closure $onFailure = null,
+        ) {}
+    },
+    'Docblock Placement Variants' => static function (
+        /** Before variadic & union type */
+        int|string ...$chunks,
+        /** After type, before variable */ string $encoding = 'UTF-8',
+        array /** Between type and by-ref ampersand */ &$diagnostics = [],
+        /** Trailing docblock placed after default value */ int $maxDepth = 16,
+    ): array {
+        var_dump(__LINE__);
+
+        return [$chunks, $encoding, $diagnostics, $maxDepth];
+    },
+    'Closures, Arrow Functions, and Nested Callables with Parameter Docblocks' => static function (
+        /** Input stream reader */
+        callable $reader,
+        /** Step processor receiving item and index */
+        callable $step = static function (
+            /** Current element under evaluation */
+            mixed $item,
+            /** Zero-based position */
+            int $index = 0,
+        ): mixed {
+            var_dump(__LINE__);
+
+            return $item;
+        },
+        /** Finalizer flag */
+        bool $flush = true,
+    ): mixed {
+        var_dump(__LINE__);
+
+        return $step($reader(), $flush ? 1 : 0);
+    },
+    'Multi-Line / Multi-Paragraph Docblocks + Default Value Spacing' => function (
+        /**
+         * Report identifier in slug format.
+         *
+         * Must match `[a-z0-9-]+`.
+         */
+        string $reportId,
+        /**
+         * Output format options.
+         * Defaults to an empty associative array.
+         */
+        array $options = [
+            'precision' => 2,
+            'include_meta' => false,
+        ],
+    ): string {
+        return $reportId.json_encode($options, JSON_THROW_ON_ERROR);
+    },
+];
