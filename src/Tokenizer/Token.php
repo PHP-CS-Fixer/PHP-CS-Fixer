@@ -137,12 +137,23 @@ final class Token
          * @see https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/pull/5776#discussion_r725613264
          */
         if ('&' === $this->content) {
+            $checkedAgainstAmpersand = null;
+
             if ('&' === $other) {
-                return null === $this->id || $this->isGivenKind([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG]);
+                $checkedAgainstAmpersand = null === $this->id || $this->isGivenKind([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG]);
+            } elseif (null === $this->id) {
+                $checkedAgainstAmpersand = $other instanceof self && '&' === $other->content && (null === $other->id || $other->isGivenKind([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG]));
             }
 
-            if (null === $this->id) {
-                return $other instanceof self && '&' === $other->content && (null === $other->id || $other->isGivenKind([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG]));
+            if (null !== $checkedAgainstAmpersand) {
+                // @TODO v4: remove this logic @MARKER_AMPERSAND_HANDLING
+                // This sections helps to handle the special case of '&' before FCT tokens were introduced.
+                //
+                // if ($this->id === null) {
+                //     var_dump(sprintf("Invalid usage of ->equals...('&') detected, replace with %s.", $this->toJson()));
+                // }
+
+                return $checkedAgainstAmpersand;
             }
         }
 
