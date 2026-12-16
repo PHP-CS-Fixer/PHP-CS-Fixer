@@ -57,7 +57,7 @@ final class LowercaseKeywordsFixer extends AbstractFixer
 
     public function isCandidate(Tokens $tokens): bool
     {
-        return $tokens->isAnyTokenKindsFound(Token::getKeywords());
+        return $tokens->isAnyTokenKindsFound(array_values(Token::getKeywords()));
     }
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void

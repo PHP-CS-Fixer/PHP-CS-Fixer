@@ -1,0 +1,15 @@
+--TEST--
+Integration of fixers: fully_multiline_array,trailing_comma_in_multiline.
+--RULESET--
+{"fully_multiline_array": true, "trailing_comma_in_multiline": true}
+--EXPECT--
+<?php
+$foo = [
+    $bar,
+    $baz,
+];
+
+--INPUT--
+<?php
+$foo = [$bar,
+    $baz];
