@@ -547,6 +547,107 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 PHP,
             ['minimum_number_of_keys' => 2],
         ];
+
+        yield 'only type aliases' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @phpstan-type Foo array{
+                 *     bar: int,
+                 * }
+                 * @psalm-type Baz = array{
+                 *     qux: int,
+                 * }
+                 * @param array{bar: int} $foo
+                 * @return array{bar: int}
+                 */
+                function foo($foo) {}
+
+                PHP,
+            <<<'PHP'
+                <?php
+                /**
+                 * @phpstan-type Foo array{bar: int}
+                 * @psalm-type Baz = array{qux: int}
+                 * @param array{bar: int} $foo
+                 * @return array{bar: int}
+                 */
+                function foo($foo) {}
+
+                PHP,
+            ['tags' => ['type']],
+        ];
+
+        yield 'only return types, with and without prefix' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @param array{foo: int} $foo
+                 * @phpstan-param array{foo: int} $foo
+                 * @return array{
+                 *     bar: int,
+                 * }
+                 * @phpstan-return array{
+                 *     bar: int,
+                 * }
+                 */
+                function foo($foo) {}
+
+                PHP,
+            <<<'PHP'
+                <?php
+                /**
+                 * @param array{foo: int} $foo
+                 * @phpstan-param array{foo: int} $foo
+                 * @return array{bar: int}
+                 * @phpstan-return array{bar: int}
+                 */
+                function foo($foo) {}
+
+                PHP,
+            ['tags' => ['return']],
+        ];
+
+        yield 'only parameter types' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @param array{
+                 *     foo: int,
+                 * } $foo
+                 * @param-out array{
+                 *     foo: int,
+                 * } $foo
+                 * @var array{bar: int}
+                 */
+                function foo(&$foo) {}
+
+                PHP,
+            <<<'PHP'
+                <?php
+                /**
+                 * @param array{foo: int} $foo
+                 * @param-out array{foo: int} $foo
+                 * @var array{bar: int}
+                 */
+                function foo(&$foo) {}
+
+                PHP,
+            ['tags' => ['param', 'param-out']],
+        ];
+
+        yield 'no tags' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @param array{foo: int} $foo
+                 */
+                function foo($foo) {}
+
+                PHP,
+            null,
+            ['tags' => []],
+        ];
     }
 
     /**

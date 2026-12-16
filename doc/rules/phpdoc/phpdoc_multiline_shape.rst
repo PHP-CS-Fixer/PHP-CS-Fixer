@@ -18,7 +18,7 @@ This rule is CONFIGURABLE
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
 You can configure this rule using the following options:
-``minimum_number_of_keys``, ``shapes``.
+``minimum_number_of_keys``, ``shapes``, ``tags``.
 
 Configuration
 -------------
@@ -40,6 +40,16 @@ Shapes to split.
 Allowed values: a subset of ``['array', 'list', 'object']``
 
 Default value: ``['array', 'list', 'object']``
+
+``tags``
+~~~~~~~~
+
+Tags whose shapes should be split; a ``phpstan-`` or ``psalm-`` prefix is
+ignored.
+
+Allowed values: a subset of ``['extends', 'implements', 'import-type', 'method', 'param', 'param-out', 'property', 'property-read', 'property-write', 'return', 'throws', 'type', 'var']``
+
+Default value: ``['extends', 'implements', 'import-type', 'method', 'param', 'param-out', 'property', 'property-read', 'property-write', 'return', 'throws', 'type', 'var']``
 
 Examples
 --------
@@ -84,6 +94,31 @@ With configuration: ``['minimum_number_of_keys' => 2]``.
    + * } $bar
      */
     function foo($foo, $bar) {}
+
+Example #3
+~~~~~~~~~~
+
+With configuration: ``['tags' => ['type']]``.
+
+.. code-block:: diff
+
+   --- Original
+   +++ New
+    <?php
+    /**
+   - * @phpstan-type Foo array{bar: int, baz: string}
+   + * @phpstan-type Foo array{
+   + *     bar: int,
+   + *     baz: string,
+   + * }
+     */
+    final class Foo
+    {
+        /**
+         * @param array{bar: int, baz: string} $value
+         */
+        public function qux(array $value): void {}
+    }
 
 References
 ----------
