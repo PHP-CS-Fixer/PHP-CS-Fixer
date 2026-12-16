@@ -592,6 +592,32 @@ final class TokensTest extends TestCase
         self::assertArrayHasKey(9, $found[\T_FUNCTION]);
     }
 
+    public function testFindGivenKindWithKindsNotPresent(): void
+    {
+        $tokens = Tokens::fromCode('<?php /* dummy comment to increase indices to non-trivial */ echo 1;');
+
+        self::assertSame(
+            [],
+            $tokens->findGivenKind(\T_CLASS),
+        );
+
+        self::assertSame(
+            [
+                \T_CLASS => [],
+                \T_ECHO => [3 => $tokens[3]],
+            ],
+            $tokens->findGivenKind([\T_CLASS, \T_ECHO]),
+        );
+
+        self::assertSame(
+            [
+                \T_ECHO => [3 => $tokens[3]],
+                \T_CLASS => [],
+            ],
+            $tokens->findGivenKind([\T_ECHO, \T_CLASS]),
+        );
+    }
+
     /**
      * @param list<int>   $indexes  to clear
      * @param list<Token> $expected tokens

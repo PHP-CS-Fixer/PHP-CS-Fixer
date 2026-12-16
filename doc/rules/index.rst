@@ -14,7 +14,7 @@ Alias
 - `ereg_to_preg <./alias/ereg_to_preg.rst>`_ *(risky)*
 
   Replace deprecated ``ereg`` regular expression functions with ``preg``.
-- `mb_str_functions <./alias/mb_str_functions.rst>`_ *(risky)*
+- `mb_str_functions <./alias/mb_str_functions.rst>`_ *(risky, configurable)*
 
   Replace non multibyte-safe functions with corresponding mb function.
 - `modernize_strpos <./alias/modernize_strpos.rst>`_ *(risky, configurable)*
@@ -45,6 +45,9 @@ Array Notation
 - `array_syntax <./array_notation/array_syntax.rst>`_ *(configurable)*
 
   PHP arrays should be declared using the configured syntax.
+- `fully_multiline_array <./array_notation/fully_multiline_array.rst>`_
+
+  An array that spans multiple lines must have each element on its own line, with the opening bracket at the end of its line and the closing bracket on a line of its own.
 - `no_multiline_whitespace_around_double_arrow <./array_notation/no_multiline_whitespace_around_double_arrow.rst>`_
 
   Operator ``=>`` should not be surrounded by multi-line whitespaces.
@@ -848,6 +851,9 @@ PHPDoc
 - `phpdoc_trim <./phpdoc/phpdoc_trim.rst>`_
 
   PHPDoc should start and end with content, excluding the very first and last line of the docblocks.
+- `phpdoc_type_indentation <./phpdoc/phpdoc_type_indentation.rst>`_
+
+  A PHPDoc type that spans multiple lines must be indented by one level for each line that opens a bracket which is not yet closed.
 - `phpdoc_types <./phpdoc/phpdoc_types.rst>`_ *(configurable)*
 
   The correct case must be used for standard PHP types in PHPDoc.
