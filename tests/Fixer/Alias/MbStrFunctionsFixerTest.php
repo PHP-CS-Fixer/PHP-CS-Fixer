@@ -131,6 +131,18 @@ final class MbStrFunctionsFixerTest extends AbstractFixerTestCase
             ['functions' => ['strlen']],
         ];
 
+        yield 'all functions' => [
+            '<?php $a = mb_strlen($a); $b = mb_strpos($a, $b); $c = mb_str_split($a);',
+            '<?php $a = strlen($a); $b = strpos($a, $b); $c = str_split($a);',
+            ['functions' => ['@all']],
+        ];
+
+        yield 'all functions and configured functions' => [
+            '<?php $a = mb_strlen($a); $b = mb_strpos($a, $b); $c = mb_str_split($a);',
+            '<?php $a = strlen($a); $b = strpos($a, $b); $c = str_split($a);',
+            ['functions' => ['@all', 'strlen']],
+        ];
+
         yield 'no configured functions' => [
             '<?php $a = strlen($a); $b = strpos($a, $b);',
             null,
@@ -159,6 +171,11 @@ final class MbStrFunctionsFixerTest extends AbstractFixerTestCase
     {
         yield 'unknown function' => [
             ['functions' => ['mb_strlen']],
+            '[mb_str_functions] Invalid configuration: The option "functions" with value array is invalid.',
+        ];
+
+        yield 'unknown set' => [
+            ['functions' => ['@internal']],
             '[mb_str_functions] Invalid configuration: The option "functions" with value array is invalid.',
         ];
 

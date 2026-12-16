@@ -24,12 +24,13 @@ Configuration
 ``functions``
 ~~~~~~~~~~~~~
 
-List of function names to fix; a function is only fixed when its ``mb_*``
-alternative is available in the PHP runtime.
+List of function names to fix, or ``@all`` for all supported functions; a
+function is only fixed when its ``mb_*`` alternative is available in the PHP
+runtime.
 
-Allowed values: a subset of ``['ltrim', 'rtrim', 'str_pad', 'str_split', 'stripos', 'stristr', 'strlen', 'strpos', 'strrchr', 'strripos', 'strrpos', 'strstr', 'strtolower', 'strtoupper', 'substr', 'substr_count', 'trim']``
+Allowed values: a subset of ``['@all', 'ltrim', 'rtrim', 'str_pad', 'str_split', 'stripos', 'stristr', 'strlen', 'strpos', 'strrchr', 'strripos', 'strrpos', 'strstr', 'strtolower', 'strtoupper', 'substr', 'substr_count', 'trim']``
 
-Default value: ``['ltrim', 'rtrim', 'str_pad', 'str_split', 'stripos', 'stristr', 'strlen', 'strpos', 'strrchr', 'strripos', 'strrpos', 'strstr', 'strtolower', 'strtoupper', 'substr', 'substr_count', 'trim']``
+Default value: ``['@all']``
 
 Examples
 --------
