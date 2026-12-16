@@ -135,10 +135,13 @@ final class NoUselessPrintfFixer extends AbstractFixer
             return;
         }
 
-        $tokens->insertSlices(array_fill_keys(
-            $printfIndices,
-            [new Token([\T_PRINT, 'print']), new Token([\T_WHITESPACE, ' '])],
-        ));
+        $slices = [];
+
+        foreach ($printfIndices as $printfIndex) {
+            $slices[$printfIndex] = [new Token([\T_PRINT, 'print']), new Token([\T_WHITESPACE, ' '])];
+        }
+
+        $tokens->insertSlices($slices);
     }
 
     private function isStringLiteralWithoutPercentSign(Tokens $tokens, int $openParenthesisIndex, int $closeParenthesisIndex): bool
