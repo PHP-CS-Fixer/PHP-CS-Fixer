@@ -1,0 +1,90 @@
+doc/ruleSets/AutoPHPMigration.rst
+  h_44235ea8856697 30
+doc/ruleSets/AutoPHPMigrationRisky.rst
+  h_44235ea8856697 36
+doc/ruleSets/PHP8x6Migration.rst
+  h_44235ea8856697 1-10
+doc/ruleSets/PHP8x6MigrationRisky.rst
+  h_44235ea8856697 1-20
+doc/ruleSets/index.rst
+  h_44235ea8856697 47-48
+doc/rules/alias/modernize_strpos.rst
+  h_44235ea8856697 96
+doc/rules/alias/no_alias_functions.rst
+  h_44235ea8856697 149-152
+doc/rules/alias/pow_to_exponentiation.rst
+  h_44235ea8856697 44
+doc/rules/alias/random_api_migration.rst
+  h_44235ea8856697 124-127
+doc/rules/array_notation/array_syntax.rst
+  h_44235ea8856697 78
+doc/rules/array_notation/no_whitespace_before_comma_in_array.rst
+  h_44235ea8856697 98-101
+doc/rules/array_notation/normalize_index_brace.rst
+  h_44235ea8856697 33
+doc/rules/basic/non_printable_character.rst
+  h_44235ea8856697 75
+doc/rules/basic/octal_notation.rst
+  h_44235ea8856697 30
+doc/rules/cast_notation/no_unset_cast.rst
+  h_44235ea8856697 32
+doc/rules/cast_notation/short_scalar_cast.rst
+  h_44235ea8856697 50
+doc/rules/class_notation/modern_serialization_methods.rst
+  h_44235ea8856697 40
+doc/rules/class_notation/modifier_keywords.rst
+  h_44235ea8856697 187
+doc/rules/class_notation/no_php4_constructor.rst
+  h_44235ea8856697 46
+doc/rules/class_notation/no_unneeded_final_method.rst
+  h_44235ea8856697 93
+doc/rules/class_notation/phpdoc_readonly_class_comment_to_keyword.rst
+  h_44235ea8856697 42
+doc/rules/control_structure/switch_case_semicolon_to_colon.rst
+  h_44235ea8856697 41
+doc/rules/control_structure/trailing_comma_in_multiline.rst
+  h_44235ea8856697 173-176
+doc/rules/function_notation/combine_nested_dirname.rst
+  h_44235ea8856697 44
+doc/rules/function_notation/implode_call.rst
+  h_44235ea8856697 52
+doc/rules/function_notation/method_argument_space.rst
+  h_44235ea8856697 387-390
+doc/rules/function_notation/no_unreachable_default_argument_value.rst
+  h_44235ea8856697 50
+doc/rules/function_notation/nullable_type_declaration_for_default_null_value.rst
+  h_44235ea8856697 126
+doc/rules/function_notation/use_arrow_functions.rst
+  h_44235ea8856697 44
+doc/rules/function_notation/void_return.rst
+  h_44235ea8856697 92
+doc/rules/language_construct/get_class_to_class_keyword.rst
+  h_44235ea8856697 53
+doc/rules/list_notation/list_syntax.rst
+  h_44235ea8856697 71
+doc/rules/namespace_notation/clean_namespace.rst
+  h_44235ea8856697 43
+doc/rules/operator/assign_null_coalescing_to_coalesce_equal.rst
+  h_44235ea8856697 33
+doc/rules/operator/new_expression_parentheses.rst
+  h_44235ea8856697 95
+doc/rules/operator/ternary_to_null_coalescing.rst
+  h_44235ea8856697 36
+doc/rules/strict/declare_strict_types.rst
+  h_44235ea8856697 154
+doc/rules/string_notation/simple_to_complex_string_variable.rst
+  h_44235ea8856697 52
+doc/rules/whitespace/heredoc_indentation.rst
+  h_44235ea8856697 88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "4824c9e81212022b8ac5f4d7783e1fdfa4a84223",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
