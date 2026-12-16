@@ -5,7 +5,7 @@ Integration of fixers: no_useless_sprintf,method_argument_space.
 --REQUIREMENTS--
 {"php": 70300}
 --EXPECT--
-<?php $a =   $a  ;
+<?php $a =   'a'  ;
 
 --INPUT--
-<?php $a = sprintf(  $a  ,);
+<?php $a = sprintf(  'a'  ,);
