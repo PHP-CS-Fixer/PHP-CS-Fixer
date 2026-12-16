@@ -35,9 +35,10 @@ final class DefineCallFixer extends AbstractFixer
     public function getDefinition(): FixerDefinitionInterface
     {
         return new FixerDefinition(
-            'Function `define` must not be called with `false` as the deprecated `case_insensitive` argument.',
+            'Function `define` must not be called with the deprecated `case_insensitive` argument.',
             [
                 new CodeSample("<?php\ndefine('FOO', 'bar', false);\n"),
+                new CodeSample("<?php\ndefine('FOO', 'bar', true);\n"),
                 new VersionSpecificCodeSample(
                     "<?php\ndefine('FOO', 'bar', case_insensitive: false);\n",
                     new VersionSpecification(8_00_00),
@@ -48,7 +49,7 @@ final class DefineCallFixer extends AbstractFixer
                 ),
             ],
             null,
-            'Risky when the function `define` is overridden.',
+            'Risky when the function `define` is overridden, or when running on PHP < 8.0, where `true` makes the constant case-insensitive.',
         );
     }
 
@@ -91,7 +92,7 @@ final class DefineCallFixer extends AbstractFixer
                 $argumentEndIndex = $tokens->getPrevMeaningfulToken($argumentEndIndexIncludingComments + 1);
                 $isLastArgument = $lastArgumentStartIndex === $argumentStartIndex;
 
-                if (!$this->isFalseCaseInsensitiveArgument($tokens, $argumentStartIndex, $argumentEndIndex, $isLastArgument)) {
+                if (!$this->isBooleanCaseInsensitiveArgument($tokens, $argumentStartIndex, $argumentEndIndex, $isLastArgument)) {
                     continue;
                 }
 
@@ -118,7 +119,7 @@ final class DefineCallFixer extends AbstractFixer
         }
     }
 
-    private function isFalseCaseInsensitiveArgument(Tokens $tokens, int $argumentStartIndex, int $argumentEndIndex, bool $isLastArgument): bool
+    private function isBooleanCaseInsensitiveArgument(Tokens $tokens, int $argumentStartIndex, int $argumentEndIndex, bool $isLastArgument): bool
     {
         $valueIndex = $tokens->getNextMeaningfulToken($argumentStartIndex - 1);
 
@@ -136,7 +137,7 @@ final class DefineCallFixer extends AbstractFixer
             $valueIndex = $tokens->getNextMeaningfulToken($valueIndex);
         }
 
-        if (!$tokens[$valueIndex]->equals([\T_STRING, 'false'], false)) {
+        if (!$tokens[$valueIndex]->equalsAny([[\T_STRING, 'false'], [\T_STRING, 'true']], false)) {
             return false;
         }
 

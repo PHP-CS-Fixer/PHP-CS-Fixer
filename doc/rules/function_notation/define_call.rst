@@ -2,8 +2,8 @@
 Rule ``define_call``
 ====================
 
-Function ``define`` must not be called with ``false`` as the deprecated
-``case_insensitive`` argument.
+Function ``define`` must not be called with the deprecated ``case_insensitive``
+argument.
 
 Warning
 -------
@@ -11,7 +11,8 @@ Warning
 This rule is RISKY
 ~~~~~~~~~~~~~~~~~~
 
-Risky when the function ``define`` is overridden.
+Risky when the function ``define`` is overridden, or when running on PHP < 8.0,
+where ``true`` makes the constant case-insensitive.
 
 Examples
 --------
@@ -35,10 +36,21 @@ Example #2
    --- Original
    +++ New
     <?php
-   -define('FOO', 'bar', case_insensitive: false);
+   -define('FOO', 'bar', true);
    +define('FOO', 'bar');
 
 Example #3
+~~~~~~~~~~
+
+.. code-block:: diff
+
+   --- Original
+   +++ New
+    <?php
+   -define('FOO', 'bar', case_insensitive: false);
+   +define('FOO', 'bar');
+
+Example #4
 ~~~~~~~~~~
 
 .. code-block:: diff

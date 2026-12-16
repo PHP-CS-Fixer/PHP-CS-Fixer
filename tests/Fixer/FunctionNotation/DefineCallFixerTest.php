@@ -50,10 +50,6 @@ final class DefineCallFixerTest extends AbstractFixerTestCase
             "<?php define('FOO', 'bar');",
         ];
 
-        yield 'true as third argument' => [
-            "<?php define('FOO', 'bar', true);",
-        ];
-
         yield 'variable as third argument' => [
             "<?php define('FOO', 'bar', \$caseInsensitive);",
         ];
@@ -109,6 +105,16 @@ final class DefineCallFixerTest extends AbstractFixerTestCase
         yield 'false as third argument' => [
             "<?php define('FOO', 'bar');",
             "<?php define('FOO', 'bar', false);",
+        ];
+
+        yield 'true as third argument' => [
+            "<?php define('FOO', 'bar');",
+            "<?php define('FOO', 'bar', true);",
+        ];
+
+        yield 'upper-case true as third argument' => [
+            "<?php define('FOO', 'bar');",
+            "<?php define('FOO', 'bar', TRUE);",
         ];
 
         yield 'false as third argument with leading backslash' => [
@@ -186,11 +192,7 @@ final class DefineCallFixerTest extends AbstractFixerTestCase
     public static function provideFix80Cases(): iterable
     {
         yield 'named argument other than case_insensitive' => [
-            "<?php define(constant_name: 'FOO', value: false, case_insensitive: true);",
-        ];
-
-        yield 'true as named argument in first position' => [
-            "<?php define(case_insensitive: true, constant_name: 'FOO', value: 'bar');",
+            "<?php define(constant_name: 'FOO', value: false, case_insensitive: \$caseInsensitive);",
         ];
 
         yield 'comment in named argument in first position' => [
@@ -213,6 +215,11 @@ final class DefineCallFixerTest extends AbstractFixerTestCase
         yield 'false as named argument in first position' => [
             "<?php define(constant_name: 'FOO', value: 'bar');",
             "<?php define(case_insensitive: false, constant_name: 'FOO', value: 'bar');",
+        ];
+
+        yield 'true as named argument in first position' => [
+            "<?php define(constant_name: 'FOO', value: 'bar');",
+            "<?php define(case_insensitive: true, constant_name: 'FOO', value: 'bar');",
         ];
 
         yield 'false as named argument in second position' => [
