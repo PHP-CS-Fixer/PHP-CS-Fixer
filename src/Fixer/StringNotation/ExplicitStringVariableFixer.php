@@ -18,6 +18,7 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
@@ -87,6 +88,11 @@ final class ExplicitStringVariableFixer extends AbstractFixer
 
             if (!$this->isStringPartToken($prevToken)) {
                 continue;
+            }
+
+            // a dollar sign before the opening brace would start a variable variable
+            if ($prevToken->isGivenKind(\T_ENCAPSED_AND_WHITESPACE) && Preg::match('/(?<!\\\)(?:\\\\\\\)*\$\z/', $prevToken->getContent())) {
+                $tokens[$index - 1] = new Token([\T_ENCAPSED_AND_WHITESPACE, substr($prevToken->getContent(), 0, -1).'\$']);
             }
 
             $distinctVariableIndex = $index;
