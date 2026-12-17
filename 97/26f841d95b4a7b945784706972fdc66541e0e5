@@ -1,0 +1,15 @@
+tests/AutoReview/FixerFactoryTest.php
+  h_44235ea8856697 292-299
+  h_44235ea8856697 283-290
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "9726f841d95b4a7b945784706972fdc66541e0e5",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
