@@ -256,6 +256,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
             \T_DOUBLE_COLON,
             \T_DOC_COMMENT,
             \T_EXTENDS,
+            \T_FN,
             \T_FUNCTION,
             \T_IMPLEMENTS,
             \T_INSTANCEOF,
@@ -361,7 +362,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                         }
                     } elseif ($token->isGivenKind(\T_DOUBLE_COLON)) {
                         $this->fixPrevName($tokens, $index, $uses, $namespaceName);
-                    } elseif ($token->isGivenKind(\T_FUNCTION)) {
+                    } elseif ($token->isGivenKind([\T_FN, \T_FUNCTION])) {
                         $this->fixFunction($functionsAnalyzer, $tokens, $index, $uses, $namespaceName);
                     } elseif ($token->isGivenKind(FCT::T_ATTRIBUTE)) {
                         $this->fixAttribute($tokens, $index, $uses, $namespaceName);
@@ -887,6 +888,10 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
      */
     private function shortenClassIfPossible(Tokens $tokens, int $typeStartIndex, int $typeEndIndex, array $uses, string $namespaceName): int
     {
+        if ($this->isRelativeToNamespace($tokens, $typeStartIndex)) {
+            return 0;
+        }
+
         /** @var non-empty-string $content */
         $content = $tokens->generatePartialCode($typeStartIndex, $typeEndIndex);
         $newTokens = $this->determineShortType($content, 'class', $uses, $namespaceName);
@@ -913,6 +918,10 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
         $types = $this->getTypes($tokens, $typeStartIndex, $type->getEndIndex());
 
         foreach ($types as [$startIndex, $endIndex]) {
+            if ($this->isRelativeToNamespace($tokens, $startIndex)) {
+                continue;
+            }
+
             /** @var non-empty-string $content */
             $content = $tokens->generatePartialCode($startIndex, $endIndex);
             $newTokens = $this->determineShortType($content, 'class', $uses, $namespaceName);
@@ -920,6 +929,15 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                 $tokens->overrideRange($startIndex, $endIndex, $newTokens);
             }
         }
+    }
+
+    /**
+     * Checks if the name is written as `namespace\Foo`. The start index can be the one of the `namespace` keyword or of the separator after it.
+     */
+    private function isRelativeToNamespace(Tokens $tokens, int $startIndex): bool
+    {
+        return $tokens[$startIndex]->isGivenKind(CT::T_NAMESPACE_OPERATOR)
+            || $tokens[$tokens->getPrevMeaningfulToken($startIndex)]->isGivenKind(CT::T_NAMESPACE_OPERATOR);
     }
 
     /**
