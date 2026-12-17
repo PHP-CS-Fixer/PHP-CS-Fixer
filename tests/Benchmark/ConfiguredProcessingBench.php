@@ -93,12 +93,11 @@ final class ConfiguredProcessingBench
      *
      * @Revs(1)
      *
-     * @Iterations(1)
+     * @Iterations(3)
      */
     public function benchConfiguredFixer(array $params): void
     {
         foreach ($this->files as $item) {
-            $tokens = clone $item['tokens'];
 
             if (
                 !$this->fixer instanceof AbstractFixer
@@ -107,13 +106,13 @@ final class ConfiguredProcessingBench
                 continue;
             }
 
-            $this->fixer->fix($item['file'], $tokens);
+            $this->fixer->fix($item['file'], $item['tokens']);
         }
     }
 
     /**
      * @return iterable<string, array{fixer: string}>
-     */
+     */ 
     public function provideFixerNames(): iterable
     {
         $names = array_keys($this->fixersByName);
