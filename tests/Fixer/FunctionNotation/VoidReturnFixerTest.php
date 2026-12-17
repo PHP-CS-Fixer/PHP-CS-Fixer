@@ -417,7 +417,7 @@ final class VoidReturnFixerTest extends AbstractFixerTestCase
     }
 
     /**
-     * @return iterable<array{string, 1?: int, 2?: bool}>
+     * @return iterable<array{string, 1?: int<0, max>, 2?: bool}>
      */
     private static function provideMagicMethodsDefinitions(): iterable
     {

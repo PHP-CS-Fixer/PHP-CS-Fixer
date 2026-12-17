@@ -437,12 +437,12 @@ final class DescribeCommand extends Command
                 [
                     'getDescription' => 'Rules that are not part of any set.',
                     'getName' => '@- - rules without set',
-                    'getRules' => array_combine(
+                    'getRules' => array_fill_keys(
                         \array_map(
                             static fn (FixerInterface $fixer): string => $fixer->getName(),
                             $rulesWithoutSet,
                         ),
-                        array_fill(0, \count($rulesWithoutSet), true),
+                        true,
                     ),
                     'isRisky' => array_any(
                         $rulesWithoutSet,

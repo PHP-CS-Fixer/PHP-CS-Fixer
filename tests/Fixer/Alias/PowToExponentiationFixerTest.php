@@ -367,4 +367,47 @@ $a = pow(
             '<?php echo pow($a[2^3+1]?->test(1,2), $b[2+$c]);',
         ];
     }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'partial function application placeholder for base' => [
+            '<?php $f = pow(?, 2);',
+        ];
+
+        yield 'partial function application placeholder for exponent' => [
+            '<?php $f = pow($x, ?);',
+        ];
+
+        yield 'partial function application placeholders for base and exponent' => [
+            '<?php $f = pow(?, ?);',
+        ];
+
+        yield 'partial function application placeholder with leading slash' => [
+            '<?php $f = \pow(?, 2);',
+        ];
+
+        yield 'partial function application placeholder as named argument' => [
+            '<?php $f = pow(num: ?, exponent: 2);',
+        ];
+
+        yield 'partial function application placeholder next to call with values' => [
+            '<?php $f = pow(?, 2); $x = $y** 2;',
+            '<?php $f = pow(?, 2); $x = pow($y, 2);',
+        ];
+    }
 }

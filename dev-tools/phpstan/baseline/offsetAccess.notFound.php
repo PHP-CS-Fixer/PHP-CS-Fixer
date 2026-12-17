@@ -92,7 +92,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../../../src/Fixer/Whitespace/ArrayIndentationFixer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Offset \'new_indent\' might not exist on array{type: \'statement\', skip: bool, end_index: int|null, end_index_inclusive: bool, initial_indent: string, new_indent?: string, is_indented_block: bool}.',
+    'rawMessage' => 'Offset \'new_indent\' might not exist on array{type: \'statement\', skip: bool, end_index: int, end_index_inclusive: bool, initial_indent: string, new_indent?: string, is_indented_block: bool}.',
     'count' => 1,
     'path' => __DIR__ . '/../../../src/Fixer/Whitespace/StatementIndentationFixer.php',
 ];
@@ -102,12 +102,12 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../../../src/Fixer/Whitespace/StatementIndentationFixer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Offset int might not exist on list<array{type: \'block\'|\'block_signature\'|\'statement\', skip: bool, end_index: int|null, end_index_inclusive: bool, initial_indent: string, new_indent?: string, is_indented_block: bool}>.',
+    'rawMessage' => 'Offset int might not exist on list<array{type: \'block\', skip: bool, end_index: int|null, end_index_inclusive: bool, initial_indent: string, is_indented_block: true}|array{type: \'block\'|\'block_signature\'|\'statement\', skip: bool, end_index: int, end_index_inclusive: bool, initial_indent: string, new_indent?: string, is_indented_block: bool}>.',
     'count' => 2,
     'path' => __DIR__ . '/../../../src/Fixer/Whitespace/StatementIndentationFixer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Offset int<-1, max> might not exist on list<array{type: \'block\'|\'block_signature\'|\'statement\', skip: bool, end_index: int|null, end_index_inclusive: bool, initial_indent: string, new_indent?: string, is_indented_block: bool}>.',
+    'rawMessage' => 'Offset int<-1, max> might not exist on list<array{type: \'block\', skip: bool, end_index: int|null, end_index_inclusive: bool, initial_indent: string, is_indented_block: true}|array{type: \'block\'|\'block_signature\'|\'statement\', skip: bool, end_index: int, end_index_inclusive: bool, initial_indent: string, new_indent?: string, is_indented_block: bool}>.',
     'count' => 2,
     'path' => __DIR__ . '/../../../src/Fixer/Whitespace/StatementIndentationFixer.php',
 ];

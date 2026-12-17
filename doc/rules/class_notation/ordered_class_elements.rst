@@ -133,9 +133,9 @@ With configuration: ``['order' => ['method_private', 'method_public']]``.
     <?php
     class Example
     {
-   +    private function B(){}
-        public function A(){}
-   -    private function B(){}
+   -    public function A(){}
+        private function B(){}
+   +    public function A(){}
     }
 
 Example #3
@@ -151,9 +151,9 @@ With configuration: ``['order' => ['method_public'], 'sort_algorithm' => 'alpha'
     class Example
     {
    -    public function D(){}
-   +    public function A(){}
-        public function B(){}
-   -    public function A(){}
+   -    public function B(){}
+        public function A(){}
+   +    public function B(){}
         public function C(){}
    +    public function D(){}
     }
@@ -170,12 +170,12 @@ With configuration: ``['order' => ['method_public'], 'sort_algorithm' => 'alpha'
     <?php
     class Example
     {
-   +    public function AA(){}
-   +    public function AWs(){}
-        public function Aa(){}
-   -    public function AA(){}
-        public function AwS(){}
-   -    public function AWs(){}
+   -    public function Aa(){}
+        public function AA(){}
+   -    public function AwS(){}
+        public function AWs(){}
+   +    public function Aa(){}
+   +    public function AwS(){}
     }
 
 Rule sets
