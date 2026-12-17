@@ -167,6 +167,22 @@ EOF;
 ',
         ];
 
+        yield 'dollar sign before variable' => [
+            '<?php $a = "\${$b} \${$b[0]} \${$b->c} \\\\\${$b} \${$b}";',
+            '<?php $a = "$$b $$b[0] $$b->c \\\$$b \$$b";',
+        ];
+
+        yield 'dollar sign before variable in heredoc' => [
+            '<?php $a = <<<EOF
+\${$b}
+EOF;
+',
+            '<?php $a = <<<EOF
+$$b
+EOF;
+',
+        ];
+
         yield [
             '<?php $a = "My name is {$array[\'foo\']} !";',
             '<?php $a = "My name is $array[foo] !";',
