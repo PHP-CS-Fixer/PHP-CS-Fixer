@@ -81,7 +81,7 @@ final class NoTrailingWhitespaceFixer extends AbstractFixer
 
             $content = $token->getContent();
 
-            // Skip single-line whitespace unless it is at the end of the file.
+            // a whitespace token contains only spaces, tabs, "\r" and "\n", so skip a token without "\r" and "\n" unless it is at the end of the file
             if (
                 $tokens->offsetExists($index + 1)
                 && false === strpbrk($content, "\r\n")
