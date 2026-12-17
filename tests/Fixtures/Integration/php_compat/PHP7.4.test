@@ -2,22 +2,19 @@
 PHP 7.4 test.
 --RULESET--
 {
-    "@Symfony": true,
-    "array_syntax": false,
-    "braces": false,
-    "braces_position": false,
-    "class_definition": false,
-    "curly_braces_position": false,
-    "modifier_keywords": false,
-    "no_null_property_initialization": true,
-    "no_unset_on_property": true,
-    "pow_to_exponentiation": true,
-    "trailing_comma_in_multiline": {"after_heredoc": true}
+    "@PHP7x4Migration": true,
+    "@PHP7x4Migration:risky": true,
+    "@PhpCsFixer": true,
+    "@PhpCsFixer:risky": true
 }
 --REQUIREMENTS--
 {"php": 70400}
 --EXPECT--
 <?php
+
+declare(strict_types=1);
+
+use Foo\Bar;
 
 // https://wiki.php.net/rfc/numeric_literal_separator
 echo 10_0 ** 2;
@@ -26,29 +23,30 @@ if (1_000 === $b);
 $a ??= 1;
 $a ??= $b;
 // https://wiki.php.net/rfc/spread_operator_for_array
-$x = array(...$foo);
 $x = [...$foo];
-$x = array(...$foo, ...$bar);
+$x = [...$foo];
 $x = [...$foo, ...$bar];
-$x = array(
-    ...$foo,
-    ...$bar,
-);
+$x = [...$foo, ...$bar];
 $x = [
     ...$foo,
     ...$bar,
 ];
-$x = array(...$foo, ...$bar);
+$x = [
+    ...$foo,
+    ...$bar,
+];
+$x = [...$foo, ...$bar];
 $x = [...$foo, ...$bar];
 // https://wiki.php.net/rfc/typed_properties_v2
-class Foo {
-    private ?int $foo;
-    protected string $bar;
+class MyClass
+{
     public iterable $baz;
-    var ?Foo\Bar $qux;
+    public ?Bar $qux;
+    protected string $bar;
+    private ?int $foo;
 }
 // https://wiki.php.net/rfc/arrow_functions_v2
-$foo = fn ($v) => (string) $v;
+$foo = static fn ($v) => (string) $v;
 
 --INPUT--
 <?php
@@ -74,7 +72,7 @@ $x = [
 $x = array(...$foo,...$bar);
 $x = [...$foo,...$bar];
 // https://wiki.php.net/rfc/typed_properties_v2
-class Foo {
+class MyClass {
     private ?int $foo;
     protected string $bar;
     public iterable $baz;

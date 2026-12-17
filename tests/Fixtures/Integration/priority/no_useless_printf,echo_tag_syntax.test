@@ -3,7 +3,7 @@ Integration of fixers: no_useless_printf,echo_tag_syntax.
 --RULESET--
 {"no_useless_printf": true, "echo_tag_syntax": {"format": "short"}}
 --EXPECT--
-<?= $bar; ?>
+<?= 'bar'; ?>
 
 --INPUT--
-<?php printf($bar); ?>
+<?php printf('bar'); ?>

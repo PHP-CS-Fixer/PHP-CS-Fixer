@@ -37,22 +37,12 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../../../src/Preg.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method PhpCsFixer\\Tokenizer\\CT::getMapById() should return array<10001|10002|10003|10004|10005|10006|10007|10008|10009|10010|10011|10012|10013|10014|10015|10016|10017|10018|10019|10020|10021|10022|10023|10024|10025|10026|10027|10028|10029|10030|10031|10032|10033|10034|10035|10036|10037|10038|10039|10040|10041, non-empty-string> but returns array<string>.',
+    'rawMessage' => 'Method PhpCsFixer\\Tokenizer\\CT::getMapById() should return array<10001|10002|10003|10004|10005|10006|10007|10008|10009|10010|10011|10012|10013|10014|10015|10016|10017|10018|10019|10020|10021|10022|10023|10024|10025|10026|10027|10028|10029|10030|10031|10032|10033|10034|10035|10036|10037|10038|10039|10040|10041|10042, non-empty-string> but returns array<string>.',
     'count' => 1,
     'path' => __DIR__ . '/../../../src/Tokenizer/CT.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method PhpCsFixer\\Tokenizer\\Token::getKeywords() should return non-empty-list<int> but returns non-empty-array<int, int>.',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../src/Tokenizer/Token.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method PhpCsFixer\\Tokenizer\\Tokens::findGivenKind() should return array<int, array<int<0, max>, PhpCsFixer\\Tokenizer\\Token>>|array<int<0, max>, PhpCsFixer\\Tokenizer\\Token> but returns non-empty-array<int, array<int, PhpCsFixer\\Tokenizer\\Token>>|array<int, PhpCsFixer\\Tokenizer\\Token>.',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../src/Tokenizer/Tokens.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method PhpCsFixer\\Tokenizer\\Tokens::findSequence() should return non-empty-array<int<0, max>, PhpCsFixer\\Tokenizer\\Token>|null but returns non-empty-array<int, PhpCsFixer\\Tokenizer\\Token>.',
     'count' => 1,
     'path' => __DIR__ . '/../../../src/Tokenizer/Tokens.php',
 ];

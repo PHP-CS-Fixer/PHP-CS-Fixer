@@ -170,6 +170,15 @@ use C\{D,E,};
                 18 => \T_USE,
             ],
         ];
+
+        yield 'imports, classes and closures' => [
+            '<?php use Foo; class Bar {} $baz = function () use ($qux) {}; class Quux { use Corge; }',
+            [
+                1 => \T_USE,
+                22 => CT::T_USE_LAMBDA,
+                38 => CT::T_USE_TRAIT,
+            ],
+        ];
     }
 
     /**
