@@ -108,6 +108,40 @@ final class FullyQualifiedStrictTypesFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'names relative to namespace that match import in class' => [
+            <<<'PHP'
+                <?php
+                namespace A;
+                use X\Foo;
+                class C implements namespace\X\Foo
+                {
+                    use namespace\X\Foo;
+                    public namespace\X\Foo $a;
+                    public ?namespace\X\Foo $b = null;
+                    public function f(?namespace\X\Foo $x): ?namespace\X\Foo
+                    {
+                        $c = new namespace\X\Foo();
+                        $d = $c instanceof namespace\X\Foo;
+                        $e = namespace\X\Foo::class;
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'names relative to namespace with imported functions and constants' => [
+            <<<'PHP'
+                <?php
+                namespace A;
+                use function X\foo;
+                use const X\FOO;
+                namespace\X\foo();
+                echo namespace\X\FOO;
+                $a = namespace\X\Foo::class;
+                PHP,
+            null,
+            ['import_symbols' => true],
+        ];
+
         yield 'namespace === type name' => [
             '<?php
 namespace Foo\Bar;
@@ -3007,6 +3041,16 @@ function foo($a) {}',
             ['import_symbols' => true],
         ];
 
+        yield 'attribute with name relative to namespace that matches import' => [
+            <<<'PHP'
+                <?php
+                namespace A;
+                use X\Foo;
+                #[namespace\X\Foo]
+                class C {}
+                PHP,
+        ];
+
         yield 'aaa' => [
             '<?php function foo(): A | B | C {}',
             '<?php function foo(): \A | \B | \C {}',
@@ -3122,6 +3166,21 @@ class Foo
             '<?php function f(): Foo&\Bar & \A\B\C {}',
         ];
 
+        yield 'intersection type with name relative to namespace' => [
+            <<<'PHP'
+                <?php
+                namespace A;
+                use X\Foo;
+                function foo(Foo&namespace\Bar $x): namespace\Bar&Foo {}
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace A;
+                function foo(\X\Foo&namespace\Bar $x): namespace\Bar&\X\Foo {}
+                PHP,
+            ['import_symbols' => true],
+        ];
+
         yield 'union/intersect param in global namespace without use' => [
             '<?php
 function foo(\X|\Y $a, \X&\Y $b) {}
@@ -3216,6 +3275,21 @@ function x(): never {}',
         yield [
             '<?php function foo((A&B)|(x&y&Ze)|int|null $x) {}',
             '<?php function foo((\A&\B)|(\x&\y&\Ze)|int|null $x) {}',
+        ];
+
+        yield 'disjunctive normal form type with name relative to namespace' => [
+            <<<'PHP'
+                <?php
+                namespace A;
+                use X\Foo;
+                function foo((Foo&namespace\Bar)|null $x): (namespace\Bar&Foo)|null {}
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace A;
+                function foo((\X\Foo&namespace\Bar)|null $x): (namespace\Bar&\X\Foo)|null {}
+                PHP,
+            ['import_symbols' => true],
         ];
     }
 }
