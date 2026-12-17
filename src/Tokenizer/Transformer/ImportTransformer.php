@@ -47,36 +47,26 @@ final class ImportTransformer extends AbstractTransformer
 
     public function isCandidate(Tokens $tokens): bool
     {
-        return $tokens->isTokenKindFound(\T_USE) && $tokens->isAnyTokenKindsFound([\T_CONST, \T_FUNCTION]);
+        return $tokens->isTokenKindFound(\T_USE);
     }
 
     public function process(Tokens $tokens): void
     {
-        $hasGroupImports = $tokens->isTokenKindFound(CT::T_GROUP_IMPORT_BRACE_CLOSE);
+        foreach (array_keys($tokens->findGivenKind(\T_USE)) as $useIndex) {
+            $endIndex = $tokens->getNextTokenOfKind($useIndex, [';', '(', '{', [CT::T_GROUP_IMPORT_BRACE_CLOSE], [\T_CLOSE_TAG]]);
 
-        foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind([\T_CONST, \T_FUNCTION])) {
-                continue;
-            }
+            for ($index = $useIndex + 1; $index < $endIndex; ++$index) {
+                $token = $tokens[$index];
 
-            $prevToken = $tokens[$tokens->getPrevMeaningfulToken($index)];
-
-            if (!$prevToken->isGivenKind(\T_USE)) {
-                if (!$hasGroupImports) {
+                if (!$token->isGivenKind([\T_CONST, \T_FUNCTION])) {
                     continue;
                 }
 
-                $nextToken = $tokens[$tokens->getNextTokenOfKind($index, ['=', '(', [CT::T_RETURN_REF], [CT::T_GROUP_IMPORT_BRACE_CLOSE]])];
-
-                if (!$nextToken->isGivenKind(CT::T_GROUP_IMPORT_BRACE_CLOSE)) {
-                    continue;
-                }
+                $tokens[$index] = new Token([
+                    $token->isGivenKind(\T_FUNCTION) ? CT::T_FUNCTION_IMPORT : CT::T_CONST_IMPORT,
+                    $token->getContent(),
+                ]);
             }
-
-            $tokens[$index] = new Token([
-                $token->isGivenKind(\T_FUNCTION) ? CT::T_FUNCTION_IMPORT : CT::T_CONST_IMPORT,
-                $token->getContent(),
-            ]);
         }
     }
 
