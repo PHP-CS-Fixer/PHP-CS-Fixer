@@ -7,7 +7,7 @@ Integration of fixers: no_useless_printf,no_extra_blank_lines.
 
 print /* a */
 
-$a
+'a'
 
 ;
 
@@ -18,7 +18,7 @@ printf/* a */
 
 (
 
-$a
+'a'
 
 )
 

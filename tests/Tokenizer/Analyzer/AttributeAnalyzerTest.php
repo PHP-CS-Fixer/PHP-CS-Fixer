@@ -349,6 +349,21 @@ final class AttributeAnalyzerTest extends TestCase
                 ]]),
             ],
         ];
+
+        yield 'relative name' => [
+            '<?php
+            #[namespace\A\B\Qux()]
+            function foo() {}
+            ',
+            2,
+            [
+                new AttributeAnalysis(2, 13, 2, 12, [[
+                    'start' => 3,
+                    'end' => 11,
+                    'name' => 'namespace\A\B\Qux',
+                ]]),
+            ],
+        ];
     }
 
     /**
