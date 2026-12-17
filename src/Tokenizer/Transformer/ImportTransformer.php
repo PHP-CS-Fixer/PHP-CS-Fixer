@@ -52,10 +52,10 @@ final class ImportTransformer extends AbstractTransformer
 
     public function process(Tokens $tokens): void
     {
-        foreach ($tokens->findGivenKind(\T_USE) as $useIndex => $useToken) {
-            $end = $tokens->getNextTokenOfKind($useIndex, [';', '(', '{', [CT::T_GROUP_IMPORT_BRACE_CLOSE], [\T_CLOSE_TAG]]);
+        foreach (array_keys($tokens->findGivenKind(\T_USE)) as $useIndex) {
+            $endIndex = $tokens->getNextTokenOfKind($useIndex, [';', '(', '{', [CT::T_GROUP_IMPORT_BRACE_CLOSE], [\T_CLOSE_TAG]]);
 
-            for ($index = $useIndex + 1; $index < $end; ++$index) {
+            for ($index = $useIndex + 1; $index < $endIndex; ++$index) {
                 $token = $tokens[$index];
 
                 if (!$token->isGivenKind([\T_CONST, \T_FUNCTION])) {
