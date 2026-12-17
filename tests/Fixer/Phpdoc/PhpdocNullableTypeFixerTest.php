@@ -76,8 +76,16 @@ final class PhpdocNullableTypeFixerTest extends AbstractFixerTestCase
             '<?php /** @return Foo|null */',
         ];
 
-        yield 'union with more than two members is unchanged' => [
+        yield 'union with more than two members is unchanged (left)' => [
             '<?php /** @var null|Foo|Bar */',
+        ];
+
+        yield 'union with more than two members is unchanged (middle)' => [
+            '<?php /** @var Foo|null|Bar */',
+        ];
+
+        yield 'union with more than two members is unchanged (right)' => [
+            '<?php /** @var Foo|Bar|null */',
         ];
 
         yield 'union without null is unchanged' => [
