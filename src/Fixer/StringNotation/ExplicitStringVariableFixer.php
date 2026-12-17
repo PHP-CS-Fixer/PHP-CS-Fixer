@@ -136,7 +136,22 @@ final class ExplicitStringVariableFixer extends AbstractFixer
                 } else {
                     foreach ($distinctVariableSet['tokens'] as $variablePartIndex => $variablePartToken) {
                         if ($variablePartToken->isGivenKind(\T_NUM_STRING)) {
-                            $tokens[$variablePartIndex] = new Token([\T_LNUMBER, $variablePartToken->getContent()]);
+                            $content = $variablePartToken->getContent();
+                            $isNegative = $tokens[$variablePartIndex - 1]->equals('-');
+
+                            if ((string) (int) $content === $content && !($isNegative && '0' === $content)) {
+                                $tokens[$variablePartIndex] = new Token([\T_LNUMBER, $content]);
+
+                                continue;
+                            }
+
+                            // without braces, a key like `08`, `0x1` or `-0` is a string
+                            if ($isNegative) {
+                                $tokens->clearAt($variablePartIndex - 1);
+                                $content = '-'.$content;
+                            }
+
+                            $tokens[$variablePartIndex] = new Token([\T_CONSTANT_ENCAPSED_STRING, "'".$content."'"]);
 
                             continue;
                         }
