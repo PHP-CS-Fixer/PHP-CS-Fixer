@@ -167,6 +167,22 @@ EOF;
 ',
         ];
 
+        yield 'variable followed by dollar brace' => [
+            '<?php $a = "{$b}${c} {$b[0]}${c} {$b->d}${c} {$b}${c[0]} {$b}${c}{$d}";',
+            '<?php $a = "$b${c} $b[0]${c} $b->d${c} $b${c[0]} $b${c}$d";',
+        ];
+
+        yield 'variable followed by dollar brace in heredoc' => [
+            '<?php $a = <<<EOF
+{$b}${c}
+EOF;
+',
+            '<?php $a = <<<EOF
+$b${c}
+EOF;
+',
+        ];
+
         yield [
             '<?php $a = "My name is {$array[\'foo\']} !";',
             '<?php $a = "My name is $array[foo] !";',
