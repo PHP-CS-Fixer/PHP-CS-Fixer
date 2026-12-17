@@ -18,6 +18,7 @@ use PhpCsFixer\Fixer\StringNotation\ExplicitStringVariableFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -43,7 +44,7 @@ final class ExplicitStringVariableFixerTest extends AbstractFixerTestCase
     }
 
     /**
-     * @return iterable<int, array{0: string, 1?: string}>
+     * @return iterable<array{0: string, 1?: string}>
      */
     public static function provideFixCases(): iterable
     {
@@ -143,6 +144,27 @@ EOF;
         yield [
             '<?php $a = "My name is {$array[1]} !";',
             '<?php $a = "My name is $array[1] !";',
+        ];
+
+        yield 'numeric keys' => [
+            '<?php $a = "{$b[0]} {$b[12]} {$b[-1]} {$b[9223372036854775807]}";',
+            '<?php $a = "$b[0] $b[12] $b[-1] $b[9223372036854775807]";',
+        ];
+
+        yield 'numeric keys that are strings' => [
+            '<?php $a = "{$b[\'08\']} {$b[\'007\']} {$b[\'0x1\']} {$b[\'-0x1\']} {$b[\'0b1\']} {$b[\'1_000\']} {$b[\'-0\']} {$b[\'-08\']} {$b[\'9223372036854775808\']}";',
+            '<?php $a = "$b[08] $b[007] $b[0x1] $b[-0x1] $b[0b1] $b[1_000] $b[-0] $b[-08] $b[9223372036854775808]";',
+        ];
+
+        yield 'numeric keys that are strings in heredoc' => [
+            '<?php $a = <<<EOF
+{$b[\'08\']} {$b[\'-0\']} {$b[1]}
+EOF;
+',
+            '<?php $a = <<<EOF
+$b[08] $b[-0] $b[1]
+EOF;
+',
         ];
 
         yield [
@@ -292,6 +314,29 @@ EOF;
         yield [
             '<?php $a = B"end {$a[-1]}";',
             '<?php $a = B"end $a[-1]";',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix81Cases
+     *
+     * @requires PHP >= 8.1.0
+     */
+    #[DataProvider('provideFix81Cases')]
+    #[RequiresPhp('>= 8.1.0')]
+    public function testFix81(string $expected, string $input): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideFix81Cases(): iterable
+    {
+        yield 'explicit octal numeric keys that are strings' => [
+            '<?php $a = "{$b[\'0o7\']} {$b[\'0O7\']} {$b[\'-0o7\']}";',
+            '<?php $a = "$b[0o7] $b[0O7] $b[-0o7]";',
         ];
     }
 }
