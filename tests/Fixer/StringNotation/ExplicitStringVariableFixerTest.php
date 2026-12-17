@@ -167,6 +167,27 @@ EOF;
 ',
         ];
 
+        yield 'variable followed by dollar brace' => [
+            '<?php $a = "{$b}${c} {$b[0]}${c} {$b->d}${c} {$b}${c[0]} {$b}${c}{$d}";',
+            '<?php $a = "$b${c} $b[0]${c} $b->d${c} $b${c[0]} $b${c}$d";',
+        ];
+
+        yield 'variable followed by dollar brace with expression' => [
+            '<?php $a = "{$b}${$c} {$b}${c[\'k\']} {$b}${c . \'x\'} {$b}${c}${c} {$b}{$c}${c}";',
+            '<?php $a = "$b${$c} $b${c[\'k\']} $b${c . \'x\'} $b${c}${c} $b{$c}${c}";',
+        ];
+
+        yield 'variable followed by dollar brace in heredoc' => [
+            '<?php $a = <<<EOF
+{$b}${c}
+EOF;
+',
+            '<?php $a = <<<EOF
+$b${c}
+EOF;
+',
+        ];
+
         yield 'dollar sign before variable' => [
             '<?php $a = "\${$b} \${$b[0]} \${$b->c} \\\\\${$b} \${$b}";',
             '<?php $a = "$$b $$b[0] $$b->c \\\$$b \$$b";',
