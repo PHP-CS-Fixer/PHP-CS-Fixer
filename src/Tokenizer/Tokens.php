@@ -621,9 +621,11 @@ class Tokens extends \SplFixedArray
             return $result;
         }
 
-        $elements = array_fill_keys($possibleKind, []);
-        $counts = array_intersect_key($this->foundTokenKinds, $elements);
-        $remaining = array_sum($counts);
+        $elements = array_fill_keys((array) $possibleKind, []);
+        $remaining = 0;
+        foreach ($elements as $kind => $dummy) {
+            $remaining += $this->foundTokenKinds[$kind] ?? 0;
+        }
 
         for ($i = $start; $remaining > 0 && $i < $end; ++$i) {
             $token = $this[$i];
