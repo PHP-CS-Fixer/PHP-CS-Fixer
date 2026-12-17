@@ -507,5 +507,88 @@ final class GeneralAttributeRemoveFixerTest extends AbstractFixerTestCase
                 'attributes' => ['\Corge'],
             ],
         ];
+
+        yield 'Unqualified and qualified names in global namespace' => [
+            '<?php
+            #[Grault]
+            function f() {}
+            ',
+            '<?php
+            #[Corge]
+            #[A\B\Qux]
+            #[Grault]
+            function f() {}
+            ',
+            [
+                'attributes' => ['Corge', 'A\B\Qux'],
+            ],
+        ];
+
+        yield 'Configured attribute with leading backslash' => [
+            '<?php
+            namespace Test;
+
+            use A\B\Qux;
+
+            function f() {}
+            ',
+            '<?php
+            namespace Test;
+
+            use A\B\Qux;
+
+            #[Qux]
+            #[\A\B\Qux]
+            function f() {}
+            ',
+            [
+                'attributes' => ['\A\B\Qux'],
+            ],
+        ];
+
+        yield 'Import and alias in different case' => [
+            '<?php
+            namespace Test;
+
+            use A\B\Qux;
+            use A\B\Corge as CorgeAlias;
+
+            function f() {}
+            ',
+            '<?php
+            namespace Test;
+
+            use A\B\Qux;
+            use A\B\Corge as CorgeAlias;
+
+            #[QUX]
+            #[corgealias]
+            function f() {}
+            ',
+            [
+                'attributes' => ['A\B\Qux', 'A\B\Corge'],
+            ],
+        ];
+
+        yield 'Function import with same name as attribute' => [
+            '<?php
+            namespace Test;
+
+            use function A\B\Corge;
+
+            function f() {}
+            ',
+            '<?php
+            namespace Test;
+
+            use function A\B\Corge;
+
+            #[Corge]
+            function f() {}
+            ',
+            [
+                'attributes' => ['Test\Corge'],
+            ],
+        ];
     }
 }
