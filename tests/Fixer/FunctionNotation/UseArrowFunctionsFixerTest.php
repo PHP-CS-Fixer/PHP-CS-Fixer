@@ -296,6 +296,27 @@ $load = function ($path) use ($data) {
     return $data[$path];
 };',
         ];
+
+        yield 'convert in class with properties without default value' => [
+            '<?php
+class Foo {
+    public $a;
+    public $b, $c;
+
+    public function d() {
+        return static fn () => 1;
+    }
+}',
+            '<?php
+class Foo {
+    public $a;
+    public $b, $c;
+
+    public function d() {
+        return static function () { return 1; };
+    }
+}',
+        ];
     }
 
     /**
@@ -318,12 +339,16 @@ $load = function ($path) use ($data) {
         foreach ([
             'global constant' => '<?php const CALLBACK = static function () { return 1; };',
             'class constant' => '<?php class Holder { const CALLBACK = static function () { return 1; }; }',
+            'enum constant' => '<?php enum Holder { const CALLBACK = static function () { return 1; }; }',
             'property default' => '<?php class Holder { public $callback = static function () { return 1; }; }',
+            'promoted property default' => '<?php class Holder { public function __construct(public $callback = static function () { return 1; }) {} }',
             'parameter default' => '<?php function take($callback = static function () { return 1; }) {}',
             'reference-returning declaration parameter' => '<?php function &take($callback = static function () { return 1; }) { return $callback; }',
             'abstract declaration parameter' => '<?php interface Factory { public function take($callback = static function () { return 1; }); }',
             'arrow function parameter default' => '<?php $take = fn ($callback = static function () { return 1; }) => $callback;',
             'array in constant' => '<?php const CALLBACKS = [static function () { return 1; }, static function () { return 2; }];',
+            'nested array in constant' => '<?php const CALLBACKS = [\'a\' => [static function () { return 1; }]];',
+            'constant holding a grouped expression' => '<?php const CALLBACK = (1 + 2) > 0 ? static function () { return 1; } : null;',
             'new expression in parameter default' => '<?php function take($holder = new Holder(static function () { return 1; })) {}',
             'constant before close tag' => '<?php const CALLBACK = static function () { return 1; } ?>',
         ] as $context => $code) {
