@@ -326,6 +326,10 @@ function foo3($y): bool
 ',
         ];
 
+        yield 'elseif in no braces loop' => [
+            '<?php foreach ($foo as $bar) if ($bar) { return $bar; } elseif ($baz) { return true; } return false;',
+        ];
+
         yield 'alternative syntax not supported' => [
             '<?php
 if ($foo):
