@@ -147,5 +147,35 @@ final class ImportTransformerTest extends AbstractTransformerTestCase
                 37 => CT::T_CONST_IMPORT,
             ],
         ];
+
+        yield 'function declaration after import' => [
+            '<?php use Foo; function bar() {}',
+            [
+                6 => \T_FUNCTION,
+            ],
+        ];
+
+        yield 'closure use' => [
+            '<?php $a = function () use ($b) {};',
+            [
+                5 => \T_FUNCTION,
+            ],
+        ];
+
+        yield 'trait use with constant and function declarations' => [
+            '<?php class Foo { use Bar; const BAZ = 1; function bar() {} }',
+            [
+                12 => \T_CONST,
+                21 => \T_FUNCTION,
+            ],
+        ];
+
+        yield 'multiple import statements' => [
+            '<?php namespace A; use function Foo\bar; use const Foo\BAZ;',
+            [
+                8 => CT::T_FUNCTION_IMPORT,
+                17 => CT::T_CONST_IMPORT,
+            ],
+        ];
     }
 }
