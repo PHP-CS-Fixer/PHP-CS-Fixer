@@ -188,13 +188,13 @@ final class MethodArgumentSpaceFixer extends AbstractFixer implements Configurab
                 && $argumentsAnalyzer->countArguments($tokens, $index, $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $index)) >= $this->configuration['minimum_number_of_parameters'];
 
             if ($hasMinimumNumberOfParameters) {
-                $this->fixFunction($tokens, $index, 'ensure_fully_multiline');
+                $this->fixFunction($tokens, $index, false);
                 $this->ensureFunctionFullyMultiline($tokens, $index);
 
                 continue;
             }
 
-            $isMultiline = $this->fixFunction($tokens, $index, $this->configuration['on_multiline']);
+            $isMultiline = $this->fixFunction($tokens, $index, 'ensure_single_line' === $this->configuration['on_multiline']);
 
             if (
                 $isMultiline
@@ -274,11 +274,11 @@ final class MethodArgumentSpaceFixer extends AbstractFixer implements Configurab
      *
      * @param Tokens $tokens             Tokens to handle
      * @param int    $startFunctionIndex Start parenthesis position
-     * @param string $onMultiline        How to handle argument lists that contain newlines
+     * @param bool   $ensureSingleLine   Whether to remove newlines from the arguments list
      *
      * @return bool whether the function is multiline
      */
-    private function fixFunction(Tokens $tokens, int $startFunctionIndex, string $onMultiline): bool
+    private function fixFunction(Tokens $tokens, int $startFunctionIndex, bool $ensureSingleLine): bool
     {
         $isMultiline = false;
 
@@ -291,7 +291,7 @@ final class MethodArgumentSpaceFixer extends AbstractFixer implements Configurab
                 continue;
             }
 
-            if ('ensure_single_line' !== $onMultiline) {
+            if (!$ensureSingleLine) {
                 $isMultiline = true;
 
                 continue;
@@ -326,7 +326,7 @@ final class MethodArgumentSpaceFixer extends AbstractFixer implements Configurab
             }
 
             if ($token->equals(',')) {
-                $this->fixSpace($tokens, $index, $onMultiline);
+                $this->fixSpace($tokens, $index, $ensureSingleLine);
                 if (!$isMultiline && $this->isNewline($tokens[$index + 1])) {
                     $isMultiline = true;
                 }
@@ -499,7 +499,7 @@ final class MethodArgumentSpaceFixer extends AbstractFixer implements Configurab
     /**
      * Method to insert space after comma and remove space before comma.
      */
-    private function fixSpace(Tokens $tokens, int $index, string $onMultiline): void
+    private function fixSpace(Tokens $tokens, int $index, bool $ensureSingleLine): void
     {
         // remove space before comma if exist
         if ($tokens[$index - 1]->isWhitespace()) {
@@ -522,7 +522,7 @@ final class MethodArgumentSpaceFixer extends AbstractFixer implements Configurab
         if ($nextToken->isWhitespace()) {
             $newContent = $nextToken->getContent();
 
-            if ('ensure_single_line' === $onMultiline) {
+            if ($ensureSingleLine) {
                 $newContent = Preg::replace('/\R/', '', $newContent);
             }
 
