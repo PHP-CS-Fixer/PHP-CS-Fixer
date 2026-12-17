@@ -172,6 +172,11 @@ EOF;
             '<?php $a = "$b${c} $b[0]${c} $b->d${c} $b${c[0]} $b${c}$d";',
         ];
 
+        yield 'variable followed by dollar brace with expression' => [
+            '<?php $a = "{$b}${$c} {$b}${c[\'k\']} {$b}${c . \'x\'} {$b}${c}${c} {$b}{$c}${c}";',
+            '<?php $a = "$b${$c} $b${c[\'k\']} $b${c . \'x\'} $b${c}${c} $b{$c}${c}";',
+        ];
+
         yield 'variable followed by dollar brace in heredoc' => [
             '<?php $a = <<<EOF
 {$b}${c}
