@@ -434,6 +434,8 @@ final class FixerFactoryTest extends TestCase
                 'control_structure_continuation_position',
                 'curly_braces_position',
                 'no_multiple_statements_per_line',
+                'no_superfluous_elseif',
+                'no_useless_else',
             ],
             'curly_braces_position' => [
                 'single_line_empty_body',
@@ -476,6 +478,10 @@ final class FixerFactoryTest extends TestCase
             'final_internal_class' => [
                 'protected_to_private',
                 'self_static_accessor',
+            ],
+            'fully_multiline_array' => [
+                'array_indentation',
+                'trailing_comma_in_multiline',
             ],
             'fully_qualified_strict_types' => [
                 'no_superfluous_phpdoc_tags',
@@ -652,6 +658,7 @@ final class FixerFactoryTest extends TestCase
             ],
             'no_multiline_whitespace_around_double_arrow' => [
                 'binary_operator_spaces',
+                'fully_multiline_array',
                 'method_argument_space',
             ],
             'no_multiple_statements_per_line' => [
@@ -694,6 +701,7 @@ final class FixerFactoryTest extends TestCase
                 'concat_space',
                 'new_expression_parentheses',
                 'no_trailing_whitespace',
+                'ternary_to_null_coalescing',
             ],
             'no_unneeded_curly_braces' => [
                 'no_useless_else',
