@@ -243,6 +243,25 @@ final class PhpdocOrderFixerTest extends AbstractFixerTestCase
                 EOF,
         ];
 
+        yield 'opening boundary on description when annotations are reordered' => [
+            <<<'EOF'
+                <?php
+                /**
+                 * Summary.
+                 * @throws RuntimeException
+                 * @return int
+                 */
+                function example(): int {}
+                EOF,
+            <<<'EOF'
+                <?php
+                /** Summary.
+                 * @return int
+                 * @throws RuntimeException */
+                function example(): int {}
+                EOF,
+        ];
+
         yield 'closing boundary on annotation continuation' => [
             <<<'EOF'
                 <?php

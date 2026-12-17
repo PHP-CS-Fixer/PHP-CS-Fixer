@@ -16,6 +16,7 @@ namespace PhpCsFixer\Fixer\Phpdoc;
 
 use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\DocBlock\DocBlock;
+use PhpCsFixer\DocBlock\DocBlockBoundaryNormalizer;
 use PhpCsFixer\Fixer\ConfigurableFixerInterface;
 use PhpCsFixer\Fixer\ConfigurableFixerTrait;
 use PhpCsFixer\Fixer\WhitespacesAwareFixerInterface;
@@ -149,8 +150,8 @@ final class PhpdocOrderFixer extends AbstractFixer implements ConfigurableFixerI
             }
 
             // assuming annotations are already grouped by tags
-            $doc = new DocBlock($token->getContent());
-            $doc->separateAnnotationsFromBoundaries(
+            $doc = DocBlockBoundaryNormalizer::normalize(
+                $token->getContent(),
                 WhitespacesAnalyzer::detectIndent($tokens, $index),
                 $this->whitespacesConfig->getLineEnding(),
             );

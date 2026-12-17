@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace PhpCsFixer\Fixer\Phpdoc;
 
 use PhpCsFixer\AbstractFixer;
-use PhpCsFixer\DocBlock\DocBlock;
+use PhpCsFixer\DocBlock\DocBlockBoundaryNormalizer;
 use PhpCsFixer\Fixer\ConfigurableFixerInterface;
 use PhpCsFixer\Fixer\ConfigurableFixerTrait;
 use PhpCsFixer\Fixer\WhitespacesAwareFixerInterface;
@@ -127,8 +127,8 @@ final class PhpdocOrderByValueFixer extends AbstractFixer implements Configurabl
                     continue;
                 }
 
-                $docBlock = new DocBlock($tokens[$index]->getContent());
-                $docBlock->separateAnnotationsFromBoundaries(
+                $docBlock = DocBlockBoundaryNormalizer::normalize(
+                    $tokens[$index]->getContent(),
                     WhitespacesAnalyzer::detectIndent($tokens, $index),
                     $this->whitespacesConfig->getLineEnding(),
                 );
