@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Fixer\Phpdoc;
 
+use PhpCsFixer\ConfigurationException\InvalidFixerConfigurationException;
 use PhpCsFixer\Fixer\Phpdoc\PhpdocMultilineShapeFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
 use PhpCsFixer\WhitespacesFixerConfig;
@@ -575,7 +576,7 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 function foo($foo) {}
 
                 PHP,
-            ['tags' => ['type']],
+            ['include' => ['type']],
         ];
 
         yield 'only return types, with and without prefix' => [
@@ -605,7 +606,7 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 function foo($foo) {}
 
                 PHP,
-            ['tags' => ['return']],
+            ['include' => ['return']],
         ];
 
         yield 'only parameter types' => [
@@ -633,10 +634,141 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 function foo(&$foo) {}
 
                 PHP,
-            ['tags' => ['param', 'param-out']],
+            ['include' => ['param', 'param-out']],
         ];
 
-        yield 'no tags' => [
+        yield 'only return types with prefix' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @return array{bar: int}
+                 * @phpstan-return array{
+                 *     bar: int,
+                 * }
+                 * @psalm-return array{bar: int}
+                 */
+                function foo() {}
+
+                PHP,
+            <<<'PHP'
+                <?php
+                /**
+                 * @return array{bar: int}
+                 * @phpstan-return array{bar: int}
+                 * @psalm-return array{bar: int}
+                 */
+                function foo() {}
+
+                PHP,
+            ['include' => ['phpstan-return']],
+        ];
+
+        yield 'all tags except return types, with and without prefix' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @param array{
+                 *     foo: int,
+                 * } $foo
+                 * @return array{bar: int}
+                 * @phpstan-return array{bar: int}
+                 */
+                function foo($foo) {}
+
+                PHP,
+            <<<'PHP'
+                <?php
+                /**
+                 * @param array{foo: int} $foo
+                 * @return array{bar: int}
+                 * @phpstan-return array{bar: int}
+                 */
+                function foo($foo) {}
+
+                PHP,
+            ['exclude' => ['return']],
+        ];
+
+        yield 'all tags except return types with prefix' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @return array{
+                 *     bar: int,
+                 * }
+                 * @phpstan-return array{bar: int}
+                 */
+                function foo() {}
+
+                PHP,
+            <<<'PHP'
+                <?php
+                /**
+                 * @return array{bar: int}
+                 * @phpstan-return array{bar: int}
+                 */
+                function foo() {}
+
+                PHP,
+            ['exclude' => ['phpstan-return']],
+        ];
+
+        yield 'tag names are case-insensitive' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @PHPStan-Return array{
+                 *     bar: int,
+                 * }
+                 */
+                function foo() {}
+
+                PHP,
+            <<<'PHP'
+                <?php
+                /**
+                 * @PHPStan-Return array{bar: int}
+                 */
+                function foo() {}
+
+                PHP,
+            ['include' => ['Return']],
+        ];
+
+        yield 'tag that is not known to have a type, when included' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @phpstan-assert array{
+                 *     foo: int,
+                 * } $foo
+                 */
+                function foo($foo) {}
+
+                PHP,
+            <<<'PHP'
+                <?php
+                /**
+                 * @phpstan-assert array{foo: int} $foo
+                 */
+                function foo($foo) {}
+
+                PHP,
+            ['include' => ['@all', 'phpstan-assert']],
+        ];
+
+        yield 'tag that is not known to have a type is not changed by default' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @phpstan-assert array{foo: int} $foo
+                 */
+                function foo($foo) {}
+
+                PHP,
+        ];
+
+        yield 'no included tags' => [
             <<<'PHP'
                 <?php
                 /**
@@ -646,7 +778,47 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
 
                 PHP,
             null,
-            ['tags' => []],
+            ['include' => []],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $configuration
+     *
+     * @dataProvider provideInvalidConfigurationCases
+     */
+    #[DataProvider('provideInvalidConfigurationCases')]
+    public function testInvalidConfiguration(array $configuration, string $message): void
+    {
+        $this->expectException(InvalidFixerConfigurationException::class);
+        $this->expectExceptionMessage($message);
+
+        $this->fixer->configure($configuration); // @phpstan-ignore argument.type
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, string}>
+     */
+    public static function provideInvalidConfigurationCases(): iterable
+    {
+        yield 'empty tag name' => [
+            ['include' => ['']],
+            '[phpdoc_multiline_shape] Invalid configuration: Each element must be a tag name, got "" instead.',
+        ];
+
+        yield 'tag name with whitespace' => [
+            ['exclude' => [' return']],
+            '[phpdoc_multiline_shape] Invalid configuration: Each element must be a tag name, got " return" instead.',
+        ];
+
+        yield 'unknown set in include' => [
+            ['include' => ['@param']],
+            '[phpdoc_multiline_shape] Invalid configuration: Unknown set "@param", known sets are "@all".',
+        ];
+
+        yield 'set in exclude' => [
+            ['exclude' => ['@all']],
+            '[phpdoc_multiline_shape] Invalid configuration: Sets are not allowed, got "@all".',
         ];
     }
 
