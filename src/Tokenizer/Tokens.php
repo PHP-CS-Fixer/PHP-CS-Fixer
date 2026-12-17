@@ -618,21 +618,19 @@ class Tokens extends \SplFixedArray
             $end = \count($this);
         }
 
-        $elements = [];
-        $possibleKinds = (array) $possibleKind;
-
-        foreach ($possibleKinds as $kind) {
-            $elements[$kind] = [];
+        $elements = array_fill_keys((array) $possibleKind, []);
+        $remaining = 0;
+        foreach ($elements as $kind => $dummy) {
+            $remaining += $this->foundTokenKinds[$kind] ?? 0;
         }
 
-        $possibleKinds = array_values(array_filter($possibleKinds, fn ($kind): bool => $this->isTokenKindFound($kind)));
+        for ($i = $start; $remaining > 0 && $i < $end; ++$i) {
+            $token = $this[$i];
+            $id = $token->getId();
 
-        if (\count($possibleKinds) > 0) {
-            for ($i = $start; $i < $end; ++$i) {
-                $token = $this[$i];
-                if ($token->isGivenKind($possibleKinds)) {
-                    $elements[$token->getId()][$i] = $token;
-                }
+            if (null !== $id && isset($elements[$id])) {
+                $elements[$id][$i] = $token;
+                --$remaining;
             }
         }
 
@@ -849,11 +847,17 @@ class Tokens extends \SplFixedArray
      */
     public function getMeaningfulTokenSibling(int $index, int $direction): ?int
     {
-        return $this->getTokenNotOfKindsSibling(
-            $index,
-            $direction,
-            [\T_WHITESPACE, \T_COMMENT, \T_DOC_COMMENT],
-        );
+        while (true) {
+            $index += $direction;
+            if (!$this->offsetExists($index)) {
+                return null;
+            }
+
+            $token = $this[$index];
+            if ('' !== $token->getContent() && !$token->isGivenKind([\T_WHITESPACE, \T_COMMENT, \T_DOC_COMMENT])) {
+                return $index;
+            }
+        }
     }
 
     /**
@@ -918,6 +922,8 @@ class Tokens extends \SplFixedArray
         // $end defaults to the end of the collection
         $end = null === $end ? \count($this) - 1 : min($end, \count($this) - 1);
 
+        \assert($start >= 0);
+
         if ($start + $sequenceCount - 1 > $end) {
             return null;
         }
@@ -981,6 +987,8 @@ class Tokens extends \SplFixedArray
                 if (null === $currIdx || $currIdx > $end) {
                     continue 2;
                 }
+
+                \assert($currIdx >= 0);
 
                 $current = $this[$currIdx];
 
