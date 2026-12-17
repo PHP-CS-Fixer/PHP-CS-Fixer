@@ -54,6 +54,10 @@ final class DefineCallFixerTest extends AbstractFixerTestCase
             "<?php define('FOO', 'bar', \$caseInsensitive);",
         ];
 
+        yield 'function call as third argument' => [
+            "<?php define('FOO', 'bar', functionWithPotentialSideEffects());",
+        ];
+
         yield 'expression starting with false as third argument' => [
             "<?php define('FOO', 'bar', false || \$caseInsensitive);",
         ];
