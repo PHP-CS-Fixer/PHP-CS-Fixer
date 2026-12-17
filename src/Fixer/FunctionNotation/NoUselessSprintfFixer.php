@@ -38,7 +38,7 @@ final class NoUselessSprintfFixer extends AbstractFixer
                 ),
             ],
             null,
-            'Risky when if the `sprintf` function is overridden.',
+            'Risky when the `sprintf` function is overridden.',
         );
     }
 

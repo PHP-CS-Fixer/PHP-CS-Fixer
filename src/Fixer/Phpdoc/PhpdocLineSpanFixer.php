@@ -193,6 +193,7 @@ final class PhpdocLineSpanFixer extends AbstractFixer implements WhitespacesAwar
 
         if (
             !isset($this->configuration['class'])
+            && !isset($this->configuration['const'])
             && !isset($this->configuration['function'])
             && !isset($this->configuration['other'])
         ) {
@@ -205,6 +206,19 @@ final class PhpdocLineSpanFixer extends AbstractFixer implements WhitespacesAwar
             }
 
             $token = $tokens[$index];
+
+            if ($token->isGivenKind(\T_CONST)) {
+                $docIndex = $this->getDocBlockIndex($tokens, $index);
+
+                if (null === $docIndex || isset($handled[$docIndex])) {
+                    continue;
+                }
+
+                $handled[$docIndex] = true;
+                $this->fixDocBlock($tokens, $docIndex, 'const');
+
+                continue;
+            }
 
             if ($token->isGivenKind(\T_FUNCTION) && !$analyzer->isLambda($index)) {
                 $docIndex = $this->getDocBlockIndex($tokens, $index);

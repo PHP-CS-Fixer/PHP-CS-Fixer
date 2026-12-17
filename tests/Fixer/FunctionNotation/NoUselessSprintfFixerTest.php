@@ -130,6 +130,25 @@ final class NoUselessSprintfFixerTest extends AbstractFixerTestCase
             '<?php echo "bar";',
             '<?php echo sprintf("bar",);',
         ];
+
+        yield 'leading NS separator' => [
+            '<?php echo "bar";',
+            '<?php echo \sprintf("bar");',
+        ];
+
+        yield 'skip not global function' => [
+            <<<'PHP'
+                <?php
+                namespace Foo {
+                    function sprintf($arg) {}
+                }
+
+                namespace Bar {
+                    use function Foo\sprintf;
+                    echo sprintf('bar');
+                }
+                PHP,
+        ];
     }
 
     /**
@@ -178,6 +197,28 @@ final class NoUselessSprintfFixerTest extends AbstractFixerTestCase
     {
         yield 'named argument' => [
             '<?php echo sprintf(format: "bar");',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix81Cases
+     *
+     * @requires PHP >= 8.1.0
+     */
+    #[DataProvider('provideFix81Cases')]
+    #[RequiresPhp('>= 8.1.0')]
+    public function testFix81(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix81Cases(): iterable
+    {
+        yield 'skip first class callable' => [
+            '<?php return sprintf(...);',
         ];
     }
 
