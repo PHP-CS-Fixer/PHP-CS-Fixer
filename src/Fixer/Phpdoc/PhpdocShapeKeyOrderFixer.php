@@ -123,11 +123,7 @@ final class PhpdocShapeKeyOrderFixer extends AbstractFixer implements Configurab
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
-        foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind(\T_DOC_COMMENT)) {
-                continue;
-            }
-
+        foreach ($tokens->findGivenKind(\T_DOC_COMMENT) as $index => $token) {
             $content = $this->fixDocBlock($token->getContent());
 
             if ($content !== $token->getContent()) {
