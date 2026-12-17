@@ -827,6 +827,9 @@ PHPDoc
 - `phpdoc_separation <./phpdoc/phpdoc_separation.rst>`_ *(configurable)*
 
   Annotations in PHPDoc should be grouped together so that annotations of the same type immediately follow each other. Annotations of a different type are separated by a single blank line.
+- `phpdoc_shape_key_order <./phpdoc/phpdoc_shape_key_order.rst>`_ *(configurable)*
+
+  The keys of a PHPDoc array shape and the properties of a PHPDoc object shape must be sorted alphabetically.
 - `phpdoc_single_line_var_spacing <./phpdoc/phpdoc_single_line_var_spacing.rst>`_
 
   Single line ``@var`` PHPDoc should have proper spacing.
