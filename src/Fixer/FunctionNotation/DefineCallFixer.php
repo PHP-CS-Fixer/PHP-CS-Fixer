@@ -68,8 +68,8 @@ final class DefineCallFixer extends AbstractFixer
         $argumentsAnalyzer = new ArgumentsAnalyzer();
         $functionsAnalyzer = new FunctionsAnalyzer();
 
-        for ($index = \count($tokens) - 1; $index > 0; --$index) {
-            if (!$tokens[$index]->equals([\T_STRING, 'define'], false)) {
+        foreach ($tokens as $index => $token) {
+            if (!$token->equals([\T_STRING, 'define'], false)) {
                 continue;
             }
 
