@@ -67,6 +67,81 @@ final class FullyQualifiedStrictTypesFixerTest extends AbstractFixerTestCase
      */
     public static function provideFixCases(): iterable
     {
+        yield 'names relative to global namespace' => [
+            <<<'PHP'
+                <?php
+                function foo(namespace\Foo $x): namespace\Bar {}
+                class Y extends namespace\Z {}
+                namespace\Foo::bar();
+                try {} catch (namespace\Baz $e) {}
+                PHP,
+        ];
+
+        yield 'names relative to global namespace with leading backslash' => [
+            <<<'PHP'
+                <?php
+                function foo(namespace\Foo $x): namespace\Bar {}
+                class Y extends namespace\Z {}
+                namespace\Foo::bar();
+                try {} catch (namespace\Baz $e) {}
+                PHP,
+            null,
+            ['leading_backslash_in_global_namespace' => true],
+        ];
+
+        yield 'names relative to namespace that match import' => [
+            <<<'PHP'
+                <?php
+                namespace A;
+                use X\Foo as Bar;
+                function foo(namespace\X\Foo $x, Bar $y): namespace\X\Foo {}
+                namespace\X\Foo::bar();
+                try {} catch (namespace\X\Foo $e) {}
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace A;
+                use X\Foo as Bar;
+                function foo(namespace\X\Foo $x, \X\Foo $y): namespace\X\Foo {}
+                namespace\X\Foo::bar();
+                try {} catch (namespace\X\Foo $e) {}
+                PHP,
+        ];
+
+        yield 'names relative to namespace that match import in class' => [
+            <<<'PHP'
+                <?php
+                namespace A;
+                use X\Foo;
+                class C implements namespace\X\Foo
+                {
+                    use namespace\X\Foo;
+                    public namespace\X\Foo $a;
+                    public ?namespace\X\Foo $b = null;
+                    public function f(?namespace\X\Foo $x): ?namespace\X\Foo
+                    {
+                        $c = new namespace\X\Foo();
+                        $d = $c instanceof namespace\X\Foo;
+                        $e = namespace\X\Foo::class;
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'names relative to namespace with imported functions and constants' => [
+            <<<'PHP'
+                <?php
+                namespace A;
+                use function X\foo;
+                use const X\FOO;
+                namespace\X\foo();
+                echo namespace\X\FOO;
+                $a = namespace\X\Foo::class;
+                PHP,
+            null,
+            ['import_symbols' => true],
+        ];
+
         yield 'namespace === type name' => [
             '<?php
 namespace Foo\Bar;
@@ -2873,6 +2948,79 @@ function foo($a) {}',
             ['import_symbols' => true],
         ];
 
+        yield 'import a type used only in an inline arrow function return type' => [
+            <<<'PHP'
+                <?php
+                namespace App;
+                use Vendor\Result;
+                trace(static fn (): ?Result => load());
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace App;
+                trace(static fn (): ?\Vendor\Result => load());
+                PHP,
+            ['import_symbols' => true],
+        ];
+
+        yield 'reuse an alias in an inline arrow function return type' => [
+            <<<'PHP'
+                <?php
+                namespace App;
+                use Vendor\Result as TraceResult;
+                trace(fn (): ?TraceResult => load());
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace App;
+                use Vendor\Result as TraceResult;
+                trace(fn (): ?\Vendor\Result => load());
+                PHP,
+        ];
+
+        yield 'shorten an arrow function return type from the current namespace' => [
+            '<?php namespace App; trace(static fn (): ?Result => load());',
+            '<?php namespace App; trace(static fn (): ?\App\Result => load());',
+        ];
+
+        yield 'import arrow function parameter and return types' => [
+            <<<'PHP'
+                <?php
+                namespace App;
+                use Vendor\Input;
+                use Vendor\Option;
+                use Vendor\Result;
+                $convert = static fn (?Input &$input, Option ...$options): Result => convert($input, $options);
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace App;
+                $convert = static fn (?\Vendor\Input &$input, \Vendor\Option ...$options): \Vendor\Result => convert($input, $options);
+                PHP,
+            ['import_symbols' => true],
+        ];
+
+        yield 'shorten an arrow function parameter type with a default value and no return type' => [
+            '<?php namespace App; use Vendor\Input; $read = fn (?Input $input = null) => $input;',
+            '<?php namespace App; use Vendor\Input; $read = fn (?\Vendor\Input $input = null) => $input;',
+        ];
+
+        yield 'leave unimported arrow function types fully qualified by default' => [
+            '<?php namespace App; $convert = fn (\Vendor\Input $input): \Vendor\Result => convert($input);',
+        ];
+
+        yield 'keep a conflicting arrow function return type fully qualified' => [
+            '<?php namespace App; use First\Result; trace(fn (): ?\Second\Result => load());',
+            null,
+            ['import_symbols' => true],
+        ];
+
+        yield 'apply the global namespace backslash preference to arrow function types' => [
+            '<?php $copy = fn (\DateTimeInterface $date): \DateTimeInterface => $date;',
+            '<?php $copy = fn (DateTimeInterface $date): DateTimeInterface => $date;',
+            ['leading_backslash_in_global_namespace' => true],
+        ];
+
         yield 'fix closure return type when closure has a use clause' => [
             <<<'PHP'
                 <?php
@@ -2933,6 +3081,24 @@ function foo($a) {}',
      */
     public static function provideFix80Cases(): iterable
     {
+        yield 'import all members of arrow function union types' => [
+            <<<'PHP'
+                <?php
+                namespace App;
+                use Vendor\Error;
+                use Vendor\Input;
+                use Vendor\Option;
+                use Vendor\Result;
+                $convert = fn (Input|Option $input): Result|Error => convert($input);
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace App;
+                $convert = fn (\Vendor\Input|\Vendor\Option $input): \Vendor\Result|\Vendor\Error => convert($input);
+                PHP,
+            ['import_symbols' => true],
+        ];
+
         yield [
             '<?php function foo(int|float $x) {}',
         ];
@@ -2949,6 +3115,31 @@ function foo($a) {}',
         yield [
             '<?php function foo(): A|B|C {}',
             '<?php function foo(): \A|\B|\C {}',
+        ];
+
+        yield 'union type with name relative to namespace' => [
+            <<<'PHP'
+                <?php
+                namespace A;
+                use X\Foo;
+                function foo(Foo|namespace\Bar $x): namespace\Bar|Foo {}
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace A;
+                function foo(\X\Foo|namespace\Bar $x): namespace\Bar|\X\Foo {}
+                PHP,
+            ['import_symbols' => true],
+        ];
+
+        yield 'attribute with name relative to namespace that matches import' => [
+            <<<'PHP'
+                <?php
+                namespace A;
+                use X\Foo;
+                #[namespace\X\Foo]
+                class C {}
+                PHP,
         ];
 
         yield 'aaa' => [
@@ -3061,9 +3252,29 @@ class Foo
      */
     public static function provideFix81Cases(): iterable
     {
+        yield 'shorten arrow function intersection types' => [
+            '<?php namespace App; use Vendor\Readable; $copy = fn (Readable&Writable $value): Readable&Writable => $value;',
+            '<?php namespace App; use Vendor\Readable; $copy = fn (\Vendor\Readable&\App\Writable $value): \Vendor\Readable&\App\Writable => $value;',
+        ];
+
         yield [
             '<?php function f(): Foo&Bar & A\B\C {}',
             '<?php function f(): Foo&\Bar & \A\B\C {}',
+        ];
+
+        yield 'intersection type with name relative to namespace' => [
+            <<<'PHP'
+                <?php
+                namespace A;
+                use X\Foo;
+                function foo(Foo&namespace\Bar $x): namespace\Bar&Foo {}
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace A;
+                function foo(\X\Foo&namespace\Bar $x): namespace\Bar&\X\Foo {}
+                PHP,
+            ['import_symbols' => true],
         ];
 
         yield 'union/intersect param in global namespace without use' => [
@@ -3135,6 +3346,11 @@ class SomeClass
      */
     public static function provideFix82Cases(): iterable
     {
+        yield 'shorten arrow function disjunctive normal form types' => [
+            '<?php namespace App; use Vendor\Readable; $copy = fn ((Readable&Writable)|null $value): (Readable&Writable)|null => $value;',
+            '<?php namespace App; use Vendor\Readable; $copy = fn ((\Vendor\Readable&\App\Writable)|null $value): (\Vendor\Readable&\App\Writable)|null => $value;',
+        ];
+
         yield 'simple param in global namespace without use' => [
             '<?php
 function foo(\X $x, \Y $y, int $z) {}
@@ -3160,6 +3376,21 @@ function x(): never {}',
         yield [
             '<?php function foo((A&B)|(x&y&Ze)|int|null $x) {}',
             '<?php function foo((\A&\B)|(\x&\y&\Ze)|int|null $x) {}',
+        ];
+
+        yield 'disjunctive normal form type with name relative to namespace' => [
+            <<<'PHP'
+                <?php
+                namespace A;
+                use X\Foo;
+                function foo((Foo&namespace\Bar)|null $x): (namespace\Bar&Foo)|null {}
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace A;
+                function foo((\X\Foo&namespace\Bar)|null $x): (namespace\Bar&\X\Foo)|null {}
+                PHP,
+            ['import_symbols' => true],
         ];
     }
 }

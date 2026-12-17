@@ -143,7 +143,8 @@ The only difference is that ``check`` command won't apply any changes, but will 
 The ``list-files`` command
 --------------------------
 
-The ``list-files`` command will list all files which need fixing.
+The ``list-files`` command lists the files selected by the configured finder, including files that already follow the configured rules.
+It does not run the fixers. Use the ``check`` command to report files that would change.
 
 .. code-block:: console
 
