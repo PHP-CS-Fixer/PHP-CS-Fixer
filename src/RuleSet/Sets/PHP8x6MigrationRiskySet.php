@@ -27,7 +27,6 @@ final class PHP8x6MigrationRiskySet extends AbstractMigrationSetDefinition
     {
         return [
             '@PHP8x5Migration:risky' => true,
-            'define_call' => true,
         ];
     }
 }

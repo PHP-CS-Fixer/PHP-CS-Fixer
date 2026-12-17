@@ -1,6 +1,0 @@
---TEST--
-Integration of @PHP8x6Migration:risky.
---RULESET--
-{"@PHP8x6Migration:risky": true}
---REQUIREMENTS--
-{"php": 80600}
