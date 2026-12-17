@@ -1,0 +1,15 @@
+tests/Fixer/Phpdoc/PhpdocNullableTypeFixerTest.php
+  h_44235ea8856697 79,83-88
+  h_44235ea8856697 89-90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "2771440b4c7daa7df8db7e3a8e093020f25c34ac",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
