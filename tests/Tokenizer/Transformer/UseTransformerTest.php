@@ -81,6 +81,20 @@ final class UseTransformerTest extends AbstractTransformerTestCase
             ],
         ];
 
+        yield 'trait composition' => [
+            '<?php trait Foo { use Bar; }',
+            [
+                7 => CT::T_USE_TRAIT,
+            ],
+        ];
+
+        yield 'class constant before class with trait composition' => [
+            '<?php $name = Foo::class; class Bar { use Baz; }',
+            [
+                16 => CT::T_USE_TRAIT,
+            ],
+        ];
+
         yield [
             '<?php namespace Aaa; use Bbb; class Foo { use Bar; function baz() { $a=1; return function () use ($a) {}; } }',
             [
@@ -168,6 +182,15 @@ use C\{D,E,};
                 1 => \T_USE,
                 11 => \T_USE,
                 18 => \T_USE,
+            ],
+        ];
+
+        yield 'imports, classes and closures' => [
+            '<?php use Foo; class Bar {} $baz = function () use ($qux) {}; class Quux { use Corge; }',
+            [
+                1 => \T_USE,
+                22 => CT::T_USE_LAMBDA,
+                38 => CT::T_USE_TRAIT,
             ],
         ];
     }
