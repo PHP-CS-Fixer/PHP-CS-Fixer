@@ -1,0 +1,643 @@
+src/Fixer/Phpdoc/PhpdocToCommentFixer.php
+  h_44235ea8856697 29,69,180,195-250
+  h_44235ea8856697 35-36,39-40,251
+src/Fixer/Comment/CommentToPhpdocFixer.php
+  h_44235ea8856697 70
+  h_44235ea8856697 35,38
+src/Fixer/Phpdoc/AlignMultilineCommentFixer.php
+  h_44235ea8856697 101
+  h_44235ea8856697 33,36
+src/Fixer/Phpdoc/PhpdocTypesFixer.php
+  h_44235ea8856697 137
+  h_44235ea8856697 31-32,35-36
+tests/AutoReview/FixerFactoryTest.php
+  h_44235ea8856697 437,482-483
+  h_44235ea8856697 438,484-485,661,704
+src/Fixer/Phpdoc/PhpdocScalarFixer.php
+  h_44235ea8856697 108
+  h_44235ea8856697 31,34
+src/Fixer/Phpdoc/PhpdocAlignFixer.php
+  h_44235ea8856697 162
+  h_44235ea8856697 36-38,41-43
+src/Fixer/Phpdoc/PhpdocIndentFixer.php
+  h_44235ea8856697 59
+.github/workflows/ci.yml
+  h_44235ea8856697 35,55,62,70,75,80,86,92,97,102,108,114,120,126,131,137-149,155,162,168,194,201,326,356
+.github/workflows/docker.yml
+  h_44235ea8856697 32
+.github/workflows/release.yml
+  h_44235ea8856697 27,29,31,33
+.github/workflows/sca.yml
+  h_44235ea8856697 20
+.php-cs-fixer.dist.php
+  h_44235ea8856697 99
+Dockerfile
+  h_44235ea8856697 2,4
+compose.yaml
+  h_44235ea8856697 36,44,52,63,70-80
+composer.json
+  h_44235ea8856697 33,53,58-61
+dev-tools/composer.json
+  h_44235ea8856697 11-15,18
+dev-tools/composer.lock
+  h_44235ea8856697 7,48,52,56-57,517,521,525-526,658,662,666-667,794,798,802-803,807-808,826,829-830,852,856,860-861,865,887,891,895-896,901,924,928,932-933,1092,1096,1100-1101,1105,1196,1200,1204-1205,1229,1233,1237-1238,1303,1307,1311-1312,1374,1378,1382-1383,1416,1420,1424-1425,1497
+dev-tools/install.sh
+  h_44235ea8856697 22-23
+dev-tools/phpstan/baseline/argument.type.php
+  h_44235ea8856697 34-38
+dev-tools/phpstan/baseline/offsetAccess.notFound.php
+  h_44235ea8856697 95,105,110
+dev-tools/phpstan/baseline/return.type.php
+  h_44235ea8856697 10,14-18,35-37,40,42,45
+doc/installation.rst
+  h_44235ea8856697 76-78
+doc/ruleSets/PHP8x0MigrationRisky.rst
+  h_44235ea8856697 21
+doc/rules/alias/mb_str_functions.rst
+  h_44235ea8856697 7-8,16-34,41-42,73-88
+doc/rules/array_notation/fully_multiline_array.rst
+  h_44235ea8856697 1-50
+doc/rules/attribute_notation/ordered_attributes.rst
+  h_44235ea8856697 52-57,61-66,86-88
+doc/rules/basic/braces.rst
+  h_44235ea8856697 14
+doc/rules/class_notation/ordered_class_elements.rst
+  h_44235ea8856697 136-138,154-156,173-178
+doc/rules/control_structure/no_unneeded_braces.rst
+  h_44235ea8856697 45
+doc/rules/control_structure/no_unneeded_control_parentheses.rst
+  h_44235ea8856697 23,75-87
+doc/rules/control_structure/no_unneeded_curly_braces.rst
+  h_44235ea8856697 50
+doc/rules/function_notation/define_call.rst
+  h_44235ea8856697 1-84
+doc/rules/function_notation/no_useless_sprintf.rst
+  h_44235ea8856697 13
+doc/rules/function_notation/use_arrow_functions.rst
+  h_44235ea8856697 7-14
+doc/rules/import/ordered_imports.rst
+  h_44235ea8856697 62,64-66,78-80,92,95-98,110-112,114-116,133-135,137-139
+doc/rules/index.rst
+  h_44235ea8856697 17,48-50,395-397,836-838,863-865
+doc/rules/phpdoc/phpdoc_order.rst
+  h_44235ea8856697 111,113-118
+doc/rules/phpdoc/phpdoc_order_by_value.rst
+  h_44235ea8856697 41-43,59-61
+doc/rules/phpdoc/phpdoc_param_order.rst
+  h_44235ea8856697 22-24
+doc/rules/phpdoc/phpdoc_separation.rst
+  h_44235ea8856697 63,65-67,111-113,132-134
+doc/rules/phpdoc/phpdoc_shape_key_order.rst
+  h_44235ea8856697 1-84
+doc/rules/phpdoc/phpdoc_trim_consecutive_blank_line_separation.rst
+  h_44235ea8856697 27
+doc/rules/phpdoc/phpdoc_type_indentation.rst
+  h_44235ea8856697 1-62
+doc/support_new_PHP_version.rst
+  h_44235ea8856697 39
+doc/usage.rst
+  h_44235ea8856697 146-147
+phpstan.dist.neon
+  h_44235ea8856697 94-97
+src/AbstractDoctrineAnnotationFixer.php
+  h_44235ea8856697 32,35
+src/AbstractNoUselessElseFixer.php
+  h_44235ea8856697 88-90
+src/AbstractPhpdocToTypeDeclarationFixer.php
+  h_44235ea8856697 36-38,41-43
+src/Console/Command/FixCommand.php
+  h_44235ea8856697 333,432
+src/Console/Command/ListFilesCommand.php
+  h_44235ea8856697 35,45
+src/Console/Command/WorkerCommand.php
+  h_44235ea8856697 110
+src/Console/ConfigurationResolver.php
+  h_44235ea8856697 65-80
+src/Console/Internal/Command/DocumentationCommand.php
+  h_44235ea8856697 60-64
+src/Console/Report/FixReport/GitlabReporter.php
+  h_44235ea8856697 18-21
+src/Differ/FullDiffer.php
+  h_44235ea8856697 17-18
+src/Differ/UnifiedDiffer.php
+  h_44235ea8856697 17-18
+src/Documentation/FixerDocumentGenerator.php
+  h_44235ea8856697 59-66,299-300
+src/Documentation/RuleSetDocumentationGenerator.php
+  h_44235ea8856697 33-43,97-102
+src/Fixer/AbstractPhpUnitFixer.php
+  h_44235ea8856697 37
+src/Fixer/Alias/MbStrFunctionsFixer.php
+  h_44235ea8856697 18-23,34-42,47,49-56,60,69-71,85,142-151,158-178
+src/Fixer/Alias/ModernizeStrposFixer.php
+  h_44235ea8856697 29,35,38,171-177,309-323
+src/Fixer/Alias/NoAliasFunctionsFixer.php
+  h_44235ea8856697 34,37
+src/Fixer/Alias/NoMixedEchoPrintFixer.php
+  h_44235ea8856697 32,35
+src/Fixer/Alias/PowToExponentiationFixer.php
+  h_44235ea8856697 87
+src/Fixer/Alias/RandomApiMigrationFixer.php
+  h_44235ea8856697 34,37
+src/Fixer/ArrayNotation/ArraySyntaxFixer.php
+  h_44235ea8856697 32,35
+src/Fixer/ArrayNotation/FullyMultilineArrayFixer.php
+  h_44235ea8856697 1-261
+src/Fixer/ArrayNotation/NoMultilineWhitespaceAroundDoubleArrowFixer.php
+  h_44235ea8856697 44
+src/Fixer/ArrayNotation/NoWhitespaceBeforeCommaInArrayFixer.php
+  h_44235ea8856697 32,35
+src/Fixer/ArrayNotation/WhitespaceAfterCommaInArrayFixer.php
+  h_44235ea8856697 33,36
+src/Fixer/AttributeNotation/AttributeEmptyParenthesesFixer.php
+  h_44235ea8856697 33,36
+src/Fixer/AttributeNotation/GeneralAttributeRemoveFixer.php
+  h_44235ea8856697 36,39
+src/Fixer/AttributeNotation/OrderedAttributesFixer.php
+  h_44235ea8856697 41-42,45-46
+src/Fixer/Basic/BracesFixer.php
+  h_44235ea8856697 41-45,48-52
+src/Fixer/Basic/BracesPositionFixer.php
+  h_44235ea8856697 38-44,47-53
+src/Fixer/Basic/CurlyBracesPositionFixer.php
+  h_44235ea8856697 31-37,40-46
+src/Fixer/Basic/NoTrailingCommaInSinglelineFixer.php
+  h_44235ea8856697 33,36
+src/Fixer/Basic/NonPrintableCharacterFixer.php
+  h_44235ea8856697 34,37
+src/Fixer/Basic/NumericLiteralSeparatorFixer.php
+  h_44235ea8856697 38-39,42-43
+src/Fixer/Basic/PsrAutoloadingFixer.php
+  h_44235ea8856697 35,38
+src/Fixer/Casing/ConstantCaseFixer.php
+  h_44235ea8856697 33,36
+src/Fixer/Casing/LowercaseKeywordsFixer.php
+  h_44235ea8856697 60
+src/Fixer/CastNotation/CastSpacesFixer.php
+  h_44235ea8856697 31,34
+src/Fixer/CastNotation/ModernizeTypesCastingFixer.php
+  h_44235ea8856697 22,97-107
+src/Fixer/ClassNotation/ClassAttributesSeparationFixer.php
+  h_44235ea8856697 44-48,51,54
+src/Fixer/ClassNotation/ClassDefinitionFixer.php
+  h_44235ea8856697 38-42,45-49,52-61
+src/Fixer/ClassNotation/FinalInternalClassFixer.php
+  h_44235ea8856697 39-43,46-50
+src/Fixer/ClassNotation/ModifierKeywordsFixer.php
+  h_44235ea8856697 39,42
+src/Fixer/ClassNotation/NoUnneededFinalMethodFixer.php
+  h_44235ea8856697 33,36
+src/Fixer/ClassNotation/OrderedClassElementsFixer.php
+  h_44235ea8856697 34-41,44-46,49-51
+src/Fixer/ClassNotation/OrderedInterfacesFixer.php
+  h_44235ea8856697 31-33,36-38
+src/Fixer/ClassNotation/OrderedTraitsFixer.php
+  h_44235ea8856697 31,34
+src/Fixer/ClassNotation/OrderedTypesFixer.php
+  h_44235ea8856697 40-42,45-47
+src/Fixer/ClassNotation/SingleClassElementPerStatementFixer.php
+  h_44235ea8856697 38,41
+src/Fixer/ClassNotation/VisibilityRequiredFixer.php
+  h_44235ea8856697 29,32
+src/Fixer/Comment/HeaderCommentFixer.php
+  h_44235ea8856697 36-40,43-47
+src/Fixer/Comment/SingleLineCommentStyleFixer.php
+  h_44235ea8856697 33,36
+src/Fixer/ConstantNotation/NativeConstantInvocationFixer.php
+  h_44235ea8856697 34-38,41-45
+src/Fixer/ControlStructure/ControlStructureBracesFixer.php
+  h_44235ea8856697 84,88
+src/Fixer/ControlStructure/ControlStructureContinuationPositionFixer.php
+  h_44235ea8856697 32,35
+src/Fixer/ControlStructure/EmptyLoopBodyFixer.php
+  h_44235ea8856697 32,35
+src/Fixer/ControlStructure/EmptyLoopConditionFixer.php
+  h_44235ea8856697 31,34
+src/Fixer/ControlStructure/NoAlternativeSyntaxFixer.php
+  h_44235ea8856697 32,35
+src/Fixer/ControlStructure/NoBreakCommentFixer.php
+  h_44235ea8856697 40,43
+src/Fixer/ControlStructure/NoSuperfluousElseifFixer.php
+  h_44235ea8856697 49
+src/Fixer/ControlStructure/NoUnneededBracesFixer.php
+  h_44235ea8856697 33,36
+src/Fixer/ControlStructure/NoUnneededControlParenthesesFixer.php
+  h_44235ea8856697 35,38,99,122-152,256-263,271,353-360,373,449-480
+src/Fixer/ControlStructure/NoUnneededCurlyBracesFixer.php
+  h_44235ea8856697 31,34
+src/Fixer/ControlStructure/NoUselessElseFixer.php
+  h_44235ea8856697 48
+src/Fixer/ControlStructure/TrailingCommaInMultilineFixer.php
+  h_44235ea8856697 37-38,41-42,105
+src/Fixer/ControlStructure/YodaStyleFixer.php
+  h_44235ea8856697 33-36,39-42
+src/Fixer/DoctrineAnnotation/DoctrineAnnotationArrayAssignmentFixer.php
+  h_44235ea8856697 33-34,37-38
+src/Fixer/DoctrineAnnotation/DoctrineAnnotationBracesFixer.php
+  h_44235ea8856697 34-35,38-39
+src/Fixer/DoctrineAnnotation/DoctrineAnnotationIndentationFixer.php
+  h_44235ea8856697 32-33,36-37
+src/Fixer/DoctrineAnnotation/DoctrineAnnotationSpacesFixer.php
+  h_44235ea8856697 35-43,46-54
+src/Fixer/FunctionNotation/CombineNestedDirnameFixer.php
+  h_44235ea8856697 22,145-155
+src/Fixer/FunctionNotation/DefineCallFixer.php
+  h_44235ea8856697 1-157
+src/Fixer/FunctionNotation/FopenFlagsFixer.php
+  h_44235ea8856697 31,34
+src/Fixer/FunctionNotation/FunctionDeclarationFixer.php
+  h_44235ea8856697 35-37,40-42
+src/Fixer/FunctionNotation/MethodArgumentSpaceFixer.php
+  h_44235ea8856697 36-39,42-45,579-584
+src/Fixer/FunctionNotation/MultilinePromotedPropertiesFixer.php
+  h_44235ea8856697 39-40,43-44,47-51
+src/Fixer/FunctionNotation/NativeFunctionInvocationFixer.php
+  h_44235ea8856697 34-37,40-43,307-312,315-316,416-418
+src/Fixer/FunctionNotation/NoSpacesAfterFunctionNameFixer.php
+  h_44235ea8856697 34-48,141-144,152-167
+src/Fixer/FunctionNotation/NoUselessPrintfFixer.php
+  h_44235ea8856697 96-102,106-109,111-114,116-119,138-186
+src/Fixer/FunctionNotation/NoUselessSprintfFixer.php
+  h_44235ea8856697 23,41,95-110,129-149
+src/Fixer/FunctionNotation/NullableTypeDeclarationForDefaultNullValueFixer.php
+  h_44235ea8856697 38,41
+src/Fixer/FunctionNotation/PhpdocToParamTypeFixer.php
+  h_44235ea8856697 29-31,34-36
+src/Fixer/FunctionNotation/PhpdocToPropertyTypeFixer.php
+  h_44235ea8856697 31-33,36-38
+src/Fixer/FunctionNotation/PhpdocToReturnTypeFixer.php
+  h_44235ea8856697 31-33,36-38
+src/Fixer/FunctionNotation/ReturnTypeDeclarationFixer.php
+  h_44235ea8856697 32,35
+src/Fixer/FunctionNotation/UseArrowFunctionsFixer.php
+  h_44235ea8856697 49,77,172-178,184-273
+src/Fixer/FunctionNotation/VoidReturnFixer.php
+  h_44235ea8856697 36,39
+src/Fixer/Import/FullyQualifiedStrictTypesFixer.php
+  h_44235ea8856697 43-45,48-50,53-55,340,394,398,413,561-566,568,570-571,573,646,650-651,654-655
+src/Fixer/Import/GlobalNamespaceImportFixer.php
+  h_44235ea8856697 42-44,47-49
+src/Fixer/Import/GroupImportFixer.php
+  h_44235ea8856697 36,39
+src/Fixer/Import/OrderedImportsFixer.php
+  h_44235ea8856697 41-45,48-50,53-55
+src/Fixer/Import/SingleImportPerStatementFixer.php
+  h_44235ea8856697 37,40
+src/Fixer/Internal/ConfigurableFixerTemplateFixer.php
+  h_44235ea8856697 50,347-348,478
+src/Fixer/LanguageConstruct/DeclareEqualNormalizeFixer.php
+  h_44235ea8856697 31,34
+src/Fixer/LanguageConstruct/ErrorSuppressionFixer.php
+  h_44235ea8856697 32-34,37-39
+src/Fixer/LanguageConstruct/FunctionToConstantFixer.php
+  h_44235ea8856697 34,37
+src/Fixer/LanguageConstruct/IsNullFixer.php
+  h_44235ea8856697 106-110,122-126
+src/Fixer/LanguageConstruct/NullableTypeDeclarationFixer.php
+  h_44235ea8856697 38,41
+src/Fixer/LanguageConstruct/SingleSpaceAfterConstructFixer.php
+  h_44235ea8856697 34,37
+src/Fixer/LanguageConstruct/SingleSpaceAroundConstructFixer.php
+  h_44235ea8856697 35-37,40-42
+src/Fixer/ListNotation/ListSyntaxFixer.php
+  h_44235ea8856697 32,35
+src/Fixer/NamespaceNotation/BlankLinesBeforeNamespaceFixer.php
+  h_44235ea8856697 34-35,38-39
+src/Fixer/Operator/BinaryOperatorSpacesFixer.php
+  h_44235ea8856697 36-37,40-41
+src/Fixer/Operator/ConcatSpaceFixer.php
+  h_44235ea8856697 31,34,117
+src/Fixer/Operator/IncrementStyleFixer.php
+  h_44235ea8856697 32,35
+src/Fixer/Operator/NewExpressionParenthesesFixer.php
+  h_44235ea8856697 33,36
+src/Fixer/Operator/NewWithBracesFixer.php
+  h_44235ea8856697 29-30,33-34
+src/Fixer/Operator/NewWithParenthesesFixer.php
+  h_44235ea8856697 34-35,38-39
+src/Fixer/Operator/NoUselessConcatOperatorFixer.php
+  h_44235ea8856697 37,40
+src/Fixer/Operator/OperatorLinebreakFixer.php
+  h_44235ea8856697 37-38,41-42
+src/Fixer/Operator/TernaryToNullCoalescingFixer.php
+  h_44235ea8856697 47
+src/Fixer/Operator/UnaryOperatorSpacesFixer.php
+  h_44235ea8856697 31,34
+src/Fixer/PhpTag/EchoTagSyntaxFixer.php
+  h_44235ea8856697 32-34,37-39
+src/Fixer/PhpUnit/PhpUnitAttributesFixer.php
+  h_44235ea8856697 38,41
+src/Fixer/PhpUnit/PhpUnitConstructFixer.php
+  h_44235ea8856697 33,36
+src/Fixer/PhpUnit/PhpUnitDataProviderMethodOrderFixer.php
+  h_44235ea8856697 32,35,229-230,265-266
+src/Fixer/PhpUnit/PhpUnitDataProviderNameFixer.php
+  h_44235ea8856697 34-35,38-39
+src/Fixer/PhpUnit/PhpUnitDataProviderStaticFixer.php
+  h_44235ea8856697 33,36
+src/Fixer/PhpUnit/PhpUnitDedicateAssertFixer.php
+  h_44235ea8856697 33,36
+src/Fixer/PhpUnit/PhpUnitDedicateAssertInternalTypeFixer.php
+  h_44235ea8856697 32,35
+src/Fixer/PhpUnit/PhpUnitExpectationFixer.php
+  h_44235ea8856697 34,37
+src/Fixer/PhpUnit/PhpUnitInternalClassFixer.php
+  h_44235ea8856697 33,36
+src/Fixer/PhpUnit/PhpUnitMethodCasingFixer.php
+  h_44235ea8856697 38,41
+src/Fixer/PhpUnit/PhpUnitMockFixer.php
+  h_44235ea8856697 32,35
+src/Fixer/PhpUnit/PhpUnitNamespacedFixer.php
+  h_44235ea8856697 33,36
+src/Fixer/PhpUnit/PhpUnitNoExpectationAnnotationFixer.php
+  h_44235ea8856697 37-38,41-42
+src/Fixer/PhpUnit/PhpUnitSizeClassFixer.php
+  h_44235ea8856697 31,34
+src/Fixer/PhpUnit/PhpUnitStrictFixer.php
+  h_44235ea8856697 34,37
+src/Fixer/PhpUnit/PhpUnitTestAnnotationFixer.php
+  h_44235ea8856697 37,40
+src/Fixer/PhpUnit/PhpUnitTestCaseStaticMethodCallsFixer.php
+  h_44235ea8856697 38-40,43-45
+src/Fixer/Phpdoc/GeneralPhpdocAnnotationRemoveFixer.php
+  h_44235ea8856697 33-34,37-38
+src/Fixer/Phpdoc/GeneralPhpdocTagRenameFixer.php
+  h_44235ea8856697 34-37,40-43
+src/Fixer/Phpdoc/NoSuperfluousPhpdocTagsFixer.php
+  h_44235ea8856697 42-43,46-49,52-55,58-61
+src/Fixer/Phpdoc/PhpdocAddMissingParamAnnotationFixer.php
+  h_44235ea8856697 38,41
+src/Fixer/Phpdoc/PhpdocInlineTagNormalizerFixer.php
+  h_44235ea8856697 32,35
+src/Fixer/Phpdoc/PhpdocLineSpanFixer.php
+  h_44235ea8856697 28,38-45,48-55,196,210-222,278-283,285-308,311
+src/Fixer/Phpdoc/PhpdocNoAliasTagFixer.php
+  h_44235ea8856697 35,38
+src/Fixer/Phpdoc/PhpdocNullableTypeFixer.php
+  h_44235ea8856697 35,38
+src/Fixer/Phpdoc/PhpdocOrderByValueFixer.php
+  h_44235ea8856697 35,38
+src/Fixer/Phpdoc/PhpdocOrderFixer.php
+  h_44235ea8856697 35,38
+src/Fixer/Phpdoc/PhpdocReturnSelfReferenceFixer.php
+  h_44235ea8856697 36,39
+src/Fixer/Phpdoc/PhpdocSeparationFixer.php
+  h_44235ea8856697 36-37,40-41
+src/Fixer/Phpdoc/PhpdocShapeKeyOrderFixer.php
+  h_44235ea8856697 1-490
+src/Fixer/Phpdoc/PhpdocTagCasingFixer.php
+  h_44235ea8856697 32,35
+src/Fixer/Phpdoc/PhpdocTagNoNamedArgumentsFixer.php
+  h_44235ea8856697 39-41,44-46
+src/Fixer/Phpdoc/PhpdocTagTypeFixer.php
+  h_44235ea8856697 34,37
+src/Fixer/Phpdoc/PhpdocTypeIndentationFixer.php
+  h_44235ea8856697 1-293
+src/Fixer/Phpdoc/PhpdocTypesOrderFixer.php
+  h_44235ea8856697 35-37,40-42
+src/Fixer/ReturnNotation/ReturnAssignmentFixer.php
+  h_44235ea8856697 35,38
+src/Fixer/Semicolon/MultilineWhitespaceBeforeSemicolonsFixer.php
+  h_44235ea8856697 33,36
+src/Fixer/Semicolon/SpaceAfterSemicolonFixer.php
+  h_44235ea8856697 32,35
+src/Fixer/Strict/DeclareStrictTypesFixer.php
+  h_44235ea8856697 34-35,38
+src/Fixer/StringNotation/EscapeImplicitBackslashesFixer.php
+  h_44235ea8856697 32-34,37-39
+src/Fixer/StringNotation/ExplicitStringVariableFixer.php
+  h_44235ea8856697 139-154
+src/Fixer/StringNotation/HeredocClosingMarkerFixer.php
+  h_44235ea8856697 32-34,37-39
+src/Fixer/StringNotation/SingleQuoteFixer.php
+  h_44235ea8856697 32,35
+src/Fixer/StringNotation/StringImplicitBackslashesFixer.php
+  h_44235ea8856697 32-34,37-39
+src/Fixer/StringNotation/StringLengthToEmptyFixer.php
+  h_44235ea8856697 22,64-74
+src/Fixer/Whitespace/ArrayIndentationFixer.php
+  h_44235ea8856697 54
+src/Fixer/Whitespace/BlankLineBeforeStatementFixer.php
+  h_44235ea8856697 35,38
+src/Fixer/Whitespace/HeredocIndentationFixer.php
+  h_44235ea8856697 34,37
+src/Fixer/Whitespace/NoExtraBlankLinesFixer.php
+  h_44235ea8856697 39,42
+src/Fixer/Whitespace/NoSpacesAroundOffsetFixer.php
+  h_44235ea8856697 32,35
+src/Fixer/Whitespace/NoTrailingWhitespaceFixer.php
+  h_44235ea8856697 64,82-92,95-98,100-103,105-106,109-120
+src/Fixer/Whitespace/SpacesInsideParenthesesFixer.php
+  h_44235ea8856697 34,37
+src/Fixer/Whitespace/StatementIndentationFixer.php
+  h_44235ea8856697 34,38,41,644-650,695-721
+src/Fixer/Whitespace/TypeDeclarationSpacesFixer.php
+  h_44235ea8856697 39,42
+src/Fixer/Whitespace/TypesSpacesFixer.php
+  h_44235ea8856697 35-36,39-40
+src/RuleSet/Sets/PHP8x0MigrationRiskySet.php
+  h_44235ea8856697 30
+src/RuleSet/Sets/PHP8x6MigrationRiskySet.php
+  h_44235ea8856697 1-32
+src/RuleSet/Sets/PHP8x6MigrationSet.php
+  h_44235ea8856697 1-32
+src/Runner/Parallel/ProcessFactory.php
+  h_44235ea8856697 70
+src/Runner/Parallel/ProcessUtils.php
+  h_44235ea8856697 22-23,56
+src/Tokenizer/Analyzer/Analysis/TypeAnalysis.php
+  h_44235ea8856697 40,49
+src/Tokenizer/Analyzer/AttributeAnalyzer.php
+  h_44235ea8856697 146-150,177
+src/Tokenizer/Analyzer/FullyQualifiedNameAnalyzer.php
+  h_44235ea8856697 64-67
+src/Tokenizer/Analyzer/FunctionsAnalyzer.php
+  h_44235ea8856697 50-109,238-239
+src/Tokenizer/Analyzer/NamespaceUsesAnalyzer.php
+  h_44235ea8856697 93,133
+src/Tokenizer/Analyzer/PhpUnitTestCaseAnalyzer.php
+  h_44235ea8856697 37
+src/Tokenizer/CT.php
+  h_44235ea8856697 125-126
+src/Tokenizer/Token.php
+  h_44235ea8856697 129-138,310
+src/Tokenizer/Tokens.php
+  h_44235ea8856697 423-428,605-608,611-613,615-617,834-844,909-910,975-976,1407
+src/Tokenizer/TokensAnalyzer.php
+  h_44235ea8856697 118-121,136
+src/Tokenizer/Transformer/BraceTransformer.php
+  h_44235ea8856697 168-172
+src/Tokenizer/Transformer/DisjunctiveNormalFormTypeParenthesisTransformer.php
+  h_44235ea8856697 52,56-73
+src/Tokenizer/Transformer/ImportTransformer.php
+  h_44235ea8856697 50,55-56,58-59,61,65-69
+src/Tokenizer/Transformer/PartialFunctionApplicationPlaceholderTransformer.php
+  h_44235ea8856697 1-65
+src/Tokenizer/Transformer/UseTransformer.php
+  h_44235ea8856697 55,57-58,60-65,73,77,91,94,103-104
+tests/AbstractNoUselessElseFixerTest.php
+  h_44235ea8856697 1-97
+tests/AutoReview/BinEntryFileTest.php
+  h_44235ea8856697 50
+tests/AutoReview/CiConfigurationTest.php
+  h_44235ea8856697 124-128,287
+tests/AutoReview/DocumentationTest.php
+  h_44235ea8856697 24,151,176,267-280
+tests/AutoReview/TransformerTest.php
+  h_44235ea8856697 75,95-96
+tests/Console/ConfigurationResolverTest.php
+  h_44235ea8856697 1546-1549,1556,1580,1586-1589
+tests/DocBlock/DocBlockTest.php
+  h_44235ea8856697 190-193
+tests/Fixer/Alias/MbStrFunctionsFixerTest.php
+  h_44235ea8856697 17,31-32,41-42,46,48,53,121-185,189-190,197,199,204,212-240,244-245,252,254,259,282-287
+tests/Fixer/Alias/ModernizeStrposFixerTest.php
+  h_44235ea8856697 22,430-477
+tests/Fixer/Alias/PowToExponentiationFixerTest.php
+  h_44235ea8856697 370-412
+tests/Fixer/ArrayNotation/FullyMultilineArrayFixerTest.php
+  h_44235ea8856697 1-195
+tests/Fixer/AttributeNotation/GeneralAttributeRemoveFixerTest.php
+  h_44235ea8856697 33-34,473-510
+tests/Fixer/CastNotation/ModernizeTypesCastingFixerTest.php
+  h_44235ea8856697 294-344
+tests/Fixer/ClassNotation/SingleClassElementPerStatementFixerTest.php
+  h_44235ea8856697 1231-1239
+tests/Fixer/ControlStructure/NoSuperfluousElseifFixerTest.php
+  h_44235ea8856697 286-296
+tests/Fixer/ControlStructure/NoUnneededControlParenthesesFixerTest.php
+  h_44235ea8856697 1636-1853,2185-2190
+tests/Fixer/ControlStructure/NoUselessElseFixerTest.php
+  h_44235ea8856697 320-344
+tests/Fixer/ControlStructure/SimplifiedIfReturnFixerTest.php
+  h_44235ea8856697 329-332
+tests/Fixer/FunctionNotation/CombineNestedDirnameFixerTest.php
+  h_44235ea8856697 154-192
+tests/Fixer/FunctionNotation/DefineCallFixerTest.php
+  h_44235ea8856697 1-279
+tests/Fixer/FunctionNotation/MethodArgumentSpaceFixerTest.php
+  h_44235ea8856697 1422-1477
+tests/Fixer/FunctionNotation/NativeFunctionInvocationFixerTest.php
+  h_44235ea8856697 461-462,472-473,503-587
+tests/Fixer/FunctionNotation/NoSpacesAfterFunctionNameFixerTest.php
+  h_44235ea8856697 56-79
+tests/Fixer/FunctionNotation/NoUselessPrintfFixerTest.php
+  h_44235ea8856697 76-157,199-220,242-280
+tests/Fixer/FunctionNotation/NoUselessSprintfFixerTest.php
+  h_44235ea8856697 71-86,118-121,133-151,180-270
+tests/Fixer/FunctionNotation/UseArrowFunctionsFixerTest.php
+  h_44235ea8856697 299-319,339-392
+tests/Fixer/LanguageConstruct/IsNullFixerTest.php
+  h_44235ea8856697 400-434
+tests/Fixer/Operator/ConcatSpaceFixerTest.php
+  h_44235ea8856697 104-115
+tests/Fixer/Operator/TernaryOperatorSpacesFixerTest.php
+  h_44235ea8856697 298-344
+tests/Fixer/Operator/TernaryToElvisOperatorFixerTest.php
+  h_44235ea8856697 540-574
+tests/Fixer/Phpdoc/PhpdocLineSpanFixerTest.php
+  h_44235ea8856697 19,40-50,177-212,493-564
+tests/Fixer/Phpdoc/PhpdocShapeKeyOrderFixerTest.php
+  h_44235ea8856697 1-424
+tests/Fixer/Phpdoc/PhpdocToCommentFixerTest.php
+  h_44235ea8856697 702-774,994-1017,1060-1068,1101-1117
+tests/Fixer/Phpdoc/PhpdocTypeIndentationFixerTest.php
+  h_44235ea8856697 1-720
+tests/Fixer/Semicolon/NoEmptyStatementFixerTest.php
+  h_44235ea8856697 689-697
+tests/Fixer/StringNotation/ExplicitStringVariableFixerTest.php
+  h_44235ea8856697 21,47,149-169,319-341
+tests/Fixer/StringNotation/StringLengthToEmptyFixerTest.php
+  h_44235ea8856697 21,296-334
+tests/Fixer/Whitespace/StatementIndentationFixerTest.php
+  h_44235ea8856697 1649-1723,1761-1792
+tests/Fixtures/Integration/php_compat/PHP7.4.test
+  h_44235ea8856697 5-8,15-18,27,29-30,33,38,41-42,44-46,49,75
+tests/Fixtures/Integration/php_compat/PHP8.1.test
+  h_44235ea8856697 6-8,15-16
+tests/Fixtures/Integration/php_compat/PHP8.2.test
+  h_44235ea8856697 6-8,15-16,64-65,92,103
+tests/Fixtures/Integration/php_compat/PHP8.3.test
+  h_44235ea8856697 9-11,18-19,21
+tests/Fixtures/Integration/php_compat/PHP8.4.test
+  h_44235ea8856697 6-8,15-16,37
+tests/Fixtures/Integration/php_compat/PHP8.5.test
+  h_44235ea8856697 6-8,15-16,31,40,59-62,110-113
+tests/Fixtures/Integration/php_compat/PHP8.6.test
+  h_44235ea8856697 1-139
+tests/Fixtures/Integration/priority/control_structure_braces,no_superfluous_elseif.test
+  h_44235ea8856697 1-24
+tests/Fixtures/Integration/priority/control_structure_braces,no_useless_else.test
+  h_44235ea8856697 1-23
+tests/Fixtures/Integration/priority/fully_multiline_array,array_indentation.test
+  h_44235ea8856697 2,4,6-7,9-15,20,22-24
+tests/Fixtures/Integration/priority/fully_multiline_array,trailing_comma_in_multiline.test
+  h_44235ea8856697 1-9,12-15
+tests/Fixtures/Integration/priority/no_multiline_whitespace_around_double_arrow,fully_multiline_array.test
+  h_44235ea8856697 1-12
+tests/Fixtures/Integration/priority/no_unneeded_control_parentheses,ternary_to_null_coalescing.test
+  h_44235ea8856697 1-13
+tests/Fixtures/Integration/priority/no_useless_printf,echo_tag_syntax.test
+  h_44235ea8856697 6,9
+tests/Fixtures/Integration/priority/no_useless_printf,no_extra_blank_lines.test
+  h_44235ea8856697 10,21
+tests/Fixtures/Integration/priority/no_useless_printf,no_mixed_echo_print.test
+  h_44235ea8856697 8,13
+tests/Fixtures/Integration/priority/no_useless_sprintf,method_argument_space.test
+  h_44235ea8856697 8,11
+tests/Fixtures/Integration/priority/no_useless_sprintf,no_extra_blank_lines.test
+  h_44235ea8856697 10,21
+tests/Fixtures/Integration/priority/no_useless_sprintf,no_spaces_inside_parenthesis.test
+  h_44235ea8856697 8,13
+tests/Fixtures/Integration/priority/no_useless_sprintf,spaces_inside_parentheses.test
+  h_44235ea8856697 8,13
+tests/Fixtures/Integration/set/@PHP8x0Migration-risky.test-in.php
+  h_44235ea8856697 9-10
+tests/Fixtures/Integration/set/@PHP8x0Migration-risky.test-out.php
+  h_44235ea8856697 9-10
+tests/RuleSet/Sets/AbstractSetTestCase.php
+  h_44235ea8856697 64
+tests/RuleSet/Sets/AutoPHPUnitMigrationRiskySetTest.php
+  h_44235ea8856697 74
+tests/RuleSet/Sets/PHP8x6MigrationRiskySetTest.php
+  h_44235ea8856697 1-28
+tests/RuleSet/Sets/PHP8x6MigrationSetTest.php
+  h_44235ea8856697 1-28
+tests/Test/AbstractFixerTestCase.php
+  h_44235ea8856697 405
+tests/Test/AbstractTransformerTestCase.php
+  h_44235ea8856697 143
+tests/Tokenizer/Analyzer/Analysis/TypeAnalysisTest.php
+  h_44235ea8856697 79-80,95-96
+tests/Tokenizer/Analyzer/AttributeAnalyzerTest.php
+  h_44235ea8856697 352-366
+tests/Tokenizer/Analyzer/FullyQualifiedNameAnalyzerTest.php
+  h_44235ea8856697 150-173
+tests/Tokenizer/Analyzer/FunctionsAnalyzerTest.php
+  h_44235ea8856697 812-858
+tests/Tokenizer/Processor/ImportProcessorTest.php
+  h_44235ea8856697 77-80
+tests/Tokenizer/TokenTest.php
+  h_44235ea8856697 510-511
+tests/Tokenizer/TokensTest.php
+  h_44235ea8856697 530-538,595-620
+tests/Tokenizer/Transformer/BraceTransformerTest.php
+  h_44235ea8856697 542-622
+tests/Tokenizer/Transformer/ImportTransformerTest.php
+  h_44235ea8856697 58,150-199
+tests/Tokenizer/Transformer/PartialFunctionApplicationPlaceholderTransformerTest.php
+  h_44235ea8856697 1-128
+tests/Tokenizer/Transformer/UseTransformerTest.php
+  h_44235ea8856697 84-97,187-195
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "db979f4b0ed5f0a468943538d2e84c49a2ef83b5",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
