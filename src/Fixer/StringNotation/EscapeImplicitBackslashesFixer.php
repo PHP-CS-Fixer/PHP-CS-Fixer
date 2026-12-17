@@ -102,7 +102,7 @@ final class EscapeImplicitBackslashesFixer extends AbstractProxyFixer implements
      * {@inheritdoc}
      *
      * Must run before HeredocToNowdocFixer, SingleQuoteFixer.
-     * Must run after ExplicitStringVariableFixer, MultilineStringToHeredocFixer.
+     * Must run after ExplicitStringVariableFixer, MultilineStringToHeredocFixer, SimpleToComplexStringVariableFixer.
      */
     public function getPriority(): int
     {
