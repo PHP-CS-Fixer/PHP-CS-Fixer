@@ -221,49 +221,55 @@ final class PhpdocOrderByValueFixer extends AbstractFixer implements Configurabl
 
     private static function declaredName(string $content, bool $method): ?string
     {
-        // Keep quoted strings intact and ignore names inside shapes, templates and callable parameters.
+        // Keep quoted strings intact. Only identifiers outside nested types can name the declaration.
         $pattern = <<<'REGEX'
-            ~"(?:[^"\\]++|\\.)*+"|'(?:[^'\\]++|\\.)*+'|\$?[\w\x80-\xff]++|\S~
+            ~\G\s*+("(?:[^"\\]++|\\.)*+"|'(?:[^'\\]++|\\.)*+'|(\$?[\w\x80-\xff]++)|\S)~
             REGEX;
-        Preg::matchAll($pattern, $content, $matches);
+        $offset = strpos($content, '@');
+        if (false === $offset) {
+            return null;
+        }
 
+        $offset += strcspn($content, " \t\r\n", $offset);
         $depth = 0;
-        $previous = null;
         $name = null;
         $callable = null;
 
-        foreach ($matches[0] as $token) {
+        while (Preg::match($pattern, $content, $matches, 0, $offset)) {
+            $offset += \strlen($matches[0]);
+            $token = $matches[1];
+
             if (\in_array($token, [')', ']', '}', '>'], true)) {
                 --$depth;
 
-                continue;
-            }
+                // A callable return type is followed by a result type or another signature.
+                if (0 === $depth && null !== $callable) {
+                    if (!Preg::match('/\G\s*(?:[:|&]|[\w\x80-\xff]+\h*[<(])/', $content, $unused, 0, $offset)) {
+                        return $callable;
+                    }
 
-            if (\in_array($token, ['(', '[', '{', '<'], true)) {
-                ++$depth;
-
-                if (1 === $depth && '(' === $token && $method && null !== $name && 'static' !== $name) {
-                    // A leading callable signature may be the return type of the next method.
-                    if (\in_array($name, ['callable', 'closure'], true) && \in_array($previous, ['method', 'static', '\\', '|', '&', '-'], true)) {
-                        $callable = $name;
-                    } else {
+                    $callable = null;
+                    $name = null;
+                }
+            } elseif (\in_array($token, ['(', '[', '{', '<'], true)) {
+                if (0 === $depth && '(' === $token && $method && null !== $name) {
+                    if (!\in_array($name, ['callable', 'closure'], true)) {
                         return $name;
                     }
+
+                    $callable = $name;
                 }
 
-                continue;
-            }
-
-            if (0 === $depth) {
+                ++$depth;
+            } elseif (0 === $depth) {
                 if (!$method && '$' === $token[0] && '$this' !== $token) {
                     return substr($token, 1);
                 }
 
-                $previous = $name;
-                $name = $token;
+                $name = 'static' === $token && null === $name ? null : ($matches[2] ?? null);
             }
         }
 
-        return $callable;
+        return null;
     }
 }
