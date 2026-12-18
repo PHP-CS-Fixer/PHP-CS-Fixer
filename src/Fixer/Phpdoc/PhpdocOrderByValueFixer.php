@@ -16,7 +16,6 @@ namespace PhpCsFixer\Fixer\Phpdoc;
 
 use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\DocBlock\DocBlockBoundaryNormalizer;
-use PhpCsFixer\DocBlock\TypeExpression;
 use PhpCsFixer\Fixer\ConfigurableFixerInterface;
 use PhpCsFixer\Fixer\ConfigurableFixerTrait;
 use PhpCsFixer\Fixer\WhitespacesAwareFixerInterface;
@@ -138,37 +137,17 @@ final class PhpdocOrderByValueFixer extends AbstractFixer implements Configurabl
                 $sortKeys = [];
                 $contents = [];
 
-                if (\in_array($type, ['property', 'property-read', 'property-write'], true)) {
-                    $replacePattern = \sprintf(
-                        '/(?s)\*\s*@%s\s+(?:'.TypeExpression::REGEX_TYPES.'\s+)?\$(?P<comparableContent>'.TypeExpression::REGEX_IDENTIFIER.').*/',
-                        $type,
-                    );
-                } elseif ('method' === $type) {
-                    $methodSuffix = '(?&callable_template)\h*\(';
-
-                    // REGEX_TYPES also accepts arbitrary method names as callable types.
-                    $untypedMethod = '(?!(?:callable|closure)\b)'.TypeExpression::REGEX_IDENTIFIER.$methodSuffix;
-                    $returnType = '(?!'.$untypedMethod.')'.TypeExpression::REGEX_TYPES;
-                    $replacePattern = '/(?s)\*\s*@method\s+(?:static\s+)?(?:'.$returnType.'\s+)?(?P<comparableContent>'.TypeExpression::REGEX_IDENTIFIER.')'.$methodSuffix.'.*/';
-                } else {
-                    $replacePattern = \sprintf(
-                        '/\*\s*@%s\s+(?P<comparableContent>.+)/',
-                        $typeLowerCase,
-                    );
-                }
-
                 foreach ($annotations as $annotation) {
                     $rawContent = $annotation->getContent();
                     $contents[] = $rawContent;
-                    $sortKeys[] = Preg::replaceCallback(
-                        $replacePattern,
-                        static function (array $matches): string {
-                            \assert(isset($matches['comparableContent']));
+                    $content = strtolower(trim($rawContent));
 
-                            return $matches['comparableContent'];
-                        },
-                        strtolower(trim($rawContent)),
-                    );
+                    $key = null;
+                    if (\in_array($type, ['method', 'property', 'property-read', 'property-write'], true)) {
+                        $key = self::declaredName($content, 'method' === $type);
+                    }
+
+                    $sortKeys[] = $key ?? Preg::replace('/\*\s*@'.$typeLowerCase.'\s+(.+)/', '$1', $content);
                 }
 
                 // Use the original positions to keep equal sort keys stable on PHP 7.4.
@@ -238,5 +217,53 @@ final class PhpdocOrderByValueFixer extends AbstractFixer implements Configurabl
                 ])
                 ->getOption(),
         ]);
+    }
+
+    private static function declaredName(string $content, bool $method): ?string
+    {
+        // Keep quoted strings intact and ignore names inside shapes, templates and callable parameters.
+        $pattern = <<<'REGEX'
+            ~"(?:[^"\\]++|\\.)*+"|'(?:[^'\\]++|\\.)*+'|\$?[\w\x80-\xff]++|\S~
+            REGEX;
+        Preg::matchAll($pattern, $content, $matches);
+
+        $depth = 0;
+        $previous = null;
+        $name = null;
+        $callable = null;
+
+        foreach ($matches[0] as $token) {
+            if (\in_array($token, [')', ']', '}', '>'], true)) {
+                --$depth;
+
+                continue;
+            }
+
+            if (\in_array($token, ['(', '[', '{', '<'], true)) {
+                ++$depth;
+
+                if (1 === $depth && '(' === $token && $method && null !== $name && 'static' !== $name) {
+                    // A leading callable signature may be the return type of the next method.
+                    if (\in_array($name, ['callable', 'closure'], true) && \in_array($previous, ['method', 'static', '\\', '|', '&', '-'], true)) {
+                        $callable = $name;
+                    } else {
+                        return $name;
+                    }
+                }
+
+                continue;
+            }
+
+            if (0 === $depth) {
+                if (!$method && '$' === $token[0] && '$this' !== $token) {
+                    return substr($token, 1);
+                }
+
+                $previous = $name;
+                $name = $token;
+            }
+        }
+
+        return $callable;
     }
 }
