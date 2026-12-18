@@ -56,7 +56,8 @@ final class ModernizeArrayKeyFunctionsFixer extends AbstractFixer
 
     public function isCandidate(Tokens $tokens): bool
     {
-        return \PHP_VERSION_ID >= 8_05_00 && $tokens->isTokenKindFound(\T_STRING);
+it will work with polyfill too
+        return $tokens->isTokenKindFound(\T_STRING);
     }
 
     public function isRisky(): bool
