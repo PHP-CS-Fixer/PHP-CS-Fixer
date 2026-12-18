@@ -29,7 +29,6 @@ Example #1
    +declare(strict_types=1);
 
     namespace App;
-   \ No newline at end of file
 
 Example #2
 ~~~~~~~~~~
@@ -50,7 +49,6 @@ Example #2
    +declare(strict_types=1);
 
     namespace App;
-   \ No newline at end of file
 
 References
 ----------

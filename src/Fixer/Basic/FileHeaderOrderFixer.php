@@ -45,6 +45,7 @@ final class FileHeaderOrderFixer extends AbstractFixer implements WhitespacesAwa
                          */
 
                         namespace App;
+
                         PHP,
                 ),
                 new CodeSample(
@@ -58,6 +59,7 @@ final class FileHeaderOrderFixer extends AbstractFixer implements WhitespacesAwa
                          */
 
                         namespace App;
+
                         PHP,
                 ),
             ],
