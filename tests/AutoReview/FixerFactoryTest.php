@@ -578,6 +578,9 @@ final class FixerFactoryTest extends TestCase
             'modifier_keywords' => [
                 'class_attributes_separation',
             ],
+            'multiline_control_structure_condition' => [
+                'operator_linebreak',
+            ],
             'multiline_promoted_properties' => [
                 'braces_position',
                 'trailing_comma_in_multiline',
