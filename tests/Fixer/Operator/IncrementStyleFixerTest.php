@@ -152,6 +152,15 @@ final class IncrementStyleFixerTest extends AbstractFixerTestCase
             '<?php for ($i = 0; $i < $count; $i++) {}',
         ];
 
+        yield ['<?php for ($i = count($a); $i--;) {}'];
+
+        yield ['<?php for ($i = count($a); --$i;) {}'];
+
+        yield [
+            '<?= $a; ++$i; ?>',
+            '<?= $a; $i++; ?>',
+        ];
+
         yield [
             '<?php ++$a->foo;',
             '<?php $a->foo++;',
