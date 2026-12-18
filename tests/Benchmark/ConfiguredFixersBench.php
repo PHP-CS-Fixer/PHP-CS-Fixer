@@ -23,13 +23,13 @@ use PhpCsFixer\ToolInfo;
 use Symfony\Component\Finder\Finder;
 
 /**
- * @example ./vendor/bin/phpbench run tests/Benchmark/ConfiguredProcessingBench.php
+ * @example ./vendor/bin/phpbench run tests/Benchmark/ConfiguredFixersBench.php
  *
  * @BeforeMethods("setUp")
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
-final class ConfiguredProcessingBench
+final class ConfiguredFixersBench
 {
     private string $sourcePath;
 
@@ -98,7 +98,6 @@ final class ConfiguredProcessingBench
     public function benchConfiguredFixer(array $params): void
     {
         foreach ($this->files as $item) {
-
             if (
                 !$this->fixer instanceof AbstractFixer
                 && (!$this->fixer->supports($item['file']) || !$this->fixer->isCandidate($tokens))
@@ -112,7 +111,7 @@ final class ConfiguredProcessingBench
 
     /**
      * @return iterable<string, array{fixer: string}>
-     */ 
+     */
     public function provideFixerNames(): iterable
     {
         $names = array_keys($this->fixersByName);
