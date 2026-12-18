@@ -1,0 +1,16 @@
+src/Fixer/Alias/ModernizeArrayKeyFunctionsFixer.php
+  h_44235ea8856697 53
+doc/rules/alias/modernize_array_key_functions.rst
+  h_44235ea8856697 14-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e322ca7bf476b551231501670b3ad8840ce1d038",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
