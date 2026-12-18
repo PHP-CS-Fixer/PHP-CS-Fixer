@@ -47,7 +47,7 @@ namespace App;
 ',
                 ),
             ],
-            'PSR-12 requires the file-level docblock to precede declare statements.',
+            'PSR-12 Section 3 requires the file-level docblock to precede declare statements.',
         );
     }
 
