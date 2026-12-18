@@ -1324,6 +1324,20 @@ final class PhpdocOrderByValueFixerTest extends AbstractFixerTestCase
             ['annotations' => ['method']],
         ];
 
+        yield 'method - explicit return type disambiguates callable names' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @method void callable() zebra() is an alias
+                 * @method void closure() : description
+                 * @method void delta()
+                 */
+                class Foo {}
+                PHP,
+            null,
+            ['annotations' => ['method']],
+        ];
+
         yield 'method and property - ignore quoted and nested names' => [
             <<<'PHP'
                 <?php
