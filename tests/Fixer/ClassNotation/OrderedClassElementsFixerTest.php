@@ -655,6 +655,72 @@ final class OrderedClassElementsFixerTest extends AbstractFixerTestCase
             <<<'EOT'
                 <?php
 
+                class Sorted
+                {
+                    public $a;
+
+                    public function f()
+                    {
+                        return new class {
+                            const X = 1;
+                            public function z() {}
+                        };
+                    }
+                }
+                EOT,
+            <<<'EOT'
+                <?php
+
+                class Sorted
+                {
+                    public $a;
+
+                    public function f()
+                    {
+                        return new class {
+                            public function z() {}
+                            const X = 1;
+                        };
+                    }
+                }
+                EOT,
+        ];
+
+        yield [
+            <<<'EOT'
+                <?php
+
+                class Foo
+                {
+                    public function f($a)
+                    {
+                        return new class($a, [1, 2]) extends B implements C {
+                            public $y;
+                            public function z() {}
+                        };
+                    }
+                }
+                EOT,
+            <<<'EOT'
+                <?php
+
+                class Foo
+                {
+                    public function f($a)
+                    {
+                        return new class($a, [1, 2]) extends B implements C {
+                            public function z() {}
+                            public $y;
+                        };
+                    }
+                }
+                EOT,
+        ];
+
+        yield [
+            <<<'EOT'
+                <?php
+
                 class Foo
                 {
                     use BarTrait;
@@ -1801,6 +1867,33 @@ trait TestTrait
                 }
             }',
         ];
+
+        yield [
+            '<?php
+class Foo
+{
+    public function f($a)
+    {
+        return new #[Attr] class($a, [1, 2]) extends B implements C {
+            public $y;
+            public function z() {}
+        };
+    }
+}
+',
+            '<?php
+class Foo
+{
+    public function f($a)
+    {
+        return new #[Attr] class($a, [1, 2]) extends B implements C {
+            public function z() {}
+            public $y;
+        };
+    }
+}
+',
+        ];
     }
 
     /**
@@ -1883,6 +1976,37 @@ class A
      case Bar = 2;
  }
  ',
+        ];
+
+        yield [
+            '<?php
+enum E
+{
+    case A;
+
+    public function f($a)
+    {
+        return new class($a) {
+            public $y;
+            public function z() {}
+        };
+    }
+}
+',
+            '<?php
+enum E
+{
+    case A;
+
+    public function f($a)
+    {
+        return new class($a) {
+            public function z() {}
+            public $y;
+        };
+    }
+}
+',
         ];
     }
 
