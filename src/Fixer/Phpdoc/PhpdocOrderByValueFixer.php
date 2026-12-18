@@ -223,28 +223,23 @@ final class PhpdocOrderByValueFixer extends AbstractFixer implements Configurabl
     {
         // Keep quoted strings intact. Only identifiers outside nested types can name the declaration.
         $pattern = <<<'REGEX'
-            ~\G\s*+("(?:[^"\\]++|\\.)*+"|'(?:[^'\\]++|\\.)*+'|(\$?[\w\x80-\xff]++)|\S)~
+            ~"(?:[^"\\]++|\\.)*+"|'(?:[^'\\]++|\\.)*+'|@[\w-]++|(\$?[\w\x80-\xff]++)|\S~
             REGEX;
-        $offset = strpos($content, '@');
-        if (false === $offset) {
-            return null;
-        }
-
-        $offset += strcspn($content, " \t\r\n", $offset);
+        Preg::matchAll($pattern, $content, $matches);
+        $tokens = $matches[0];
         $depth = 0;
         $name = null;
+        $hasType = false;
         $callable = null;
 
-        while (Preg::match($pattern, $content, $matches, 0, $offset)) {
-            $offset += \strlen($matches[0]);
-            $token = $matches[1];
-
+        foreach ($tokens as $index => $token) {
             if (\in_array($token, [')', ']', '}', '>'], true)) {
                 --$depth;
 
-                // A callable return type is followed by a result type or another signature.
                 if (0 === $depth && null !== $callable) {
-                    if (!Preg::match('/\G\s*(?:[:|&]|[\w\x80-\xff]+\h*[<(])/', $content, $unused, 0, $offset)) {
+                    // A callable type can be followed by a result type, a union or another signature.
+                    if (!\in_array($tokens[$index + 1] ?? null, [':', '|', '&'], true)
+                        && !\in_array($tokens[$index + 2] ?? null, ['(', '<'], true)) {
                         return $callable;
                     }
 
@@ -253,7 +248,7 @@ final class PhpdocOrderByValueFixer extends AbstractFixer implements Configurabl
                 }
             } elseif (\in_array($token, ['(', '[', '{', '<'], true)) {
                 if (0 === $depth && '(' === $token && $method && null !== $name) {
-                    if (!\in_array($name, ['callable', 'closure'], true)) {
+                    if ($hasType || !\in_array($name, ['callable', 'closure'], true)) {
                         return $name;
                     }
 
@@ -266,7 +261,8 @@ final class PhpdocOrderByValueFixer extends AbstractFixer implements Configurabl
                     return substr($token, 1);
                 }
 
-                $name = 'static' === $token && null === $name ? null : ($matches[2] ?? null);
+                $hasType = null !== $name || \in_array($tokens[$index - 1] ?? null, [')', ']', '}', '>'], true);
+                $name = '' !== ($matches[1][$index] ?? '') && ($hasType || 'static' !== $token) ? $token : null;
             }
         }
 
