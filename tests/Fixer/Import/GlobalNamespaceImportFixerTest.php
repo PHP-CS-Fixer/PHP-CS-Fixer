@@ -614,6 +614,44 @@ final class GlobalNamespaceImportFixerTest extends AbstractFixerTestCase
             ['import_classes' => true],
         ];
 
+        yield 'import_classes (true) - first part of qualified name in group import is not a conflict' => [
+            <<<'EXPECTED'
+                <?php
+                namespace Test;
+                use Foo;
+                use Foo\{Bar, Baz};
+
+                $foo = new Foo();
+                EXPECTED,
+            <<<'INPUT'
+                <?php
+                namespace Test;
+                use Foo\{Bar, Baz};
+
+                $foo = new \Foo();
+                INPUT,
+            ['import_classes' => true],
+        ];
+
+        yield 'import_classes (true) - first part of qualified name in multiple import is not a conflict' => [
+            <<<'EXPECTED'
+                <?php
+                namespace Test;
+                use Foo;
+                use Foo\Bar, Baz\Qux;
+
+                $foo = new Foo();
+                EXPECTED,
+            <<<'INPUT'
+                <?php
+                namespace Test;
+                use Foo\Bar, Baz\Qux;
+
+                $foo = new \Foo();
+                INPUT,
+            ['import_classes' => true],
+        ];
+
         yield 'import_classes (true) - without namespace / do not import' => [
             <<<'INPUT'
                 <?php

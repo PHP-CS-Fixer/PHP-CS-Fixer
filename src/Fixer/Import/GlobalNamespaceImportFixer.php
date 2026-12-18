@@ -333,6 +333,9 @@ final class GlobalNamespaceImportFixer extends AbstractFixer implements Configur
     {
         [$global, $other] = $this->filterUseDeclarations($useDeclarations, static fn (NamespaceUseAnalysis $declaration): bool => $declaration->isClass(), false);
 
+        // $useDeclarations leaves out group and comma-separated imports, but the names in those are fully qualified too
+        $allUseDeclarations = (new NamespaceUsesAnalyzer())->getDeclarationsFromTokens($tokens, true);
+
         /** @var array<int, DocBlock> $docBlocks */
         $docBlocks = [];
 
@@ -394,7 +397,7 @@ final class GlobalNamespaceImportFixer extends AbstractFixer implements Configur
 
             // a relative qualified name like `Foo\Bar` is resolved through the class imports by its first part,
             // so importing a class with that name would change what it refers to
-            if ($this->isFirstPartOfRelativeQualifiedName($tokens, $index, $useDeclarations)) {
+            if ($this->isFirstPartOfRelativeQualifiedName($tokens, $index, $allUseDeclarations)) {
                 if (!isset($global[$name])) {
                     $other[$name] = true;
                 }
