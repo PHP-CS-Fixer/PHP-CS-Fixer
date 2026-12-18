@@ -60,11 +60,7 @@ final class ElseifFixer extends AbstractFixer
      */
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
-        foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind(\T_ELSE)) {
-                continue;
-            }
-
+        foreach ($tokens->findGivenKind(\T_ELSE) as $index => $token) {
             $ifTokenIndex = $tokens->getNextMeaningfulToken($index);
 
             // if next meaningful token is not T_IF - continue searching, this is not the case for fixing

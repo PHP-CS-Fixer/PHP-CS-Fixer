@@ -82,11 +82,7 @@ final class PhpdocInlineTagNormalizerFixer extends AbstractFixer implements Conf
             return;
         }
 
-        foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind(\T_DOC_COMMENT)) {
-                continue;
-            }
-
+        foreach ($tokens->findGivenKind(\T_DOC_COMMENT) as $index => $token) {
             // Move `@` inside tag, for example @{tag} -> {@tag}, replace multiple curly brackets,
             // remove spaces between '{' and '@', remove white space between end
             // of text and closing bracket and between the tag and inline comment.

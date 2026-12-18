@@ -42,11 +42,7 @@ final class NamespaceOperatorTransformer extends AbstractTransformer
 
     public function process(Tokens $tokens): void
     {
-        foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind(\T_NAMESPACE)) {
-                continue;
-            }
-
+        foreach ($tokens->findGivenKind(\T_NAMESPACE) as $index => $token) {
             $nextIndex = $tokens->getNextMeaningfulToken($index);
 
             if ($tokens[$nextIndex]->isGivenKind(\T_NS_SEPARATOR)) {

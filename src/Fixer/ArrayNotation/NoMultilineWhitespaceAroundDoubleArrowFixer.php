@@ -55,11 +55,7 @@ final class NoMultilineWhitespaceAroundDoubleArrowFixer extends AbstractFixer
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
-        foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind(\T_DOUBLE_ARROW)) {
-                continue;
-            }
-
+        foreach ($tokens->findGivenKind(\T_DOUBLE_ARROW) as $index => $token) {
             if (!$tokens[$index - 2]->isComment() || str_starts_with($tokens[$index - 2]->getContent(), '/*')) {
                 $this->fixWhitespace($tokens, $index - 1);
             }

@@ -64,11 +64,7 @@ final class NoUselessReturnFixer extends AbstractFixer
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
-        foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind(\T_FUNCTION)) {
-                continue;
-            }
-
+        foreach ($tokens->findGivenKind(\T_FUNCTION) as $index => $token) {
             $index = $tokens->getNextTokenOfKind($index, [';', '{']);
             if ($tokens[$index]->equals('{')) {
                 $this->fixFunction($tokens, $index, $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $index));

@@ -63,8 +63,8 @@ final class HeredocToNowdocFixer extends AbstractFixer
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
-        foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind(\T_START_HEREDOC) || str_contains($token->getContent(), "'")) {
+        foreach ($tokens->findGivenKind(\T_START_HEREDOC) as $index => $token) {
+            if (str_contains($token->getContent(), "'")) {
                 continue;
             }
 

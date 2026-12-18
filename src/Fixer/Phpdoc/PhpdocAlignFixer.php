@@ -214,11 +214,7 @@ final class PhpdocAlignFixer extends AbstractFixer implements ConfigurableFixerI
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
-        foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind(\T_DOC_COMMENT)) {
-                continue;
-            }
-
+        foreach ($tokens->findGivenKind(\T_DOC_COMMENT) as $index => $token) {
             $content = $token->getContent();
             $docBlock = new DocBlock($content);
             $this->fixDocBlock($docBlock);

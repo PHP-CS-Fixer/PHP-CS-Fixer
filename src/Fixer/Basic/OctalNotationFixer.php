@@ -48,11 +48,7 @@ final class OctalNotationFixer extends AbstractFixer
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
-        foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind(\T_LNUMBER)) {
-                continue;
-            }
-
+        foreach ($tokens->findGivenKind(\T_LNUMBER) as $index => $token) {
             $content = $token->getContent();
 
             $newContent = Preg::replace('#^0_*+([0-7_]+)$#', '0o$1', $content);

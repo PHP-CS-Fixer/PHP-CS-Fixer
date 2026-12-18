@@ -86,11 +86,7 @@ final class SingleQuoteFixer extends AbstractFixer implements ConfigurableFixerI
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
-        foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind(\T_CONSTANT_ENCAPSED_STRING)) {
-                continue;
-            }
-
+        foreach ($tokens->findGivenKind(\T_CONSTANT_ENCAPSED_STRING) as $index => $token) {
             $content = $token->getContent();
             $prefix = '';
 
