@@ -1202,6 +1202,109 @@ final class PhpdocOrderByValueFixerTest extends AbstractFixerTestCase
             ['annotations' => ['method']],
         ];
 
+        yield 'method - lower template bound' => [
+            '<?php
+                /**
+                 * @method int alpha()
+                 * @method T zebra<T super Foo>(T $arg)
+                 */
+                class Foo {}
+                ',
+            null,
+            ['annotations' => ['method']],
+        ];
+
+        yield 'method - non-empty array shape' => [
+            '<?php
+                /**
+                 * @method int alpha()
+                 * @method non-empty-array{a:int} zebra()
+                 */
+                class Foo {}
+                ',
+            null,
+            ['annotations' => ['method']],
+        ];
+
+        yield 'property - wildcard type' => [
+            '<?php
+                /**
+                 * @property int $a
+                 * @property Collection<*> $z
+                 */
+                class Foo {}
+                ',
+            null,
+            ['annotations' => ['property']],
+        ];
+
+        yield 'property-read - non-empty list shape' => [
+            '<?php
+                /**
+                 * @property-read int $a
+                 * @property-read non-empty-list{int} $z
+                 */
+                class Foo {}
+                ',
+            null,
+            ['annotations' => ['property-read']],
+        ];
+
+        yield 'property-write - wildcard type' => [
+            '<?php
+                /**
+                 * @property-write int $a
+                 * @property-write Collection<*> $z
+                 */
+                class Foo {}
+                ',
+            null,
+            ['annotations' => ['property-write']],
+        ];
+
+        yield 'method - callable return types and methods named callable or closure' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @method callable() alpha()
+                 * @method void callable() See zebra()
+                 * @method void closure() See alpha()
+                 * @method static \Closure<T>(T): T delta()
+                 * @method bool|callable(int): string echoName()
+                 * @method pure-callable(int): string zebra()
+                 */
+                class Foo {}
+                PHP,
+            <<<'PHP'
+                <?php
+                /**
+                 * @method pure-callable(int): string zebra()
+                 * @method bool|callable(int): string echoName()
+                 * @method static \Closure<T>(T): T delta()
+                 * @method void closure() See alpha()
+                 * @method void callable() See zebra()
+                 * @method callable() alpha()
+                 */
+                class Foo {}
+                PHP,
+            ['annotations' => ['method']],
+        ];
+
+        yield 'method and property - ignore quoted and nested names' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @method void beta() Returns zero (default)
+                 * @method array{key: 'x alpha()'} zebra() See alpha()
+                 * @property int $b
+                 * @property non-empty-array{cb: callable(int $a): void} $z uses $a
+                 */
+                class Foo {}
+                PHP,
+            null,
+            ['annotations' => ['method', 'property']],
+        ];
+
         yield 'method - with-possibly-unexpected-comparable' => [
             '<?php
                 /**
