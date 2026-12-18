@@ -145,7 +145,7 @@ final class PhpdocOrderFixer extends AbstractFixer implements ConfigurableFixerI
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind(\T_DOC_COMMENT)) {
+            if (!$token->isGivenKind(\T_DOC_COMMENT) || false === strpbrk($token->getContent(), "\r\n")) {
                 continue;
             }
 
