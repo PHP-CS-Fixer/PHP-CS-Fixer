@@ -38,9 +38,7 @@ final class ComposerJsonReader
 
     public static function createSingleton(): self
     {
-        if (null === self::$singleton) {
-            self::$singleton = new self();
-        }
+        self::$singleton ??= new self();
 
         return self::$singleton;
     }

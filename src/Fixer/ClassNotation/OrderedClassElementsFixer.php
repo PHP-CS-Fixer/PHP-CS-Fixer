@@ -274,9 +274,7 @@ Custom values:
         $lastPosition = \count($this->configuration['order']);
 
         foreach ($this->typePosition as &$pos) {
-            if (null === $pos) {
-                $pos = $lastPosition;
-            }
+            $pos ??= $lastPosition;
 
             $pos *= 10; // last digit is used by phpunit method ordering
         }

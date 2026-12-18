@@ -132,9 +132,7 @@ final class ControlStructureBracesFixer extends AbstractFixer
                 }
             }
 
-            if (null === $statementEndIndex) {
-                $statementEndIndex = $this->findStatementEnd($tokens, $parenthesisEndIndex);
-            }
+            $statementEndIndex ??= $this->findStatementEnd($tokens, $parenthesisEndIndex);
 
             $tokensToInsertAfterStatement = [
                 new Token([\T_WHITESPACE, ' ']),

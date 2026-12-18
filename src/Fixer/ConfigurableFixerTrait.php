@@ -97,9 +97,7 @@ trait ConfigurableFixerTrait
 
     final public function getConfigurationDefinition(): FixerConfigurationResolverInterface
     {
-        if (null === $this->configurationDefinition) {
-            $this->configurationDefinition = $this->createConfigurationDefinition();
-        }
+        $this->configurationDefinition ??= $this->createConfigurationDefinition();
 
         return $this->configurationDefinition;
     }

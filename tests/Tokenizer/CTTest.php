@@ -121,17 +121,15 @@ final class CTTest extends TestCase
     {
         static $constants;
 
-        if (null === $constants) {
-            $constants = array_filter(
-                self::getConstants(),
-                static function (string $name): bool {
-                    $reflection = new \ReflectionClassConstant(CT::class, $name);
+        $constants ??= array_filter(
+            self::getConstants(),
+            static function (string $name): bool {
+                $reflection = new \ReflectionClassConstant(CT::class, $name);
 
-                    return !str_contains(false !== $reflection->getDocComment() ? $reflection->getDocComment() : '', '@deprecated');
-                },
-                \ARRAY_FILTER_USE_KEY,
-            );
-        }
+                return !str_contains(false !== $reflection->getDocComment() ? $reflection->getDocComment() : '', '@deprecated');
+            },
+            \ARRAY_FILTER_USE_KEY,
+        );
 
         return $constants;
     }

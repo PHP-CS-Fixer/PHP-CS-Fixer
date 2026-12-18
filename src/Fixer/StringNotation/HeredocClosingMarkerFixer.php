@@ -167,9 +167,7 @@ final class HeredocClosingMarkerFixer extends AbstractFixer implements Configura
                     $existingClosingMarker = substr($existingClosingMarker, 0, -1);
                 } while (null === $newClosingMarker);
 
-                if (null === $newClosingMarker) {
-                    $newClosingMarker = $this->configuration['closing_marker'];
-                }
+                $newClosingMarker ??= $this->configuration['closing_marker'];
 
                 $content = $tokens->generatePartialCode($startIndex + 1, $index - 1);
                 while (Preg::match('~(^|[\r\n])\s*'.preg_quote($newClosingMarker, '~').'(?!\w)~', $content)) {

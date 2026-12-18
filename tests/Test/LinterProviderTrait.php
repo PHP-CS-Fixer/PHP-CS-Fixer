@@ -30,13 +30,11 @@ trait LinterProviderTrait
     {
         static $linter = null;
 
-        if (null === $linter) {
-            $linter = new CachingLinter(
-                self::shouldFastLintTestCases()
-                    ? new Linter()
-                    : new ProcessLinter(),
-            );
-        }
+        $linter ??= new CachingLinter(
+            self::shouldFastLintTestCases()
+                ? new Linter()
+                : new ProcessLinter(),
+        );
 
         return $linter;
     }

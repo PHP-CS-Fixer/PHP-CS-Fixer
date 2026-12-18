@@ -42,9 +42,7 @@ final class TypeExpressionTest extends TestCase
     #[DataProvider('provideGetTypesCases')]
     public function testGetTypes(string $typesExpression, ?array $expectedTypes = null): void
     {
-        if (null === $expectedTypes) {
-            $expectedTypes = [$typesExpression];
-        }
+        $expectedTypes ??= [$typesExpression];
 
         $expression = $this->parseTypeExpression($typesExpression);
         self::assertSame($expectedTypes, $expression->getTypes());
