@@ -144,10 +144,12 @@ final class PhpdocOrderByValueFixer extends AbstractFixer implements Configurabl
                         $type,
                     );
                 } elseif ('method' === $type) {
+                    $methodSuffix = '(?&callable_template)\h*\(';
+
                     // REGEX_TYPES also accepts arbitrary method names as callable types.
-                    $untypedMethod = '(?!(?:callable|closure)\b)'.TypeExpression::REGEX_IDENTIFIER.'\h*\(';
+                    $untypedMethod = '(?!(?:callable|closure)\b)'.TypeExpression::REGEX_IDENTIFIER.$methodSuffix;
                     $returnType = '(?!'.$untypedMethod.')'.TypeExpression::REGEX_TYPES;
-                    $replacePattern = '/(?s)\*\s*@method\s+(?:static\s+)?(?:'.$returnType.'\s+)?(?P<comparableContent>'.TypeExpression::REGEX_IDENTIFIER.')\h*\(.*/';
+                    $replacePattern = '/(?s)\*\s*@method\s+(?:static\s+)?(?:'.$returnType.'\s+)?(?P<comparableContent>'.TypeExpression::REGEX_IDENTIFIER.')'.$methodSuffix.'.*/';
                 } else {
                     $replacePattern = \sprintf(
                         '/\*\s*@%s\s+(?P<comparableContent>.+)/',
