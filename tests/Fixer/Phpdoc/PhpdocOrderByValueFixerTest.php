@@ -1134,6 +1134,36 @@ final class PhpdocOrderByValueFixerTest extends AbstractFixerTestCase
             ['annotations' => ['method']],
         ];
 
+        yield 'method - generic declaration with a bounded template' => [
+            '<?php
+                /**
+                 * @method void alpha()
+                 * @method static Collection<T> zebra<T of Foo>(T $arg)
+                 */
+                class Foo {}
+                ',
+            '<?php
+                /**
+                 * @method static Collection<T> zebra<T of Foo>(T $arg)
+                 * @method void alpha()
+                 */
+                class Foo {}
+                ',
+            ['annotations' => ['method']],
+        ];
+
+        yield 'method - untyped generic declaration followed by a call' => [
+            '<?php
+                /**
+                 * @method alpha<T>(T $arg) zebra() is an alias
+                 * @method void beta()
+                 */
+                class Foo {}
+                ',
+            null,
+            ['annotations' => ['method']],
+        ];
+
         yield 'method - with-possibly-unexpected-comparable' => [
             '<?php
                 /**
