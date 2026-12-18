@@ -16,7 +16,6 @@ namespace PhpCsFixer\Tests\Fixer\Basic;
 
 use PhpCsFixer\Fixer\Basic\FileHeaderOrderFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
-use PhpCsFixer\Tokenizer\Tokens;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -27,6 +26,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
  *
  * @extends AbstractFixerTestCase<\PhpCsFixer\Fixer\Basic\FileHeaderOrderFixer>
  *
+ * @author John Rayes <live627@gmail.com>
+ *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 #[CoversClass(FileHeaderOrderFixer::class)]
@@ -36,25 +37,13 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
      * @dataProvider provideFixCases
      */
     #[DataProvider('provideFixCases')]
-    public function testFix(string $expected, string $input, bool $expectUnchanged = false): void
+    public function testFix(string $expected, ?string $input = null): void
     {
-        if ($expectUnchanged) {
-            $tokens = Tokens::fromCode($input);
-            self::assertTrue($this->fixer->isCandidate($tokens));
-
-            $this->fixer->fix(new \SplFileInfo(__FILE__), $tokens);
-
-            self::assertSame($expected, $tokens->generateCode());
-            self::assertFalse($tokens->isChanged());
-
-            return;
-        }
-
         $this->doTest($expected, $input);
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: string, 2?: bool}>
+     * @return iterable<string, array{0: string, 1?: string}>
      */
     public static function provideFixCases(): iterable
     {
@@ -168,14 +157,6 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
 
                 namespace App;
                 PHP,
-            <<<'PHP'
-                <?php
-                /** Application header. */
-                declare(strict_types=1);
-
-                namespace App;
-                PHP,
-            true,
         ];
 
         yield 'do not move a docblock past code following the declare' => [
@@ -186,14 +167,6 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
                 /** Class documentation. */
                 final class Example {}
                 PHP,
-            <<<'PHP'
-                <?php
-                declare(strict_types=1);
-                $value = 1;
-                /** Class documentation. */
-                final class Example {}
-                PHP,
-            true,
         ];
 
         yield 'testDoesNotMoveDocblockThatFollowsNamespace' => [
@@ -206,16 +179,6 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
                 /** Class documentation. */
                 final class Example {}
                 PHP,
-            <<<'PHP'
-                <?php
-                declare(strict_types=1);
-
-                namespace App;
-
-                /** Class documentation. */
-                final class Example {}
-                PHP,
-            true,
         ];
 
         yield 'do not move the docblock past a plain comment' => [
@@ -227,15 +190,6 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
 
                 namespace App;
                 PHP,
-            <<<'PHP'
-                <?php
-                declare(strict_types=1);
-                // Keep this comment in place.
-                /** Application header. */
-
-                namespace App;
-                PHP,
-            true,
         ];
     }
 }

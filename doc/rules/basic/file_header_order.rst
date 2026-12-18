@@ -1,0 +1,61 @@
+==========================
+Rule ``file_header_order``
+==========================
+
+Ensures that the file-level docblock appears before declare statements.
+
+Description
+-----------
+
+PSR-12 Section 3 requires the file-level docblock to precede declare statements.
+
+Examples
+--------
+
+Example #1
+~~~~~~~~~~
+
+.. code-block:: diff
+
+   --- Original
+   +++ New
+    <?php
+   -declare(strict_types=1);
+
+    /**
+     * Bootstrap for the application.
+     */
+   +
+   +declare(strict_types=1);
+
+    namespace App;
+   \ No newline at end of file
+
+Example #2
+~~~~~~~~~~
+
+.. code-block:: diff
+
+   --- Original
+   +++ New
+    <?php
+   -declare(ticks=1);
+   -declare(strict_types=1);
+
+    /**
+     * Bootstrap for the application.
+     */
+   +
+   +declare(ticks=1);
+   +declare(strict_types=1);
+
+    namespace App;
+   \ No newline at end of file
+
+References
+----------
+
+- Fixer class: `PhpCsFixer\\Fixer\\Basic\\FileHeaderOrderFixer <./../../../src/Fixer/Basic/FileHeaderOrderFixer.php>`_
+- Test class: `PhpCsFixer\\Tests\\Fixer\\Basic\\FileHeaderOrderFixerTest <./../../../tests/Fixer/Basic/FileHeaderOrderFixerTest.php>`_
+
+The test class defines officially supported behaviour. Each test case is a part of our backward compatibility promise.

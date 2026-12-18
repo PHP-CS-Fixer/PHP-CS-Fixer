@@ -36,15 +36,29 @@ final class FileHeaderOrderFixer extends AbstractFixer implements WhitespacesAwa
             'Ensures that the file-level docblock appears before declare statements.',
             [
                 new CodeSample(
-                    '<?php
-declare(strict_types=1);
+                    <<<'PHP'
+                        <?php
+                        declare(strict_types=1);
 
-/**
- * Bootstrap for the application.
- */
+                        /**
+                         * Bootstrap for the application.
+                         */
 
-namespace App;
-',
+                        namespace App;
+                        PHP,
+                ),
+                new CodeSample(
+                    <<<'PHP'
+                        <?php
+                        declare(ticks=1);
+                        declare(strict_types=1);
+
+                        /**
+                         * Bootstrap for the application.
+                         */
+
+                        namespace App;
+                        PHP,
                 ),
             ],
             'PSR-12 Section 3 requires the file-level docblock to precede declare statements.',
