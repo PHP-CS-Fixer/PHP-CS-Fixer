@@ -48,9 +48,7 @@ final class Transformers
     {
         static $instance = null;
 
-        if (null === $instance) {
-            $instance = new self();
-        }
+        $instance ??= new self();
 
         return $instance;
     }

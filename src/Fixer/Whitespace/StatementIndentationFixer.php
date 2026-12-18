@@ -464,9 +464,7 @@ final class StatementIndentationFixer extends AbstractFixer implements Configura
                             $searchToken = $tokens[$searchIndex];
 
                             if (!$searchToken->isWhitespace()) {
-                                if (null === $firstNonWhitespaceTokenIndex) {
-                                    $firstNonWhitespaceTokenIndex = $searchIndex;
-                                }
+                                $firstNonWhitespaceTokenIndex ??= $searchIndex;
 
                                 continue;
                             }

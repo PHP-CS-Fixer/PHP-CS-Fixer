@@ -599,9 +599,7 @@ class Tokens extends \SplFixedArray
      */
     public function findGivenKind($possibleKind, int $start = 0, ?int $end = null): array
     {
-        if (null === $end) {
-            $end = \count($this);
-        }
+        $end ??= \count($this);
 
         $elements = array_fill_keys((array) $possibleKind, []);
         $remaining = 0;
@@ -669,18 +667,16 @@ class Tokens extends \SplFixedArray
      */
     public function getCollectionHash(): string
     {
-        if (null === $this->collectionHash) {
-            $this->collectionHash = self::calculateHash(
-                $this->getCodeHash()
-                .'#'
-                .\count($this)
-                .'#'
-                .implode(
-                    '',
-                    \array_map(static fn (?Token $token): ?int => null !== $token ? $token->getId() : null, $this->toArray()),
-                ),
-            );
-        }
+        $this->collectionHash ??= self::calculateHash(
+            $this->getCodeHash()
+            .'#'
+            .\count($this)
+            .'#'
+            .implode(
+                '',
+                \array_map(static fn (?Token $token): ?int => null !== $token ? $token->getId() : null, $this->toArray()),
+            ),
+        );
 
         return $this->collectionHash;
     }
@@ -1366,9 +1362,7 @@ class Tokens extends \SplFixedArray
      */
     public function getNamespaceDeclarations(): array
     {
-        if (null === $this->namespaceDeclarations) {
-            $this->namespaceDeclarations = (new NamespacesAnalyzer())->getDeclarations($this);
-        }
+        $this->namespaceDeclarations ??= (new NamespacesAnalyzer())->getDeclarations($this);
 
         return $this->namespaceDeclarations;
     }

@@ -94,18 +94,16 @@ final class ConstantCaseFixer extends AbstractFixer implements ConfigurableFixer
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         static $forbiddenPrevKinds = null;
-        if (null === $forbiddenPrevKinds) {
-            $forbiddenPrevKinds = [
-                \T_DOUBLE_COLON,
-                \T_EXTENDS,
-                \T_IMPLEMENTS,
-                \T_INSTANCEOF,
-                \T_NAMESPACE,
-                \T_NEW,
-                \T_NS_SEPARATOR,
-                ...Token::getObjectOperatorKinds(),
-            ];
-        }
+        $forbiddenPrevKinds ??= [
+            \T_DOUBLE_COLON,
+            \T_EXTENDS,
+            \T_IMPLEMENTS,
+            \T_INSTANCEOF,
+            \T_NAMESPACE,
+            \T_NEW,
+            \T_NS_SEPARATOR,
+            ...Token::getObjectOperatorKinds(),
+        ];
 
         foreach ($tokens as $index => $token) {
             if (!$token->equalsAny([[\T_STRING, 'true'], [\T_STRING, 'false'], [\T_STRING, 'null']], false)) {
