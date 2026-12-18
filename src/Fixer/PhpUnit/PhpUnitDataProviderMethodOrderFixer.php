@@ -169,7 +169,7 @@ final class PhpUnitDataProviderMethodOrderFixer extends AbstractPhpUnitFixer imp
     {
         $methodOrderFixer = new OrderedClassElementsFixer();
 
-        return \Closure::bind(static fn () => $methodOrderFixer->getElements($tokens, $startIndex), null, OrderedClassElementsFixer::class)();
+        return \Closure::bind(static fn (): array => $methodOrderFixer->getElements($tokens, $startIndex), null, OrderedClassElementsFixer::class)();
     }
 
     /**
