@@ -165,9 +165,7 @@ final class DocBlockTest extends TestCase
         $doc = new DocBlock($inputDocBlock);
         $doc->makeMultiLine($indent, $newLine);
 
-        if (null === $outputDocBlock) {
-            $outputDocBlock = $inputDocBlock;
-        }
+        $outputDocBlock ??= $inputDocBlock;
 
         self::assertSame($outputDocBlock, $doc->getContent());
     }
@@ -221,9 +219,7 @@ final class DocBlockTest extends TestCase
         $doc = new DocBlock($inputDocBlock);
         $doc->makeSingleLine();
 
-        if (null === $outputDocBlock) {
-            $outputDocBlock = $inputDocBlock;
-        }
+        $outputDocBlock ??= $inputDocBlock;
 
         self::assertSame($outputDocBlock, $doc->getContent());
     }

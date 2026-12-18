@@ -56,9 +56,7 @@ final class NativeFunctionCasingFixer extends AbstractFixer
 
         static $nativeFunctionNames = null;
 
-        if (null === $nativeFunctionNames) {
-            $nativeFunctionNames = $this->getNativeFunctionNames();
-        }
+        $nativeFunctionNames ??= $this->getNativeFunctionNames();
 
         for ($index = 0, $count = $tokens->count(); $index < $count; ++$index) {
             // test if we are at a function all

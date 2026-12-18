@@ -313,36 +313,34 @@ final class Token
     {
         static $keywords = null;
 
-        if (null === $keywords) {
-            $keywords = self::getTokenKindsForNames(['T_ABSTRACT', 'T_ARRAY', 'T_AS', 'T_BREAK', 'T_CALLABLE', 'T_CASE',
-                'T_CATCH', 'T_CLASS', 'T_CLONE', 'T_CONST', 'T_CONTINUE', 'T_DECLARE', 'T_DEFAULT', 'T_DO',
-                'T_ECHO', 'T_ELSE', 'T_ELSEIF', 'T_EMPTY', 'T_ENDDECLARE', 'T_ENDFOR', 'T_ENDFOREACH',
-                'T_ENDIF', 'T_ENDSWITCH', 'T_ENDWHILE', 'T_EVAL', 'T_EXIT', 'T_EXTENDS', 'T_FINAL',
-                'T_FINALLY', 'T_FN', 'T_FOR', 'T_FOREACH', 'T_FUNCTION', 'T_GLOBAL', 'T_GOTO', 'T_HALT_COMPILER',
-                'T_IF', 'T_IMPLEMENTS', 'T_INCLUDE', 'T_INCLUDE_ONCE', 'T_INSTANCEOF', 'T_INSTEADOF',
-                'T_INTERFACE', 'T_ISSET', 'T_LIST', 'T_LOGICAL_AND', 'T_LOGICAL_OR', 'T_LOGICAL_XOR',
-                'T_NAMESPACE', 'T_NEW', 'T_PRINT', 'T_PRIVATE', 'T_PROTECTED', 'T_PUBLIC', 'T_REQUIRE',
-                'T_REQUIRE_ONCE', 'T_RETURN', 'T_STATIC', 'T_SWITCH', 'T_THROW', 'T_TRAIT', 'T_TRY',
-                'T_UNSET', 'T_USE', 'T_VAR', 'T_WHILE', 'T_YIELD', 'T_YIELD_FROM',
-            ]) + [
-                CT::T_ARRAY_TYPEHINT => CT::T_ARRAY_TYPEHINT,
-                CT::T_CLASS_CONSTANT => CT::T_CLASS_CONSTANT,
-                CT::T_CONST_IMPORT => CT::T_CONST_IMPORT,
-                CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PRIVATE => CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PRIVATE,
-                CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PROTECTED => CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PROTECTED,
-                CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PUBLIC => CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PUBLIC,
-                CT::T_FUNCTION_IMPORT => CT::T_FUNCTION_IMPORT,
-                CT::T_NAMESPACE_OPERATOR => CT::T_NAMESPACE_OPERATOR,
-                CT::T_USE_LAMBDA => CT::T_USE_LAMBDA,
-                CT::T_USE_TRAIT => CT::T_USE_TRAIT,
-                FCT::T_ENUM => FCT::T_ENUM,
-                FCT::T_MATCH => FCT::T_MATCH,
-                FCT::T_PRIVATE_SET => FCT::T_PRIVATE_SET,
-                FCT::T_PROTECTED_SET => FCT::T_PROTECTED_SET,
-                FCT::T_PUBLIC_SET => FCT::T_PUBLIC_SET,
-                FCT::T_READONLY => FCT::T_READONLY,
-            ];
-        }
+        $keywords ??= self::getTokenKindsForNames(['T_ABSTRACT', 'T_ARRAY', 'T_AS', 'T_BREAK', 'T_CALLABLE', 'T_CASE',
+            'T_CATCH', 'T_CLASS', 'T_CLONE', 'T_CONST', 'T_CONTINUE', 'T_DECLARE', 'T_DEFAULT', 'T_DO',
+            'T_ECHO', 'T_ELSE', 'T_ELSEIF', 'T_EMPTY', 'T_ENDDECLARE', 'T_ENDFOR', 'T_ENDFOREACH',
+            'T_ENDIF', 'T_ENDSWITCH', 'T_ENDWHILE', 'T_EVAL', 'T_EXIT', 'T_EXTENDS', 'T_FINAL',
+            'T_FINALLY', 'T_FN', 'T_FOR', 'T_FOREACH', 'T_FUNCTION', 'T_GLOBAL', 'T_GOTO', 'T_HALT_COMPILER',
+            'T_IF', 'T_IMPLEMENTS', 'T_INCLUDE', 'T_INCLUDE_ONCE', 'T_INSTANCEOF', 'T_INSTEADOF',
+            'T_INTERFACE', 'T_ISSET', 'T_LIST', 'T_LOGICAL_AND', 'T_LOGICAL_OR', 'T_LOGICAL_XOR',
+            'T_NAMESPACE', 'T_NEW', 'T_PRINT', 'T_PRIVATE', 'T_PROTECTED', 'T_PUBLIC', 'T_REQUIRE',
+            'T_REQUIRE_ONCE', 'T_RETURN', 'T_STATIC', 'T_SWITCH', 'T_THROW', 'T_TRAIT', 'T_TRY',
+            'T_UNSET', 'T_USE', 'T_VAR', 'T_WHILE', 'T_YIELD', 'T_YIELD_FROM',
+        ]) + [
+            CT::T_ARRAY_TYPEHINT => CT::T_ARRAY_TYPEHINT,
+            CT::T_CLASS_CONSTANT => CT::T_CLASS_CONSTANT,
+            CT::T_CONST_IMPORT => CT::T_CONST_IMPORT,
+            CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PRIVATE => CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PRIVATE,
+            CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PROTECTED => CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PROTECTED,
+            CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PUBLIC => CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PUBLIC,
+            CT::T_FUNCTION_IMPORT => CT::T_FUNCTION_IMPORT,
+            CT::T_NAMESPACE_OPERATOR => CT::T_NAMESPACE_OPERATOR,
+            CT::T_USE_LAMBDA => CT::T_USE_LAMBDA,
+            CT::T_USE_TRAIT => CT::T_USE_TRAIT,
+            FCT::T_ENUM => FCT::T_ENUM,
+            FCT::T_MATCH => FCT::T_MATCH,
+            FCT::T_PRIVATE_SET => FCT::T_PRIVATE_SET,
+            FCT::T_PROTECTED_SET => FCT::T_PROTECTED_SET,
+            FCT::T_PUBLIC_SET => FCT::T_PUBLIC_SET,
+            FCT::T_READONLY => FCT::T_READONLY,
+        ];
 
         return $keywords;
     }
@@ -358,9 +356,7 @@ final class Token
     {
         static $magicConstants = null;
 
-        if (null === $magicConstants) {
-            $magicConstants = self::getTokenKindsForNames(['T_CLASS_C', 'T_DIR', 'T_FILE', 'T_FUNC_C', 'T_LINE', 'T_METHOD_C', 'T_NS_C', 'T_TRAIT_C']);
-        }
+        $magicConstants ??= self::getTokenKindsForNames(['T_CLASS_C', 'T_DIR', 'T_FILE', 'T_FUNC_C', 'T_LINE', 'T_METHOD_C', 'T_NS_C', 'T_TRAIT_C']);
 
         return $magicConstants;
     }
@@ -474,9 +470,7 @@ final class Token
      */
     public function isWhitespace(?string $whitespaces = " \t\n\r\0\x0B"): bool
     {
-        if (null === $whitespaces) {
-            $whitespaces = " \t\n\r\0\x0B";
-        }
+        $whitespaces ??= " \t\n\r\0\x0B";
 
         if ($this->isArray && !$this->isGivenKind(\T_WHITESPACE)) {
             return false;

@@ -76,20 +76,18 @@ abstract class TestCase extends BaseTestCase
     {
         $this->expectedDeprecations[] = func_get_arg(0);
 
-        if (null === $this->previouslyDefinedErrorHandler) {
-            $this->previouslyDefinedErrorHandler = set_error_handler(
-                function (
-                    int $code,
-                    string $message
-                ) {
-                    if (\E_USER_DEPRECATED === $code || \E_DEPRECATED === $code) {
-                        $this->actualDeprecations[] = $message;
-                    }
+        $this->previouslyDefinedErrorHandler ??= set_error_handler(
+            function (
+                int $code,
+                string $message
+            ) {
+                if (\E_USER_DEPRECATED === $code || \E_DEPRECATED === $code) {
+                    $this->actualDeprecations[] = $message;
+                }
 
-                    return true;
-                },
-            );
-        }
+                return true;
+            },
+        );
     }
 
     /** @TODO find better place for me */

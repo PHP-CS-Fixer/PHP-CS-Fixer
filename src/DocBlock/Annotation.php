@@ -155,9 +155,7 @@ final class Annotation implements \Stringable
      */
     public function getTag(): Tag
     {
-        if (null === $this->tag) {
-            $this->tag = new Tag($this->lines[0]);
-        }
+        $this->tag ??= new Tag($this->lines[0]);
 
         return $this->tag;
     }

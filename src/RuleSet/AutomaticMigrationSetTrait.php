@@ -62,12 +62,10 @@ trait AutomaticMigrationSetTrait
     {
         static $sets = null;
 
-        if (null === $sets) {
-            $sets = array_values(array_filter(
-                RuleSets::getSetDefinitions(),
-                static fn (RuleSetDefinitionInterface $set): bool => !($set instanceof DeprecatedRuleSetDefinitionInterface) && is_subclass_of($set, AbstractMigrationSetDefinition::class),
-            ));
-        }
+        $sets ??= array_values(array_filter(
+            RuleSets::getSetDefinitions(),
+            static fn (RuleSetDefinitionInterface $set): bool => !($set instanceof DeprecatedRuleSetDefinitionInterface) && is_subclass_of($set, AbstractMigrationSetDefinition::class),
+        ));
 
         return $sets;
     }
