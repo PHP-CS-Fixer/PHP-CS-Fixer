@@ -17,6 +17,7 @@ namespace PhpCsFixer\Tests\Fixer\Phpdoc;
 use PhpCsFixer\ConfigurationException\InvalidFixerConfigurationException;
 use PhpCsFixer\Fixer\Phpdoc\PhpdocOrderByValueFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PhpCsFixer\WhitespacesFixerConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -37,6 +38,17 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(PhpdocOrderByValueFixer::class)]
 final class PhpdocOrderByValueFixerTest extends AbstractFixerTestCase
 {
+    public function testWithWhitespacesConfig(): void
+    {
+        $this->fixer->configure(['annotations' => ['method']]);
+        $this->fixer->setWhitespacesConfig(new WhitespacesFixerConfig("\t", "\r\n"));
+
+        $this->doTest(
+            "<?php\r\n\t/**\r\n\t * @method void alpha()\r\n\t * @method void zeta()\r\n\t */\r\n\tclass Example {}\r\n",
+            "<?php\r\n\t/** @method void zeta()\r\n\t * @method void alpha() */\r\n\tclass Example {}\r\n",
+        );
+    }
+
     /**
      * @dataProvider provideInvalidConfigurationCases
      *

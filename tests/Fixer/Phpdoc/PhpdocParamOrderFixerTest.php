@@ -16,6 +16,7 @@ namespace PhpCsFixer\Tests\Fixer\Phpdoc;
 
 use PhpCsFixer\Fixer\Phpdoc\PhpdocParamOrderFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PhpCsFixer\WhitespacesFixerConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -33,6 +34,16 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(PhpdocParamOrderFixer::class)]
 final class PhpdocParamOrderFixerTest extends AbstractFixerTestCase
 {
+    public function testWithWhitespacesConfig(): void
+    {
+        $this->fixer->setWhitespacesConfig(new WhitespacesFixerConfig("\t", "\r\n"));
+
+        $this->doTest(
+            "<?php\r\n\t/**\r\n\t * @param int \$a\r\n\t * @param int \$b\r\n\t */\r\n\tfunction example(int \$a, int \$b) {}\r\n",
+            "<?php\r\n\t/** @param int \$b\r\n\t * @param int \$a */\r\n\tfunction example(int \$a, int \$b) {}\r\n",
+        );
+    }
+
     /**
      * @dataProvider provideFixCases
      */
