@@ -54,6 +54,32 @@ use Symfony\Component\Finder\Finder;
 #[CoversClass(Runner::class)]
 final class RunnerTest extends TestCase
 {
+    public function testParallelFixProcessesTheLastFileWhenEarlierFilesAreFilteredOut(): void
+    {
+        $path = __DIR__.'/../Fixtures';
+        $files = new \ArrayIterator([
+            new \SplFileInfo($path.'/empty.php'),
+            new \SplFileInfo($path.'/FixerTest/fix/somefile.php'),
+        ]);
+
+        $runner = new Runner(
+            $files,
+            [new Fixer\ClassNotation\ModifierKeywordsFixer()],
+            new NullDiffer(),
+            null,
+            new ErrorsManager(),
+            new Linter(),
+            true,
+            new NullCacheManager(),
+            null,
+            false,
+            new ParallelConfig(2, 1),
+            new ArrayInput(['--config' => ConfigurationResolver::IGNORE_CONFIG_FILE], (new FixCommand(new ToolInfo()))->getDefinition()),
+        );
+
+        self::assertCount(1, $runner->fix());
+    }
+
     public function testParallelFixSkipsWorkersWhenAllFilesAreCached(): void
     {
         $cacheManager = new class implements CacheManagerInterface {
