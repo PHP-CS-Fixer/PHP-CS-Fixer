@@ -223,7 +223,7 @@ use Symfony\Component\Stopwatch\Stopwatch;
                 new InputOption('allow-risky', '', InputOption::VALUE_REQUIRED, HelpCommand::getDescriptionWithAllowedValues('Are risky fixers allowed (%s).', ConfigurationResolver::BOOL_VALUES), null, ConfigurationResolver::BOOL_VALUES),
                 new InputOption('config', '', InputOption::VALUE_REQUIRED, 'The path to a config file.'),
                 new InputOption('dry-run', '', InputOption::VALUE_NONE, 'Only shows which files would have been modified.'),
-                new InputOption('rules', '', InputOption::VALUE_REQUIRED, 'List of rules that should be run against configured paths.', null, static function () {
+                new InputOption('rules', '', InputOption::VALUE_REQUIRED, 'List of rules that should be run against configured paths.', null, static function (): array {
                     $fixerFactory = new FixerFactory();
                     $fixerFactory->registerBuiltInFixers();
                     $fixers = \array_map(static fn (FixerInterface $fixer): string => $fixer->getName(), $fixerFactory->getFixers());
