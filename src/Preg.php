@@ -190,7 +190,6 @@ final class Preg
      */
     private static function newPregException(int $error, string $errorMsg, string $method, string $pattern): PregException
     {
-        $result = null;
         $errorMessage = null;
 
         try {

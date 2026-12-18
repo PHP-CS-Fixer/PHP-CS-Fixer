@@ -317,6 +317,31 @@ else?><?php echo 5;',
                 ',
         ];
 
+        yield 'nested if without braces' => [
+            '<?php
+                    if ($x)
+                        if ($y) {
+                            return 1;
+                        } else {
+                            return 2;
+                        }
+
+                    return 3;
+                ',
+        ];
+
+        yield 'if without braces in do-while' => [
+            '<?php
+                    do
+                        if ($y) {
+                            return 1;
+                        } else {
+                            ++$x;
+                        }
+                    while ($x < 3);
+                ',
+        ];
+
         yield [
             '<?php
                     if (false)
