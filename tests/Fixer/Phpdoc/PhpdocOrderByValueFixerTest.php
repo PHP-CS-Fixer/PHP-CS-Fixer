@@ -17,6 +17,7 @@ namespace PhpCsFixer\Tests\Fixer\Phpdoc;
 use PhpCsFixer\ConfigurationException\InvalidFixerConfigurationException;
 use PhpCsFixer\Fixer\Phpdoc\PhpdocOrderByValueFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PhpCsFixer\WhitespacesFixerConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -37,6 +38,17 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(PhpdocOrderByValueFixer::class)]
 final class PhpdocOrderByValueFixerTest extends AbstractFixerTestCase
 {
+    public function testWithWhitespacesConfig(): void
+    {
+        $this->fixer->configure(['annotations' => ['method']]);
+        $this->fixer->setWhitespacesConfig(new WhitespacesFixerConfig("\t", "\r\n"));
+
+        $this->doTest(
+            "<?php\r\n\t/**\r\n\t * @method void alpha()\r\n\t * @method void zeta()\r\n\t */\r\n\tclass Example {}\r\n",
+            "<?php\r\n\t/** @method void zeta()\r\n\t * @method void alpha() */\r\n\tclass Example {}\r\n",
+        );
+    }
+
     /**
      * @dataProvider provideInvalidConfigurationCases
      *
@@ -93,6 +105,131 @@ final class PhpdocOrderByValueFixerTest extends AbstractFixerTestCase
      */
     public static function provideFixCases(): iterable
     {
+        yield 'method - preserve overloads on boundary lines in their original order' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @method void alpha()
+                 * @method string zebra(string $value)
+                 * @method int zebra(int $value)
+                 */
+                class Foo {}
+                PHP,
+            <<<'PHP'
+                <?php
+                /** @method string zebra(string $value)
+                 * @method void alpha()
+                 * @method int zebra(int $value) */
+                class Foo {}
+                PHP,
+            ['annotations' => ['method']],
+        ];
+
+        yield 'covers - sort non-consecutive duplicates even when distinct keys are ordered' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @covers A
+                 * @covers A
+                 * @covers Z
+                 */
+                class Foo {}
+                PHP,
+            <<<'PHP'
+                <?php
+                /**
+                 * @covers A
+                 * @covers Z
+                 * @covers A
+                 */
+                class Foo {}
+                PHP,
+        ];
+
+        yield 'author - preserve case and relative order of equal keys' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @author Alpha
+                 * @author Zed
+                 * @author ZED
+                 */
+                class Foo {}
+                PHP,
+            <<<'PHP'
+                <?php
+                /**
+                 * @author Zed
+                 * @author Alpha
+                 * @author ZED
+                 */
+                class Foo {}
+                PHP,
+            ['annotations' => ['author']],
+        ];
+
+        yield 'annotations on DocBlock boundary lines' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @author Alpha
+                 * @author Zed
+                 */
+                class FooTest extends \PHPUnit_Framework_TestCase {}
+                PHP,
+            <<<'PHP'
+                <?php
+                /** @author Zed
+                 * @author Alpha */
+                class FooTest extends \PHPUnit_Framework_TestCase {}
+                PHP,
+            ['annotations' => ['author']],
+        ];
+
+        yield 'ordered annotations on DocBlock boundary lines stay compact' => [
+            <<<'PHP'
+                <?php
+                /** @author Alpha
+                 * @author Zed */
+                class FooTest extends \PHPUnit_Framework_TestCase {}
+                PHP,
+            null,
+            ['annotations' => ['author']],
+        ];
+
+        yield 'closing boundary on annotation continuation' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @author Alpha
+                 * description
+                 * @author Zed
+                 */
+                class Foo {}
+                PHP,
+            <<<'PHP'
+                <?php
+                /**
+                 * @author Zed
+                 * @author Alpha
+                 * description */
+                class Foo {}
+                PHP,
+            ['annotations' => ['author']],
+        ];
+
+        yield 'ordered annotations with continuation stay compact' => [
+            <<<'PHP'
+                <?php
+                /** @author Alpha
+                 * @author Zed
+                 * description */
+                class Foo {}
+                PHP,
+            null,
+            ['annotations' => ['author']],
+        ];
+
         yield 'author - skip on 1 or 0 occurrences' => [
             '<?php
                     class FooTest extends \PHPUnit_Framework_TestCase {

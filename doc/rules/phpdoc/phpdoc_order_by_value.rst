@@ -38,9 +38,9 @@ Example #1
    +++ New
     <?php
     /**
-   + * @covers Bar
-     * @covers Foo
-   - * @covers Bar
+   - * @covers Foo
+     * @covers Bar
+   + * @covers Foo
      */
     final class MyTest extends \PHPUnit_Framework_TestCase
     {}
@@ -56,9 +56,9 @@ With configuration: ``['annotations' => ['author']]``.
    +++ New
     <?php
     /**
-   + * @author Alice
-     * @author Bob
-   - * @author Alice
+   - * @author Bob
+     * @author Alice
+   + * @author Bob
      */
     final class MyTest extends \PHPUnit_Framework_TestCase
     {}

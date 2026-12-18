@@ -44,6 +44,7 @@ final class TernaryToNullCoalescingFixer extends AbstractFixer
      * {@inheritdoc}
      *
      * Must run before AssignNullCoalescingToCoalesceEqualFixer.
+     * Must run after NoUnneededControlParenthesesFixer.
      */
     public function getPriority(): int
     {
@@ -76,7 +77,7 @@ final class TernaryToNullCoalescingFixer extends AbstractFixer
         }
 
         $startBraceIndex = $tokens->getNextTokenOfKind($index, ['(']);
-        $endBraceIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $startBraceIndex);
+        $endBraceIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $startBraceIndex);
 
         $ternaryQuestionMarkIndex = $tokens->getNextMeaningfulToken($endBraceIndex);
 

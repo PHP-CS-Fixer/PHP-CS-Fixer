@@ -56,8 +56,8 @@ final class BraceTransformerTest extends AbstractTransformerTestCase
                 CT::T_DYNAMIC_PROP_BRACE_CLOSE,
                 CT::T_DYNAMIC_VAR_BRACE_OPEN,
                 CT::T_DYNAMIC_VAR_BRACE_CLOSE,
-                CT::T_ARRAY_INDEX_CURLY_BRACE_OPEN,
-                CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE,
+                CT::T_ARRAY_INDEX_BRACE_OPEN,
+                CT::T_ARRAY_INDEX_BRACE_CLOSE,
                 CT::T_GROUP_IMPORT_BRACE_OPEN,
                 CT::T_GROUP_IMPORT_BRACE_CLOSE,
                 CT::T_PROPERTY_HOOK_BRACE_OPEN,
@@ -250,8 +250,8 @@ final class BraceTransformerTest extends AbstractTransformerTestCase
                 CT::T_DYNAMIC_PROP_BRACE_CLOSE,
                 CT::T_DYNAMIC_VAR_BRACE_OPEN,
                 CT::T_DYNAMIC_VAR_BRACE_CLOSE,
-                CT::T_ARRAY_INDEX_CURLY_BRACE_OPEN,
-                CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE,
+                CT::T_ARRAY_INDEX_BRACE_OPEN,
+                CT::T_ARRAY_INDEX_BRACE_CLOSE,
                 CT::T_GROUP_IMPORT_BRACE_OPEN,
                 CT::T_GROUP_IMPORT_BRACE_CLOSE,
                 CT::T_PROPERTY_HOOK_BRACE_OPEN,
@@ -272,8 +272,8 @@ final class BraceTransformerTest extends AbstractTransformerTestCase
                     if (1) {}
                 ',
             [
-                5 => CT::T_ARRAY_INDEX_CURLY_BRACE_OPEN,
-                7 => CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE,
+                5 => CT::T_ARRAY_INDEX_BRACE_OPEN,
+                7 => CT::T_ARRAY_INDEX_BRACE_CLOSE,
             ],
         ];
 
@@ -281,8 +281,8 @@ final class BraceTransformerTest extends AbstractTransformerTestCase
             '<?php $b = [1]{0};
                 ',
             [
-                8 => CT::T_ARRAY_INDEX_CURLY_BRACE_OPEN,
-                10 => CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE,
+                8 => CT::T_ARRAY_INDEX_BRACE_OPEN,
+                10 => CT::T_ARRAY_INDEX_BRACE_CLOSE,
             ],
         ];
 
@@ -291,12 +291,12 @@ final class BraceTransformerTest extends AbstractTransformerTestCase
                     echo $nestedArray{$index}{$index2}[$index3]{$index4};
                 ',
             [
-                5 => CT::T_ARRAY_INDEX_CURLY_BRACE_OPEN,
-                7 => CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE,
-                8 => CT::T_ARRAY_INDEX_CURLY_BRACE_OPEN,
-                10 => CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE,
-                14 => CT::T_ARRAY_INDEX_CURLY_BRACE_OPEN,
-                16 => CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE,
+                5 => CT::T_ARRAY_INDEX_BRACE_OPEN,
+                7 => CT::T_ARRAY_INDEX_BRACE_CLOSE,
+                8 => CT::T_ARRAY_INDEX_BRACE_OPEN,
+                10 => CT::T_ARRAY_INDEX_BRACE_CLOSE,
+                14 => CT::T_ARRAY_INDEX_BRACE_OPEN,
+                16 => CT::T_ARRAY_INDEX_BRACE_CLOSE,
             ],
         ];
 
@@ -306,10 +306,10 @@ final class BraceTransformerTest extends AbstractTransformerTestCase
                     echo $collection->items{1}->property;
                 ',
             [
-                5 => CT::T_ARRAY_INDEX_CURLY_BRACE_OPEN,
-                7 => CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE,
-                17 => CT::T_ARRAY_INDEX_CURLY_BRACE_OPEN,
-                19 => CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE,
+                5 => CT::T_ARRAY_INDEX_BRACE_OPEN,
+                7 => CT::T_ARRAY_INDEX_BRACE_CLOSE,
+                17 => CT::T_ARRAY_INDEX_BRACE_OPEN,
+                19 => CT::T_ARRAY_INDEX_BRACE_CLOSE,
             ],
         ];
 
@@ -319,10 +319,10 @@ final class BraceTransformerTest extends AbstractTransformerTestCase
                     echo array(1){0};
                 ',
             [
-                7 => CT::T_ARRAY_INDEX_CURLY_BRACE_OPEN,
-                9 => CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE,
-                18 => CT::T_ARRAY_INDEX_CURLY_BRACE_OPEN,
-                20 => CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE,
+                7 => CT::T_ARRAY_INDEX_BRACE_OPEN,
+                9 => CT::T_ARRAY_INDEX_BRACE_CLOSE,
+                18 => CT::T_ARRAY_INDEX_BRACE_OPEN,
+                20 => CT::T_ARRAY_INDEX_BRACE_CLOSE,
             ],
         ];
     }
@@ -350,8 +350,8 @@ final class BraceTransformerTest extends AbstractTransformerTestCase
                 CT::T_DYNAMIC_PROP_BRACE_CLOSE,
                 CT::T_DYNAMIC_VAR_BRACE_OPEN,
                 CT::T_DYNAMIC_VAR_BRACE_CLOSE,
-                CT::T_ARRAY_INDEX_CURLY_BRACE_OPEN,
-                CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE,
+                CT::T_ARRAY_INDEX_BRACE_OPEN,
+                CT::T_ARRAY_INDEX_BRACE_CLOSE,
                 CT::T_GROUP_IMPORT_BRACE_OPEN,
                 CT::T_GROUP_IMPORT_BRACE_CLOSE,
                 CT::T_PROPERTY_HOOK_BRACE_OPEN,
@@ -539,6 +539,87 @@ final class BraceTransformerTest extends AbstractTransformerTestCase
                 39 => CT::T_PROPERTY_HOOK_BRACE_CLOSE,
             ],
         ];
+
+        yield 'property hooks: property with getter returning by reference' => [
+            <<<'PHP'
+                <?php
+                class PropertyHooks
+                {
+                    public string $bar { // << this one
+                        &get => $this->bar;
+                    } // << this one
+                }
+                PHP,
+            [
+                13 => CT::T_PROPERTY_HOOK_BRACE_OPEN,
+                27 => CT::T_PROPERTY_HOOK_BRACE_CLOSE,
+            ],
+        ];
+
+        yield 'property hooks: property with final getter' => [
+            <<<'PHP'
+                <?php
+                class PropertyHooks
+                {
+                    public string $bar { // << this one
+                        final get => strtolower($this->bar);
+                    } // << this one
+                }
+                PHP,
+            [
+                13 => CT::T_PROPERTY_HOOK_BRACE_OPEN,
+                31 => CT::T_PROPERTY_HOOK_BRACE_CLOSE,
+            ],
+        ];
+
+        yield 'property hooks: property with final setter' => [
+            <<<'PHP'
+                <?php
+                class PropertyHooks
+                {
+                    public string $bar { // << this one
+                        final set(string $value) {
+                            $this->bar = strtolower($value);
+                        }
+                    } // << this one
+                }
+                PHP,
+            [
+                13 => CT::T_PROPERTY_HOOK_BRACE_OPEN,
+                42 => CT::T_PROPERTY_HOOK_BRACE_CLOSE,
+            ],
+        ];
+
+        yield 'property hooks: property with final getter with attribute returning by reference' => [
+            <<<'PHP'
+                <?php
+                class PropertyHooks
+                {
+                    public string $bar { // << this one
+                        #[A]
+                        final &get => $this->bar;
+                    } // << this one
+                }
+                PHP,
+            [
+                13 => CT::T_PROPERTY_HOOK_BRACE_OPEN,
+                33 => CT::T_PROPERTY_HOOK_BRACE_CLOSE,
+            ],
+        ];
+
+        yield 'property hooks: interface property with getter returning by reference and setter' => [
+            <<<'PHP'
+                <?php
+                interface PropertyHooks
+                {
+                    public array $bar { &get; set; } // << this one
+                }
+                PHP,
+            [
+                13 => CT::T_PROPERTY_HOOK_BRACE_OPEN,
+                22 => CT::T_PROPERTY_HOOK_BRACE_CLOSE,
+            ],
+        ];
     }
 
     /**
@@ -553,8 +634,8 @@ final class BraceTransformerTest extends AbstractTransformerTestCase
         self::assertFalse(
             $tokens->isAnyTokenKindsFound(
                 [
-                    CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_OPEN,
-                    CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_CLOSE,
+                    CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_OPEN,
+                    CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_CLOSE,
                 ],
             ),
         );
@@ -601,8 +682,8 @@ final class BraceTransformerTest extends AbstractTransformerTestCase
             $source,
             $expectedTokens,
             [
-                CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_OPEN,
-                CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_CLOSE,
+                CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_OPEN,
+                CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_CLOSE,
             ],
         );
     }
@@ -614,44 +695,44 @@ final class BraceTransformerTest extends AbstractTransformerTestCase
     {
         yield 'simple' => [
             [
-                5 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_OPEN,
-                7 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_CLOSE,
+                5 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_OPEN,
+                7 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_CLOSE,
             ],
             '<?php echo Foo::{$bar};',
         ];
 
         yield 'long way of writing `Bar::class`' => [
             [
-                5 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_OPEN,
-                7 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_CLOSE,
+                5 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_OPEN,
+                7 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_CLOSE,
             ],
             "<?php echo Bar::{'class'};",
         ];
 
         yield 'variable variable wrapped, close tag' => [
             [
-                5 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_OPEN,
-                10 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_CLOSE,
+                5 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_OPEN,
+                10 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_CLOSE,
             ],
             '<?php echo Foo::{${$var}}?>',
         ];
 
         yield 'variable variable, comment' => [
             [
-                5 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_OPEN,
-                8 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_CLOSE,
+                5 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_OPEN,
+                8 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_CLOSE,
             ],
             '<?php echo Foo::{$$var}/* */;?>',
         ];
 
         yield 'static, self' => [
             [
-                37 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_OPEN,
-                39 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_CLOSE,
-                46 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_OPEN,
-                48 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_CLOSE,
-                55 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_OPEN,
-                57 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_CLOSE,
+                37 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_OPEN,
+                39 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_CLOSE,
+                46 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_OPEN,
+                48 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_CLOSE,
+                55 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_OPEN,
+                57 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_CLOSE,
             ],
             '<?php
                 class Foo
@@ -670,20 +751,20 @@ final class BraceTransformerTest extends AbstractTransformerTestCase
 
         yield 'chained' => [
             [
-                5 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_OPEN,
-                7 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_CLOSE,
-                9 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_OPEN,
-                11 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_CLOSE,
+                5 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_OPEN,
+                7 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_CLOSE,
+                9 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_OPEN,
+                11 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_CLOSE,
             ],
             "<?php echo Foo::{'BAR'}::{'BLA'}::{static_method}(1,2) ?>",
         ];
 
         yield 'mixed chain' => [
             [
-                21 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_OPEN,
-                23 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_CLOSE,
-                25 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_OPEN,
-                27 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_CLOSE,
+                21 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_OPEN,
+                23 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_CLOSE,
+                25 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_OPEN,
+                27 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_CLOSE,
             ],
             '<?php echo Foo::{\'static_method\'}()::{$$a}()["const"]::{some_const}::{$other_const}::{$last_static_method}();',
         ];
@@ -704,8 +785,8 @@ final class BraceTransformerTest extends AbstractTransformerTestCase
             $source,
             $expectedTokens,
             [
-                CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_OPEN,
-                CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_CLOSE,
+                CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_OPEN,
+                CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_CLOSE,
             ],
         );
     }
@@ -717,20 +798,20 @@ final class BraceTransformerTest extends AbstractTransformerTestCase
     {
         yield 'static method var, string' => [
             [
-                10 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_OPEN,
-                12 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_CLOSE,
+                10 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_OPEN,
+                12 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_CLOSE,
             ],
             "<?php echo Foo::{\$static_method}(){'XYZ'};",
         ];
 
         yield 'mixed chain' => [
             [
-                17 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_OPEN,
-                19 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_CLOSE,
-                21 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_OPEN,
-                23 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_CLOSE,
-                25 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_OPEN,
-                27 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_CLOSE,
+                17 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_OPEN,
+                19 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_CLOSE,
+                21 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_OPEN,
+                23 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_CLOSE,
+                25 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_OPEN,
+                27 => CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_CLOSE,
             ],
             '<?php echo Foo::{\'static_method\'}()::{$$a}(){"const"}::{some_const}::{$other_const}::{$last_static_method}();',
         ];
