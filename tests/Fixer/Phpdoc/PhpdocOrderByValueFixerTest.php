@@ -1032,6 +1032,20 @@ final class PhpdocOrderByValueFixerTest extends AbstractFixerTestCase
             ['annotations' => ['method']],
         ];
 
+        yield 'method - distinguish an untyped method from a callable return type' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @method alpha() zebra() is an alias
+                 * @method callable(): string beta()
+                 * @method delta()
+                 */
+                class Foo {}
+                PHP,
+            null,
+            ['annotations' => ['method']],
+        ];
+
         yield 'method - keep overloads when descriptions reference other methods' => [
             <<<'PHP'
                 <?php
