@@ -108,7 +108,7 @@ final class FileHeaderOrderFixer extends AbstractFixer implements WhitespacesAwa
                 return;
             }
 
-            $close = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $open);
+            $close = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $open);
             $semicolon = $tokens->getNextMeaningfulToken($close);
 
             if (null === $semicolon || !$tokens[$semicolon]->equals(';')) {
