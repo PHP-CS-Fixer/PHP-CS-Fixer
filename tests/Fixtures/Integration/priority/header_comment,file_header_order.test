@@ -1,5 +1,5 @@
 --TEST--
-header_comment at the top of the file stays above declare.
+Integration of fixers: header_comment,file_header_order.
 --RULESET--
 {
     "header_comment": {
@@ -7,11 +7,7 @@ header_comment at the top of the file stays above declare.
         "comment_type": "PHPDoc",
         "location": "after_declare_strict"
     },
-    "Live627/file_header_order": true
-}
---CONFIG--
-{
-    "customFixers": ["Live627\\PhpCsFixer\\CustomFixers\\FileHeaderOrderFixer"]
+    "file_header_order": true
 }
 --EXPECT--
 <?php

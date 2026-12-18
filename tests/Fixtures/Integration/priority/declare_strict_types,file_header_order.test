@@ -1,13 +1,9 @@
 --TEST--
-declare_strict_types adds a declare, then the header order is fixed.
+Integration of fixers: declare_strict_types,file_header_order.
 --RULESET--
 {
     "declare_strict_types": true,
-    "Live627/file_header_order": true
-}
---CONFIG--
-{
-    "customFixers": ["Live627\\PhpCsFixer\\CustomFixers\\FileHeaderOrderFixer"]
+    "file_header_order": true
 }
 --SETTINGS--
 {
@@ -15,6 +11,7 @@ declare_strict_types adds a declare, then the header order is fixed.
 }
 --EXPECT--
 <?php 
+
 /**
  * Bootstrap for the application.
  */

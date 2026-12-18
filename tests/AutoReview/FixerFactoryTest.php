@@ -444,8 +444,8 @@ final class FixerFactoryTest extends TestCase
             'declare_strict_types' => [
                 'blank_line_after_opening_tag',
                 'declare_equal_normalize',
-                'header_comment',
                 'file_header_order',
+                'header_comment',
             ],
             'dir_constant' => [
                 'combine_nested_dirname',
