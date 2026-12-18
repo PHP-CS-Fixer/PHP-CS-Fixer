@@ -25,8 +25,6 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
 /**
- * @author Alexander M. Turek <me@derrabus.de>
- *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class ModernizeArrayKeyFunctionsFixer extends AbstractFixer
