@@ -1205,7 +1205,7 @@ final class TypeExpressionTest extends TestCase
      */
     private function checkInnerTypeExpressionsStartIndex(TypeExpression $typeExpression): array
     {
-        $innerTypeExpressions = \Closure::bind(static fn () => $typeExpression->innerTypeExpressions, null, TypeExpression::class)();
+        $innerTypeExpressions = \Closure::bind(static fn (): array => $typeExpression->innerTypeExpressions, null, TypeExpression::class)();
 
         $res = [];
         foreach ($innerTypeExpressions as ['start_index' => $innerStartIndex, 'expression' => $innerExpression]) {

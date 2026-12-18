@@ -226,7 +226,7 @@ use Symfony\Component\Stopwatch\Stopwatch;
                 new InputOption('rules', '', InputOption::VALUE_REQUIRED, 'List of rules that should be run against configured paths.', null, static function () {
                     $fixerFactory = new FixerFactory();
                     $fixerFactory->registerBuiltInFixers();
-                    $fixers = \array_map(static fn (FixerInterface $fixer) => $fixer->getName(), $fixerFactory->getFixers());
+                    $fixers = \array_map(static fn (FixerInterface $fixer): string => $fixer->getName(), $fixerFactory->getFixers());
 
                     return array_merge(RuleSets::getSetDefinitionNames(), $fixers);
                 }),
@@ -365,7 +365,7 @@ use Symfony\Component\Stopwatch\Stopwatch;
 
         $finder = new \ArrayIterator(array_filter(
             iterator_to_array($resolver->getFinder()),
-            static fn (\SplFileInfo $fileInfo) => false !== $fileInfo->getRealPath(),
+            static fn (\SplFileInfo $fileInfo): bool => false !== $fileInfo->getRealPath(),
         ));
 
         if (null !== $stdErr) {

@@ -702,7 +702,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
         if (\in_array('see', $allowedTags, true)) {
             $phpDocContentNew = Preg::replaceCallback(
                 '/([*{]\h*)@see(\h+)('.self::REGEX_CLASS.')(::(?:\$\w+|\w+\(\)))(?!(?!\})\S)/',
-                fn ($matches) => $matches[1].'@see'.$matches[2].$this->fixPhpDocType($matches[3], $uses, $namespaceName).$matches[5],
+                fn ($matches): string => $matches[1].'@see'.$matches[2].$this->fixPhpDocType($matches[3], $uses, $namespaceName).$matches[5],
                 $phpDocContentNew,
             );
         }
@@ -733,7 +733,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
             }
 
             $newTypeValue = implode('', \array_map(
-                static fn (Token $token) => $token->getContent(),
+                static fn (Token $token): string => $token->getContent(),
                 $shortTokens,
             ));
 

@@ -232,7 +232,7 @@ final class ProjectCodeTest extends TestCase
         }
 
         $tokensContent = $tokens->generateCode();
-        $propertyNames = \array_map(static fn (\ReflectionProperty $item) => $item->getName(), $rcProperties);
+        $propertyNames = \array_map(static fn (\ReflectionProperty $item): string => $item->getName(), $rcProperties);
 
         $overrideFound = Preg::match(
             '/(?:self::\$|static::\$|\$this->)(?:'.implode('|', $propertyNames).')(?:\[[^=]*\])?\s*(?:=|(?:\?\?=))/',
