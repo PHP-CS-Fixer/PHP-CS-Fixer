@@ -134,7 +134,8 @@ final class PhpdocOrderByValueFixer extends AbstractFixer implements Configurabl
                 );
 
                 $annotations = $docBlock->getAnnotationsOfType($type);
-                $annotationMap = [];
+                $sortKeys = [];
+                $contents = [];
 
                 if (\in_array($type, ['property', 'property-read', 'property-write'], true)) {
                     $replacePattern = \sprintf(
@@ -157,21 +158,20 @@ final class PhpdocOrderByValueFixer extends AbstractFixer implements Configurabl
 
                 foreach ($annotations as $annotation) {
                     $rawContent = $annotation->getContent();
-
-                    $comparableContent = Preg::replace(
+                    $contents[] = $rawContent;
+                    $sortKeys[] = Preg::replace(
                         $replacePattern,
                         $replacement,
                         strtolower(trim($rawContent)),
                     );
-
-                    $annotationMap[$comparableContent] = $rawContent;
                 }
 
-                $orderedAnnotationMap = $annotationMap;
+                // Use the original positions to keep equal sort keys stable on PHP 7.4.
+                $positions = array_keys($contents);
+                $sortedContents = $contents;
+                array_multisort($sortKeys, \SORT_STRING, $positions, \SORT_NUMERIC, $sortedContents);
 
-                ksort($orderedAnnotationMap, \SORT_STRING);
-
-                if ($orderedAnnotationMap === $annotationMap) {
+                if ($sortedContents === $contents) {
                     continue;
                 }
 
@@ -182,7 +182,7 @@ final class PhpdocOrderByValueFixer extends AbstractFixer implements Configurabl
                         $lines,
                         $annotation->getStart(),
                         $annotation->getEnd() - $annotation->getStart() + 1,
-                        array_pop($orderedAnnotationMap),
+                        array_pop($sortedContents),
                     );
                 }
 
