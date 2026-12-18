@@ -1018,6 +1018,42 @@ final class PhpdocOrderByValueFixerTest extends AbstractFixerTestCase
             ['annotations' => ['method']],
         ];
 
+        yield 'method - ignore calls in descriptions' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @method void alpha() See zebra()
+                 * @method beta()
+                 * @method static callable(int): string gamma() See alpha()
+                 */
+                class Foo {}
+                PHP,
+            null,
+            ['annotations' => ['method']],
+        ];
+
+        yield 'method - keep overloads when descriptions reference other methods' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @method void alpha()
+                 * @method void zebra(int $id) See find()
+                 * @method void zebra(string $name) See fetch()
+                 */
+                class Foo {}
+                PHP,
+            <<<'PHP'
+                <?php
+                /**
+                 * @method void zebra(int $id) See find()
+                 * @method void alpha()
+                 * @method void zebra(string $name) See fetch()
+                 */
+                class Foo {}
+                PHP,
+            ['annotations' => ['method']],
+        ];
+
         yield 'method - base case' => [
             '<?php
                 /**
@@ -1246,6 +1282,23 @@ final class PhpdocOrderByValueFixerTest extends AbstractFixerTestCase
                 ',
             null,
             ['annotations' => ['property']],
+        ];
+
+        yield 'property - ignore variables in descriptions' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @property int $a uses $z
+                 * @property string $b
+                 * @property-read $a uses $z
+                 * @property-read $b
+                 * @property-write callable(int $z): void $a uses $z
+                 * @property-write string $b
+                 */
+                class Foo {}
+                PHP,
+            null,
+            ['annotations' => ['property', 'property-read', 'property-write']],
         ];
 
         yield 'property - base case' => [
