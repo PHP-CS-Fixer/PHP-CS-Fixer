@@ -16,6 +16,7 @@ namespace PhpCsFixer\Fixer\Phpdoc;
 
 use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\DocBlock\DocBlockBoundaryNormalizer;
+use PhpCsFixer\DocBlock\TypeExpression;
 use PhpCsFixer\Fixer\ConfigurableFixerInterface;
 use PhpCsFixer\Fixer\ConfigurableFixerTrait;
 use PhpCsFixer\Fixer\WhitespacesAwareFixerInterface;
@@ -139,29 +140,28 @@ final class PhpdocOrderByValueFixer extends AbstractFixer implements Configurabl
 
                 if (\in_array($type, ['property', 'property-read', 'property-write'], true)) {
                     $replacePattern = \sprintf(
-                        '/(?s)\*\s*@%s\s+(?P<optionalTypes>.+\s+)?\$(?P<comparableContent>\S+).*/',
+                        '/(?s)\*\s*@%s\s+(?:'.TypeExpression::REGEX_TYPES.'\s+)?\$(?P<comparableContent>'.TypeExpression::REGEX_IDENTIFIER.').*/',
                         $type,
                     );
-
-                    $replacement = '\2';
                 } elseif ('method' === $type) {
-                    $replacePattern = '/(?s)\*\s*@method\s+(?P<optionalReturnTypes>.+\s+)?(?P<comparableContent>.+)\(.*/';
-                    $replacement = '\2';
+                    $replacePattern = '/(?s)\*\s*@method\s+(?:static\s+)?(?:'.TypeExpression::REGEX_TYPES.'\s+)?(?P<comparableContent>'.TypeExpression::REGEX_IDENTIFIER.')\h*\(.*/';
                 } else {
                     $replacePattern = \sprintf(
                         '/\*\s*@%s\s+(?P<comparableContent>.+)/',
                         $typeLowerCase,
                     );
-
-                    $replacement = '\1';
                 }
 
                 foreach ($annotations as $annotation) {
                     $rawContent = $annotation->getContent();
                     $contents[] = $rawContent;
-                    $sortKeys[] = Preg::replace(
+                    $sortKeys[] = Preg::replaceCallback(
                         $replacePattern,
-                        $replacement,
+                        static function (array $matches): string {
+                            \assert(isset($matches['comparableContent']));
+
+                            return $matches['comparableContent'];
+                        },
                         strtolower(trim($rawContent)),
                     );
                 }
