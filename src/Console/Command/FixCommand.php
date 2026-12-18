@@ -210,10 +210,10 @@ use Symfony\Component\Stopwatch\Stopwatch;
                 new InputOption('allow-risky', '', InputOption::VALUE_REQUIRED, HelpCommand::getDescriptionWithAllowedValues('Are risky fixers allowed (%s).', ConfigurationResolver::BOOL_VALUES), null, ConfigurationResolver::BOOL_VALUES),
                 new InputOption('config', '', InputOption::VALUE_REQUIRED, 'The path to a config file.'),
                 new InputOption('dry-run', '', InputOption::VALUE_NONE, 'Only shows which files would have been modified.'),
-                new InputOption('rules', '', InputOption::VALUE_REQUIRED, 'List of rules that should be run against configured paths.', null, static function () {
+                new InputOption('rules', '', InputOption::VALUE_REQUIRED, 'List of rules that should be run against configured paths.', null, static function (): array {
                     $fixerFactory = new FixerFactory();
                     $fixerFactory->registerBuiltInFixers();
-                    $fixers = \array_map(static fn (FixerInterface $fixer) => $fixer->getName(), $fixerFactory->getFixers());
+                    $fixers = \array_map(static fn (FixerInterface $fixer): string => $fixer->getName(), $fixerFactory->getFixers());
 
                     return array_merge(RuleSets::getSetDefinitionNames(), $fixers);
                 }),
@@ -348,7 +348,7 @@ use Symfony\Component\Stopwatch\Stopwatch;
 
         $finder = new \ArrayIterator(array_filter(
             iterator_to_array($resolver->getFinder()),
-            static fn (\SplFileInfo $fileInfo) => false !== $fileInfo->getRealPath(),
+            static fn (\SplFileInfo $fileInfo): bool => false !== $fileInfo->getRealPath(),
         ));
 
         if (null !== $stdErr) {

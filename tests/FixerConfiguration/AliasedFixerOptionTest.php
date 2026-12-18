@@ -181,7 +181,7 @@ final class AliasedFixerOptionTest extends TestCase
 
     public function testGetAllowedValuesClosure(): void
     {
-        $option = new AliasedFixerOption(new FixerOption('foo', 'Bar.', true, null, null, [static fn () => true]), 'baz');
+        $option = new AliasedFixerOption(new FixerOption('foo', 'Bar.', true, null, null, [static fn (): bool => true]), 'baz');
         $allowedTypes = $option->getAllowedValues();
         self::assertIsArray($allowedTypes);
         self::assertCount(1, $allowedTypes);

@@ -594,7 +594,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                 $useByShortNameLower[strtolower($useShortName)] = true;
             }
 
-            uasort($discoveredSymbols, static function ($a, $b) {
+            uasort($discoveredSymbols, static function ($a, $b): int {
                 $res = str_starts_with($a, '\\') <=> str_starts_with($b, '\\');
                 if (0 !== $res) {
                     return $res;
@@ -702,7 +702,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
         if (\in_array('see', $allowedTags, true)) {
             $phpDocContentNew = Preg::replaceCallback(
                 '/([*{]\h*)@see(\h+)('.self::REGEX_CLASS.')(::(?:\$\w+|\w+\(\)))(?!(?!\})\S)/',
-                fn ($matches) => $matches[1].'@see'.$matches[2].$this->fixPhpDocType($matches[3], $uses, $namespaceName).$matches[5],
+                fn ($matches): string => $matches[1].'@see'.$matches[2].$this->fixPhpDocType($matches[3], $uses, $namespaceName).$matches[5],
                 $phpDocContentNew,
             );
         }
@@ -719,7 +719,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
     {
         $typeExpression = new TypeExpression($type, null, []);
 
-        $typeExpression = $typeExpression->mapTypes(function (TypeExpression $type) use ($uses, $namespaceName) {
+        $typeExpression = $typeExpression->mapTypes(function (TypeExpression $type) use ($uses, $namespaceName): TypeExpression {
             $currentTypeValue = $type->toString();
 
             if ($type->isCompositeType() || !Preg::match('/^'.self::REGEX_CLASS.'$/', $currentTypeValue) || \in_array($currentTypeValue, ['min', 'max'], true)) {
@@ -733,7 +733,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
             }
 
             $newTypeValue = implode('', \array_map(
-                static fn (Token $token) => $token->getContent(),
+                static fn (Token $token): string => $token->getContent(),
                 $shortTokens,
             ));
 
