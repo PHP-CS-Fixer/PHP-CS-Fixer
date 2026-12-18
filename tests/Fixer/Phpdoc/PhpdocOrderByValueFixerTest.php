@@ -1164,6 +1164,44 @@ final class PhpdocOrderByValueFixerTest extends AbstractFixerTestCase
             ['annotations' => ['method']],
         ];
 
+        yield 'method - preserve the order of generic and non-generic overloads' => [
+            '<?php
+                /**
+                 * @method void alpha()
+                 * @method string foo<T>(T $arg)
+                 * @method int foo()
+                 */
+                class Foo {}
+                ',
+            '<?php
+                /**
+                 * @method string foo<T>(T $arg)
+                 * @method void alpha()
+                 * @method int foo()
+                 */
+                class Foo {}
+                ',
+            ['annotations' => ['method']],
+        ];
+
+        yield 'method - multiple templates with a nested bound' => [
+            '<?php
+                /**
+                 * @method void alpha()
+                 * @method T zebra<T, U of array<string, Foo>>(U $arg)
+                 */
+                class Foo {}
+                ',
+            '<?php
+                /**
+                 * @method T zebra<T, U of array<string, Foo>>(U $arg)
+                 * @method void alpha()
+                 */
+                class Foo {}
+                ',
+            ['annotations' => ['method']],
+        ];
+
         yield 'method - with-possibly-unexpected-comparable' => [
             '<?php
                 /**
