@@ -54,7 +54,6 @@ final class ModernizeArrayKeyFunctionsFixer extends AbstractFixer
 
     public function isCandidate(Tokens $tokens): bool
     {
-it will work with polyfill too
         return $tokens->isTokenKindFound(\T_STRING);
     }
 
