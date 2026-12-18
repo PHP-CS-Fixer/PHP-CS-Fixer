@@ -172,9 +172,7 @@ final class PowToExponentiationFixer extends AbstractFunctionReferenceFixer
     {
         static $allowedKinds = null;
 
-        if (null === $allowedKinds) {
-            $allowedKinds = $this->getAllowedKinds();
-        }
+        $allowedKinds ??= $this->getAllowedKinds();
 
         for ($i = $argumentStartIndex; $i <= $argumentEndIndex; ++$i) {
             if ($tokens[$i]->isGivenKind($allowedKinds) || $tokens->isEmptyAt($i)) {

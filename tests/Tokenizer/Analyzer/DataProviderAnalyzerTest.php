@@ -41,9 +41,7 @@ final class DataProviderAnalyzerTest extends TestCase
     public function testGettingDataProviders(array $expected, string $code, int $startIndex = 0, ?int $endIndex = null): void
     {
         $tokens = Tokens::fromCode($code);
-        if (null === $endIndex) {
-            $endIndex = $tokens->count() - 1;
-        }
+        $endIndex ??= $tokens->count() - 1;
         $analyzer = new DataProviderAnalyzer();
 
         self::assertSame(serialize($expected), serialize($analyzer->getDataProviders($tokens, $startIndex, $endIndex)));

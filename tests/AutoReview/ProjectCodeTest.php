@@ -1414,9 +1414,7 @@ final class ProjectCodeTest extends TestCase
      */
     private function createTokensForClass(string $className): Tokens
     {
-        if (!isset(self::$tokensCache[$className])) {
-            self::$tokensCache[$className] = Tokens::fromCode(self::getFileContentForClass($className));
-        }
+        self::$tokensCache[$className] ??= Tokens::fromCode(self::getFileContentForClass($className));
 
         return self::$tokensCache[$className];
     }
