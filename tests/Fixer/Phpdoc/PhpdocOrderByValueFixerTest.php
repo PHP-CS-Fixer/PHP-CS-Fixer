@@ -1353,6 +1353,26 @@ final class PhpdocOrderByValueFixerTest extends AbstractFixerTestCase
             ['annotations' => ['method', 'property']],
         ];
 
+        yield 'method - sort incomplete declarations by their text' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @method void alpha()
+                 * @method zebra
+                 */
+                class Foo {}
+                PHP,
+            <<<'PHP'
+                <?php
+                /**
+                 * @method zebra
+                 * @method void alpha()
+                 */
+                class Foo {}
+                PHP,
+            ['annotations' => ['method']],
+        ];
+
         yield 'method - with-possibly-unexpected-comparable' => [
             '<?php
                 /**
