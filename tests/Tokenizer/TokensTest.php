@@ -590,6 +590,15 @@ final class TokensTest extends TestCase
         self::assertArrayHasKey(\T_FUNCTION, $found);
         self::assertCount(1, $found[\T_FUNCTION]);
         self::assertArrayHasKey(9, $found[\T_FUNCTION]);
+
+        $tokens->clearAt($tokens->getNextTokenOfKind(0, [[\T_RETURN]]));
+        $tokens->insertAt(1, new Token([\T_COMMENT, '/* x */']));
+        $tokens->clearEmptyTokens();
+
+        $found = $tokens->findGivenKind(\T_CLASS);
+        self::assertCount(1, $found);
+        self::assertArrayHasKey(2, $found);
+        self::assertSame(\T_CLASS, $found[2]->getId());
     }
 
     public function testFindGivenKindWithKindsNotPresent(): void
