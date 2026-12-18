@@ -1,0 +1,17 @@
+src/Fixer/AttributeNotation/OrderedAttributesFixer.php
+  h_44235ea8856697 201
+  h_44235ea8856697 28
+doc/rules/attribute_notation/ordered_attributes.rst
+  h_44235ea8856697 39-40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "eee8bdfc9e8dd6df7562ae5c3bc0ecf5e9b231d9",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
