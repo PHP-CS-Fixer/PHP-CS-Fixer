@@ -93,6 +93,69 @@ final class PhpdocOrderByValueFixerTest extends AbstractFixerTestCase
      */
     public static function provideFixCases(): iterable
     {
+        yield 'method - preserve overloads on boundary lines in their original order' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @method void alpha()
+                 * @method string zebra(string $value)
+                 * @method int zebra(int $value)
+                 */
+                class Foo {}
+                PHP,
+            <<<'PHP'
+                <?php
+                /** @method string zebra(string $value)
+                 * @method void alpha()
+                 * @method int zebra(int $value) */
+                class Foo {}
+                PHP,
+            ['annotations' => ['method']],
+        ];
+
+        yield 'covers - sort non-consecutive duplicates even when distinct keys are ordered' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @covers A
+                 * @covers A
+                 * @covers Z
+                 */
+                class Foo {}
+                PHP,
+            <<<'PHP'
+                <?php
+                /**
+                 * @covers A
+                 * @covers Z
+                 * @covers A
+                 */
+                class Foo {}
+                PHP,
+        ];
+
+        yield 'author - preserve case and relative order of equal keys' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @author Alpha
+                 * @author Zed
+                 * @author ZED
+                 */
+                class Foo {}
+                PHP,
+            <<<'PHP'
+                <?php
+                /**
+                 * @author Zed
+                 * @author Alpha
+                 * @author ZED
+                 */
+                class Foo {}
+                PHP,
+            ['annotations' => ['author']],
+        ];
+
         yield 'annotations on DocBlock boundary lines' => [
             <<<'PHP'
                 <?php
