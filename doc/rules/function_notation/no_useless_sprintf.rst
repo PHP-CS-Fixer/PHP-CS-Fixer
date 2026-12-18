@@ -10,7 +10,7 @@ Warning
 This rule is RISKY
 ~~~~~~~~~~~~~~~~~~
 
-Risky when if the ``sprintf`` function is overridden.
+Risky when the ``sprintf`` function is overridden.
 
 Examples
 --------
