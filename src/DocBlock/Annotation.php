@@ -274,7 +274,7 @@ final class Annotation implements \Stringable
     public function remove(): void
     {
         foreach ($this->lines as $index => $line) {
-            $isOpeningLine = 0 === $this->start && 0 === $index && $line->isTheStart();
+            $isOpeningLine = 0 === $index && str_starts_with(ltrim($line->getContent()), '/**');
 
             if ($isOpeningLine && $line->isTheEnd()) {
                 // Single line doc block, remove entirely
