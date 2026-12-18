@@ -164,7 +164,7 @@ final class PhpdocTypesFixer extends AbstractPhpdocTypesFixer implements Configu
     {
         $typeExpression = new TypeExpression($type, null, []);
 
-        $newTypeExpression = $typeExpression->mapTypes(function (TypeExpression $type) {
+        $newTypeExpression = $typeExpression->mapTypes(function (TypeExpression $type): TypeExpression {
             if ($type->isUnionType()) {
                 return $type;
             }

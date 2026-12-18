@@ -231,7 +231,7 @@ final class PhpdocAlignFixer extends AbstractFixer implements ConfigurableFixerI
 
     protected function createConfigurationDefinition(): FixerConfigurationResolverInterface
     {
-        $allowPositiveIntegers = static function ($value) {
+        $allowPositiveIntegers = static function ($value): bool {
             $spacings = \is_array($value) ? $value : [$value];
             foreach ($spacings as $val) {
                 if (\is_int($val) && $val <= 0) {
