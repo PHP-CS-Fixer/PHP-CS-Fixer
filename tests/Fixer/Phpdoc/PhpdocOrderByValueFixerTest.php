@@ -1290,6 +1290,40 @@ final class PhpdocOrderByValueFixerTest extends AbstractFixerTestCase
             ['annotations' => ['method']],
         ];
 
+        yield 'method - nullable and nested callable signatures and grouped types' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @method void delta()
+                 * @method ?callable(int): string echoName()
+                 * @method ?Closure(int): string find()
+                 * @method callable(): (A&B)|null get()
+                 * @method callable(): callable(int): void invoke()
+                 * @method void omega()
+                 * @method void static()
+                 * @method void tiger()
+                 * @method (A&B)|C zebra()
+                 */
+                class Foo {}
+                PHP,
+            null,
+            ['annotations' => ['method']],
+        ];
+
+        yield 'method - callable names followed by descriptions' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @method callable() See zebra()
+                 * @method static closure() Alias for zebra()
+                 * @method void delta()
+                 */
+                class Foo {}
+                PHP,
+            null,
+            ['annotations' => ['method']],
+        ];
+
         yield 'method and property - ignore quoted and nested names' => [
             <<<'PHP'
                 <?php
