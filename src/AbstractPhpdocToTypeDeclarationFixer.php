@@ -205,7 +205,7 @@ abstract class AbstractPhpdocToTypeDeclarationFixer extends AbstractFixer implem
             return null;
         }
 
-        if ($isNullable && 'void' === $commonType) {
+        if ($isNullable && \in_array($commonType, ['never', 'void'], true)) {
             return null;
         }
 
@@ -254,7 +254,8 @@ abstract class AbstractPhpdocToTypeDeclarationFixer extends AbstractFixer implem
         $isNullable = $typesExpression->allowsNull();
         $unionTypes = [];
         $containsOtherThanIterableType = false;
-        $containsOtherThanEmptyType = false;
+        $containsObject = false;
+        $containsClass = false;
 
         foreach ($types as $type) {
             if ('null' === $type) {
@@ -277,12 +278,21 @@ abstract class AbstractPhpdocToTypeDeclarationFixer extends AbstractFixer implem
             }
 
             $commonType = $commonTypeInfo['commonType'];
+            $lowercasedCommonType = strtolower($commonType);
+
+            // PHP accepts these only as the whole type, `int|void` is a compile error
+            if (\in_array($lowercasedCommonType, ['mixed', 'never', 'void'], true)) {
+                return null;
+            }
+
+            if ('object' === $lowercasedCommonType) {
+                $containsObject = true;
+            } elseif (!\in_array($lowercasedCommonType, ['array', 'bool', 'callable', 'false', 'float', 'int', 'iterable', 'string', 'true'], true)) {
+                $containsClass = true;
+            }
 
             if (!$containsOtherThanIterableType && !\in_array($commonType, ['array', \Traversable::class, 'iterable'], true)) {
                 $containsOtherThanIterableType = true;
-            }
-            if ($isReturnType && !$containsOtherThanEmptyType && !\in_array($commonType, ['null', 'void', 'never'], true)) {
-                $containsOtherThanEmptyType = true;
             }
 
             if (!$isNullable && $commonTypeInfo['isNullable']) {
@@ -295,7 +305,8 @@ abstract class AbstractPhpdocToTypeDeclarationFixer extends AbstractFixer implem
         if (!$containsOtherThanIterableType) {
             return null;
         }
-        if ($isReturnType && !$containsOtherThanEmptyType) {
+        // `object|Foo` is redundant, PHP rejects it
+        if ($containsObject && $containsClass) {
             return null;
         }
 
