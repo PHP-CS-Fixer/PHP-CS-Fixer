@@ -20,6 +20,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Analyzer\ArgumentsAnalyzer;
 use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
+use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Tokens;
 
 /**
@@ -37,7 +38,7 @@ final class NoUselessSprintfFixer extends AbstractFixer
                 ),
             ],
             null,
-            'Risky when if the `sprintf` function is overridden.',
+            'Risky when the `sprintf` function is overridden.',
         );
     }
 
@@ -91,6 +92,22 @@ final class NoUselessSprintfFixer extends AbstractFixer
                 continue;
             }
 
+            // a call with a partial function application placeholder is a closure, not a string, so leave such call as is
+            $argumentIndex = $tokens->getNextMeaningfulToken($openParenthesisIndex);
+
+            if ($tokens[$argumentIndex]->isGivenKind(CT::T_NAMED_ARGUMENT_NAME)) {
+                $argumentIndex = $tokens->getNextMeaningfulToken($tokens->getNextMeaningfulToken($argumentIndex));
+            }
+
+            if ($tokens[$argumentIndex]->isGivenKind(CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER)) {
+                continue;
+            }
+
+            // only a string literal without a percent sign has neither a conversion specification nor an escaped percent sign, so leave any other argument as is
+            if (!$this->isStringLiteralWithoutPercentSign($tokens, $openParenthesisIndex, $closeParenthesisIndex)) {
+                continue;
+            }
+
             $tokens->clearTokenAndMergeSurroundingWhitespace($closeParenthesisIndex);
 
             $prevMeaningfulTokenIndex = $tokens->getPrevMeaningfulToken($closeParenthesisIndex);
@@ -108,5 +125,26 @@ final class NoUselessSprintfFixer extends AbstractFixer
                 $tokens->clearTokenAndMergeSurroundingWhitespace($prevMeaningfulTokenIndex);
             }
         }
+    }
+
+    private function isStringLiteralWithoutPercentSign(Tokens $tokens, int $openParenthesisIndex, int $closeParenthesisIndex): bool
+    {
+        $argumentIndex = $tokens->getNextMeaningfulToken($openParenthesisIndex);
+
+        if (!$tokens[$argumentIndex]->isGivenKind(\T_CONSTANT_ENCAPSED_STRING)) {
+            return false;
+        }
+
+        if (str_contains($tokens[$argumentIndex]->getContent(), '%')) {
+            return false;
+        }
+
+        $nextIndex = $tokens->getNextMeaningfulToken($argumentIndex);
+
+        if ($tokens[$nextIndex]->equals(',')) {
+            $nextIndex = $tokens->getNextMeaningfulToken($nextIndex);
+        }
+
+        return $closeParenthesisIndex === $nextIndex;
     }
 }
