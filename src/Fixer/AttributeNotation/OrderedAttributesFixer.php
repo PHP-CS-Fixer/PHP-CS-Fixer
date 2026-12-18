@@ -25,6 +25,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\FixerDefinition\VersionSpecification;
 use PhpCsFixer\FixerDefinition\VersionSpecificCodeSample;
+use PhpCsFixer\Future;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\AttributeAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceUseAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\AttributeAnalyzer;
@@ -197,7 +198,7 @@ final class OrderedAttributesFixer extends AbstractFixer implements Configurable
                 ->getOption(),
             (new FixerOptionBuilder('secondary_sort', 'Whether an alphabetical sort should be applied when the custom sort results in identical positions.'))
                 ->setAllowedTypes(['bool'])
-                ->setDefault(false)
+                ->setDefault(Future::getV4OrV3(true, false))
                 ->getOption(),
         ]);
     }
