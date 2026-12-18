@@ -162,7 +162,7 @@ final class OrderedAttributesFixer extends AbstractFixer implements Configurable
                 ->setAllowedValues(self::SUPPORTED_SORT_ALGORITHMS)
                 ->setDefault(self::ORDER_ALPHA)
                 ->getOption(),
-            (new FixerOptionBuilder('order', 'A list of FQCNs of attributes defining the desired order used when custom sorting algorithm is configured.'))
+            (new FixerOptionBuilder('order', 'A list of FQCNs of attributes defining the desired order used when custom sorting algorithm is configured.')) // @TODO v4: remove the option, `true` as only behaviour
                 ->setAllowedTypes(['string[]'])
                 ->setDefault([])
                 ->setNormalizer(static function (Options $options, array $value) use ($fixerName): array {
