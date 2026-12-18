@@ -50,7 +50,7 @@ final class ModernizeArrayKeyFunctionsFixer extends AbstractFixer
                 ),
             ],
             null,
-            'This changes the behaviour for empty arrays: `$foo[array_key_first($foo)]` crashes with an invalid array offset error (unless it is caught using the `??` operator), `array_first($foo)` returns null instead. Also risky if the `array_first`, `array_last`, `array_key_first` or `array_key_last` functions are overridden.',
+            'This changes the behaviour for empty arrays: `$foo[array_key_first|last($foo)]` produces warning and deprecation (which can be converted to exception depending on your runtime errors handler), while `array_first|last($foo)` does not. Also, risky if the `array_first`, `array_last`, `array_key_first` or `array_key_last` functions are overridden.',
         );
     }
 
