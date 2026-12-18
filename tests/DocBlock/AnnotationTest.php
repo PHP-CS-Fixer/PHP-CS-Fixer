@@ -204,6 +204,24 @@ final class AnnotationTest extends TestCase
         }
     }
 
+    public function testRemoveSingleLineAnnotationWithOffset(): void
+    {
+        $annotation = new Annotation([7 => new Line('/** @return int */')]);
+
+        $annotation->remove();
+
+        self::assertSame('', $annotation->getContent());
+    }
+
+    public function testRemoveAnnotationWithGlobAtIndexZero(): void
+    {
+        $annotation = new Annotation([new Line(" * @return array Files from src/**\n")]);
+
+        $annotation->remove();
+
+        self::assertSame('', $annotation->getContent());
+    }
+
     /**
      * @dataProvider provideRemoveEdgeCasesCases
      */
@@ -222,6 +240,10 @@ final class AnnotationTest extends TestCase
      */
     public static function provideRemoveEdgeCasesCases(): iterable
     {
+        yield ["/**\n */", "/**\n * @return array\n * Files from src/**\n */"];
+
+        yield ["/**\n */", "/**\n * @return array Files from src/** */"];
+
         // Single line
         yield ['', '/** @return null*/'];
 
@@ -230,6 +252,8 @@ final class AnnotationTest extends TestCase
         yield ['', '/** @return null  */'];
 
         // Multi line, annotation on start line
+        yield ["\n    /**\n     */", "\n    /** @return int\n     */"];
+
         yield [
             '/**
                  */',

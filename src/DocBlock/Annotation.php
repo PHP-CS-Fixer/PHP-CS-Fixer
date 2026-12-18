@@ -273,11 +273,13 @@ final class Annotation implements \Stringable
      */
     public function remove(): void
     {
-        foreach ($this->lines as $line) {
-            if ($line->isTheStart() && $line->isTheEnd()) {
+        foreach ($this->lines as $index => $line) {
+            $isOpeningLine = 0 === $index && str_starts_with(ltrim($line->getContent()), '/**');
+
+            if ($isOpeningLine && $line->isTheEnd()) {
                 // Single line doc block, remove entirely
                 $line->remove();
-            } elseif ($line->isTheStart()) {
+            } elseif ($isOpeningLine) {
                 // Multi line doc block, but start is on the same line as the first annotation, keep only the start
                 $content = Preg::replace('#(\s*/\*\*).*#', '$1', $line->getContent());
 
