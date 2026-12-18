@@ -222,6 +222,10 @@ final class AnnotationTest extends TestCase
      */
     public static function provideRemoveEdgeCasesCases(): iterable
     {
+        yield ["/**\n */", "/**\n * @return array\n * Files from src/**\n */"];
+
+        yield ["/**\n */", "/**\n * @return array Files from src/** */"];
+
         // Single line
         yield ['', '/** @return null*/'];
 
