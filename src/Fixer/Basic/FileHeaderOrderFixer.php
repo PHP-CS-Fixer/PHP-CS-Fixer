@@ -33,7 +33,7 @@ final class FileHeaderOrderFixer extends AbstractFixer implements WhitespacesAwa
     public function getDefinition(): FixerDefinition
     {
         return new FixerDefinition(
-            'Ensures that the file-level docblock appears before declare statements.',
+            'Ensures that the file-level docblock appears before declare statements.  A docblock written directly against the following statement is left in place.',
             [
                 new CodeSample(
                     <<<'PHP'

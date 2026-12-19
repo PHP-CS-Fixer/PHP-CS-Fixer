@@ -109,7 +109,7 @@ Basic
   PHP code MUST use only UTF-8 without BOM (remove BOM).
 - `file_header_order <./basic/file_header_order.rst>`_
 
-  Ensures that the file-level docblock appears before declare statements.
+  Ensures that the file-level docblock appears before declare statements.  A docblock written directly against the following statement is left in place.
 - `no_multiple_statements_per_line <./basic/no_multiple_statements_per_line.rst>`_
 
   There must not be more than one statement per line.
