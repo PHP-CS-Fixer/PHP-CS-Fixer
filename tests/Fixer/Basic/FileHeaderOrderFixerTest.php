@@ -347,6 +347,139 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'do not move a docblock that precedes a function' => [
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                /** Function documentation. */
+                function example() {}
+                PHP,
+        ];
+
+        yield 'do not move a docblock that precedes a constant' => [
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                /** Constant documentation. */
+                const EXAMPLE = 1;
+                PHP,
+        ];
+
+        yield 'do not move a docblock that precedes an assignment' => [
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                /** @var int $value */
+                $value = 1;
+                PHP,
+        ];
+
+        yield 'do not move a docblock that precedes a use statement' => [
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                /** Import documentation. */
+                use Foo\Bar;
+                PHP,
+        ];
+
+        yield 'do not move a docblock glued to the next statement' => [
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                /** Function documentation. */function example() {}
+                PHP,
+        ];
+
+        yield 'move a docblock separated from a class by a blank line' => [
+            <<<'PHP'
+                <?php
+
+                /** File header. */
+
+                declare(strict_types=1);
+
+                final class Example {}
+                PHP,
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                /** File header. */
+
+                final class Example {}
+                PHP,
+        ];
+
+        yield 'move a docblock separated from a function by a blank line' => [
+            <<<'PHP'
+                <?php
+
+                /** File header. */
+
+                declare(strict_types=1);
+
+                function example() {}
+                PHP,
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                /** File header. */
+
+                function example() {}
+                PHP,
+        ];
+
+        yield 'move a docblock separated from a use statement by a blank line' => [
+            <<<'PHP'
+                <?php
+
+                /** File header. */
+
+                declare(strict_types=1);
+
+                use Foo\Bar;
+                PHP,
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                /** File header. */
+
+                use Foo\Bar;
+                PHP,
+        ];
+
+        yield 'move a docblock directly followed by a namespace' => [
+            <<<'PHP'
+                <?php
+
+                /** File header. */
+
+                declare(strict_types=1);
+                namespace App;
+                PHP,
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                /** File header. */
+                namespace App;
+                PHP,
+        ];
+
+        yield 'move a docblock that is the last token' => [
+            <<<'PHP'
+                <?php
+
+                /** File header. */
+
+                declare(strict_types=1);
+                PHP,
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                /** File header. */
+                PHP,
+        ];
+
         yield 'move the file docblock in a shebang file when the class has its own docblock' => [
             <<<'PHP'
                 #!/usr/bin/env php

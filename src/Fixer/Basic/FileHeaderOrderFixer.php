@@ -18,7 +18,6 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\Fixer\WhitespacesAwareFixerInterface;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
-use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -70,7 +69,7 @@ final class FileHeaderOrderFixer extends AbstractFixer implements WhitespacesAwa
 
     public function isCandidate(Tokens $tokens): bool
     {
-        return $tokens->isMonolithicPhp() && !$tokens->isTokenKindFound(\T_OPEN_TAG_WITH_ECHO) && $tokens->isTokenKindFound(\T_DECLARE);
+        return $tokens->isMonolithicPhp() && $tokens->isAllTokenKindsFound([\T_DECLARE, \T_DOC_COMMENT]);
     }
 
     /**
@@ -125,24 +124,17 @@ final class FileHeaderOrderFixer extends AbstractFixer implements WhitespacesAwa
             return;
         }
 
+        // A docblock written directly against a statement usually documents that
+        // statement, not the file. Too ambiguous to move. Only treat it as a file
+        // header when a blank line separates it from what follows, or what follows
+        // is another docblock, a namespace or a declare.
         $docblockIndex = $index;
-        $lineEnding = $this->whitespacesConfig->getLineEnding();
+        $after = $tokens->getNextNonWhitespace($docblockIndex);
 
-        // A docblock directly above a class-like declaration documents that
-        // declaration, not the file. Too ambiguous to move. If another docblock
-        // follows, that one belongs to the class and this one is the file header.
-        $afterDocblock = $tokens->getNextNonWhitespace($docblockIndex);
+        if (null !== $after && !$tokens[$after]->isGivenKind([\T_DOC_COMMENT, \T_NAMESPACE, \T_DECLARE])) {
+            $between = $tokens[$docblockIndex + 1];
 
-        if (null !== $afterDocblock && !$tokens[$afterDocblock]->isGivenKind(\T_DOC_COMMENT)) {
-            $next = $tokens->getNextMeaningfulToken($docblockIndex);
-
-            if (
-                null !== $next
-                && (
-                    $tokens[$next]->isClassy()
-                    || $tokens[$next]->isGivenKind([\T_ABSTRACT, \T_FINAL, FCT::T_READONLY, FCT::T_ATTRIBUTE])
-                )
-            ) {
+            if (!$between->isWhitespace() || substr_count($between->getContent(), "\n") < 2) {
                 return;
             }
         }
@@ -151,6 +143,7 @@ final class FileHeaderOrderFixer extends AbstractFixer implements WhitespacesAwa
         // the docblock/declare separator avoids inventing a new token.
         $gap = $last + 1;
         $gapToken = $gap < $docblockIndex ? $tokens[$gap] : null;
+        $lineEnding = $this->whitespacesConfig->getLineEnding();
 
         // Keep the gap if it already holds a blank line. Otherwise insert one.
         $separator = null !== $gapToken && $gapToken->isWhitespace() && substr_count($gapToken->getContent(), "\n") >= 2
