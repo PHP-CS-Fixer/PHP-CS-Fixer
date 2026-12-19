@@ -511,7 +511,17 @@ final class StatementIndentationFixer extends AbstractFixer implements Configura
                                         $indent = true;
                                     }
                                 }
-                            } else {
+                            } elseif (!(
+                                true === $this->configuration['stick_comment_to_next_continuous_control_statement']
+                                && null !== $firstNonWhitespaceTokenIndex
+                                && $tokens[$firstNonWhitespaceTokenIndex]->isGivenKind(\T_COMMENT)
+                                // ...and afterwards, the next `case`/`default` closes the current case block,
+                                // so the comment is a dedicated comment for that next case
+                                && $scopes[$currentScope]['end_index'] === $tokens->getNextMeaningfulToken($firstNonWhitespaceTokenIndex)
+                                && $tokens[$scopes[$currentScope]['end_index']]->isGivenKind([\T_CASE, \T_DEFAULT])
+                                // keep "no break" comments indented
+                                && !Preg::match('~^(//|#)\s*no break\s*$~i', $tokens[$firstNonWhitespaceTokenIndex]->getContent())
+                            )) {
                                 $indent = true;
                             }
                         }
