@@ -16,6 +16,7 @@ namespace PhpCsFixer\Tests\Fixer\Basic;
 
 use PhpCsFixer\Fixer\Basic\FileHeaderOrderFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PhpCsFixer\WhitespacesFixerConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -190,6 +191,140 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
 
                 namespace App;
                 PHP,
+        ];
+
+        yield 'collapse extra blank lines between the open tag and the declare' => [
+            <<<'PHP'
+                <?php
+
+                /** Application header. */
+
+                declare(strict_types=1);
+
+                namespace App;
+                PHP,
+            <<<'PHP'
+                <?php
+
+
+                declare(strict_types=1);
+                /** Application header. */
+
+                namespace App;
+                PHP,
+        ];
+
+        yield 'handle extra spaces between the open tag and a same-line declare' => [
+            str_replace('<?php', '<?php ', <<<'PHP'
+                <?php
+
+                /** Application header. */
+
+                declare(strict_types=1);
+
+                namespace App;
+                PHP),
+            <<<'PHP'
+                <?php  declare(strict_types=1);
+                /** Application header. */
+
+                namespace App;
+                PHP,
+        ];
+
+        yield 'ignore a file that does not start with an open tag' => [
+            <<<'PHP'
+                #!/usr/bin/env php
+                <?php
+                declare(strict_types=1);
+                /** Application header. */
+
+                namespace App;
+                PHP,
+        ];
+
+        yield 'ignore declare block syntax' => [
+            <<<'PHP'
+                <?php
+                declare(ticks=1) {
+                    /** Not a file header. */
+                }
+                PHP,
+        ];
+
+        yield 'move a docblock that directly follows the declare' => [
+            <<<'PHP'
+                <?php
+
+                /** Application header. */
+
+                declare(strict_types=1);
+
+                namespace App;
+                PHP,
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);/** Application header. */
+
+                namespace App;
+                PHP,
+        ];
+
+        yield 'move a docblock found between two declares' => [
+            <<<'PHP'
+                <?php
+
+                /** Header. */
+
+                declare(ticks=1);
+                declare(strict_types=1);
+                PHP,
+            <<<'PHP'
+                <?php
+                declare(ticks=1);
+                /** Header. */
+                declare(strict_types=1);
+                PHP,
+        ];
+
+        yield 'ignore a docblock without a declare' => [
+            <<<'PHP'
+                <?php
+                /** Application header. */
+
+                namespace App;
+                PHP,
+        ];
+
+        yield 'ignore a declare without a docblock' => [
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+
+                namespace App;
+                PHP,
+        ];
+    }
+
+    /**
+     * @dataProvider provideWithWhitespacesConfigCases
+     */
+    #[DataProvider('provideWithWhitespacesConfigCases')]
+    public function testWithWhitespacesConfig(string $expected, ?string $input = null): void
+    {
+        $this->fixer->setWhitespacesConfig(new WhitespacesFixerConfig("\t", "\r\n"));
+
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<int, array{string, string}>
+     */
+    public static function provideWithWhitespacesConfigCases(): iterable
+    {
+        yield [
+            "<?php\r\n\r\n/** Application header. */\r\n\r\ndeclare(strict_types=1);\r\n\r\nnamespace App;",
+            "<?php\r\ndeclare(strict_types=1);\r\n/** Application header. */\r\n\r\nnamespace App;",
         ];
     }
 }
