@@ -69,8 +69,7 @@ final class FileHeaderOrderFixer extends AbstractFixer implements WhitespacesAwa
 
     public function isCandidate(Tokens $tokens): bool
     {
-        return $tokens->isTokenKindFound(\T_DECLARE)
-            && $tokens->isTokenKindFound(\T_DOC_COMMENT);
+        return $tokens->isMonolithicPhp() && !$tokens->isTokenKindFound(\T_OPEN_TAG_WITH_ECHO) && $tokens->isTokenKindFound(\T_DECLARE);
     }
 
     /**
@@ -85,12 +84,12 @@ final class FileHeaderOrderFixer extends AbstractFixer implements WhitespacesAwa
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
-        $first = $tokens->getNextNonWhitespace(0);
+        $openTag = $tokens[0]->isGivenKind(\T_INLINE_HTML) ? 1 : 0;
+        $first = $tokens->getNextNonWhitespace($openTag);
 
         if (
             null === $first
-            || 0 === $first
-            || !$tokens[0]->isGivenKind(\T_OPEN_TAG)
+            || !$tokens[$openTag]->isGivenKind(\T_OPEN_TAG)
             || !$tokens[$first]->isGivenKind(\T_DECLARE)
         ) {
             return;
@@ -147,8 +146,7 @@ final class FileHeaderOrderFixer extends AbstractFixer implements WhitespacesAwa
         $beforeFirst = $tokens[$first - 1];
 
         if ($beforeFirst->isWhitespace()) {
-            $openTag = $tokens[$first - 2];
-            $prefix = str_contains($openTag->getContent(), "\n")
+            $prefix = str_contains($tokens[$openTag]->getContent(), "\n")
                 ? $lineEnding
                 : $lineEnding.$lineEnding;
 

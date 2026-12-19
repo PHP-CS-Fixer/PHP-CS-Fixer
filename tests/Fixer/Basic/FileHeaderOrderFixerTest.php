@@ -232,17 +232,6 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
-        yield 'ignore a file that does not start with an open tag' => [
-            <<<'PHP'
-                #!/usr/bin/env php
-                <?php
-                declare(strict_types=1);
-                /** Application header. */
-
-                namespace App;
-                PHP,
-        ];
-
         yield 'ignore declare block syntax' => [
             <<<'PHP'
                 <?php
@@ -302,6 +291,173 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
                 declare(strict_types=1);
 
                 namespace App;
+                PHP,
+        ];
+
+        yield 'ignore a declare closed by a close tag in a markup file' => [
+            <<<'PHP'
+                <?php declare(strict_types=1) ?>
+                <html>
+                <?php /** Not a file header. */ ?>
+                </html>
+                PHP,
+        ];
+
+        yield 'move the file docblock in a shebang file' => [
+            <<<'PHP'
+                #!/usr/bin/env php
+                <?php
+
+                /** Application header. */
+
+                declare(strict_types=1);
+
+                namespace App;
+                PHP,
+            <<<'PHP'
+                #!/usr/bin/env php
+                <?php
+                declare(strict_types=1);
+                /** Application header. */
+
+                namespace App;
+                PHP,
+        ];
+
+        yield 'ignore a shebang file that is already ordered' => [
+            <<<'PHP'
+                #!/usr/bin/env php
+                <?php
+                /** Application header. */
+                declare(strict_types=1);
+
+                namespace App;
+                PHP,
+        ];
+
+        yield 'move the file docblock before multiple declares in a shebang file' => [
+            <<<'PHP'
+                #!/usr/bin/env php
+                <?php
+
+                /** Application header. */
+
+                declare(ticks=1);
+                declare(strict_types=1);
+
+                namespace App;
+                PHP,
+            <<<'PHP'
+                #!/usr/bin/env php
+                <?php
+                declare(ticks=1);
+                declare(strict_types=1);
+
+                /** Application header. */
+
+                namespace App;
+                PHP,
+        ];
+
+        yield 'move the file docblock in a shebang file with extra blank lines after the open tag' => [
+            <<<'PHP'
+                #!/usr/bin/env php
+                <?php
+
+                /** Application header. */
+
+                declare(strict_types=1);
+
+                namespace App;
+                PHP,
+            <<<'PHP'
+                #!/usr/bin/env php
+                <?php
+
+
+                declare(strict_types=1);
+                /** Application header. */
+
+                namespace App;
+                PHP,
+        ];
+
+        yield 'move the file docblock in a shebang file when the declare shares the open tag line' => [
+            str_replace('<?php', '<?php ', <<<'PHP'
+                #!/usr/bin/env php
+                <?php
+
+                /** Application header. */
+
+                declare(strict_types=1);
+
+                namespace App;
+                PHP),
+            <<<'PHP'
+                #!/usr/bin/env php
+                <?php declare(strict_types=1);
+                /** Application header. */
+
+                namespace App;
+                PHP,
+        ];
+
+        yield 'ignore a shebang file with a declare but no docblock' => [
+            <<<'PHP'
+                #!/usr/bin/env php
+                <?php
+                declare(strict_types=1);
+
+                namespace App;
+                PHP,
+        ];
+
+        yield 'ignore a shebang file with a plain comment after the declare' => [
+            <<<'PHP'
+                #!/usr/bin/env php
+                <?php
+                declare(strict_types=1);
+                // Keep this comment in place.
+                /** Application header. */
+
+                namespace App;
+                PHP,
+        ];
+
+        yield 'ignore leading markup that is not a shebang' => [
+            <<<'PHP'
+                <html>
+                <?php
+                declare(strict_types=1);
+                /** Application header. */
+
+                namespace App;
+                PHP,
+        ];
+
+        yield 'ignore a shebang-like line that is not at the start of the file' => [
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                ?>
+                #!/usr/bin/env php
+                <?php
+                /** Not a file header. */
+                PHP,
+        ];
+
+        yield 'ignore an echo tag after a markup-form declare' => [
+            <<<'PHP'
+                <?php declare(strict_types=1) ?>
+                <h1><?= $title ?></h1>
+                <?php /** Not a file header. */ ?>
+                PHP,
+        ];
+
+        yield 'ignore an echo tag that contains a docblock-like comment' => [
+            <<<'PHP'
+                <?php declare(strict_types=1) ?>
+                <?= /** Not a file header. */ $title ?>
                 PHP,
         ];
     }
