@@ -33,7 +33,7 @@ services:
     <<: *php
     build:
       args:
-        ALPINE_VERSION: '3.24'
+        ALPINE_VERSION: '3.25'
         PHP_VERSION: '8.2'
         PHP_XDEBUG_VERSION: 3.5.3
 
@@ -41,7 +41,7 @@ services:
     <<: *php
     build:
       args:
-        ALPINE_VERSION: '3.24'
+        ALPINE_VERSION: '3.25'
         PHP_VERSION: '8.3'
         PHP_XDEBUG_VERSION: 3.5.3
 
@@ -49,7 +49,7 @@ services:
     <<: *php
     build:
       args:
-        ALPINE_VERSION: '3.24'
+        ALPINE_VERSION: '3.25'
         PHP_VERSION: '8.4'
         PHP_XDEBUG_VERSION: 3.5.3
     environment:
@@ -60,9 +60,20 @@ services:
     <<: *php
     build:
       args:
-        ALPINE_VERSION: '3.24'
+        ALPINE_VERSION: '3.25'
         PHP_VERSION: '8.5'
         PHP_XDEBUG_VERSION: 3.5.3
+    environment:
+      <<: *default_environment
+      XDEBUG_MODE: coverage
+
+  php-8.6:
+    <<: *php
+    build:
+      args:
+        ALPINE_VERSION: '3.25'
+        PHP_VERSION: '8.6'
+        PHP_XDEBUG_VERSION: ''
     environment:
       <<: *default_environment
       XDEBUG_MODE: coverage

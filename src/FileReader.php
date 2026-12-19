@@ -33,7 +33,7 @@ final class FileReader
     {
         static $instance = null;
 
-        if (!$instance) {
+        if (null === $instance) {
             $instance = new self();
         }
 
