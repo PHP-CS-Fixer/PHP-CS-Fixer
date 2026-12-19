@@ -304,7 +304,6 @@ final class FixerFactoryTest extends TestCase
     {
         $knownIssues = [ // should only shrink
             'no_trailing_comma_in_singleline_function_call' => true, // had prio case but no longer, left prio the same for BC reasons, rule has been deprecated
-            'simple_to_complex_string_variable' => true, // had prio case but no longer, left prio the same for BC reasons
             'visibility_required' => true, // deprecated, legacy name of `ModifierKeywordsFixer`
         ];
 
@@ -469,7 +468,9 @@ final class FixerFactoryTest extends TestCase
                 'single_quote',
             ],
             'explicit_string_variable' => [
+                'escape_implicit_backslashes',
                 'no_useless_concat_operator',
+                'string_implicit_backslashes',
             ],
             'final_class' => [
                 'protected_to_private',
@@ -944,6 +945,10 @@ final class FixerFactoryTest extends TestCase
             ],
             'semicolon_after_instruction' => [
                 'simplified_if_return',
+            ],
+            'simple_to_complex_string_variable' => [
+                'escape_implicit_backslashes',
+                'string_implicit_backslashes',
             ],
             'simplified_null_return' => [
                 'no_useless_return',
