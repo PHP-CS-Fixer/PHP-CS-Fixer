@@ -142,10 +142,13 @@ final class Runner
         ?string $configFile = null,
         ?RuleCustomisationPolicyInterface $ruleCustomisationPolicy = null
     ) {
-        // Required only for main process (calculating workers count)
-        $this->fileCount = null !== $fileIterator ? \count(iterator_to_array($fileIterator)) : 0;
+        if (null !== $fileIterator) {
+            $this->setFileIterator($fileIterator);
+        } else {
+            $this->fileIterator = null;
+            $this->fileCount = 0;
+        }
 
-        $this->fileIterator = $fileIterator;
         $this->fixers = $fixers;
         $this->fixersByName = array_reduce(
             $fixers,
@@ -187,10 +190,11 @@ final class Runner
      */
     public function setFileIterator(iterable $fileIterator): void
     {
-        $this->fileIterator = $fileIterator instanceof \Traversable ? $fileIterator : new \ArrayIterator($fileIterator);
+        $files = \is_array($fileIterator) ? $fileIterator : iterator_to_array($fileIterator, false);
+        $this->fileIterator = new \ArrayIterator($files);
 
         // Required only for main process (calculating workers count)
-        $this->fileCount = \count(iterator_to_array($fileIterator));
+        $this->fileCount = \count($files);
     }
 
     /**
