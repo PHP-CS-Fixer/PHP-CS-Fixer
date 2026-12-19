@@ -289,6 +289,19 @@ final class Runner
             return [];
         }
 
+        // A single chunk cannot be shared between workers. Keep the original file
+        // objects so the sequential path does not need to filter them again.
+        $maxFilesPerProcess = $this->parallelConfig->getFilesPerProcess();
+        $firstChunk = [];
+        while ($fileIterator->valid() && \count($firstChunk) < $maxFilesPerProcess) {
+            $firstChunk[] = $fileIterator->current();
+            $fileIterator->next();
+        }
+
+        if (!$fileIterator->valid()) {
+            return $this->fixFilteredFiles(new \ArrayIterator($firstChunk));
+        }
+
         $changed = [];
         $streamSelectLoop = new StreamSelectLoop();
         $server = new TcpServer('127.0.0.1:0', $streamSelectLoop);
@@ -307,9 +320,8 @@ final class Runner
                 $streamSelectLoop->stop();
             },
         );
-        $maxFilesPerProcess = $this->parallelConfig->getFilesPerProcess();
 
-        $getFileChunk = static function () use ($fileIterator, $maxFilesPerProcess): array {
+        $readFileChunk = static function () use ($fileIterator, $maxFilesPerProcess): array {
             $files = [];
 
             while (\count($files) < $maxFilesPerProcess) {
@@ -326,6 +338,20 @@ final class Runner
 
             return $files;
         };
+
+        /** @var \SplQueue<list<string>> $pendingChunks */
+        $pendingChunks = new \SplQueue();
+        $pendingChunks->enqueue(\array_map(static fn (\SplFileInfo $file): string => $file->getPathname(), $firstChunk));
+        unset($firstChunk);
+
+        // Buffer at most one chunk per worker. Leave the rest for workers to request.
+        $maxProcesses = $this->parallelConfig->getMaxProcesses();
+        while ($pendingChunks->count() < $maxProcesses && $fileIterator->valid()) {
+            $pendingChunks->enqueue($readFileChunk());
+        }
+
+        $processesToSpawn = $pendingChunks->count();
+        $getFileChunk = static fn (): array => $pendingChunks->isEmpty() ? $readFileChunk() : $pendingChunks->dequeue();
 
         // [REACT] Handle worker's handshake (init connection)
         $server->on('connection', static function (ConnectionInterface $connection) use ($processPool, $getFileChunk): void {
@@ -376,13 +402,6 @@ final class Runner
             });
         });
 
-        $processesToSpawn = min(
-            $this->parallelConfig->getMaxProcesses(),
-            max(
-                1,
-                (int) ceil($this->fileCount / $this->parallelConfig->getFilesPerProcess()),
-            ),
-        );
         $processFactory = new ProcessFactory();
 
         for ($i = 0; $i < $processesToSpawn; ++$i) {
@@ -540,8 +559,18 @@ final class Runner
     {
         $this->dispatchEvent(AnalysisStarted::NAME, new AnalysisStarted(AnalysisStarted::MODE_SEQUENTIAL, $this->isDryRun));
 
+        return $this->fixFilteredFiles($this->getFilteringFileIterator());
+    }
+
+    /**
+     * @param \Iterator<mixed, \SplFileInfo> $files
+     *
+     * @return _RunResult
+     */
+    private function fixFilteredFiles(\Iterator $files): array
+    {
         $changed = [];
-        $collection = $this->getLintingFileIterator();
+        $collection = $this->getLintingFileIterator($files);
 
         foreach ($collection as $file) {
             $fixInfo = $this->fixFile($file, $collection->currentLintingResult());
@@ -795,13 +824,14 @@ final class Runner
         $this->eventDispatcher->dispatch($event, $name);
     }
 
-    private function getLintingFileIterator(): LintingResultAwareFileIteratorInterface
+    /**
+     * @param \Iterator<mixed, \SplFileInfo> $files
+     */
+    private function getLintingFileIterator(\Iterator $files): LintingResultAwareFileIteratorInterface
     {
-        $fileFilterIterator = $this->getFilteringFileIterator();
-
         return $this->linter->isAsync()
-            ? new FileCachingLintingFileIterator($fileFilterIterator, $this->linter)
-            : new LintingFileIterator($fileFilterIterator, $this->linter);
+            ? new FileCachingLintingFileIterator($files, $this->linter)
+            : new LintingFileIterator($files, $this->linter);
     }
 
     private function getFilteringFileIterator(): FileFilterIterator
