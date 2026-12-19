@@ -158,6 +158,44 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'move the file docblock before a declare with multiple directives' => [
+            <<<'PHP'
+                <?php
+
+                /** Header. */
+
+                declare(ticks=1, strict_types=1);
+
+                namespace App;
+                PHP,
+            <<<'PHP'
+                <?php
+                declare(ticks=1, strict_types=1);
+                /** Header. */
+
+                namespace App;
+                PHP,
+        ];
+
+        yield 'move the file docblock before a declare with a spaced semicolon' => [
+            <<<'PHP'
+                <?php
+
+                /** Header. */
+
+                declare(strict_types=1) ;
+
+                namespace App;
+                PHP,
+            <<<'PHP'
+                <?php
+                declare(strict_types=1) ;
+                /** Header. */
+
+                namespace App;
+                PHP,
+        ];
+
         yield 'do not move a docblock past code following the declare' => [
             <<<'PHP'
                 <?php
@@ -301,29 +339,6 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
                 /** File header. */
 
                 /** Class documentation. */
-                final class Example {}
-                PHP,
-        ];
-
-        yield 'move the file docblock when the class docblock is followed by an attribute' => [
-            <<<'PHP'
-                <?php
-
-                /** File header. */
-
-                declare(strict_types=1);
-
-                /** Class documentation. */
-                #[Attribute]
-                final class Example {}
-                PHP,
-            <<<'PHP'
-                <?php
-                declare(strict_types=1);
-                /** File header. */
-
-                /** Class documentation. */
-                #[Attribute]
                 final class Example {}
                 PHP,
         ];
@@ -816,6 +831,29 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
             <<<'PHP'
                 <?php
                 declare(strict_types=1);
+                /** Class documentation. */
+                #[Attribute]
+                final class Example {}
+                PHP,
+        ];
+
+        yield 'move the file docblock when the class docblock is followed by an attribute' => [
+            <<<'PHP'
+                <?php
+
+                /** File header. */
+
+                declare(strict_types=1);
+
+                /** Class documentation. */
+                #[Attribute]
+                final class Example {}
+                PHP,
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                /** File header. */
+
                 /** Class documentation. */
                 #[Attribute]
                 final class Example {}
