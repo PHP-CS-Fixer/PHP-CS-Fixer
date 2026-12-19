@@ -236,6 +236,151 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'move the file docblock when the class has its own docblock' => [
+            <<<'PHP'
+                <?php
+
+                /** File header. */
+
+                declare(strict_types=1);
+
+                /** Class documentation. */
+                final class Example {}
+                PHP,
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                /** File header. */
+
+                /** Class documentation. */
+                final class Example {}
+                PHP,
+        ];
+
+        yield 'move the file docblock and leave the class docblock after a namespace' => [
+            <<<'PHP'
+                <?php
+
+                /** File header. */
+
+                declare(strict_types=1);
+
+                namespace App;
+
+                /** Class documentation. */
+                final class Example {}
+                PHP,
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                /** File header. */
+
+                namespace App;
+
+                /** Class documentation. */
+                final class Example {}
+                PHP,
+        ];
+
+        yield 'move the file docblock before multiple declares when the class has its own docblock' => [
+            <<<'PHP'
+                <?php
+
+                /** File header. */
+
+                declare(ticks=1);
+                declare(strict_types=1);
+
+                /** Class documentation. */
+                final class Example {}
+                PHP,
+            <<<'PHP'
+                <?php
+                declare(ticks=1);
+                declare(strict_types=1);
+                /** File header. */
+
+                /** Class documentation. */
+                final class Example {}
+                PHP,
+        ];
+
+        yield 'move the file docblock when the class docblock is followed by an attribute' => [
+            <<<'PHP'
+                <?php
+
+                /** File header. */
+
+                declare(strict_types=1);
+
+                /** Class documentation. */
+                #[Attribute]
+                final class Example {}
+                PHP,
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                /** File header. */
+
+                /** Class documentation. */
+                #[Attribute]
+                final class Example {}
+                PHP,
+        ];
+
+        yield 'move the file docblock when the class docblock follows on the next line' => [
+            <<<'PHP'
+                <?php
+
+                /** File header. */
+
+                declare(strict_types=1);
+                /** Class documentation. */
+                abstract class Example {}
+                PHP,
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                /** File header. */
+                /** Class documentation. */
+                abstract class Example {}
+                PHP,
+        ];
+
+        yield 'move the file docblock in a shebang file when the class has its own docblock' => [
+            <<<'PHP'
+                #!/usr/bin/env php
+                <?php
+
+                /** File header. */
+
+                declare(strict_types=1);
+
+                /** Class documentation. */
+                final class Example {}
+                PHP,
+            <<<'PHP'
+                #!/usr/bin/env php
+                <?php
+                declare(strict_types=1);
+                /** File header. */
+
+                /** Class documentation. */
+                final class Example {}
+                PHP,
+        ];
+
+        yield 'keep an already ordered file docblock when the class has its own docblock' => [
+            <<<'PHP'
+                <?php
+                /** File header. */
+                declare(strict_types=1);
+
+                /** Class documentation. */
+                final class Example {}
+                PHP,
+        ];
+
         yield 'do not move the docblock past a plain comment' => [
             <<<'PHP'
                 <?php

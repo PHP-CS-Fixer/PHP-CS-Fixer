@@ -128,18 +128,23 @@ final class FileHeaderOrderFixer extends AbstractFixer implements WhitespacesAwa
         $docblockIndex = $index;
         $lineEnding = $this->whitespacesConfig->getLineEnding();
 
-        // A docblock directly above a class-like declaration usually documents
-        // that declaration, not the file. Too ambiguous to move.
-        $next = $tokens->getNextMeaningfulToken($docblockIndex);
+        // A docblock directly above a class-like declaration documents that
+        // declaration, not the file. Too ambiguous to move. If another docblock
+        // follows, that one belongs to the class and this one is the file header.
+        $afterDocblock = $tokens->getNextNonWhitespace($docblockIndex);
 
-        if (
-            null !== $next
-            && (
-                $tokens[$next]->isClassy()
-                || $tokens[$next]->isGivenKind([\T_ABSTRACT, \T_FINAL, FCT::T_READONLY, FCT::T_ATTRIBUTE])
-            )
-        ) {
-            return;
+        if (null !== $afterDocblock && !$tokens[$afterDocblock]->isGivenKind(\T_DOC_COMMENT)) {
+            $next = $tokens->getNextMeaningfulToken($docblockIndex);
+
+            if (
+                null !== $next
+                && (
+                    $tokens[$next]->isClassy()
+                    || $tokens[$next]->isGivenKind([\T_ABSTRACT, \T_FINAL, FCT::T_READONLY, FCT::T_ATTRIBUTE])
+                )
+            ) {
+                return;
+            }
         }
 
         // Whitespace between the last declare and the docblock, if any. Reusing it as
