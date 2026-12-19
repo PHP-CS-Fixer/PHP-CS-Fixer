@@ -280,9 +280,23 @@ final class FixerFactoryTest extends TestCase
             $phpDoc = $method->getDocComment();
 
             if (false === $phpDoc) {
-                $fixersPhpDocIssues[$fixerName] = \sprintf("PHPDoc for %s::getPriority is missing.\nExpected:\n%s", $fixers[$fixerName]['short_classname'], $expectedMessage);
+                $fixerFile = $fixers[$fixerName]['reflection']->getFileName();
+                $relativePath = str_replace(
+                    (string) getcwd(),
+                    '.',
+                    false !== $fixerFile ? $fixerFile : 'unknown',
+                );
+
+                $fixersPhpDocIssues[$fixerName] = \sprintf("PHPDoc for %s::getPriority ('%s') is missing.\nExpected:\n%s", $fixers[$fixerName]['short_classname'], $relativePath, $expectedMessage);
             } elseif ($expectedMessage !== $phpDoc) {
-                $fixersPhpDocIssues[$fixerName] = \sprintf("PHPDoc for %s::getPriority is not as expected.\nExpected:\n%s", $fixers[$fixerName]['short_classname'], $expectedMessage);
+                $fixerFile = $fixers[$fixerName]['reflection']->getFileName();
+                $relativePath = str_replace(
+                    (string) getcwd(),
+                    '.',
+                    false !== $fixerFile ? $fixerFile : 'unknown',
+                );
+
+                $fixersPhpDocIssues[$fixerName] = \sprintf("PHPDoc for %s::getPriority ('%s') is not as expected.\nExpected:\n%s", $fixers[$fixerName]['short_classname'], $relativePath, $expectedMessage);
             }
         }
 
