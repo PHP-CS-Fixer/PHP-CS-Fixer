@@ -38,19 +38,24 @@ final class TokenizerLinter implements LinterInterface
 
     public function lintFile(string $path): LintingResultInterface
     {
-        return $this->lintSource(FileReader::createSingleton()->read($path));
+        $source = FileReader::createSingleton()->read($path);
+
+        try {
+            // Parse the file afresh and cache the tokens for the runner.
+            Tokens::clearCache(Hasher::calculate($source));
+            Tokens::fromCode($source);
+
+            return new TokenizerLintingResult();
+        } catch (\CompileError|\ParseError $e) {
+            return new TokenizerLintingResult($e);
+        }
     }
 
     public function lintSource(string $source): LintingResultInterface
     {
         try {
-            // To lint, we will parse the source into Tokens.
-            // During that process, it might throw a ParseError or CompileError.
-            // If it won't, cache of tokenized version of source will be kept, which is great for Runner.
-            // Yet, first we need to clear already existing cache to not hit it and lint the code indeed.
-            $codeHash = Hasher::calculate($source);
-            Tokens::clearCache($codeHash);
-            Tokens::fromCode($source);
+            // After fixing, only the syntax needs to be checked.
+            Tokens::tokenize($source);
 
             return new TokenizerLintingResult();
         } catch (\CompileError|\ParseError $e) {

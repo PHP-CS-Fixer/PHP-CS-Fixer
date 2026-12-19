@@ -340,6 +340,22 @@ class Tokens extends \SplFixedArray
     }
 
     /**
+     * @return list<_PhpTokenPrototype>
+     *
+     * @internal
+     */
+    public static function tokenize(string $code): array
+    {
+        self::installTokenizationErrorHandler();
+
+        try {
+            return token_get_all($code, \TOKEN_PARSE);
+        } finally {
+            restore_error_handler();
+        }
+    }
+
+    /**
      * Set new size of collection.
      *
      * @param int $size
@@ -1175,21 +1191,7 @@ class Tokens extends \SplFixedArray
 
         $this->updateSizeToZero(); // clear memory
 
-        $prevErrorHandler = set_error_handler(static function ($type, $msg, $file, $line, $context = []) use (&$prevErrorHandler) {
-            // Ignore deprecations triggered by token_get_all for tokenized code.
-            // It is not the responsibility of PHP CS Fixer to care about deprecations within the code being tokenized.
-            if (\E_DEPRECATED === $type) {
-                return true;
-            }
-
-            return null !== $prevErrorHandler ? $prevErrorHandler($type, $msg, $file, $line, $context) : false;
-        });
-
-        try {
-            $tokens = token_get_all($code, \TOKEN_PARSE);
-        } finally {
-            restore_error_handler();
-        }
+        $tokens = self::tokenize($code);
 
         $this->updateSizeByIncreasingToNewSize(\count($tokens)); // pre-allocate collection size
 
@@ -1671,5 +1673,18 @@ class Tokens extends \SplFixedArray
         }
 
         return $caseSensitive;
+    }
+
+    private static function installTokenizationErrorHandler(): void
+    {
+        $prevErrorHandler = set_error_handler(static function ($type, $msg, $file, $line, $context = []) use (&$prevErrorHandler) {
+            // Ignore deprecations triggered by token_get_all for tokenized code.
+            // It is not the responsibility of PHP CS Fixer to care about deprecations within the code being tokenized.
+            if (\E_DEPRECATED === $type) {
+                return true;
+            }
+
+            return null !== $prevErrorHandler ? $prevErrorHandler($type, $msg, $file, $line, $context) : false;
+        });
     }
 }

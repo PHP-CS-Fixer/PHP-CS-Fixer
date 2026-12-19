@@ -17,6 +17,7 @@ namespace PhpCsFixer\Tests\Linter;
 use PhpCsFixer\Linter\LinterInterface;
 use PhpCsFixer\Linter\TokenizerLinter;
 use PhpCsFixer\Linter\TokenizerLintingResult;
+use PhpCsFixer\Tokenizer\Tokens;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
@@ -36,6 +37,16 @@ final class TokenizerLinterTest extends AbstractLinterTestCase
     public function testIsAsync(): void
     {
         self::assertFalse($this->createLinter()->isAsync());
+    }
+
+    public function testLintSourcePreservesCachedTokens(): void
+    {
+        $source = '<?php echo 123;';
+        $tokens = Tokens::fromCode($source);
+
+        $this->createLinter()->lintSource($source)->check();
+
+        self::assertSame($tokens, Tokens::fromCode($source));
     }
 
     protected function createLinter(): LinterInterface

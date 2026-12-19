@@ -41,6 +41,55 @@ final class TokensTest extends TestCase
 {
     use AssertTokensTrait;
 
+    public function testTokenizationErrorHandlerOnlySuppressesDeprecations(): void
+    {
+        $messages = [];
+        set_error_handler(static function (int $type, string $message) use (&$messages): bool {
+            $messages[] = [$type, $message];
+
+            return false;
+        });
+
+        try {
+            // Diagnostics raised by the parser differ across supported PHP versions.
+            \Closure::bind(static function (): void {
+                Tokens::installTokenizationErrorHandler();
+            }, null, Tokens::class)();
+            $handler = set_error_handler(static fn (): bool => false);
+            restore_error_handler();
+
+            try {
+                self::assertNotNull($handler);
+                self::assertTrue($handler(\E_DEPRECATED, 'deprecated syntax', __FILE__, __LINE__));
+                self::assertFalse($handler(\E_WARNING, 'other warning', __FILE__, __LINE__));
+                self::assertSame([[\E_WARNING, 'other warning']], $messages);
+            } finally {
+                restore_error_handler();
+            }
+        } finally {
+            restore_error_handler();
+        }
+    }
+
+    public function testTokenizationRestoresErrorHandlerAfterParseError(): void
+    {
+        $handler = static fn (): bool => false;
+        set_error_handler($handler);
+
+        try {
+            try {
+                Tokens::tokenize('<?php if (');
+                self::fail('Expected a parse error.');
+            } catch (\ParseError $e) {
+                $restored = set_error_handler(static fn (): bool => false);
+                restore_error_handler();
+                self::assertSame($handler, $restored);
+            }
+        } finally {
+            restore_error_handler();
+        }
+    }
+
     public function testReadFromCacheAfterClearing(): void
     {
         $code = '<?php echo 1;';
