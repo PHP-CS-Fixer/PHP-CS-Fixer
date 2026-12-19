@@ -118,13 +118,11 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
                 /** Application header. */
 
                 declare(strict_types=1);
-                final class Example {}
                 PHP,
             <<<'PHP'
                 <?php
                 declare(strict_types=1);
                 /** Application header. */
-                final class Example {}
                 PHP,
         ];
 
@@ -166,6 +164,62 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
                 declare(strict_types=1);
                 $value = 1;
                 /** Class documentation. */
+                final class Example {}
+                PHP,
+        ];
+
+        yield 'do not move a docblock that directly precedes a class' => [
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                /** Class documentation. */
+                final class Example {}
+                PHP,
+        ];
+
+        yield 'do not move a docblock that precedes an abstract class' => [
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                /** Class documentation. */
+                abstract class Example {}
+                PHP,
+        ];
+
+        yield 'do not move a docblock that precedes an interface' => [
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                /** Interface documentation. */
+                interface Example {}
+                PHP,
+        ];
+
+        yield 'do not move a docblock that precedes a trait' => [
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                /** Trait documentation. */
+                trait Example {}
+                PHP,
+        ];
+
+        yield 'do not move a docblock that precedes a class after multiple declares' => [
+            <<<'PHP'
+                <?php
+                declare(ticks=1);
+                declare(strict_types=1);
+                /** Class documentation. */
+                final class Example {}
+                PHP,
+        ];
+
+        yield 'do not move a docblock separated from its class only by a plain comment' => [
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                /** Class documentation. */
+                // note
                 final class Example {}
                 PHP,
         ];
@@ -463,6 +517,91 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
     }
 
     /**
+     * @dataProvider provideFix80Cases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[\PHPUnit\Framework\Attributes\RequiresPhp('>= 8.0.0')]
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testFix80(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix80Cases(): iterable
+    {
+        yield 'do not move a docblock that precedes an attributed class' => [
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                /** Class documentation. */
+                #[Attribute]
+                final class Example {}
+                PHP,
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix81Cases
+     *
+     * @requires PHP >= 8.1.0
+     */
+    #[\PHPUnit\Framework\Attributes\RequiresPhp('>= 8.1.0')]
+    #[DataProvider('provideFix81Cases')]
+    #[RequiresPhp('>= 8.1.0')]
+    public function testFix81(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix81Cases(): iterable
+    {
+        yield 'do not move a docblock that precedes an enum' => [
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                /** Enum documentation. */
+                enum Example {}
+                PHP,
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix82Cases
+     *
+     * @requires PHP >= 8.2.0
+     */
+    #[\PHPUnit\Framework\Attributes\RequiresPhp('>= 8.2.0')]
+    #[DataProvider('provideFix82Cases')]
+    #[RequiresPhp('>= 8.2.0')]
+    public function testFix82(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix82Cases(): iterable
+    {
+        yield 'do not move a docblock that precedes a readonly class' => [
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                /** Class documentation. */
+                readonly class Example {}
+                PHP,
+        ];
+    }
+
+    /**
      * @dataProvider provideWithWhitespacesConfigCases
      */
     #[DataProvider('provideWithWhitespacesConfigCases')]
@@ -474,7 +613,7 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
     }
 
     /**
-     * @return iterable<int, array{string, string}>
+     * @return iterable<string, array{string, string}>
      */
     public static function provideWithWhitespacesConfigCases(): iterable
     {

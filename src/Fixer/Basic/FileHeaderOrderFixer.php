@@ -18,6 +18,7 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\Fixer\WhitespacesAwareFixerInterface;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -126,6 +127,20 @@ final class FileHeaderOrderFixer extends AbstractFixer implements WhitespacesAwa
 
         $docblockIndex = $index;
         $lineEnding = $this->whitespacesConfig->getLineEnding();
+
+        // A docblock directly above a class-like declaration usually documents
+        // that declaration, not the file. Too ambiguous to move.
+        $next = $tokens->getNextMeaningfulToken($docblockIndex);
+
+        if (
+            null !== $next
+            && (
+                $tokens[$next]->isClassy()
+                || $tokens[$next]->isGivenKind([\T_ABSTRACT, \T_FINAL, FCT::T_READONLY, FCT::T_ATTRIBUTE])
+            )
+        ) {
+            return;
+        }
 
         // Whitespace between the last declare and the docblock, if any. Reusing it as
         // the docblock/declare separator avoids inventing a new token.
