@@ -807,6 +807,84 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
                 <?= /** Not a file header. */ $title ?>
                 PHP,
         ];
+
+        yield 'ignore a block declare followed by a docblock' => [
+            <<<'PHP'
+                <?php
+                declare(ticks=1) {
+                    $value = 1;
+                }
+                /** Not a file header. */
+
+                namespace App;
+                PHP,
+        ];
+
+        yield 'ignore an empty block declare followed by a docblock' => [
+            <<<'PHP'
+                <?php
+                declare(ticks=1) {}
+                /** Not a file header. */
+
+                namespace App;
+                PHP,
+        ];
+
+        yield 'ignore the alternative declare syntax' => [
+            <<<'PHP'
+                <?php
+                declare(ticks=1):
+                    $value = 1;
+                enddeclare;
+                /** Not a file header. */
+
+                namespace App;
+                PHP,
+        ];
+
+        yield 'ignore a block declare that follows a statement declare' => [
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                declare(ticks=1) {
+                    $value = 1;
+                }
+                /** Not a file header. */
+
+                namespace App;
+                PHP,
+        ];
+
+        yield 'ignore a docblock that precedes a block declare' => [
+            <<<'PHP'
+                <?php
+                /** Already first. */
+                declare(ticks=1) {
+                    $value = 1;
+                }
+                PHP,
+        ];
+
+        yield 'move a docblock followed by a statement declare' => [
+            <<<'PHP'
+                <?php
+
+                /** Header. */
+
+                declare(strict_types=1);
+                declare(ticks=1) {
+                    $value = 1;
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                declare(strict_types=1);
+                /** Header. */
+                declare(ticks=1) {
+                    $value = 1;
+                }
+                PHP,
+        ];
     }
 
     /**

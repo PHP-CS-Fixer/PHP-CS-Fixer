@@ -2,13 +2,14 @@
 Rule ``file_header_order``
 ==========================
 
-Ensures that the file-level docblock appears before declare statements.  A
-docblock written directly against the following statement is left in place.
+Ensures that the file-level docblock appears before declare statements.
 
 Description
 -----------
 
 PSR-12 Section 3 requires the file-level docblock to precede declare statements.
+ A docblock written directly against the following statement is left in place. 
+Only statement declares are considered; block declares are left untouched.
 
 Examples
 --------
