@@ -629,6 +629,7 @@ final class BraceTransformerTest extends AbstractTransformerTestCase
                     set => 2,
                 };
                 PHP,
+            [],
         ];
     }
 
