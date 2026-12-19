@@ -444,6 +444,7 @@ final class FixerFactoryTest extends TestCase
             'declare_strict_types' => [
                 'blank_line_after_opening_tag',
                 'declare_equal_normalize',
+                'file_header_order',
                 'header_comment',
             ],
             'dir_constant' => [
@@ -521,6 +522,7 @@ final class FixerFactoryTest extends TestCase
             ],
             'header_comment' => [
                 'blank_lines_before_namespace',
+                'file_header_order',
                 'single_blank_line_before_namespace',
                 'single_line_comment_style',
             ],

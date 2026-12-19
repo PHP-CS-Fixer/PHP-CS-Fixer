@@ -171,7 +171,7 @@ final class HeaderCommentFixer extends AbstractFixer implements ConfigurableFixe
     /**
      * {@inheritdoc}
      *
-     * Must run before BlankLinesBeforeNamespaceFixer, SingleBlankLineBeforeNamespaceFixer, SingleLineCommentStyleFixer.
+     * Must run before BlankLinesBeforeNamespaceFixer, FileHeaderOrderFixer, SingleBlankLineBeforeNamespaceFixer, SingleLineCommentStyleFixer.
      * Must run after DeclareStrictTypesFixer, NoBlankLinesAfterPhpdocFixer.
      */
     public function getPriority(): int
