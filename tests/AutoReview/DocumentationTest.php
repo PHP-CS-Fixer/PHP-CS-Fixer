@@ -272,6 +272,7 @@ final class DocumentationTest extends TestCase
     {
         $ruleSetDefinitions = RuleSets::getBuiltInSetDefinitions();
 
+        // @phpstan-ignore-next-line foreach.emptyArray for empty HIDDEN_RULE_SETS
         foreach (RuleSetDocumentationGenerator::HIDDEN_RULE_SETS as $hiddenRuleSet) {
             unset($ruleSetDefinitions[$hiddenRuleSet]);
         }

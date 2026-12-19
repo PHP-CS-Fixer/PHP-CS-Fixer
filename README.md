@@ -24,7 +24,7 @@ There are also [`@auto`](./doc/ruleSets/Auto.rst) and [`@auto:risky`](./doc/rule
 
 ## Supported PHP Versions
 
-* PHP 7.4 - PHP 8.5
+* PHP 7.4 - PHP 8.6
 
 > [!NOTE]
 > Each new PHP version requires a huge effort to support the new syntax.
