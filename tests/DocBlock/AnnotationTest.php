@@ -369,6 +369,21 @@ final class AnnotationTest extends TestCase
         ];
 
         yield [
+            ['(Foo&Bar)', 'null'],
+            ' * @method static (Foo&Bar)|null method()',
+        ];
+
+        yield [
+            ['callable(int): string'],
+            ' * @method static callable(int): string method()',
+        ];
+
+        yield [
+            ['static'],
+            ' * @method static method() description()',
+        ];
+
+        yield [
             ['this'],
             '/** @return    this */',
         ];
@@ -571,6 +586,8 @@ final class AnnotationTest extends TestCase
         yield [['RUNTIMEEEEeXCEPTION'], [\Throwable::class], "*@throws\t  \t RUNTIMEEEEeXCEPTION\t\t\t\t\t\t\t\n\n\n", "*@throws\t  \t Throwable\t\t\t\t\t\t\t\n\n\n"];
 
         yield [['string'], ['string', 'null'], ' * @method string getString()', ' * @method string|null getString()'];
+
+        yield [['static'], ['self'], ' * @method static static method(static $value) static', ' * @method static self method(static $value) static'];
 
         yield [['Foo', 'Bar'], ['Bar', 'Foo'], ' * @param Foo&Bar $x', ' * @param Bar&Foo $x'];
     }
