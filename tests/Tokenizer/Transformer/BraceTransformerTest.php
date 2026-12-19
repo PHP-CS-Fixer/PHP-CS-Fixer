@@ -620,6 +620,17 @@ final class BraceTransformerTest extends AbstractTransformerTestCase
                 22 => CT::T_PROPERTY_HOOK_BRACE_CLOSE,
             ],
         ];
+
+        yield 'match arms with constants named like property hooks' => [
+            <<<'PHP'
+                <?php
+                echo match ($method) {
+                    GET => 1,
+                    set => 2,
+                };
+                PHP,
+            [],
+        ];
     }
 
     /**
