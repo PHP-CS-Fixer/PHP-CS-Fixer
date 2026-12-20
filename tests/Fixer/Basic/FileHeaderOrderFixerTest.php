@@ -39,7 +39,6 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
      * @dataProvider provideFixCases
      */
     #[DataProvider('provideFixCases')]
-    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -886,8 +885,6 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
      */
     #[DataProvider('provideFix80Cases')]
     #[RequiresPhp('>= 8.0.0')]
-    #[DataProvider('provideFix80Cases')]
-    #[RequiresPhp('>= 8.0.0')]
     public function testFix80(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -939,8 +936,6 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
      */
     #[DataProvider('provideFix81Cases')]
     #[RequiresPhp('>= 8.1.0')]
-    #[DataProvider('provideFix81Cases')]
-    #[RequiresPhp('>= 8.1.0')]
     public function testFix81(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -968,8 +963,6 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
      */
     #[DataProvider('provideFix82Cases')]
     #[RequiresPhp('>= 8.2.0')]
-    #[DataProvider('provideFix82Cases')]
-    #[RequiresPhp('>= 8.2.0')]
     public function testFix82(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -993,7 +986,6 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
     /**
      * @dataProvider provideWithWhitespacesConfigCases
      */
-    #[DataProvider('provideWithWhitespacesConfigCases')]
     #[DataProvider('provideWithWhitespacesConfigCases')]
     public function testWithWhitespacesConfig(string $expected, ?string $input = null): void
     {
