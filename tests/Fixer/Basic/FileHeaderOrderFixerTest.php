@@ -18,7 +18,7 @@ use PhpCsFixer\Fixer\Basic\FileHeaderOrderFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
 use PhpCsFixer\WhitespacesFixerConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\{DataProvider, RequiresPhp};
 
 /**
  * @internal
@@ -777,8 +777,6 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
                 <?php
                 declare(ticks=1);
                 /** Application header. */
-
-                namespace App;
                 PHP,
         ];
 
