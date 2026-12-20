@@ -121,16 +121,18 @@ final class IncrementStyleFixer extends AbstractIncrementOperatorFixer implement
                     continue;
                 }
 
-                $prevToken = $tokens[$tokens->getPrevMeaningfulToken($startIndex)];
+                $prevIndex = $tokens->getPrevMeaningfulToken($startIndex);
+                $prevToken = $tokens[$prevIndex];
 
-                if ($prevToken->equalsAny([';', '{', '}', [\T_OPEN_TAG], ')'])) {
+                if ($prevToken->equalsAny([';', '{', '}', [\T_OPEN_TAG], ')']) && !$this->isForCondition($tokens, $prevIndex)) {
                     $tokens->clearAt($index);
                     $tokens->insertAt($startIndex, clone $token);
                 }
             } elseif (self::STYLE_POST === $this->configuration['style'] && $tokensAnalyzer->isUnaryPredecessorOperator($index)) {
-                $prevToken = $tokens[$tokens->getPrevMeaningfulToken($index)];
+                $prevIndex = $tokens->getPrevMeaningfulToken($index);
+                $prevToken = $tokens[$prevIndex];
 
-                if (!$prevToken->equalsAny([';', '{', '}', [\T_OPEN_TAG], ')'])) {
+                if (!$prevToken->equalsAny([';', '{', '}', [\T_OPEN_TAG], ')']) || $this->isForCondition($tokens, $prevIndex)) {
                     continue;
                 }
 
@@ -143,6 +145,31 @@ final class IncrementStyleFixer extends AbstractIncrementOperatorFixer implement
                 }
             }
         }
+    }
+
+    /**
+     * The condition of `for (init; condition; step)` is delimited by `;` like a statement, but its value is used.
+     */
+    private function isForCondition(Tokens $tokens, int $index): bool
+    {
+        if (!$tokens[$index]->equals(';')) {
+            return false;
+        }
+
+        do {
+            $index = $tokens->getPrevMeaningfulToken($index);
+            $blockType = Tokens::detectBlockType($tokens[$index]);
+
+            if (null !== $blockType) {
+                if ($blockType['isStart']) {
+                    return $tokens[$index]->equals('(') && $tokens[$tokens->getPrevMeaningfulToken($index)]->isGivenKind(\T_FOR);
+                }
+
+                $index = $tokens->findBlockStart($blockType['type'], $index);
+            }
+        } while (!$tokens[$index]->equalsAny([';', [\T_OPEN_TAG], [\T_OPEN_TAG_WITH_ECHO]]));
+
+        return false;
     }
 
     private function findEnd(Tokens $tokens, int $index): int
