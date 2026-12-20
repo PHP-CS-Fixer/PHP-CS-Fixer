@@ -19,6 +19,7 @@ use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Analyzer\ArgumentsAnalyzer;
+use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -58,6 +59,17 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
 
             if (1 !== \count($arguments)) {
                 continue; // must be one argument
+            }
+
+            // a call with a partial function application placeholder is a closure, not a length, so leave such call as is
+            $argumentIndex = $tokens->getNextMeaningfulToken($openParenthesisIndex);
+
+            if ($tokens[$argumentIndex]->isGivenKind(CT::T_NAMED_ARGUMENT_NAME)) {
+                $argumentIndex = $tokens->getNextMeaningfulToken($tokens->getNextMeaningfulToken($argumentIndex));
+            }
+
+            if ($tokens[$argumentIndex]->isGivenKind(CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER)) {
+                continue;
             }
 
             // test for leading `\` before `strlen` call

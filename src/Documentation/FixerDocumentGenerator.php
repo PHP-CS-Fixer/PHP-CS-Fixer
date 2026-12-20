@@ -56,7 +56,14 @@ final class FixerDocumentGenerator
     {
         $this->locator = $locator;
         $this->differ = new FullDiffer();
-        $this->ruleSetDefinitions = RuleSets::getSetDefinitions();
+
+        $ruleSetDefinitions = RuleSets::getSetDefinitions();
+        if ([] !== RuleSetDocumentationGenerator::HIDDEN_RULE_SETS) { // @phpstan-ignore-line
+            foreach (RuleSetDocumentationGenerator::HIDDEN_RULE_SETS as $hiddenRuleSet) {
+                unset($ruleSetDefinitions[$hiddenRuleSet]);
+            }
+        }
+        $this->ruleSetDefinitions = $ruleSetDefinitions;
     }
 
     public function generateFixerDocumentation(FixerInterface $fixer): string
@@ -289,8 +296,8 @@ final class FixerDocumentGenerator
         if (null === $ruleSetCache) {
             $definitionNames = array_keys(
                 array_filter(
-                    RuleSets::getSetDefinitions(),
-                    static fn (RuleSetDefinitionInterface $definition): bool => !$definition instanceof AutomaticRuleSetDefinitionInterface,
+                    RuleSets::getBuiltInSetDefinitions(),
+                    static fn (RuleSetDefinitionInterface $definition): bool => !$definition instanceof AutomaticRuleSetDefinitionInterface && !\in_array($definition->getName(), RuleSetDocumentationGenerator::HIDDEN_RULE_SETS, true),
                 ),
             );
             $ruleSetCache = array_combine(

@@ -327,12 +327,10 @@ use Symfony\Component\Stopwatch\Stopwatch;
                 }
             }
 
-            $isParallel = $resolver->getParallelConfig()->getMaxProcesses() > 1;
-
             $stdErr->writeln(\sprintf(
                 'Running analysis on %d core%s.',
                 $resolver->getParallelConfig()->getMaxProcesses(),
-                $isParallel ? \sprintf(
+                $resolver->getParallelConfig()->getMaxProcesses() > 1 ? \sprintf(
                     's with %d file%s per process',
                     $resolver->getParallelConfig()->getFilesPerProcess(),
                     $resolver->getParallelConfig()->getFilesPerProcess() > 1 ? 's' : '',
@@ -431,7 +429,7 @@ use Symfony\Component\Stopwatch\Stopwatch;
 
             if (\count($exceptionErrors) > 0) {
                 $errorOutput->listErrors('fixing', $exceptionErrors);
-                if ($isParallel) {
+                if ($resolver->getParallelConfig()->getMaxProcesses() > 1) {
                     $stdErr->writeln('To see details of the error(s), re-run the command with `--sequential -vvv [file]`');
                 }
             }
