@@ -137,33 +137,17 @@ final class PhpdocOrderByValueFixer extends AbstractFixer implements Configurabl
                 $sortKeys = [];
                 $contents = [];
 
-                if (\in_array($type, ['property', 'property-read', 'property-write'], true)) {
-                    $replacePattern = \sprintf(
-                        '/(?s)\*\s*@%s\s+(?P<optionalTypes>.+\s+)?\$(?P<comparableContent>\S+).*/',
-                        $type,
-                    );
-
-                    $replacement = '\2';
-                } elseif ('method' === $type) {
-                    $replacePattern = '/(?s)\*\s*@method\s+(?P<optionalReturnTypes>.+\s+)?(?P<comparableContent>.+)\(.*/';
-                    $replacement = '\2';
-                } else {
-                    $replacePattern = \sprintf(
-                        '/\*\s*@%s\s+(?P<comparableContent>.+)/',
-                        $typeLowerCase,
-                    );
-
-                    $replacement = '\1';
-                }
-
                 foreach ($annotations as $annotation) {
                     $rawContent = $annotation->getContent();
                     $contents[] = $rawContent;
-                    $sortKeys[] = Preg::replace(
-                        $replacePattern,
-                        $replacement,
-                        strtolower(trim($rawContent)),
-                    );
+                    $content = strtolower(trim($rawContent));
+
+                    $key = null;
+                    if (\in_array($type, ['method', 'property', 'property-read', 'property-write'], true)) {
+                        $key = self::declaredName($content, 'method' === $type);
+                    }
+
+                    $sortKeys[] = $key ?? Preg::replace('/\*\s*@'.$typeLowerCase.'\s+(.+)/', '$1', $content);
                 }
 
                 // Use the original positions to keep equal sort keys stable on PHP 7.4.
@@ -233,5 +217,55 @@ final class PhpdocOrderByValueFixer extends AbstractFixer implements Configurabl
                 ])
                 ->getOption(),
         ]);
+    }
+
+    private static function declaredName(string $content, bool $method): ?string
+    {
+        // Keep quoted strings intact. Only identifiers outside nested types can name the declaration.
+        $pattern = <<<'REGEX'
+            ~"(?:[^"\\]++|\\.)*+"|'(?:[^'\\]++|\\.)*+'|@[\w-]++|(\$?[\w\x80-\xff]++)|\S~
+            REGEX;
+        Preg::matchAll($pattern, $content, $matches);
+        $tokens = $matches[0];
+        $depth = 0;
+        $name = null;
+        $hasType = false;
+        $callable = null;
+
+        foreach ($tokens as $index => $token) {
+            if (\in_array($token, [')', ']', '}', '>'], true)) {
+                --$depth;
+
+                if (0 === $depth && null !== $callable) {
+                    // A callable type can be followed by a result type, a union or another signature.
+                    if (!\in_array($tokens[$index + 1] ?? null, [':', '|', '&'], true)
+                        && !\in_array($tokens[$index + 2] ?? null, ['(', '<'], true)) {
+                        return $callable;
+                    }
+
+                    $callable = null;
+                    $name = null;
+                }
+            } elseif (\in_array($token, ['(', '[', '{', '<'], true)) {
+                if (0 === $depth && '(' === $token && $method && null !== $name) {
+                    if ($hasType || !\in_array($name, ['callable', 'closure'], true)) {
+                        return $name;
+                    }
+
+                    $callable = $name;
+                }
+
+                ++$depth;
+            } elseif (0 === $depth) {
+                if (!$method && '$' === $token[0] && '$this' !== $token) {
+                    return substr($token, 1);
+                }
+
+                $hasType = null !== $name || \in_array($tokens[$index - 1] ?? null, [')', ']', '}', '>'], true);
+                $name = '' !== ($matches[1][$index] ?? '') && ($hasType || 'static' !== $token) ? $token : null;
+            }
+        }
+
+        return null;
     }
 }
