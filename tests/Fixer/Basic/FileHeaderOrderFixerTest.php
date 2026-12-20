@@ -775,7 +775,7 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
             <<<'PHP'
                 <html>
                 <?php
-                declare(strict_types=1);
+                declare(encoding='UTF-8');
                 /** Application header. */
 
                 namespace App;
@@ -815,8 +815,6 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
                     $value = 1;
                 }
                 /** Not a file header. */
-
-                namespace App;
                 PHP,
         ];
 
@@ -825,8 +823,6 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
                 <?php
                 declare(ticks=1) {}
                 /** Not a file header. */
-
-                namespace App;
                 PHP,
         ];
 
@@ -837,8 +833,6 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
                     $value = 1;
                 enddeclare;
                 /** Not a file header. */
-
-                namespace App;
                 PHP,
         ];
 
@@ -850,8 +844,6 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
                     $value = 1;
                 }
                 /** Not a file header. */
-
-                namespace App;
                 PHP,
         ];
 
