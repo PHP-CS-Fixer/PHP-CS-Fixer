@@ -775,7 +775,7 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
             <<<'PHP'
                 <html>
                 <?php
-                declare(encoding='UTF-8');
+                declare(ticks=1);
                 /** Application header. */
 
                 namespace App;
@@ -999,7 +999,7 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
     }
 
     /**
-     * @return iterable<string, array{string, string}>
+     * @return iterable<int, array{0: string, 1?: string}>
      */
     public static function provideWithWhitespacesConfigCases(): iterable
     {
