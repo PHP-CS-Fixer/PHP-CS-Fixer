@@ -18,7 +18,8 @@ use PhpCsFixer\Fixer\Basic\FileHeaderOrderFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
 use PhpCsFixer\WhitespacesFixerConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\{DataProvider, RequiresPhp};
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -37,6 +38,7 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
     /**
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null): void
     {
@@ -882,7 +884,8 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
      *
      * @requires PHP >= 8.0.0
      */
-    #[\PHPUnit\Framework\Attributes\RequiresPhp('>= 8.0.0')]
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
     #[DataProvider('provideFix80Cases')]
     #[RequiresPhp('>= 8.0.0')]
     public function testFix80(string $expected, ?string $input = null): void
@@ -934,7 +937,8 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
      *
      * @requires PHP >= 8.1.0
      */
-    #[\PHPUnit\Framework\Attributes\RequiresPhp('>= 8.1.0')]
+    #[DataProvider('provideFix81Cases')]
+    #[RequiresPhp('>= 8.1.0')]
     #[DataProvider('provideFix81Cases')]
     #[RequiresPhp('>= 8.1.0')]
     public function testFix81(string $expected, ?string $input = null): void
@@ -962,7 +966,8 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
      *
      * @requires PHP >= 8.2.0
      */
-    #[\PHPUnit\Framework\Attributes\RequiresPhp('>= 8.2.0')]
+    #[DataProvider('provideFix82Cases')]
+    #[RequiresPhp('>= 8.2.0')]
     #[DataProvider('provideFix82Cases')]
     #[RequiresPhp('>= 8.2.0')]
     public function testFix82(string $expected, ?string $input = null): void
@@ -988,6 +993,7 @@ final class FileHeaderOrderFixerTest extends AbstractFixerTestCase
     /**
      * @dataProvider provideWithWhitespacesConfigCases
      */
+    #[DataProvider('provideWithWhitespacesConfigCases')]
     #[DataProvider('provideWithWhitespacesConfigCases')]
     public function testWithWhitespacesConfig(string $expected, ?string $input = null): void
     {
