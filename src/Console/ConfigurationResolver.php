@@ -62,22 +62,22 @@ use Symfony\Component\Finder\Finder as SymfonyFinder;
  * @internal
  *
  * @phpstan-type _Options array{
- *      allow-risky: null|string,
- *      cache-file: null|string,
- *      config: null|string,
- *      diff: null|string,
- *      dry-run: null|bool,
- *      format: null|string,
- *      path: list<string>,
- *      path-mode: value-of<self::PATH_MODE_VALUES>,
- *      rules: null|string,
- *      sequential: null|string,
- *      show-progress: null|string,
- *      stop-on-violation: null|bool,
- *      using-cache: null|string,
- *      allow-unsupported-php-version: null|bool,
- *      verbosity: null|string,
- *  }
+ *     allow-risky: null|string,
+ *     cache-file: null|string,
+ *     config: null|string,
+ *     diff: null|string,
+ *     dry-run: null|bool,
+ *     format: null|string,
+ *     path: list<string>,
+ *     path-mode: value-of<self::PATH_MODE_VALUES>,
+ *     rules: null|string,
+ *     sequential: null|string,
+ *     show-progress: null|string,
+ *     stop-on-violation: null|bool,
+ *     using-cache: null|string,
+ *     allow-unsupported-php-version: null|bool,
+ *     verbosity: null|string,
+ * }
  *
  * @author Fabien Potencier <fabien@symfony.com>
  * @author Katsuhiro Ogawa <ko.fivestar@gmail.com>
