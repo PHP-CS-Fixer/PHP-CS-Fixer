@@ -690,7 +690,7 @@ PHPUnit
   PHPUnit assertion method calls like ``->assertSame(true, $foo)`` should be written with dedicated method like ``->assertTrue($foo)``.
 - `php_unit_data_provider_method_order <./php_unit/php_unit_data_provider_method_order.rst>`_ *(configurable)*
 
-  Data provider method must be placed after/before the last/first test where used.
+  Data provider methods must be grouped with the tests that use them.
 - `php_unit_data_provider_name <./php_unit/php_unit_data_provider_name.rst>`_ *(risky, configurable)*
 
   Data provider names must match the name of the test.
