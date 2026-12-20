@@ -36,6 +36,7 @@ This does not guarantee that PHP CS Fixer will work properly for vY source code,
 2nd phase is about teaching PHP CS Fixer to not only run under vY runtime, but also to understand vY syntax.
 
 Here, we want to first understand explicit or implicit Tokenizer changes:
+
 - explicit change is when new PHP token is introduced - in such case we cover it under `Forward Compatibility Tokens <./../src/Tokenizer/FCT.php>`_ to simplify cross-php-version handling.
 - implicit change is when PHP token is now having more possible contexts - in such case we separate it with dedicated `Custom Tokens <./../src/Tokenizer/CT.php>`_. Doing it after declaring the official support for vY would be a BC breaker.
 

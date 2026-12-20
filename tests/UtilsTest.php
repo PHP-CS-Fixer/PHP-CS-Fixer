@@ -238,7 +238,7 @@ final class UtilsTest extends TestCase
                 'fx',
                 'fy',
             ],
-            array_map(
+            \array_map(
                 static fn (FixerInterface $fixer): string => $fixer->getName(),
                 Utils::sortFixers($fixers),
             ),
@@ -464,12 +464,22 @@ final class UtilsTest extends TestCase
         yield ["'foo'", 'foo'];
     }
 
+    /**
+     * @param non-empty-string $name
+     */
     private function createFixerDouble(string $name, int $priority): FixerInterface
     {
         return new class($name, $priority) implements FixerInterface {
+            /**
+             * @var non-empty-string
+             */
             private string $name;
+
             private int $priority;
 
+            /**
+             * @param non-empty-string $name
+             */
             public function __construct(string $name, int $priority)
             {
                 $this->name = $name;

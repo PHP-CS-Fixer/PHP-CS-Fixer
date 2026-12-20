@@ -18,8 +18,9 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\AbstractPhpdocToTypeDeclarationFixer;
 use PhpCsFixer\AbstractPhpdocTypesFixer;
 use PhpCsFixer\AbstractProxyFixer;
+use PhpCsFixer\Compat\Symfony\Component\Console\Style\SymfonyStyle;
+use PhpCsFixer\Compat\Symfony\Component\Console\Style\SymfonyStyleCompat;
 use PhpCsFixer\Console\Command\FixCommand;
-use PhpCsFixer\Console\Command\InitCommand;
 use PhpCsFixer\Console\Internal\Command\ParseCommand;
 use PhpCsFixer\DocBlock\Annotation;
 use PhpCsFixer\DocBlock\DocBlock;
@@ -121,9 +122,10 @@ final class ProjectCodeTest extends TestCase
         $testClassName = 'PhpCsFixer\Tests'.substr($className, 10).'Test';
 
         $exceptions = [
-            InitCommand::class,
             DocumentationTag::class,
             DocumentationTagGenerator::class,
+            SymfonyStyle::class,
+            SymfonyStyleCompat::class,
         ];
 
         // we allow exceptions to _not_ follow the rule,
@@ -142,7 +144,7 @@ final class ProjectCodeTest extends TestCase
      */
     public static function provideThatSrcClassHaveTestClassCases(): iterable
     {
-        return array_map(
+        return \array_map(
             static fn (string $item): array => [$item],
             array_filter(
                 self::getSrcClasses(),
@@ -230,7 +232,7 @@ final class ProjectCodeTest extends TestCase
         }
 
         $tokensContent = $tokens->generateCode();
-        $propertyNames = array_map(static fn (\ReflectionProperty $item) => $item->getName(), $rcProperties);
+        $propertyNames = \array_map(static fn (\ReflectionProperty $item) => $item->getName(), $rcProperties);
 
         $overrideFound = Preg::match(
             '/(?:self::\$|static::\$|\$this->)(?:'.implode('|', $propertyNames).')(?:\[[^=]*\])?\s*(?:=|(?:\?\?=))/',
@@ -258,7 +260,7 @@ final class ProjectCodeTest extends TestCase
     {
         $rc = new \ReflectionClass($className);
 
-        $allowedMethods = array_map(
+        $allowedMethods = \array_map(
             fn (\ReflectionClass $interface): array => $this->getPublicMethodNames($interface),
             $rc->getInterfaces(),
         );
@@ -289,12 +291,13 @@ final class ProjectCodeTest extends TestCase
 
         sort($extraMethods);
 
-        self::assertEmpty(
+        self::assertSame(
+            [],
             $extraMethods,
             \sprintf(
                 "Class '%s' should not have public methods that are not part of implemented interfaces.\nViolations:\n%s",
                 $className,
-                implode("\n", array_map(static fn (string $item): string => " * {$item}", $extraMethods)),
+                implode("\n", \array_map(static fn (string $item): string => " * {$item}", $extraMethods)),
             ),
         );
     }
@@ -304,7 +307,7 @@ final class ProjectCodeTest extends TestCase
      */
     public static function provideThatSrcClassesNotAbuseInterfacesCases(): iterable
     {
-        return array_map(
+        return \array_map(
             static fn (string $item): array => [$item],
             array_filter(self::getSrcClasses(), static function (string $className): bool {
                 $rc = new \ReflectionClass($className);
@@ -362,7 +365,8 @@ final class ProjectCodeTest extends TestCase
 
         $rc = new \ReflectionClass($className);
 
-        self::assertEmpty(
+        self::assertSame(
+            [],
             $rc->getProperties(\ReflectionProperty::IS_PUBLIC),
             \sprintf('Class \'%s\' should not have public properties.', $className),
         );
@@ -378,9 +382,9 @@ final class ProjectCodeTest extends TestCase
             $allowedProps = $rc->getParentClass()->getProperties(\ReflectionProperty::IS_PROTECTED);
         }
 
-        $allowedProps = array_map(static fn (\ReflectionProperty $item): string => $item->getName(), $allowedProps);
+        $allowedProps = \array_map(static fn (\ReflectionProperty $item): string => $item->getName(), $allowedProps);
 
-        $definedProps = array_map(static fn (\ReflectionProperty $item): string => $item->getName(), $definedProps);
+        $definedProps = \array_map(static fn (\ReflectionProperty $item): string => $item->getName(), $definedProps);
 
         $exceptionPropsPerClass = [
             AbstractFixer::class => ['configuration', 'configurationDefinition', 'whitespacesConfig'],
@@ -399,12 +403,13 @@ final class ProjectCodeTest extends TestCase
 
         sort($extraProps);
 
-        self::assertEmpty(
+        self::assertSame(
+            [],
             $extraProps,
             \sprintf(
                 "Class '%s' should not have protected properties.\nViolations:\n%s",
                 $className,
-                implode("\n", array_map(static fn (string $item): string => " * {$item}", $extraProps)),
+                implode("\n", \array_map(static fn (string $item): string => " * {$item}", $extraProps)),
             ),
         );
     }
@@ -450,7 +455,8 @@ final class ProjectCodeTest extends TestCase
         $rc = new \ReflectionClass($testClassName);
         $doc = new DocBlock((string) $rc->getDocComment());
 
-        self::assertNotEmpty(
+        self::assertNotSame(
+            [],
             $doc->getAnnotationsOfType('internal'),
             \sprintf('Test class %s should have internal annotation.', $testClassName),
         );
@@ -740,7 +746,7 @@ final class ProjectCodeTest extends TestCase
                 continue;
             }
 
-            $parameterNames = array_map(
+            $parameterNames = \array_map(
                 static fn (\ReflectionParameter $item): string => $item->getName(),
                 $parameters,
             );
@@ -876,6 +882,16 @@ final class ProjectCodeTest extends TestCase
             self::markTestSkipped(\sprintf("Classy '%s' is deprecated alias and thus exception.", $className));
         }
 
+        if (\in_array(
+            $className,
+            [
+                SymfonyStyle::class,
+            ],
+            true,
+        )) {
+            self::markTestSkipped(\sprintf("Classy '%s' is compat polyfill and thus exception.", $className));
+        }
+
         $headerTypes = [
             \T_ABSTRACT,
             \T_AS,
@@ -941,7 +957,7 @@ final class ProjectCodeTest extends TestCase
     {
         $rc = new \ReflectionClass($className);
 
-        $allowedMethods = array_map(
+        $allowedMethods = \array_map(
             fn (\ReflectionClass $interface): array => $this->getPublicMethodNames($interface),
             $rc->getInterfaces(),
         );
@@ -964,19 +980,20 @@ final class ProjectCodeTest extends TestCase
             static fn (\ReflectionMethod $rm): bool => false !== $rm->getDocComment() && str_contains(strtolower($rm->getDocComment()), '@inheritdoc'),
         );
 
-        $methodsWithInheritdoc = array_map(
+        $methodsWithInheritdoc = \array_map(
             static fn (\ReflectionMethod $rm): string => $rm->getName(),
             $methodsWithInheritdoc,
         );
 
         $extraMethods = array_diff($methodsWithInheritdoc, $allowedMethods);
 
-        self::assertEmpty(
+        self::assertSame(
+            [],
             $extraMethods,
             \sprintf(
                 "Class '%s' should not have methods with '@inheritdoc' in PHPDoc that are not inheriting PHPDoc.\nViolations:\n%s",
                 $className,
-                implode("\n", array_map(static fn ($item): string => " * {$item}", $extraMethods)),
+                implode("\n", \array_map(static fn ($item): string => " * {$item}", $extraMethods)),
             ),
         );
     }
@@ -987,7 +1004,7 @@ final class ProjectCodeTest extends TestCase
             self::getTestsDirectoryClasses('*Test.php'),
             fn (string $className): bool => str_contains($this->getFileContentForClass($className), 'short_open_tag') && self::class !== $className,
         );
-        $testFilesWithShortOpenTag = array_map(
+        $testFilesWithShortOpenTag = \array_map(
             fn (string $className): string => './'.$this->getFilePathForClass($className),
             $testClassesWithShortOpenTag,
         );
@@ -1043,7 +1060,7 @@ final class ProjectCodeTest extends TestCase
         $duplicates = [];
         $keyTypes = [];
         $alreadyFoundCases = [];
-        foreach ($dataProvider->invoke($dataProvider->getDeclaringClass()->newInstanceWithoutConstructor()) as $candidateKey => $candidateData) {
+        foreach ($dataProvider->invoke(null) as $candidateKey => $candidateData) {
             $keyTypes[get_debug_type($candidateKey)] = true;
 
             if (\in_array($testClassName.'::'.$dataProviderName, $exceptionsForDuplicatesCheck, true)) {
@@ -1292,7 +1309,7 @@ final class ProjectCodeTest extends TestCase
 
             self::$srcClassCases = array_combine(
                 $cases,
-                array_map(static fn (string $case): array => [$case], $cases),
+                \array_map(static fn (string $case): array => [$case], $cases),
             );
         }
 
@@ -1309,7 +1326,7 @@ final class ProjectCodeTest extends TestCase
 
             self::$testClassCases = array_combine(
                 $cases,
-                array_map(static fn (string $case): array => [$case], $cases),
+                \array_map(static fn (string $case): array => [$case], $cases),
             );
         }
 
@@ -1364,7 +1381,7 @@ final class ProjectCodeTest extends TestCase
             static fn (Token $token): bool => $token->isGivenKind(\T_STRING),
         );
 
-        $strings = array_map(
+        $strings = \array_map(
             static fn (Token $token): string => $token->getContent(),
             $stringTokens,
         );
@@ -1464,7 +1481,7 @@ final class ProjectCodeTest extends TestCase
         ;
 
         /** @var list<class-string> $classes */
-        $classes = array_map(
+        $classes = \array_map(
             static fn (SplFileInfo $file): string => \sprintf(
                 '%s\%s%s%s',
                 'PhpCsFixer',
@@ -1502,7 +1519,7 @@ final class ProjectCodeTest extends TestCase
         ;
 
         /** @var ($pattern is '*Test.php' ? list<class-string<TestCase>> : list<class-string>) $foundClasses */
-        $foundClasses = array_map(
+        $foundClasses = \array_map(
             static fn (SplFileInfo $file): string => \sprintf(
                 'PhpCsFixer\Tests\%s%s%s',
                 strtr($file->getRelativePath(), \DIRECTORY_SEPARATOR, '\\'),
@@ -1524,7 +1541,7 @@ final class ProjectCodeTest extends TestCase
      */
     private function getPublicMethodNames(\ReflectionClass $rc): array
     {
-        return array_map(
+        return \array_map(
             static fn (\ReflectionMethod $rm): string => $rm->getName(),
             $rc->getMethods(\ReflectionMethod::IS_PUBLIC),
         );

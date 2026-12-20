@@ -56,7 +56,7 @@ final class DiffConsoleFormatter
             $template,
             implode(
                 \PHP_EOL,
-                array_map(
+                \array_map(
                     static function (string $line) use ($isDecorated, $lineTemplate): string {
                         $line = Preg::replace(self::ESCAPE_SEQUENCES_PATTERN, '', $line);
 
@@ -65,7 +65,6 @@ final class DiffConsoleFormatter
                             $line = Preg::replaceCallback(
                                 '/^([+\-@].*)/',
                                 static function (array $matches): string {
-                                    \assert(isset($matches[0]));
                                     if ('+' === $matches[0][0]) {
                                         $colour = 'green';
                                     } elseif ('-' === $matches[0][0]) {

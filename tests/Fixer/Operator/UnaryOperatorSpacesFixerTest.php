@@ -64,6 +64,21 @@ final class UnaryOperatorSpacesFixerTest extends AbstractFixerTestCase
         ];
 
         yield [
+            '<?php $b = - -$a; $c = - --$a; $d = - -1; $e = -$a;',
+            '<?php $b = - -$a; $c = - --$a; $d = - -1; $e = - $a;',
+        ];
+
+        yield [
+            '<?php $b = + +$a; $c = + ++$a; $d = + +1; $e = +$a;',
+            '<?php $b = + +$a; $c = + ++$a; $d = + +1; $e = + $a;',
+        ];
+
+        yield [
+            '<?php $b = -+$a; $c = +-$a; $d = -++$a;',
+            '<?php $b = - +$a; $c = + -$a; $d = - ++$a;',
+        ];
+
+        yield [
             '<?php $a--;',
             '<?php $a --;',
         ];

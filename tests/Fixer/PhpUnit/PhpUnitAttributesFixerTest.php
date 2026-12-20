@@ -211,6 +211,22 @@ final class PhpUnitAttributesFixerTest extends AbstractFixerTestCase
             ['keep_annotations' => true],
         ];
 
+        yield 'do not duplicate attribute when used with alias in different case' => [
+            <<<'PHP'
+                <?php
+                use PHPUnit\Framework\Attributes\RequiresPhp as PHPUnitRequiresPhp;
+                class FooTest extends \PHPUnit\Framework\TestCase {
+                    /**
+                     * @requires PHP ^6.0
+                     */
+                    #[phpunitrequiresphp('^6.0')]
+                    public function testFoo() {}
+                }
+                PHP,
+            null,
+            ['keep_annotations' => true],
+        ];
+
         yield 'fix multiple annotations' => [
             <<<'PHP'
                 <?php

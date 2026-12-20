@@ -94,17 +94,16 @@ use Symfony\Component\Stopwatch\Stopwatch;
     public function getHelp(): string
     {
         return <<<'EOF'
-            The <info>%command.name%</info> command tries to %command.name% as much coding standards
-            problems as possible on a given file or files in a given directory and its subdirectories:
+            The <info>%command.name%</info> command executes a %command.name% of coding standards problems:
 
-                <info>$ php %command.full_name% /path/to/dir</info>
-                <info>$ php %command.full_name% /path/to/file</info>
+                <info>$ php %command.full_name%</info>
 
-            By default <comment>--path-mode</comment> is set to `override`, which means, that if you specify the path to a file or a directory via
-            command arguments, then the paths provided to a `Finder` in config file will be ignored. You can use <comment>--path-mode=intersection</comment>
-            to merge paths from the config file and from the argument:
+            You can also specify a path to execute a command only over a nested directory or a file.
+            By default <comment>--path-mode</comment> is set to `override`, which means, that if you specify the path to a directory or a file via
+            command arguments, then the paths provided to a `Finder` in config file will be ignored. You can also use <comment>--path-mode=intersection</comment>,
+            which will use the intersection of the paths from the config file and from the argument:
 
-                <info>$ php %command.full_name% --path-mode=intersection /path/to/dir</info>
+                <info>$ php %command.full_name% --path-mode=intersection /path/to/dir_or_file</info>
 
             The <comment>--format</comment> option for the output format. Supported formats are `@auto` (default one on v4+), `txt` (default one on v3), `json`, `xml`, `checkstyle`, `junit` and `gitlab`.
 
@@ -214,7 +213,7 @@ use Symfony\Component\Stopwatch\Stopwatch;
                 new InputOption('rules', '', InputOption::VALUE_REQUIRED, 'List of rules that should be run against configured paths.', null, static function () {
                     $fixerFactory = new FixerFactory();
                     $fixerFactory->registerBuiltInFixers();
-                    $fixers = array_map(static fn (FixerInterface $fixer) => $fixer->getName(), $fixerFactory->getFixers());
+                    $fixers = \array_map(static fn (FixerInterface $fixer) => $fixer->getName(), $fixerFactory->getFixers());
 
                     return array_merge(RuleSets::getSetDefinitionNames(), $fixers);
                 }),
@@ -328,12 +327,10 @@ use Symfony\Component\Stopwatch\Stopwatch;
                 }
             }
 
-            $isParallel = $resolver->getParallelConfig()->getMaxProcesses() > 1;
-
             $stdErr->writeln(\sprintf(
                 'Running analysis on %d core%s.',
                 $resolver->getParallelConfig()->getMaxProcesses(),
-                $isParallel ? \sprintf(
+                $resolver->getParallelConfig()->getMaxProcesses() > 1 ? \sprintf(
                     's with %d file%s per process',
                     $resolver->getParallelConfig()->getFilesPerProcess(),
                     $resolver->getParallelConfig()->getFilesPerProcess() > 1 ? 's' : '',
@@ -432,7 +429,7 @@ use Symfony\Component\Stopwatch\Stopwatch;
 
             if (\count($exceptionErrors) > 0) {
                 $errorOutput->listErrors('fixing', $exceptionErrors);
-                if ($isParallel) {
+                if ($resolver->getParallelConfig()->getMaxProcesses() > 1) {
                     $stdErr->writeln('To see details of the error(s), re-run the command with `--sequential -vvv [file]`');
                 }
             }
