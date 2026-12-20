@@ -116,6 +116,11 @@ final class IncrementStyleFixer extends AbstractIncrementOperatorFixer implement
                 }
 
                 $startIndex = $this->findStart($tokens, $index);
+
+                if ($startIndex === $index) {
+                    continue;
+                }
+
                 $prevIndex = $tokens->getPrevMeaningfulToken($startIndex);
                 $prevToken = $tokens[$prevIndex];
 
