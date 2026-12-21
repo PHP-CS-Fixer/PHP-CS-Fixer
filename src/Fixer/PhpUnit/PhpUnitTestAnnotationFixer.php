@@ -137,7 +137,6 @@ final class PhpUnitTestAnnotationFixer extends AbstractPhpUnitFixer implements C
 
             if ($tokens[$docBlockIndex]->isGivenKind(\T_DOC_COMMENT)) {
                 $lines = $this->updateDocBlock($tokens, $docBlockIndex);
-                $lines = $this->addTestAnnotation($lines, $tokens, $docBlockIndex);
                 $lines = implode('', $lines);
 
                 $tokens[$docBlockIndex] = new Token([\T_DOC_COMMENT, $lines]);
@@ -243,32 +242,25 @@ final class PhpUnitTestAnnotationFixer extends AbstractPhpUnitFixer implements C
     private function updateDocBlock(Tokens $tokens, int $docBlockIndex): array
     {
         $doc = new DocBlock($tokens[$docBlockIndex]->getContent());
+        $needsAnnotation = 'annotation' === $this->configuration['style'];
         $lines = $doc->getLines();
 
-        return $this->updateLines($lines, $tokens, $docBlockIndex);
-    }
+        if ($needsAnnotation && !$this->doesDocBlockContainTest($doc)) {
+            $indent = WhitespacesAnalyzer::detectIndent($tokens, $docBlockIndex);
+            $lineEnd = $this->whitespacesConfig->getLineEnding();
 
-    /**
-     * @param list<Line> $lines
-     *
-     * @return list<Line>
-     */
-    private function updateLines(array $lines, Tokens $tokens, int $docBlockIndex): array
-    {
-        $needsAnnotation = 'annotation' === $this->configuration['style'];
-
-        $doc = new DocBlock($tokens[$docBlockIndex]->getContent());
-        foreach ($lines as $i => $line) {
-            // If we need to add test annotation and it is a single line comment we need to deal with that separately
-            if ($needsAnnotation && ($line->isTheStart() && $line->isTheEnd())) {
-                if (!$this->doesDocBlockContainTest($doc)) {
-                    $lines = $this->splitUpDocBlock($lines, $tokens, $docBlockIndex);
-
-                    return $this->updateLines($lines, $tokens, $docBlockIndex);
-                }
-                // One we split it up, we run the function again, so we deal with other things in a proper way
+            if (!$doc->isMultiLine()) {
+                $doc->makeMultiLine($indent, $lineEnd);
+            } elseif ([] !== $lines && $lines[\count($lines) - 1]->containsUsefulContent()) {
+                $doc = DocBlockBoundaryNormalizer::normalize($doc->getContent(), $indent, $lineEnd);
             }
 
+            $lines = $doc->getLines();
+            array_splice($lines, -1, 0, [new Line($indent.' *'.$lineEnd.$indent.' * @test'.$lineEnd)]);
+            \assert(array_is_list($lines));
+        }
+
+        foreach ($lines as $i => $line) {
             if (!$needsAnnotation
                 && str_contains($line->getContent(), ' @test')
                 && !str_contains($line->getContent(), '@testWith')
@@ -286,49 +278,6 @@ final class PhpUnitTestAnnotationFixer extends AbstractPhpUnitFixer implements C
         }
 
         return $lines;
-    }
-
-    /**
-     * Take a one line doc block, and turn it into a multi line doc block.
-     *
-     * @param non-empty-list<Line> $lines
-     *
-     * @return non-empty-list<Line>
-     */
-    private function splitUpDocBlock(array $lines, Tokens $tokens, int $docBlockIndex): array
-    {
-        $lineContent = $this->getSingleLineDocBlockEntry($lines);
-        $lineEnd = $this->whitespacesConfig->getLineEnding();
-        $originalIndent = WhitespacesAnalyzer::detectIndent($tokens, $tokens->getNextNonWhitespace($docBlockIndex));
-
-        return [
-            new Line('/**'.$lineEnd),
-            new Line($originalIndent.' * '.$lineContent.$lineEnd),
-            new Line($originalIndent.' */'),
-        ];
-    }
-
-    /**
-     * @TODO check whether it's doable to use \PhpCsFixer\DocBlock\DocBlock::getSingleLineDocBlockEntry instead
-     *
-     * @param non-empty-list<Line> $lines
-     */
-    private function getSingleLineDocBlockEntry(array $lines): string
-    {
-        $line = $lines[0];
-        $line = str_replace('*/', '', $line->getContent());
-        $line = trim($line);
-        $line = str_split($line);
-        $i = \count($line);
-        do {
-            --$i;
-        } while ('*' !== $line[$i] && '*' !== $line[$i - 1] && '/' !== $line[$i - 2]);
-        if (' ' === $line[$i]) {
-            ++$i;
-        }
-        $line = \array_slice($line, $i);
-
-        return implode('', $line);
     }
 
     /**
@@ -387,30 +336,6 @@ final class PhpUnitTestAnnotationFixer extends AbstractPhpUnitFixer implements C
         }
 
         return $index;
-    }
-
-    /**
-     * @param list<Line> $lines
-     *
-     * @return list<Line>
-     */
-    private function addTestAnnotation(array $lines, Tokens $tokens, int $docBlockIndex): array
-    {
-        $doc = new DocBlock($tokens[$docBlockIndex]->getContent());
-
-        if (!$this->doesDocBlockContainTest($doc)) {
-            $originalIndent = WhitespacesAnalyzer::detectIndent($tokens, $docBlockIndex);
-            $lineEnd = $this->whitespacesConfig->getLineEnding();
-
-            if ([] !== $lines && $lines[\count($lines) - 1]->containsUsefulContent()) {
-                $lines = DocBlockBoundaryNormalizer::normalize(implode('', $lines), $originalIndent, $lineEnd)->getLines();
-            }
-
-            array_splice($lines, -1, 0, [new Line($originalIndent.' *'.$lineEnd.$originalIndent.' * @test'.$lineEnd)]);
-            \assert(array_is_list($lines)); // we know it's list, but we need to tell PHPStan
-        }
-
-        return $lines;
     }
 
     private function doesDocBlockContainTest(DocBlock $doc): bool

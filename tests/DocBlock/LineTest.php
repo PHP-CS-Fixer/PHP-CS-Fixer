@@ -146,16 +146,6 @@ final class LineTest extends TestCase
         self::assertSame(14 === $pos, $line->isTheEnd());
     }
 
-    public function testStartAfterIndentation(): void
-    {
-        self::assertTrue((new Line("\t  /** Description"))->isTheStart());
-    }
-
-    public function testGlobInDescriptionIsNotTheStart(): void
-    {
-        self::assertFalse((new Line(' * Files from src/** */'))->isTheStart());
-    }
-
     /**
      * @return iterable<int, array{int, string}>
      */
@@ -164,6 +154,16 @@ final class LineTest extends TestCase
         foreach (self::$content as $index => $content) {
             yield [$index, $content];
         }
+    }
+
+    public function testStartAfterIndentation(): void
+    {
+        self::assertTrue((new Line("\t  /** Description"))->isTheStart());
+    }
+
+    public function testGlobInDescriptionIsNotTheStart(): void
+    {
+        self::assertFalse((new Line(' * Files from src/** */'))->isTheStart());
     }
 
     /**
