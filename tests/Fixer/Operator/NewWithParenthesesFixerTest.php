@@ -989,6 +989,36 @@ function test2($param = new Foo) {}
     public static function provideFix84Cases(): iterable
     {
         yield [
+            '<?php $result = new Handler()(2);',
+            null,
+            ['named_class' => false],
+        ];
+
+        yield [
+            '<?php $f = new Handler() /* invoke */ (...);',
+            null,
+            ['named_class' => false],
+        ];
+
+        yield [
+            '<?php $result = new Handler()::run();',
+            null,
+            ['named_class' => false],
+        ];
+
+        yield [
+            '<?php $value = new Collection()[0];',
+            null,
+            ['named_class' => false],
+        ];
+
+        yield [
+            '<?php $result = (new Handler)(2);',
+            '<?php $result = (new Handler())(2);',
+            ['named_class' => false],
+        ];
+
+        yield [
             '<?php
             class A {public function test(): void {}}
 
@@ -1017,6 +1047,29 @@ function test2($param = new Foo) {}
             (new A())->test();
             ',
             ['anonymous_class' => false, 'named_class' => false],
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected): void
+    {
+        $this->fixer->configure(['named_class' => false]);
+        $this->doTest($expected);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'partial application of an invokable object' => [
+            '<?php $f = new Handler()(?);',
         ];
     }
 }
