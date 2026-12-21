@@ -392,6 +392,9 @@ Function Notation
 - `date_time_create_from_format_call <./function_notation/date_time_create_from_format_call.rst>`_ *(risky)*
 
   The first argument of ``DateTime::createFromFormat`` method must start with ``!``.
+- `define_call <./function_notation/define_call.rst>`_ *(risky)*
+
+  Function ``define`` must not be called with the deprecated ``case_insensitive`` argument.
 - `fopen_flag_order <./function_notation/fopen_flag_order.rst>`_ *(risky)*
 
   Order the flags in ``fopen`` calls, ``b`` and ``t`` must be last.
@@ -602,9 +605,12 @@ Operator
 - `logical_operators <./operator/logical_operators.rst>`_ *(risky)*
 
   Use ``&&`` and ``||`` logical operators instead of ``and`` and ``or``.
-- `long_to_shorthand_operator <./operator/long_to_shorthand_operator.rst>`_ *(risky)*
+- `long_to_shorthand_operator <./operator/long_to_shorthand_operator.rst>`_
 
   Shorthand notation for operators should be used if possible.
+- `long_to_shorthand_operator_for_complex_targets <./operator/long_to_shorthand_operator_for_complex_targets.rst>`_ *(risky)*
+
+  Shorthand notation for operators should be used if possible, also for non-plain-variable assignment targets (member access, offsets, ...).
 - `new_expression_parentheses <./operator/new_expression_parentheses.rst>`_ *(configurable)*
 
   All ``new`` expressions with a further call must (not) be wrapped in parentheses.
@@ -687,7 +693,7 @@ PHPUnit
   PHPUnit assertion method calls like ``->assertSame(true, $foo)`` should be written with dedicated method like ``->assertTrue($foo)``.
 - `php_unit_data_provider_method_order <./php_unit/php_unit_data_provider_method_order.rst>`_ *(configurable)*
 
-  Data provider method must be placed after/before the last/first test where used.
+  Data provider methods must be grouped with the tests that use them.
 - `php_unit_data_provider_name <./php_unit/php_unit_data_provider_name.rst>`_ *(risky, configurable)*
 
   Data provider names must match the name of the test.
@@ -791,6 +797,9 @@ PHPDoc
 - `phpdoc_list_type <./phpdoc/phpdoc_list_type.rst>`_ *(risky)*
 
   PHPDoc ``list`` type must be used instead of ``array`` without a key.
+- `phpdoc_multiline_shape <./phpdoc/phpdoc_multiline_shape.rst>`_ *(configurable)*
+
+  A PHPDoc array, list or object shape must have each item on its own line, followed by a comma.
 - `phpdoc_no_access <./phpdoc/phpdoc_no_access.rst>`_
 
   ``@access`` annotations must be removed from PHPDoc.
@@ -809,6 +818,9 @@ PHPDoc
 - `phpdoc_no_useless_inheritdoc <./phpdoc/phpdoc_no_useless_inheritdoc.rst>`_
 
   Classy that does not inherit must not have ``@inheritdoc`` tags.
+- `phpdoc_nullable_type <./phpdoc/phpdoc_nullable_type.rst>`_ *(configurable)*
+
+  Nullable PHPDoc types should be standardised using configured syntax.
 - `phpdoc_order_by_value <./phpdoc/phpdoc_order_by_value.rst>`_ *(configurable)*
 
   Order PHPDoc tags by value.
@@ -827,6 +839,9 @@ PHPDoc
 - `phpdoc_separation <./phpdoc/phpdoc_separation.rst>`_ *(configurable)*
 
   Annotations in PHPDoc should be grouped together so that annotations of the same type immediately follow each other. Annotations of a different type are separated by a single blank line.
+- `phpdoc_shape_key_order <./phpdoc/phpdoc_shape_key_order.rst>`_ *(configurable)*
+
+  The keys of a PHPDoc array shape and the properties of a PHPDoc object shape must be sorted alphabetically.
 - `phpdoc_single_line_var_spacing <./phpdoc/phpdoc_single_line_var_spacing.rst>`_
 
   Single line ``@var`` PHPDoc should have proper spacing.

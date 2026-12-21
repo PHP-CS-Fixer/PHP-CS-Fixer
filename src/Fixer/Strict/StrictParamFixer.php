@@ -106,6 +106,11 @@ final class StrictParamFixer extends AbstractFixer
         for ($index = $startBraceIndex + 1; $index < $endBraceIndex; ++$index) {
             $token = $tokens[$index];
 
+            // a positional argument cannot follow a named argument, unpacking or a variadic placeholder
+            if ($token->isGivenKind([CT::T_NAMED_ARGUMENT_NAME, \T_ELLIPSIS, CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS])) {
+                return;
+            }
+
             if ($expectParam && !$token->isWhitespace() && !$token->isComment()) {
                 ++$paramsQuantity;
                 $expectParam = false;
