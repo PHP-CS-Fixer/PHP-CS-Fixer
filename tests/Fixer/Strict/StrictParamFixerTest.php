@@ -262,13 +262,13 @@ final class StrictParamFixerTest extends AbstractFixerTestCase
      */
     #[DataProvider('provideFix86Cases')]
     #[RequiresPhp('>= 8.6.0')]
-    public function testFix86(string $expected): void
+    public function testFix86(string $expected, ?string $input = null): void
     {
-        $this->doTest($expected);
+        $this->doTest($expected, $input);
     }
 
     /**
-     * @return iterable<string, array{string}>
+     * @return iterable<string, array{0: string, 1?: string}>
      */
     public static function provideFix86Cases(): iterable
     {
@@ -278,6 +278,15 @@ final class StrictParamFixerTest extends AbstractFixerTestCase
 
         yield 'variadic placeholder after a value' => [
             '<?php $f = array_search($needle, ...);',
+        ];
+
+        yield 'variadic placeholder after a named argument' => [
+            '<?php $f = in_array(needle: ?, ...);',
+        ];
+
+        yield 'variadic placeholder in a nested call' => [
+            '<?php in_array(foo(1, ...), $callbacks, true);',
+            '<?php in_array(foo(1, ...), $callbacks);',
         ];
     }
 }

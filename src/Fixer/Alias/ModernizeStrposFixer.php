@@ -169,8 +169,8 @@ final class ModernizeStrposFixer extends AbstractFixer implements ConfigurableFi
             }
 
             // a call with a partial function application placeholder is a closure, not a position, so leave such call as is
-            foreach ($arguments as $argumentStartIndex => $argumentEndIndex) {
-                if ($this->isPartialFunctionApplicationPlaceholder($tokens, $argumentStartIndex, $argumentEndIndex)) {
+            foreach (array_keys($arguments) as $argumentStartIndex) {
+                if ($this->isPartialFunctionApplicationPlaceholder($tokens, $argumentStartIndex)) {
                     continue 2;
                 }
             }
@@ -306,7 +306,7 @@ final class ModernizeStrposFixer extends AbstractFixer implements ConfigurableFi
         return ['operator_index' => $operatorIndex, 'operand_index' => $operandIndex];
     }
 
-    private function isPartialFunctionApplicationPlaceholder(Tokens $tokens, int $argumentStartIndex, int $argumentEndIndex): bool
+    private function isPartialFunctionApplicationPlaceholder(Tokens $tokens, int $argumentStartIndex): bool
     {
         $index = $tokens->getNextMeaningfulToken($argumentStartIndex - 1);
 
@@ -314,11 +314,7 @@ final class ModernizeStrposFixer extends AbstractFixer implements ConfigurableFi
             $index = $tokens->getNextMeaningfulToken($tokens->getNextMeaningfulToken($index));
         }
 
-        if ($tokens[$index]->isGivenKind(CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER)) {
-            return true;
-        }
-
-        return $tokens[$index]->isGivenKind(\T_ELLIPSIS) && $tokens->getNextMeaningfulToken($index) > $argumentEndIndex;
+        return $tokens[$index]->isGivenKind([CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER, CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS]);
     }
 
     private function isOfHigherPrecedence(Token $token): bool
