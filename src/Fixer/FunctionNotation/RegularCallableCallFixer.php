@@ -21,6 +21,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Analyzer\ArgumentsAnalyzer;
 use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
+use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -103,6 +104,19 @@ final class RegularCallableCallFixer extends AbstractFixer
 
             if (1 > \count($arguments)) {
                 return; // no arguments!
+            }
+
+            if ($argumentsAnalyzer->hasPartialFunctionApplicationPlaceholder($tokens, $arguments)) {
+                continue;
+            }
+
+            // A named args: argument cannot be prefixed with the unpacking operator.
+            if ($tokens[$index]->equals([\T_STRING, 'call_user_func_array'], false)) {
+                $argsIndex = $tokens->getNextMeaningfulToken(array_key_last($arguments) - 1);
+
+                if ($tokens[$argsIndex]->isGivenKind(CT::T_NAMED_ARGUMENT_NAME)) {
+                    continue;
+                }
             }
 
             $this->processCall($tokens, $index, $arguments);
