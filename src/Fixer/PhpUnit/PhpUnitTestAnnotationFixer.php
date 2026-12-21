@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace PhpCsFixer\Fixer\PhpUnit;
 
 use PhpCsFixer\DocBlock\DocBlock;
+use PhpCsFixer\DocBlock\DocBlockBoundaryNormalizer;
 use PhpCsFixer\DocBlock\Line;
 use PhpCsFixer\Fixer\AbstractPhpUnitFixer;
 use PhpCsFixer\Fixer\ConfigurableFixerInterface;
@@ -400,6 +401,10 @@ final class PhpUnitTestAnnotationFixer extends AbstractPhpUnitFixer implements C
         if (!$this->doesDocBlockContainTest($doc)) {
             $originalIndent = WhitespacesAnalyzer::detectIndent($tokens, $docBlockIndex);
             $lineEnd = $this->whitespacesConfig->getLineEnding();
+
+            if ([] !== $lines && $lines[\count($lines) - 1]->containsUsefulContent()) {
+                $lines = DocBlockBoundaryNormalizer::normalize(implode('', $lines), $originalIndent, $lineEnd)->getLines();
+            }
 
             array_splice($lines, -1, 0, [new Line($originalIndent.' *'.$lineEnd.$originalIndent.' * @test'.$lineEnd)]);
             \assert(array_is_list($lines)); // we know it's list, but we need to tell PHPStan
