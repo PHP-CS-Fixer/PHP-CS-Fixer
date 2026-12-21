@@ -277,7 +277,7 @@ if ($controllerName = $request->attributes->get(1)) {
 [  $class  ,   $method  ] = $this->splitControllerClassAndMethod($controllerName);
 $a = $b   [0];
 ',
-            ['spacing' => ['inside' => 'none', 'outside' => 'none']],
+            ['inside' => 'none', 'outside' => 'none'],
         ];
 
         yield from self::provideSpacingCases();
@@ -294,7 +294,7 @@ $a = $b   [0];
         $this->expectException(InvalidFixerConfigurationException::class);
         $this->expectExceptionMessageMatches($expectedMessage);
 
-        $this->fixer->configure($configuration); // @phpstan-ignore argument.type
+        $this->fixer->configure($configuration);
     }
 
     /**
@@ -302,19 +302,19 @@ $a = $b   [0];
      */
     public static function provideInvalidConfigurationCases(): iterable
     {
-        yield 'unknown position' => [
-            ['spacing' => ['around' => 'none']],
-            '/^\[spaces_around_offset\] Invalid configuration: Unexpected position.*$/',
+        yield 'unknown option' => [
+            ['around' => 'none'],
+            '/^\[spaces_around_offset\] Invalid configuration: The option "around" does not exist\..*$/',
         ];
 
-        yield 'unknown spacing' => [
-            ['spacing' => ['inside' => 'two']],
-            '/^\[spaces_around_offset\] Invalid configuration: Unexpected spacing for position "inside".*$/',
+        yield 'unknown inside spacing' => [
+            ['inside' => 'two'],
+            '/^\[spaces_around_offset\] Invalid configuration: The option "inside" with value "two" is invalid\..*$/',
         ];
 
-        yield 'not an array' => [
-            ['spacing' => 'none'],
-            '/^\[spaces_around_offset\] Invalid configuration: The option "spacing" .*$/',
+        yield 'unknown outside spacing' => [
+            ['outside' => 'two'],
+            '/^\[spaces_around_offset\] Invalid configuration: The option "outside" with value "two" is invalid\..*$/',
         ];
     }
 
@@ -342,19 +342,19 @@ $a = $b   [0];
         yield 'single inside does not add space after single line comment holding "\n"' => [
             "<?php \$a[ 1 // c\n];",
             "<?php \$a[1 // c\n];",
-            ['spacing' => ['inside' => 'single', 'outside' => 'none']],
+            ['inside' => 'single', 'outside' => 'none'],
         ];
 
         yield 'single inside does not add space after hash comment holding "\n"' => [
             "<?php \$a[ 1 # c\n];",
             "<?php \$a[1 # c\n];",
-            ['spacing' => ['inside' => 'single', 'outside' => 'none']],
+            ['inside' => 'single', 'outside' => 'none'],
         ];
 
         yield 'single inside does not add space after single line comment holding "\r"' => [
             "<?php \$a[ 1 // c\r];",
             "<?php \$a[1 // c\r];",
-            ['spacing' => ['inside' => 'single', 'outside' => 'none']],
+            ['inside' => 'single', 'outside' => 'none'],
         ];
 
         yield [
@@ -421,7 +421,7 @@ $var = $arr[0]{     0
         yield 'partial configuration is merged with default' => [
             '<?php $a[ 1 ];',
             '<?php $a  [1];',
-            ['spacing' => ['inside' => 'single']],
+            ['inside' => 'single'],
         ];
 
         $input = '<?php $i  [  1  ]; $j[1];';
@@ -449,7 +449,7 @@ $var = $arr[0]{     0
                 yield \sprintf('inside %s, outside %s', $inside, $outside) => [
                     $expected,
                     $expected === $input ? null : $input,
-                    ['spacing' => ['inside' => $inside, 'outside' => $outside]],
+                    ['inside' => $inside, 'outside' => $outside],
                 ];
             }
         }
@@ -457,91 +457,91 @@ $var = $arr[0]{     0
         yield 'single/single chained' => [
             '<?php $b [ \'a\' ] [ \'b\' ];',
             '<?php $b[\'a\'][\'b\'];',
-            ['spacing' => ['inside' => 'single', 'outside' => 'single']],
+            ['inside' => 'single', 'outside' => 'single'],
         ];
 
         yield 'single/single normalizes tabs and multiple spaces' => [
             '<?php $b [ \'a\' ] [ \'b\' ];',
             "<?php \$b\t[\t'a'   ]   [  'b'\t];",
-            ['spacing' => ['inside' => 'single', 'outside' => 'single']],
+            ['inside' => 'single', 'outside' => 'single'],
         ];
 
         yield 'single inside nested' => [
             '<?php $a[ $b[ $c ] ];',
             '<?php $a[$b[$c]];',
-            ['spacing' => ['inside' => 'single', 'outside' => 'none']],
+            ['inside' => 'single', 'outside' => 'none'],
         ];
 
         yield 'single outside on call result, property and static access' => [
             '<?php foo() [0]; $a->b [1]; A::$b [2]; A::B [3];',
             '<?php foo()[0]; $a->b[1]; A::$b[2]; A::B[3];',
-            ['spacing' => ['inside' => 'none', 'outside' => 'single']],
+            ['inside' => 'none', 'outside' => 'single'],
         ];
 
         yield 'single inside keeps empty offset empty' => [
             '<?php $a[] = 1; $b[] = 2;',
             '<?php $a[] = 1; $b[  ] = 2;',
-            ['spacing' => ['inside' => 'single', 'outside' => 'none']],
+            ['inside' => 'single', 'outside' => 'none'],
         ];
 
         yield 'single inside keeps line breaks' => [
             "<?php \$a[\n    1\n];",
             null,
-            ['spacing' => ['inside' => 'single', 'outside' => 'none']],
+            ['inside' => 'single', 'outside' => 'none'],
         ];
 
         yield 'single outside keeps line breaks' => [
             "<?php \$a [0]\n    [1];",
             "<?php \$a[0]\n    [1];",
-            ['spacing' => ['inside' => 'none', 'outside' => 'single']],
+            ['inside' => 'none', 'outside' => 'single'],
         ];
 
         yield 'single inside with comments' => [
             '<?php $a[ /* x */ 1 /* y */ ];',
             '<?php $a[/* x */ 1 /* y */];',
-            ['spacing' => ['inside' => 'single', 'outside' => 'none']],
+            ['inside' => 'single', 'outside' => 'none'],
         ];
 
         yield 'single inside keeps line break after single line comment' => [
             "<?php \$a[ 1 // c\n];",
             "<?php \$a[1 // c\n];",
-            ['spacing' => ['inside' => 'single', 'outside' => 'none']],
+            ['inside' => 'single', 'outside' => 'none'],
         ];
 
         yield 'single inside keeps carriage return after single line comment' => [
             "<?php \$a[ 1 // c\r];",
             "<?php \$a[1 // c\r];",
-            ['spacing' => ['inside' => 'single', 'outside' => 'none']],
+            ['inside' => 'single', 'outside' => 'none'],
         ];
 
         yield 'single outside skips when preceded by comment' => [
             "<?php \$a [0] // comment\n[1] /* c */[2];",
             "<?php \$a[0] // comment\n[1] /* c */[2];",
-            ['spacing' => ['inside' => 'none', 'outside' => 'single']],
+            ['inside' => 'none', 'outside' => 'single'],
         ];
 
         yield 'single does not touch simple string interpolation' => [
             '<?php echo "$a[1] $b[c] $d[$e] {$f [ 1 ]}"; echo `$g[1]`;',
             '<?php echo "$a[1] $b[c] $d[$e] {$f[1]}"; echo `$g[1]`;',
-            ['spacing' => ['inside' => 'single', 'outside' => 'single']],
+            ['inside' => 'single', 'outside' => 'single'],
         ];
 
         yield 'single does not touch simple heredoc interpolation' => [
             "<?php echo <<<EOT\n\$a[1] {\$b [ 1 ]}\nEOT;\n\$c [ 1 ];",
             "<?php echo <<<EOT\n\$a[1] {\$b[1]}\nEOT;\n\$c[1];",
-            ['spacing' => ['inside' => 'single', 'outside' => 'single']],
+            ['inside' => 'single', 'outside' => 'single'],
         ];
 
         yield 'single handles nested strings in complex interpolation' => [
             '<?php echo "{$a [ "x" ]} $b[1]"; $c [ 1 ];',
             '<?php echo "{$a["x"]} $b[1]"; $c[1];',
-            ['spacing' => ['inside' => 'single', 'outside' => 'single']],
+            ['inside' => 'single', 'outside' => 'single'],
         ];
 
         yield 'does not touch array literals, destructuring and attributes' => [
             "<?php #[A]\nfunction f() { [\$a, \$b] = [1, 2]; \$c [ 1 ]; }",
             "<?php #[A]\nfunction f() { [\$a, \$b] = [1, 2]; \$c[1]; }",
-            ['spacing' => ['inside' => 'single', 'outside' => 'single']],
+            ['inside' => 'single', 'outside' => 'single'],
         ];
     }
 
@@ -559,7 +559,7 @@ $var = $arr[0]{     0
                 <?php
                 $arr1[  ]  [ "some_offset"   ] [     ] { "foo" } = 3;
                 EOT,
-            ['spacing' => ['inside' => 'none', 'outside' => 'ignore']],
+            ['inside' => 'none', 'outside' => 'ignore'],
         ];
 
         yield [
@@ -571,7 +571,7 @@ $var = $arr[0]{     0
                 <?php
                 $arr1[  ]  [ "some_offset"   ] [     ] { "foo" } = 3;
                 EOT,
-            ['spacing' => ['inside' => 'ignore', 'outside' => 'none']],
+            ['inside' => 'ignore', 'outside' => 'none'],
         ];
     }
 }

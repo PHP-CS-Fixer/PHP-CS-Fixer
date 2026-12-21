@@ -76,14 +76,12 @@ final class NoSpacesAroundOffsetFixer extends AbstractProxyFixer implements Conf
     protected function configurePostNormalisation(): void
     {
         $this->spacesAroundOffsetFixer->configure([
-            'spacing' => [
-                'inside' => \in_array('inside', $this->configuration['positions'], true)
-                    ? SpacesAroundOffsetFixer::SPACING_NONE
-                    : SpacesAroundOffsetFixer::SPACING_IGNORE,
-                'outside' => \in_array('outside', $this->configuration['positions'], true)
-                    ? SpacesAroundOffsetFixer::SPACING_NONE
-                    : SpacesAroundOffsetFixer::SPACING_IGNORE,
-            ],
+            'inside' => \in_array('inside', $this->configuration['positions'], true)
+                ? SpacesAroundOffsetFixer::SPACING_NONE
+                : SpacesAroundOffsetFixer::SPACING_IGNORE,
+            'outside' => \in_array('outside', $this->configuration['positions'], true)
+                ? SpacesAroundOffsetFixer::SPACING_NONE
+                : SpacesAroundOffsetFixer::SPACING_IGNORE,
         ]);
     }
 

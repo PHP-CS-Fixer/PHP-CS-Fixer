@@ -18,19 +18,29 @@ Warning
 This rule is CONFIGURABLE
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-You can configure this rule using the following option: ``spacing``.
+You can configure this rule using the following options: ``inside``,
+``outside``.
 
 Configuration
 -------------
 
-``spacing``
+``inside``
+~~~~~~~~~~
+
+Spacing inside the offset braces.
+
+Allowed values: ``'ignore'``, ``'none'`` and ``'single'``
+
+Default value: ``'none'``
+
+``outside``
 ~~~~~~~~~~~
 
-Dictionary of ``inside|outside`` => ``none|single|ignore`` values.
+Spacing outside (before) the offset braces.
 
-Allowed types: ``array<string, string>``
+Allowed values: ``'ignore'``, ``'none'`` and ``'single'``
 
-Default value: ``['inside' => 'none', 'outside' => 'none']``
+Default value: ``'none'``
 
 Examples
 --------
@@ -51,7 +61,7 @@ Example #1
 Example #2
 ~~~~~~~~~~
 
-With configuration: ``['spacing' => ['inside' => 'single', 'outside' => 'single']]``.
+With configuration: ``['inside' => 'single', 'outside' => 'single']``.
 
 .. code-block:: diff
 
@@ -64,7 +74,7 @@ With configuration: ``['spacing' => ['inside' => 'single', 'outside' => 'single'
 Example #3
 ~~~~~~~~~~
 
-With configuration: ``['spacing' => ['inside' => 'single']]``.
+With configuration: ``['inside' => 'single']``.
 
 .. code-block:: diff
 
@@ -77,7 +87,7 @@ With configuration: ``['spacing' => ['inside' => 'single']]``.
 Example #4
 ~~~~~~~~~~
 
-With configuration: ``['spacing' => ['inside' => 'none', 'outside' => 'ignore']]``.
+With configuration: ``['inside' => 'none', 'outside' => 'ignore']``.
 
 .. code-block:: diff
 
@@ -90,7 +100,7 @@ With configuration: ``['spacing' => ['inside' => 'none', 'outside' => 'ignore']]
 Example #5
 ~~~~~~~~~~
 
-With configuration: ``['spacing' => ['inside' => 'ignore', 'outside' => 'none']]``.
+With configuration: ``['inside' => 'ignore', 'outside' => 'none']``.
 
 .. code-block:: diff
 
