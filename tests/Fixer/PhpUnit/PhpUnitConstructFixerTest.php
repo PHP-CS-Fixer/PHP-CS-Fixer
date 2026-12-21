@@ -212,6 +212,45 @@ final class PhpUnitConstructFixerTest extends AbstractFixerTestCase
     }
 
     /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'preserve the name of the actual parameter' => [
+            self::generateTest('$f = self::assertSame(true, ?); $f(actual: true);'),
+        ];
+
+        yield 'named placeholders in a different order' => [
+            self::generateTest('$f = $this->assertEquals(false, message: ?, actual: ?);'),
+        ];
+
+        yield 'variadic placeholder' => [
+            self::generateTest('$f = static::assertNotSame(false, ...);'),
+        ];
+
+        yield 'placeholder after a bound actual value' => [
+            self::generateTest('$f = $this->assertNotEquals(null, $value, ?);'),
+        ];
+
+        yield 'nested partial application' => [
+            self::generateTest('$this->assertTrue(check(trim(?)));'),
+            self::generateTest('$this->assertSame(true, check(trim(?)));'),
+        ];
+    }
+
+    /**
      * @return list<array{string, string}>
      */
     private static function generateCases(string $expectedTemplate, string $inputTemplate): array
