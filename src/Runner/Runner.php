@@ -252,7 +252,7 @@ final class Runner
         }
 
         /** @TODO v3.999 check if rule is deprecated and show the replacement rules as well */
-        $missingRulesDesc = implode("\n", array_map(
+        $missingRulesDesc = implode("\n", \array_map(
             static function (string $name) use ($fixersByName): string {
                 $extra = '';
                 if ('' === $name) {
@@ -282,6 +282,13 @@ final class Runner
     {
         $this->dispatchEvent(AnalysisStarted::NAME, new AnalysisStarted(AnalysisStarted::MODE_PARALLEL, $this->isDryRun));
 
+        $fileIterator = $this->getFilteringFileIterator();
+        $fileIterator->rewind();
+
+        if (!$fileIterator->valid()) {
+            return [];
+        }
+
         $changed = [];
         $streamSelectLoop = new StreamSelectLoop();
         $server = new TcpServer('127.0.0.1:0', $streamSelectLoop);
@@ -301,8 +308,6 @@ final class Runner
             },
         );
         $maxFilesPerProcess = $this->parallelConfig->getFilesPerProcess();
-        $fileIterator = $this->getFilteringFileIterator();
-        $fileIterator->rewind();
 
         $getFileChunk = static function () use ($fileIterator, $maxFilesPerProcess): array {
             $files = [];

@@ -157,11 +157,25 @@ final class BraceTransformer extends AbstractTransformer
             return; // @TODO: drop condition when PHP 8.4+ is required or majority of the users are using 8.4+
         }
 
+        // the arms of a `match` can start with a constant named `get` or `set`
+        $prevIndex = $tokens->getPrevMeaningfulToken($index);
+        if ($tokens[$prevIndex]->equals(')')) {
+            $openParenthesisIndex = $tokens->findBlockStart(Tokens::BLOCK_TYPE_PARENTHESIS, $prevIndex);
+            if ($tokens[$tokens->getPrevMeaningfulToken($openParenthesisIndex)]->isGivenKind(\T_MATCH)) {
+                return;
+            }
+        }
+
         $nextIndex = $tokens->getNextMeaningfulToken($index);
 
         // skip attributes
         while ($tokens[$nextIndex]->isGivenKind(FCT::T_ATTRIBUTE)) {
             $nextIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_ATTRIBUTE, $nextIndex);
+            $nextIndex = $tokens->getNextMeaningfulToken($nextIndex);
+        }
+
+        // skip `final` and `&` (hook returning by reference)
+        while ($tokens[$nextIndex]->isGivenKind([\T_FINAL, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG])) {
             $nextIndex = $tokens->getNextMeaningfulToken($nextIndex);
         }
 
