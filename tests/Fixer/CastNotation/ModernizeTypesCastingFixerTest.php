@@ -293,6 +293,28 @@ intval#
     }
 
     /**
+     * @dataProvider provideFix80Cases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testFix80(string $expected): void
+    {
+        $this->doTest($expected);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideFix80Cases(): iterable
+    {
+        yield 'named argument' => [
+            '<?php $x = intval(value: $input);',
+        ];
+    }
+
+    /**
      * @dataProvider provideFix86Cases
      *
      * @requires PHP >= 8.6.0
@@ -309,6 +331,15 @@ intval#
      */
     public static function provideFix86Cases(): iterable
     {
+        yield 'named argument containing a nested placeholder' => [
+            '<?php $x = intval(value: resolve(trim(?)));',
+        ];
+
+        yield 'placeholder in a nested call' => [
+            '<?php $x = (int) (resolve(trim(?)));',
+            '<?php $x = intval(resolve(trim(?)));',
+        ];
+
         yield 'partial function application placeholder for intval' => [
             '<?php $f = intval(?);',
         ];
