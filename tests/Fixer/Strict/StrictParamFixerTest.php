@@ -254,4 +254,39 @@ final class StrictParamFixerTest extends AbstractFixerTestCase
             '<?php in_array(needle: $b, haystack: $c);',
         ];
     }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'variadic placeholder' => [
+            '<?php $f = in_array(?, ...);',
+        ];
+
+        yield 'variadic placeholder after a value' => [
+            '<?php $f = array_search($needle, ...);',
+        ];
+
+        yield 'variadic placeholder after a named argument' => [
+            '<?php $f = in_array(needle: ?, ...);',
+        ];
+
+        yield 'variadic placeholder in a nested call' => [
+            '<?php in_array(foo(1, ...), $callbacks, true);',
+            '<?php in_array(foo(1, ...), $callbacks);',
+        ];
+    }
 }

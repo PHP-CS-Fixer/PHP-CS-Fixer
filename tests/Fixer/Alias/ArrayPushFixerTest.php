@@ -389,6 +389,28 @@ final class ArrayPushFixerTest extends AbstractFixerTestCase
     }
 
     /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected): void
+    {
+        $this->doTest($expected);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'variadic placeholder' => [
+            '<?php array_push($items, ...);',
+        ];
+    }
+
+    /**
      * @dataProvider provideFixPre84Cases
      *
      * @requires PHP < 8.4.0
