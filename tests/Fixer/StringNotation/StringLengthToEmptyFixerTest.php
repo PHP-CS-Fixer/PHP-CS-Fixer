@@ -51,6 +51,25 @@ final class StringLengthToEmptyFixerTest extends AbstractFixerTestCase
             '<?php $a = 0 === strlen($b);',
         ];
 
+        yield 'trailing comma' => [
+            '<?php $empty = $s === \'\';',
+            '<?php $empty = strlen($s,) === 0;',
+        ];
+
+        yield 'trailing comma before a comment in a yoda comparison' => [
+            '<?php $empty = \'\' === $s /* keep */;',
+            '<?php $empty = 0 === \strlen($s, /* keep */);',
+        ];
+
+        yield 'keep assignment parentheses and the nested trailing comma' => [
+            '<?php $ok = ($s = trim($input,)) !== \'\';',
+            '<?php $ok = strlen($s = trim($input,),) > 0;',
+        ];
+
+        yield 'keep trailing comma when the comparison is not simplified' => [
+            '<?php $ok = strlen($s,) === 2;',
+        ];
+
         yield 'casing' => [
             '<?php $a1 = \'\' === $b ?>',
             '<?php $a1 = 0 === \STRlen($b) ?>',

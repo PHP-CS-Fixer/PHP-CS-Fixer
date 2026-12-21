@@ -42,11 +42,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../../../src/Fixer/PhpUnit/PhpUnitAttributesFixer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $lines of method PhpCsFixer\\Fixer\\PhpUnit\\PhpUnitTestAnnotationFixer::splitUpDocBlock() expects non-empty-list<PhpCsFixer\\DocBlock\\Line>, list<PhpCsFixer\\DocBlock\\Line> given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../src/Fixer/PhpUnit/PhpUnitTestAnnotationFixer.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #3 $functionParams of method PhpCsFixer\\Fixer\\Strict\\StrictParamFixer::fixFunction() expects list<PhpCsFixer\\Tokenizer\\Token|null>, array{null, array{PhpCsFixer\\Tokenizer\\Token, PhpCsFixer\\Tokenizer\\Token, PhpCsFixer\\Tokenizer\\Token}|null, PhpCsFixer\\Tokenizer\\Token}|array{null, PhpCsFixer\\Tokenizer\\Token} given.',
     'count' => 1,
     'path' => __DIR__ . '/../../../src/Fixer/Strict/StrictParamFixer.php',

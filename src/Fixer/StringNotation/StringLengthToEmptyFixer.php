@@ -132,7 +132,11 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
                 continue;
             }
 
-            // prepare for fixing
+            $lastIndex = $tokens->getPrevMeaningfulToken($closeParenthesisIndex);
+
+            if ($tokens[$lastIndex]->equals(',')) {
+                $tokens->clearTokenAndMergeSurroundingWhitespace($lastIndex);
+            }
 
             $keepParentheses = $this->keepParentheses($tokens, $openParenthesisIndex, $closeParenthesisIndex);
 

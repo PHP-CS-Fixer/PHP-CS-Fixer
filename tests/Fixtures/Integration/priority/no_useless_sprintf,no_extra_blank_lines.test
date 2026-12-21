@@ -7,7 +7,7 @@ Integration of fixers: no_useless_sprintf,no_extra_blank_lines.
 
 $a = /**/
 
-$a
+'a'
 
 ;
 
@@ -18,7 +18,7 @@ $a = sprintf/**/
 
 (
 
-$a
+'a'
 
 )
 
