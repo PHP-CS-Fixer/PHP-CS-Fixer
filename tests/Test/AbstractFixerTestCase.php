@@ -403,7 +403,7 @@ abstract class AbstractFixerTestCase extends TestCase
         ];
 
         $names = ['Fix', 'FixDeprecated', 'FixPre80', 'Fix80', 'FixPre81', 'Fix81', 'Fix82', 'Fix83', 'FixPre84', 'Fix84', 'FixPre85', 'Fix85', 'Fix86', 'WithShortOpenTag', 'WithWhitespacesConfig', 'InvalidConfiguration'];
-        $methodNames = ['testConfigure'];
+        $methodNames = ['testIsCandidate', 'testConfigure'];
         foreach ($names as $name) {
             $methodNames[] = 'test'.$name;
             $methodNames[] = 'provide'.$name.'Cases';
