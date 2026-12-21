@@ -244,6 +244,10 @@ final class AnnotationTest extends TestCase
 
         yield ["/**\n */", "/**\n * @return array Files from src/** */"];
 
+        yield ["/**\n   */", "/**\n * @return array\n   /**.php */"];
+
+        yield ["/**\n */", "/**\n * @return array\n   /**.php\n */"];
+
         // Single line
         yield ['', '/** @return null*/'];
 

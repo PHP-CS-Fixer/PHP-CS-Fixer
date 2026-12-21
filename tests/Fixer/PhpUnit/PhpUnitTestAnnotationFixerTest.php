@@ -464,6 +464,19 @@ class Test extends \PhpUnit\FrameWork\TestCase
 }',
         ];
 
+        yield 'do not duplicate @test next to the closing delimiter after a glob' => [
+            '<?php
+class Test extends \PHPUnit\Framework\TestCase
+{
+    /**
+     * Files from src/**
+     * @test*/
+    public function foo() {}
+}',
+            null,
+            ['style' => 'annotation'],
+        ];
+
         yield 'preserve a glob on the closing line when adding @test' => [
             '<?php
 class Test extends \PHPUnit\Framework\TestCase
