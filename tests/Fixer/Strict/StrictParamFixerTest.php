@@ -272,6 +272,35 @@ final class StrictParamFixerTest extends AbstractFixerTestCase
      */
     public static function provideFix86Cases(): iterable
     {
+        yield 'defer encoding detection until the closure is called' => [
+            '<?php $detect = mb_detect_encoding(?, null, true);',
+            '<?php $detect = mb_detect_encoding(?);',
+        ];
+
+        yield 'constant expression' => [
+            '<?php const DETECT = mb_detect_encoding(?, null, true);',
+            '<?php const DETECT = mb_detect_encoding(?);',
+        ];
+
+        yield 'default parameter with a trailing comma' => [
+            '<?php function detect(Closure $f = \mb_detect_encoding(/* input */ ?, null, true,)) {}',
+            '<?php function detect(Closure $f = \mb_detect_encoding(/* input */ ?,)) {}',
+        ];
+
+        yield 'explicit encodings' => [
+            '<?php $f = mb_detect_encoding(?, ["UTF-8"], true);',
+            '<?php $f = mb_detect_encoding(?, ["UTF-8"]);',
+        ];
+
+        yield 'variadic encoding parameters' => [
+            '<?php $f = mb_detect_encoding(?, ...);',
+        ];
+
+        yield 'placeholder belongs to a nested call' => [
+            '<?php mb_detect_encoding(trim(?)($value), mb_detect_order(), true);',
+            '<?php mb_detect_encoding(trim(?)($value));',
+        ];
+
         yield 'variadic placeholder' => [
             '<?php $f = in_array(?, ...);',
         ];
