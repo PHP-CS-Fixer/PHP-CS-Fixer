@@ -236,17 +236,58 @@ final class AnnotationTest extends TestCase
     }
 
     /**
-     * @return iterable<int, array{string, string}>
+     * @return iterable<array{string, string}>
      */
     public static function provideRemoveEdgeCasesCases(): iterable
     {
-        yield ["/**\n */", "/**\n * @return array\n * Files from src/**\n */"];
+        yield 'glob on a continuation line' => [
+            <<<'PHPDOC'
+                /**
+                 */
+                PHPDOC,
+            <<<'PHPDOC'
+                /**
+                 * @return array
+                 * Files from src/**
+                 */
+                PHPDOC,
+        ];
 
-        yield ["/**\n */", "/**\n * @return array Files from src/** */"];
+        yield 'glob in the description on the closing line' => [
+            <<<'PHPDOC'
+                /**
+                 */
+                PHPDOC,
+            <<<'PHPDOC'
+                /**
+                 * @return array Files from src/** */
+                PHPDOC,
+        ];
 
-        yield ["/**\n   */", "/**\n * @return array\n   /**.php */"];
+        yield 'absolute glob sharing the closing line' => [
+            <<<'PHPDOC'
+                /**
+                   */
+                PHPDOC,
+            <<<'PHPDOC'
+                /**
+                 * @return array
+                   /**.php */
+                PHPDOC,
+        ];
 
-        yield ["/**\n */", "/**\n * @return array\n   /**.php\n */"];
+        yield 'absolute glob before a separate closing line' => [
+            <<<'PHPDOC'
+                /**
+                 */
+                PHPDOC,
+            <<<'PHPDOC'
+                /**
+                 * @return array
+                   /**.php
+                 */
+                PHPDOC,
+        ];
 
         // Single line
         yield ['', '/** @return null*/'];
