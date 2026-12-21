@@ -35,6 +35,9 @@ $contains = false !== strpos(?, 'a');
 $startsWith = 0 === strpos(?, 'a');
 $format = sprintf(?);
 $search = in_array(?, ...);
+$isNullLater = is_null(42, ...);
+$join = implode(?);
+array_push($items, ?);
 
 // https://wiki.php.net/rfc/readonly_property_defaults
 final class Point
@@ -100,6 +103,9 @@ $contains = strpos(?, 'a') !== false;
 $startsWith = strpos(?, 'a') === 0;
 $format = sprintf(?);
 $search = in_array(?, ...);
+$isNullLater = is_null(42, ...);
+$join = implode(?);
+array_push($items, ?);
 
 // https://wiki.php.net/rfc/readonly_property_defaults
 final class Point

@@ -18,6 +18,7 @@ use PhpCsFixer\Fixer\FunctionNotation\ImplodeCallFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -184,6 +185,28 @@ implode($a);implode($a);implode($a);implode($a);implode($a);implode($a);
                     $foo,
                     "",
                 );',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected): void
+    {
+        $this->doTest($expected);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'preserve the parameter name of the closure' => [
+            '<?php $f = implode(?); $f(separator: ["a", "b"]);',
         ];
     }
 }

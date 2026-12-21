@@ -518,4 +518,34 @@ final class MyTest extends \PHPUnit_Framework_TestCase
     }',
         ];
     }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected): void
+    {
+        $this->fixer->configure([]);
+        $this->doTest($expected);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'partial call in an array' => [
+            '<?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    public function testSomething(): void
+                    {
+                        $callbacks = [$this->setExpectedException(Foo::class, ?)];
+                    }
+                }',
+        ];
+    }
 }

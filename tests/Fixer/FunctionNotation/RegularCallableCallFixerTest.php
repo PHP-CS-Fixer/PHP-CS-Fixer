@@ -291,4 +291,30 @@ class Foo {
             '<?php \call_user_func(...) ?>',
         ];
     }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected): void
+    {
+        $this->doTest($expected);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'placeholder for arguments' => [
+            '<?php $f = call_user_func_array("strlen", ?);',
+        ];
+
+        yield 'variadic placeholder for arguments' => [
+            '<?php $f = call_user_func_array($callback, ...);',
+        ];
+    }
 }

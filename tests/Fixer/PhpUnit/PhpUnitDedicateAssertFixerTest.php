@@ -499,6 +499,29 @@ $a#
     }
 
     /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected): void
+    {
+        $this->fixer->configure(['target' => PhpUnitTargetVersion::VERSION_NEWEST]);
+        $this->doTest($expected);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'nested call with a variadic placeholder' => [
+            self::generateTest('$this->assertTrue(str_contains(?, ...));'),
+        ];
+    }
+
+    /**
      * @return iterable<int, array{string, string}>
      */
     private static function provideTestAssertCountCasingCases(): iterable
