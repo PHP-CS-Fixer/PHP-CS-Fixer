@@ -898,6 +898,28 @@ class Foo
 }
 ',
         ];
+
+        yield [
+            <<<'PHP'
+                <?php class Foo {
+                    /** @var int */
+                    #[Bar(1, 2), Baz]
+                    private ?int $a;
+                    #[Bar(1, 2), Baz]
+                    private ?int $b;
+                    #[Bar] private const C = 3;
+                    #[Bar] private const D = 4;
+                }
+                PHP,
+            <<<'PHP'
+                <?php class Foo {
+                    /** @var int */
+                    #[Bar(1, 2), Baz]
+                    private ?int $a, $b;
+                    #[Bar] private const C = 3, D = 4;
+                }
+                PHP,
+        ];
     }
 
     /**
@@ -1167,6 +1189,26 @@ var_dump(Foo::A.Foo::B);",
                 }
                 PHP,
         ];
+
+        yield 'dynamic class constant fetch' => [
+            <<<'PHP'
+                <?php class Foo {
+                    public const A = self::{'X'}.'a';
+                    public const B = 2;
+                    public $a = [self::{'X'}];
+                    public $b;
+                    public $c = self::{'Y'}.'c';
+                    public $d;
+                    public $e;
+                }
+                PHP,
+            <<<'PHP'
+                <?php class Foo {
+                    public const A = self::{'X'}.'a', B = 2;
+                    public $a = [self::{'X'}], $b, $c = self::{'Y'}.'c', $d, $e;
+                }
+                PHP,
+        ];
     }
 
     /**
@@ -1225,6 +1267,125 @@ var_dump(Foo::A.Foo::B);",
                 <?php class Foo
                 {
                     public int $i { get {} }
+                }
+                PHP,
+        ];
+
+        yield 'final property hook' => [
+            <<<'PHP'
+                <?php class Foo
+                {
+                    public string $s { final get => match ($this->i) { 0 => 'a', 1 => 'b' }; }
+                }
+                PHP,
+        ];
+
+        yield 'property hook with modifier' => [
+            <<<'PHP'
+                <?php class Foo
+                {
+                    public int $a { final get { echo 1, 2; } }
+                    public int $b { &get => $this->b; }
+                }
+                PHP,
+        ];
+
+        yield 'abstract property hook with parameter' => [
+            <<<'PHP'
+                <?php interface Foo
+                {
+                    public int $a { set(int|string $value); }
+                }
+                PHP,
+        ];
+
+        yield 'properties after property hook' => [
+            <<<'PHP'
+                <?php class Foo
+                {
+                    public int $a { get { return 1; } }
+                    public int $b;
+                    public int $c;
+                }
+                PHP,
+            <<<'PHP'
+                <?php class Foo
+                {
+                    public int $a { get { return 1; } }
+                    public int $b, $c;
+                }
+                PHP,
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix85Cases
+     *
+     * @requires PHP >= 8.5.0
+     */
+    #[DataProvider('provideFix85Cases')]
+    #[RequiresPhp('>= 8.5.0')]
+    public function testFix85(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix85Cases(): iterable
+    {
+        yield 'closure with comma' => [
+            <<<'PHP'
+                <?php class Foo {
+                    public const A = static function () { echo 1, 2; };
+                }
+                PHP,
+        ];
+
+        yield 'multiple closures' => [
+            <<<'PHP'
+                <?php class Foo {
+                    public const A = static function () { echo 1, 2; };
+                    public const B = [static function () { static $a, $b; return $a; }];
+                    public $c = static function () { echo 1, 2; };
+                    public $d;
+                }
+                PHP,
+            <<<'PHP'
+                <?php class Foo {
+                    public const A = static function () { echo 1, 2; }, B = [static function () { static $a, $b; return $a; }];
+                    public $c = static function () { echo 1, 2; }, $d;
+                }
+                PHP,
+        ];
+
+        yield 'more than one element after closure' => [
+            <<<'PHP'
+                <?php class Foo {
+                    public $a = static function () { echo 1, 2; };
+                    public $b;
+                    public $c = static function () { echo 3, 4; };
+                    public $d = static function () { echo 5, 6; };
+                }
+                PHP,
+            <<<'PHP'
+                <?php class Foo {
+                    public $a = static function () { echo 1, 2; }, $b, $c = static function () { echo 3, 4; }, $d = static function () { echo 5, 6; };
+                }
+                PHP,
+        ];
+
+        yield 'closure in attribute' => [
+            <<<'PHP'
+                <?php class Foo {
+                    #[Bar(static function () { echo 1, 2; })] public $a;
+                    #[Bar(static function () { echo 1, 2; })] public $b;
+                }
+                PHP,
+            <<<'PHP'
+                <?php class Foo {
+                    #[Bar(static function () { echo 1, 2; })] public $a, $b;
                 }
                 PHP,
         ];

@@ -6,3 +6,5 @@ $f = implode($pieces, '');
 
 echo mktime();
 $exif = read_exif_data('tests/test1.jpg', 'IFD0');
+
+define('FOO', 'bar', false);
