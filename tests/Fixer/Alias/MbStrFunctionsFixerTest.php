@@ -54,6 +54,14 @@ final class MbStrFunctionsFixerTest extends AbstractFixerTestCase
      */
     public static function provideFixCases(): iterable
     {
+        yield 'the third parameter of mb_substr_count is an encoding' => [
+            '<?php $x = substr_count("abc", "b", 1);',
+        ];
+
+        yield 'mb_substr_count does not accept four arguments' => [
+            '<?php $x = substr_count("abc", "b", 1, 2);',
+        ];
+
         yield ['<?php $x = "strlen";'];
 
         yield ['<?php $x = Foo::strlen("bar");'];
@@ -182,6 +190,37 @@ final class MbStrFunctionsFixerTest extends AbstractFixerTestCase
         yield 'non-string function' => [
             ['functions' => [1]],
             '[mb_str_functions] Invalid configuration: The option "functions" with value array is expected to be of type "string[]", but one of the elements is of type "int".',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix80Cases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testFix80(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix80Cases(): iterable
+    {
+        yield 'mb_substr_count has no offset parameter' => [
+            '<?php $x = substr_count(haystack: "abc", needle: "b", offset: 1);',
+        ];
+
+        yield 'mb_substr_count has no length parameter' => [
+            '<?php $x = substr_count("abc", "b", length: 2);',
+        ];
+
+        yield 'mb_substr_count preserves the haystack and needle names' => [
+            '<?php $x = mb_substr_count(needle: "b", haystack: "abc");',
+            '<?php $x = substr_count(needle: "b", haystack: "abc");',
         ];
     }
 
