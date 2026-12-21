@@ -167,8 +167,9 @@ final class CT
         static $constants;
 
         if (null === $constants) {
-            $reflection = new \ReflectionClass(self::class);
-            $constants = array_flip($reflection->getConstants());
+            /** @var array<non-empty-string, self::T_*> $tokens */
+            $tokens = (new \ReflectionClass(self::class))->getConstants();
+            $constants = array_flip($tokens);
         }
 
         return $constants;
