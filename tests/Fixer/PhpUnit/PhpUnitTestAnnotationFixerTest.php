@@ -485,6 +485,26 @@ class Test extends \PHPUnit\Framework\TestCase
             ['style' => 'annotation'],
         ];
 
+        yield 'preserve a glob in a single-line DocBlock when adding @test' => [
+            '<?php
+class Test extends \PHPUnit\Framework\TestCase
+{
+    /**
+     * Files from src/**
+     *
+     * @test
+     */
+    public function foo() {}
+}',
+            '<?php
+class Test extends \PHPUnit\Framework\TestCase
+{
+    /** Files from src/** */
+    public function testFoo() {}
+}',
+            ['style' => 'annotation'],
+        ];
+
         yield 'Test annotation has to be added, but there is already a one line doc block' => [
             '<?php
 class Test extends \PhpUnit\FrameWork\TestCase
