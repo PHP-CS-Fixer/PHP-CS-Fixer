@@ -18,6 +18,7 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Tokenizer\Analyzer\ArgumentsAnalyzer;
 use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
 use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
@@ -51,6 +52,7 @@ final class ArrayPushFixer extends AbstractFixer
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         $functionsAnalyzer = new FunctionsAnalyzer();
+        $argumentsAnalyzer = new ArgumentsAnalyzer();
 
         for ($index = $tokens->count() - 7; $index > 0; --$index) {
             if (!$tokens[$index]->equals([\T_STRING, 'array_push'], false)) {
@@ -113,6 +115,12 @@ final class ArrayPushFixer extends AbstractFixer
             $secondArgumentStop = $this->getSecondArgumentEnd($tokens, $secondArgumentStart, $closeBraceIndex);
 
             if (null === $secondArgumentStop) {
+                continue;
+            }
+
+            $secondArgument = [$firstArgumentStop + 1 => $secondArgumentStop - 1];
+
+            if ($argumentsAnalyzer->hasPartialFunctionApplicationPlaceholder($tokens, $secondArgument)) {
                 continue;
             }
 
@@ -183,7 +191,7 @@ final class ArrayPushFixer extends AbstractFixer
      */
     private function getSecondArgumentEnd(Tokens $tokens, int $index, int $endIndex): ?int
     {
-        if ($tokens[$index]->isGivenKind([\T_ELLIPSIS, CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS])) {
+        if ($tokens[$index]->isGivenKind(\T_ELLIPSIS)) {
             return null;
         }
 
