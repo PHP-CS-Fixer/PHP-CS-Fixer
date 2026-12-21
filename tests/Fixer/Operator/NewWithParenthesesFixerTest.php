@@ -1013,6 +1013,12 @@ function test2($param = new Foo) {}
         ];
 
         yield [
+            '<?php $value = new $class()[0];',
+            null,
+            ['named_class' => false],
+        ];
+
+        yield [
             '<?php $result = (new Handler)(2);',
             '<?php $result = (new Handler())(2);',
             ['named_class' => false],
