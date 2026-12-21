@@ -470,6 +470,11 @@ final class ModernizeStrposFixerTest extends AbstractFixerTestCase
             ['modernize_stripos' => true],
         ];
 
+        yield 'placeholder in a nested call' => [
+            '<?php $x = str_contains($haystack, buildNeedle(trim(?)))  ;',
+            '<?php $x = strpos($haystack, buildNeedle(trim(?))) !== false;',
+        ];
+
         yield 'partial function application placeholder next to call with values' => [
             '<?php $f = strpos(?, $needle) !== false; $x = str_contains($haystack, $needle)  ;',
             '<?php $f = strpos(?, $needle) !== false; $x = strpos($haystack, $needle) !== false;',
