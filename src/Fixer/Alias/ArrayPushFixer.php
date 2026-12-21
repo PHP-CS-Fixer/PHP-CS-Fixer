@@ -106,6 +106,10 @@ final class ArrayPushFixer extends AbstractFixer
             // a third argument (or more) passed to `array_push`
 
             $secondArgumentStart = $tokens->getNextMeaningfulToken($firstArgumentStop);
+            if ($secondArgumentStart === $closeBraceIndex) {
+                continue; // trailing comma after the array
+            }
+
             $secondArgumentStop = $this->getSecondArgumentEnd($tokens, $secondArgumentStart, $closeBraceIndex);
 
             if (null === $secondArgumentStop) {
