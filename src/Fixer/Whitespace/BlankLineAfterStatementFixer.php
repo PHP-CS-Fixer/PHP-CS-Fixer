@@ -82,6 +82,9 @@ final class BlankLineAfterStatementFixer extends AbstractFixer implements Config
                         declare(strict_types=1);
                         use Foo\Bar;
 
+                        if (true) {
+                            $a = 1;
+                        }
                         return [];
 
                         PHP,
@@ -259,6 +262,13 @@ final class BlankLineAfterStatementFixer extends AbstractFixer implements Config
                 ->setAllowedValues([new AllowedValueSubset(array_keys(self::TOKEN_MAP))])
                 ->setDefault([
                     'declare',
+                    'do',
+                    'for',
+                    'foreach',
+                    'if',
+                    'switch',
+                    'try',
+                    'while',
                 ])
                 ->getOption(),
         ]);

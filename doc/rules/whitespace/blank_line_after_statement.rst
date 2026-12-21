@@ -22,7 +22,7 @@ List of statements which must be followed by an empty line.
 
 Allowed values: a subset of ``['declare', 'do', 'for', 'foreach', 'if', 'match', 'switch', 'try', 'while']``
 
-Default value: ``['declare']``
+Default value: ``['declare', 'do', 'for', 'foreach', 'if', 'switch', 'try', 'while']``
 
 Examples
 --------
@@ -42,6 +42,10 @@ Example #1
    +
     use Foo\Bar;
 
+    if (true) {
+        $a = 1;
+    }
+   +
     return [];
 
 Example #2

@@ -159,6 +159,59 @@ $bar = 2;
 ',
         ];
 
+        yield 'default - blank line inserted after every default statement' => [
+            '<?php
+
+declare(strict_types=1);
+
+do {
+    $a = 1;
+} while (false);
+
+for ($i = 0; $i < 3; ++$i) {
+}
+
+foreach ($b as $c) {
+}
+
+if (true) {
+}
+
+switch ($d) {
+}
+
+try {
+} finally {
+}
+
+while (false) {
+}
+
+$e = 2;
+',
+            '<?php
+
+declare(strict_types=1);
+do {
+    $a = 1;
+} while (false);
+for ($i = 0; $i < 3; ++$i) {
+}
+foreach ($b as $c) {
+}
+if (true) {
+}
+switch ($d) {
+}
+try {
+} finally {
+}
+while (false) {
+}
+$e = 2;
+',
+        ];
+
         yield 'default - no fix when declare is not configured' => [
             '<?php
 if (true) {
