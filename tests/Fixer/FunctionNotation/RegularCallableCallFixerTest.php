@@ -343,6 +343,28 @@ class Foo {
     }
 
     /**
+     * @dataProvider provideFix80Cases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testFix80(string $expected): void
+    {
+        $this->doTest($expected);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideFix80Cases(): iterable
+    {
+        yield 'named arguments array' => [
+            '<?php $result = call_user_func_array("strlen", args: ["abc"]);',
+        ];
+    }
+
+    /**
      * @dataProvider provideFix81Cases
      *
      * @requires PHP >= 8.1.0
@@ -361,6 +383,49 @@ class Foo {
     {
         yield [
             '<?php \call_user_func(...) ?>',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'named arguments array containing a partial call' => [
+            '<?php $result = call_user_func_array("count", args: [[trim(?)]]);',
+        ];
+
+        yield 'partial call_user_func' => [
+            '<?php $f = call_user_func("strlen", ?);',
+        ];
+
+        yield 'placeholder in a named argument' => [
+            '<?php $f = call_user_func_array("strlen", args: ?);',
+        ];
+
+        yield 'placeholder in a nested call' => [
+            '<?php $result = strlen(...buildArgs(trim(?)));',
+            '<?php $result = call_user_func_array("strlen", buildArgs(trim(?)));',
+        ];
+
+        yield 'placeholder for arguments' => [
+            '<?php $f = call_user_func_array("strlen", ?);',
+        ];
+
+        yield 'variadic placeholder for arguments' => [
+            '<?php $f = call_user_func_array($callback, ...);',
         ];
     }
 }
