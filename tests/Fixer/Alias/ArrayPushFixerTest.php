@@ -277,6 +277,18 @@ final class ArrayPushFixerTest extends AbstractFixerTestCase
             ',
         ];
 
+        yield 'a trailing comma does not introduce a value to append' => [
+            '<?php array_push($items,); $items[] = 1;',
+            '<?php array_push($items,); array_push($items, 1);',
+        ];
+
+        yield 'only a comment after the trailing comma' => [
+            '<?php \array_push(
+                $items,
+                /* no values */
+            );',
+        ];
+
         yield 'many calls' => [
             <<<'PHP'
                 <?php
