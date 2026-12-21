@@ -385,6 +385,10 @@ $a = pow(
      */
     public static function provideFix86Cases(): iterable
     {
+        yield 'variadic placeholder' => [
+            '<?php $f = pow(2, ...);',
+        ];
+
         yield 'partial function application placeholder for base' => [
             '<?php $f = pow(?, 2);',
         ];
