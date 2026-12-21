@@ -340,6 +340,7 @@ final class PhpUnitTestAnnotationFixer extends AbstractPhpUnitFixer implements C
 
     private function doesDocBlockContainTest(DocBlock $doc): bool
     {
-        return 0 !== \count($doc->getAnnotationsOfType('test'));
+        return 0 !== \count($doc->getAnnotationsOfType('test'))
+            || Preg::match('~^(?:/\*\*|\h*\*)\h*@test\*/\z~m', $doc->getContent());
     }
 }
