@@ -2,8 +2,7 @@
 Rule ``phpdoc_multiline_shape``
 ===============================
 
-A PHPDoc array, list or object shape must have each item on its own line,
-followed by a comma.
+A PHPDoc array, list or object shape must have each item on its own line.
 
 Description
 -----------
@@ -79,8 +78,8 @@ Example #1
    + * @return array{
    + *     foo: int,
    + *     bar: array{
-   + *         baz: string,
-   + *     },
+   + *         baz: string
+   + *     }
    + * }
      */
     function foo() {}
@@ -100,7 +99,7 @@ With configuration: ``['minimum_number_of_keys' => 2]``.
    - * @param object{bar: int, baz: string} $bar
    + * @param object{
    + *     bar: int,
-   + *     baz: string,
+   + *     baz: string
    + * } $bar
      */
     function foo($foo, $bar) {}
@@ -119,7 +118,7 @@ With configuration: ``['include' => ['type']]``.
    - * @phpstan-type Foo array{bar: int, baz: string}
    + * @phpstan-type Foo array{
    + *     bar: int,
-   + *     baz: string,
+   + *     baz: string
    + * }
      */
     final class Foo
@@ -144,7 +143,7 @@ With configuration: ``['exclude' => ['param']]``.
    - * @phpstan-type Foo array{bar: int, baz: string}
    + * @phpstan-type Foo array{
    + *     bar: int,
-   + *     baz: string,
+   + *     baz: string
    + * }
      */
     final class Foo
