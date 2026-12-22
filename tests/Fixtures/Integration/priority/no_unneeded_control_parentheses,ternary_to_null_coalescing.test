@@ -1,0 +1,13 @@
+--TEST--
+Integration of fixers: no_unneeded_control_parentheses,ternary_to_null_coalescing.
+--RULESET--
+{"no_unneeded_control_parentheses": {"statements": ["ternary_condition"]}, "ternary_to_null_coalescing": true}
+--EXPECT--
+<?php
+
+$x = $a ?? $b;
+
+--INPUT--
+<?php
+
+$x = (isset($a)) ? $a : $b;

@@ -81,11 +81,11 @@ final class ControlStructureBracesFixer extends AbstractFixer
     /**
      * {@inheritdoc}
      *
-     * Must run before BracesPositionFixer, ControlStructureContinuationPositionFixer, CurlyBracesPositionFixer, NoMultipleStatementsPerLineFixer.
+     * Must run before BracesPositionFixer, ControlStructureContinuationPositionFixer, CurlyBracesPositionFixer, NoMultipleStatementsPerLineFixer, NoSuperfluousElseifFixer, NoUselessElseFixer.
      */
     public function getPriority(): int
     {
-        return 1;
+        return 40;
     }
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void

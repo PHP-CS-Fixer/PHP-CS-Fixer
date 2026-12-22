@@ -458,6 +458,8 @@ namespace {
                     // fix
                     $c = \get_class($d);
                     $e = \intval($f);
+                    $g = \array_map($h, $i);
+                    \printf($j, $k);
                 ',
             '<?php
                     // do not fix
@@ -467,6 +469,8 @@ namespace {
                     // fix
                     $c = get_class($d);
                     $e = intval($f);
+                    $g = array_map($h, $i);
+                    printf($j, $k);
                 ',
             [
                 'include' => [NativeFunctionInvocationFixer::SET_COMPILER_OPTIMIZED],
@@ -494,6 +498,91 @@ namespace {
                 'scope' => 'namespaced',
                 'strict' => true,
             ],
+        ];
+
+        yield 'strict enabled and function with same name declared in same namespace' => [
+            '<?php
+                    namespace Foo;
+                    function reset(array $list) {}
+                    $a = \reset($b);
+                    $c = array_pop($d);
+                ',
+            '<?php
+                    namespace Foo;
+                    function reset(array $list) {}
+                    $a = \reset($b);
+                    $c = \array_pop($d);
+                ',
+            ['strict' => true],
+        ];
+
+        yield 'strict enabled, scope namespaced, and function with same name declared in same namespace' => [
+            '<?php
+                    namespace Foo;
+                    function reset(array $list) {}
+                    $a = \reset($b);
+                    $c = array_pop($d);
+                ',
+            '<?php
+                    namespace Foo;
+                    function reset(array $list) {}
+                    $a = \reset($b);
+                    $c = \array_pop($d);
+                ',
+            [
+                'scope' => 'namespaced',
+                'strict' => true,
+            ],
+        ];
+
+        yield 'strict enabled and function with same name declared in other namespace' => [
+            '<?php
+                    namespace Foo {
+                        function reset(array $list) {}
+                    }
+                    namespace Bar {
+                        $a = reset($b);
+                    }
+                ',
+            '<?php
+                    namespace Foo {
+                        function reset(array $list) {}
+                    }
+                    namespace Bar {
+                        $a = \reset($b);
+                    }
+                ',
+            ['strict' => true],
+        ];
+
+        yield 'strict enabled and function with same name imported from other namespace' => [
+            '<?php
+                    namespace Foo;
+                    use function Bar\reset;
+                    $a = \reset($b);
+                    $c = array_pop($d);
+                ',
+            '<?php
+                    namespace Foo;
+                    use function Bar\reset;
+                    $a = \reset($b);
+                    $c = \array_pop($d);
+                ',
+            ['strict' => true],
+        ];
+
+        yield 'strict enabled and function with same name imported from global namespace' => [
+            '<?php
+                    namespace Foo;
+                    use function reset;
+                    $a = reset($b);
+                ',
+            '<?php
+                    namespace Foo;
+                    use function reset;
+                    $a = \reset($b);
+                ',
+            ['strict' => true],
         ];
 
         yield [

@@ -114,6 +114,16 @@ final class NewWithParenthesesFixerTest extends AbstractFixerTestCase
         ];
 
         yield [
+            '<?php $a = new X() . "foo";',
+            '<?php $a = new X . "foo";',
+        ];
+
+        yield [
+            '<?php $a = new X() ?? $b;',
+            '<?php $a = new X ?? $b;',
+        ];
+
+        yield [
             '<?php $self = new self();',
             '<?php $self = new self;',
         ];
@@ -341,6 +351,18 @@ final class NewWithParenthesesFixerTest extends AbstractFixerTestCase
         yield [
             '<?php $xyz = new X(new Y(new Z(/**/ foo())));',
             null,
+            ['named_class' => false],
+        ];
+
+        yield [
+            '<?php $a = new X . "foo";',
+            '<?php $a = new X() . "foo";',
+            ['named_class' => false],
+        ];
+
+        yield [
+            '<?php $a = new X ?? $b;',
+            '<?php $a = new X() ?? $b;',
             ['named_class' => false],
         ];
 
@@ -850,6 +872,11 @@ final class NewWithParenthesesFixerTest extends AbstractFixerTestCase
         ];
 
         yield [
+            '<?php $a = match ($b) { 1 => new X(), default => new Y() };',
+            '<?php $a = match ($b) { 1 => new X, default => new Y };',
+        ];
+
+        yield [
             '<?php
 
 class Bar {
@@ -962,6 +989,42 @@ function test2($param = new Foo) {}
     public static function provideFix84Cases(): iterable
     {
         yield [
+            '<?php $result = new Handler()(2);',
+            null,
+            ['named_class' => false],
+        ];
+
+        yield [
+            '<?php $f = new Handler() /* invoke */ (...);',
+            null,
+            ['named_class' => false],
+        ];
+
+        yield [
+            '<?php $result = new Handler()::run();',
+            null,
+            ['named_class' => false],
+        ];
+
+        yield [
+            '<?php $value = new Collection()[0];',
+            null,
+            ['named_class' => false],
+        ];
+
+        yield [
+            '<?php $value = new $class()[0];',
+            null,
+            ['named_class' => false],
+        ];
+
+        yield [
+            '<?php $result = (new Handler)(2);',
+            '<?php $result = (new Handler())(2);',
+            ['named_class' => false],
+        ];
+
+        yield [
             '<?php
             class A {public function test(): void {}}
 
@@ -990,6 +1053,29 @@ function test2($param = new Foo) {}
             (new A())->test();
             ',
             ['anonymous_class' => false, 'named_class' => false],
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected): void
+    {
+        $this->fixer->configure(['named_class' => false]);
+        $this->doTest($expected);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'partial application of an invokable object' => [
+            '<?php $f = new Handler()(?);',
         ];
     }
 }
