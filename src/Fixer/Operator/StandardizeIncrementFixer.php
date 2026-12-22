@@ -55,7 +55,7 @@ final class StandardizeIncrementFixer extends AbstractIncrementOperatorFixer
      * {@inheritdoc}
      *
      * Must run before IncrementStyleFixer.
-     * Must run after LongToShorthandOperatorFixer.
+     * Must run after LongToShorthandOperatorFixer, LongToShorthandOperatorForComplexTargetsFixer.
      */
     public function getPriority(): int
     {
@@ -88,6 +88,10 @@ final class StandardizeIncrementFixer extends AbstractIncrementOperatorFixer
             }
 
             $startIndex = $this->findStart($tokens, $operatorIndex);
+
+            if ($startIndex === $operatorIndex) {
+                continue;
+            }
 
             $this->clearRangeLeaveComments(
                 $tokens,

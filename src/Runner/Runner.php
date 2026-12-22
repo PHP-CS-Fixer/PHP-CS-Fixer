@@ -283,6 +283,13 @@ final class Runner
     {
         $this->dispatchEvent(AnalysisStarted::NAME, new AnalysisStarted(AnalysisStarted::MODE_PARALLEL, $this->isDryRun));
 
+        $fileIterator = $this->getFilteringFileIterator();
+        $fileIterator->rewind();
+
+        if (!$fileIterator->valid()) {
+            return [];
+        }
+
         $changed = [];
         $streamSelectLoop = new StreamSelectLoop();
         $server = new TcpServer('127.0.0.1:0', $streamSelectLoop);
@@ -302,8 +309,6 @@ final class Runner
             },
         );
         $maxFilesPerProcess = $this->parallelConfig->getFilesPerProcess();
-        $fileIterator = $this->getFilteringFileIterator();
-        $fileIterator->rewind();
 
         $getFileChunk = static function () use ($fileIterator, $maxFilesPerProcess): array {
             $files = [];
@@ -510,16 +515,12 @@ final class Runner
                         );
                     }
 
-                    if ($wasExpected || (0 === $exitCode && null === $termSignal)) {
-                        return;
+                    // Even a zero exit code can leave files unprocessed if the worker was still active.
+                    if (!$wasExpected) {
+                        $processPool->endAll();
+
+                        throw ParallelisationException::forUnexpectedWorkerExit($exitCode, $termSignal, $output);
                     }
-
-                    // @codeCoverageIgnoreStart
-                    // Non-exception fatal (e.g. memory limit) or killed process: no structured error, but chunk was lost
-                    $processPool->endAll();
-
-                    throw ParallelisationException::forUnexpectedWorkerExit($exitCode, $termSignal, $output);
-                    // @codeCoverageIgnoreEnd
                 },
             );
         }

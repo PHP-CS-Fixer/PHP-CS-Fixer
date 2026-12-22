@@ -105,7 +105,7 @@ use Symfony\Component\Stopwatch\Stopwatch;
 
                 <info>$ php %command.full_name% --path-mode=intersection /path/to/dir_or_file</info>
 
-            The <comment>--format</comment> option for the output format. Supported formats are `@auto` (default one on v4+), `txt` (default one on v3), `json`, `xml`, `checkstyle`, `junit`, `gitlab` and `raw`.
+            The <comment>--format</comment> option for the output format. Supported formats are `@auto` (default one on v4+), `txt` (default one on v3), `ai`, `json`, `json_v4`, `xml`, `checkstyle`, `junit`, `gitlab` and `raw`.
 
             * `@auto` aims to auto-select best reporter for given CI or local execution (resolution into best format is outside of BC promise and is future-ready)
               * `gitlab` for GitLab
@@ -117,6 +117,7 @@ use Symfony\Component\Stopwatch\Stopwatch;
             * `checkstyle` follows the common `"checkstyle" XML schema </doc/schemas/fix/checkstyle.xsd>`_
             * `gitlab` follows the `codeclimate JSON schema </doc/schemas/fix/codeclimate.json>`_
             * `json` follows the `own JSON schema </doc/schemas/fix/schema.json>`_
+            * `json_v4` follows the `own JSON schema </doc/schemas/fix/json.json>`_
             * `junit` follows the `JUnit XML schema from Jenkins </doc/schemas/fix/junit-10.xsd>`_
             * `xml` follows the `own XML schema </doc/schemas/fix/xml.xsd>`_
 
@@ -342,12 +343,10 @@ use Symfony\Component\Stopwatch\Stopwatch;
                 }
             }
 
-            $isParallel = $resolver->getParallelConfig()->getMaxProcesses() > 1;
-
             $stdErr->writeln(\sprintf(
                 'Running analysis on %d core%s.',
                 $resolver->getParallelConfig()->getMaxProcesses(),
-                $isParallel ? \sprintf(
+                $resolver->getParallelConfig()->getMaxProcesses() > 1 ? \sprintf(
                     's with %d file%s per process',
                     $resolver->getParallelConfig()->getFilesPerProcess(),
                     $resolver->getParallelConfig()->getFilesPerProcess() > 1 ? 's' : '',
@@ -446,7 +445,7 @@ use Symfony\Component\Stopwatch\Stopwatch;
 
             if (\count($exceptionErrors) > 0) {
                 $errorOutput->listErrors('fixing', $exceptionErrors);
-                if ($isParallel) {
+                if ($resolver->getParallelConfig()->getMaxProcesses() > 1) {
                     $stdErr->writeln('To see details of the error(s), re-run the command with `--sequential -vvv [file]`');
                 }
             }

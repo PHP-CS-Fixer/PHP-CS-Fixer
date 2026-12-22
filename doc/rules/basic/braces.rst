@@ -11,7 +11,7 @@ Warnings
 This rule is DEPRECATED and will be removed in the next major version 4.0
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-You should use ``single_space_around_construct``, ``control_structure_braces``,
+You should use ``control_structure_braces``, ``single_space_around_construct``,
 ``control_structure_continuation_position``, ``declare_parentheses``,
 ``no_multiple_statements_per_line``, ``braces_position``,
 ``statement_indentation`` and ``no_extra_blank_lines`` instead.

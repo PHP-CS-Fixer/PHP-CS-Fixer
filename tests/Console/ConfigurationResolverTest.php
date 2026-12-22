@@ -22,6 +22,7 @@ use PhpCsFixer\ConfigurationException\InvalidConfigurationException;
 use PhpCsFixer\Console\Command\FixCommand;
 use PhpCsFixer\Console\ConfigurationResolver;
 use PhpCsFixer\Console\Output\Progress\ProgressOutputType;
+use PhpCsFixer\Console\Report\FixReport\AiReporter;
 use PhpCsFixer\Console\Report\FixReport\CheckstyleReporter;
 use PhpCsFixer\Console\Report\FixReport\GitlabReporter;
 use PhpCsFixer\Console\Report\FixReport\JsonReporter;
@@ -312,7 +313,7 @@ final class ConfigurationResolverTest extends TestCase
     public function testResolveConfigFileChooseFileWithInvalidFormat(): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessageMatches('/^The format "xls" is not defined, supported are "checkstyle", "gitlab", "json", "junit", "raw", "txt" and "xml"\.$/');
+        $this->expectExceptionMessageMatches('/^The format "xls" is not defined, supported are "ai", "checkstyle", "gitlab", "json", "json_v4", "junit", "raw", "txt" and "xml"\.$/');
 
         $dirBase = self::getFixtureDir();
 
@@ -1544,13 +1545,17 @@ For more info about updating see: https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/b
         yield [
             TextReporter::class,
             '@auto',
-            ['GITLAB_CI' => ''],
+            [
+                'AGENT_DETECTOR_DISABLE' => '1',
+                'GITLAB_CI' => '',
+            ],
         ];
 
         yield [
-            JsonReporter::class,
+            AiReporter::class,
             '@auto',
             [
+                'AGENT_DETECTOR_DISABLE' => '',
                 'AI_AGENT' => 'true',
                 'GITLAB_CI' => '',
             ],
@@ -1574,12 +1579,16 @@ For more info about updating see: https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/b
         yield [
             JsonReporter::class,
             '@auto,json',
+            ['GITLAB_CI' => ''],
         ];
 
         yield [
-            JsonReporter::class,
+            AiReporter::class,
             '@auto,json',
-            ['AI_AGENT' => 'true'],
+            [
+                'AI_AGENT' => 'true',
+                'GITLAB_CI' => '',
+            ],
         ];
     }
 

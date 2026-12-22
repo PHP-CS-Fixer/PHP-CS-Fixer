@@ -42,6 +42,7 @@ final class FixCommandTest extends TestCase
             '--path-mode' => 'intersection',
             '--show-progress' => 'none',
             '--config' => __DIR__.'/../../Fixtures/.php-cs-fixer.vanilla.php',
+            '--allow-unsupported-php-version' => 'yes',
         ]);
 
         self::assertSame(
@@ -60,7 +61,10 @@ final class FixCommandTest extends TestCase
         );
 
         $this->doTestExecute(
-            ['--rules' => ''],
+            [
+                '--rules' => '',
+                '--allow-unsupported-php-version' => 'yes',
+            ],
         );
     }
 
@@ -73,6 +77,7 @@ final class FixCommandTest extends TestCase
             [
                 '--using-cache' => 'not today',
                 '--rules' => 'switch_case_semicolon_to_colon',
+                '--allow-unsupported-php-version' => 'yes',
             ],
         );
 
@@ -102,6 +107,7 @@ final class FixCommandTest extends TestCase
             [
                 '--config' => $tmpFile,
                 'path' => [__DIR__],
+                '--allow-unsupported-php-version' => 'yes',
             ],
         );
 
@@ -137,6 +143,7 @@ final class FixCommandTest extends TestCase
             [
                 '--config' => $tmpFile,
                 'path' => [__DIR__],
+                '--allow-unsupported-php-version' => 'yes',
             ],
         );
 

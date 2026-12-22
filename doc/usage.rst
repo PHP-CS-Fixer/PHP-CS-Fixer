@@ -40,12 +40,12 @@ PHP CS Fixer executes in parallel by default, utilising more CPU cores. You can 
         ->setParallelConfig(new PhpCsFixer\Runner\Parallel\ParallelConfig(4, 20))
     ;
 
-The ``--format`` option for the output format. Supported formats are ``@auto`` (default one on v4+), ``txt`` (default one on v3), ``checkstyle``, ``gitlab``, ``json``, ``junit``, ``raw`` and ``xml``.
+The ``--format`` option for the output format. Supported formats are ``@auto`` (default one on v4+), ``txt`` (default one on v3), ``ai``, ``checkstyle``, ``gitlab``, ``json``, ``json_v4``, ``junit``, ``raw`` and ``xml``.
 
 * ``@auto`` aims to auto-select best reporter for given CI or local execution (resolution into best format is outside of BC promise and is future-ready)
 
   * ``gitlab`` when running in GitLab CI
-  * best fit for the AI agent (currently: ``json``) when running in an AI agent (for example, when the ``AI_AGENT`` environment variable, or another popular one, is set), unless running in GitLab CI
+  * ``ai`` when running in an AI agent (for example, when the ``AI_AGENT`` environment variable, or another popular one, is set)
 
 * ``@auto,{format}`` takes ``@auto`` under CI, and {format} otherwise
 * ``raw`` prints the resulting file instead of a report about it. It is described in `Reading from standard input`_ and is available for STDIN only, using it for any other input raises an error. Automatically selected for STDIN input when ``PHP_CS_FIXER_FUTURE_MODE=1``.
@@ -57,6 +57,7 @@ NOTE: the output for the following formats are generated in accordance with sche
 * ``checkstyle`` follows the common `"checkstyle" XML schema </doc/schemas/fix/checkstyle.xsd>`_
 * ``gitlab`` follows the `codeclimate JSON schema </doc/schemas/fix/codeclimate.json>`_
 * ``json`` follows the `own JSON schema </doc/schemas/fix/schema.json>`_
+* ``json_v4`` follows the `own JSON schema </doc/schemas/fix/json.json>`_
 * ``junit`` follows the `JUnit XML schema from Jenkins </doc/schemas/fix/junit-10.xsd>`_
 * ``xml`` follows the `own XML schema </doc/schemas/fix/xml.xsd>`_
 
@@ -172,7 +173,8 @@ The only difference is that ``check`` command won't apply any changes, but will 
 The ``list-files`` command
 --------------------------
 
-The ``list-files`` command will list all files which need fixing.
+The ``list-files`` command lists the files selected by the configured finder, including files that already follow the configured rules.
+It does not run the fixers. Use the ``check`` command to report files that would change.
 
 .. code-block:: console
 

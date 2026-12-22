@@ -71,7 +71,6 @@ return (new Config())
         ],
         'modernize_strpos' => true, // needs PHP 8+ or polyfill
         'native_constant_invocation' => ['strict' => false], // strict:false to not remove `\` on low-end PHP versions for not-yet-known consts
-        'native_function_invocation' => ['include' => ['@compiler_optimized', 'array_map', 'printf'], 'scope' => 'namespaced', 'strict' => true], // @TODO remove when #9963 merged
         'numeric_literal_separator' => true,
         'phpdoc_order' => [
             'order' => [
@@ -97,6 +96,7 @@ return (new Config())
         'phpdoc_tag_no_named_arguments' => [
             'description' => 'Parameter names are not covered by the backward compatibility promise.',
         ],
+        'phpdoc_type_indentation' => true,
         'php_unit_attributes' => [
             'keep_annotations' => true, // @TODO v4: remove me and related annotations from tests
         ],
