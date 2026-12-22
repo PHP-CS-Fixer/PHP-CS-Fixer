@@ -39,10 +39,6 @@ final class AiReporterTest extends AbstractReporterTestCase
         $about = Application::getAbout();
         $version = Application::VERSION;
 
-        $diff = <<<'DIFF'
-            --- Original\n+++ New\n@@ -2,7 +2,7 @@\n\n class Foo\n {\n-    public function bar($foo = 1, $bar)\n+    public function bar($foo, $bar)\n     {\n     }\n }
-            DIFF;
-
         return <<<JSON
             {
                 "tool": "PHP CS Fixer",
@@ -68,10 +64,8 @@ final class AiReporterTest extends AbstractReporterTestCase
     {
         $about = Application::getAbout();
         $version = Application::VERSION;
-        $diff = <<<'DIFF'
-            --- Original\n+++ New\n@@ -2,7 +2,7 @@\n\n class Foo\n {\n-    public function bar($foo = 1, $bar)\n+    public function bar($foo, $bar)\n     {\n     }\n }
-            DIFF;
 
+        // diff is explicitly not included in the AI reporter
         return <<<JSON
             {
                 "tool": "PHP CS Fixer",
@@ -123,9 +117,6 @@ final class AiReporterTest extends AbstractReporterTestCase
     {
         $about = Application::getAbout();
         $version = Application::VERSION;
-        $diff = <<<'DIFF'
-            --- Original\n+++ New\n@@ -2,7 +2,7 @@\n\n class Foo\n {\n-    public function bar($foo = 1, $bar)\n+    public function bar($foo, $bar)\n     {\n     }\n }
-            DIFF;
 
         return <<<JSON
             {
