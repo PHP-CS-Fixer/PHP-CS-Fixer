@@ -243,7 +243,7 @@ final class ImportGroupDepthFixer extends AbstractFixer implements ConfigurableF
         int $openIndex,
         int $endIndex,
         string $lineEnding,
-        string $indent,
+        string $indent
     ): array {
         $replacement = [];
 
@@ -342,7 +342,7 @@ final class ImportGroupDepthFixer extends AbstractFixer implements ConfigurableF
         Tokens $tokens,
         array $prefix,
         string $lineEnding,
-        string $indent,
+        string $indent
     ): void {
         if ([] === $imports) {
             return;
