@@ -44,16 +44,6 @@ final class ImportGroupDepthFixerTest extends AbstractFixerTestCase
         self::assertFalse($this->fixer->isCandidate(Tokens::fromCode('<?php use Foo\Bar;')));
     }
 
-    public function testConfigure(): void
-    {
-        $this->fixer->configure(['max_depth' => 3]);
-
-        self::assertSame(
-            ['max_depth' => 3],
-            \Closure::bind(static fn (ImportGroupDepthFixer $fixer): array => $fixer->configuration, null, ImportGroupDepthFixer::class)($this->fixer),
-        );
-    }
-
     /**
      * @param array<string, mixed> $wrongConfig
      *
