@@ -149,6 +149,10 @@ final class CombineNestedDirnameFixerTest extends AbstractFixerTestCase
      */
     public static function provideFix80Cases(): iterable
     {
+        yield 'unpacking can supply a named path' => [
+            '<?php $x = dirname(dirname(...["path" => $path]));',
+        ];
+
         yield 'named path in the inner call' => [
             '<?php $x = dirname(dirname(path: $path));',
         ];

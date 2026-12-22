@@ -573,6 +573,12 @@ final class ModernizeStrposFixerTest extends AbstractFixerTestCase
      */
     public static function provideFix80Cases(): iterable
     {
+        yield 'stripos with an unpacked named needle' => [
+            '<?php if (stripos($s, ...["needle" => $needle]) === 0) {}',
+            null,
+            ['modernize_stripos' => true],
+        ];
+
         yield 'stripos with named arguments' => [
             '<?php if (stripos(haystack: $s, needle: $needle) === 0) {}',
             null,
@@ -612,6 +618,15 @@ final class ModernizeStrposFixerTest extends AbstractFixerTestCase
             '<?php if (stripos(trim(string: $s), $needle) !== false) {}',
             ['modernize_stripos' => true],
         ];
+    }
+
+    /**
+     * @requires PHP >= 8.1.0
+     */
+    #[RequiresPhp('>= 8.1.0')]
+    public function testFix81(): void
+    {
+        $this->doTest('<?php if (strpos(...[$s, $needle], offset: 1) === 0) {}');
     }
 
     /**
