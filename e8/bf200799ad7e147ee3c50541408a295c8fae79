@@ -1,0 +1,18 @@
+src/Console/Command/FixCommand.php
+  h_44235ea8856697 108
+tests/Console/ConfigurationResolverTest.php
+  h_44235ea8856697 25,1554,1585
+doc/usage.rst
+  h_44235ea8856697 43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e8bf200799ad7e147ee3c50541408a295c8fae79",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
