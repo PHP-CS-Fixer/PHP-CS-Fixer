@@ -137,6 +137,7 @@ final class ImplodeCallFixer extends AbstractFixer
         if (
             $argumentsAnalyzer->hasNamedArgument($tokens, $arguments)
             || $argumentsAnalyzer->hasPartialFunctionApplicationPlaceholder($tokens, $arguments)
+            || $argumentsAnalyzer->hasUnpackedArgument($tokens, $arguments)
         ) {
             return [];
         }

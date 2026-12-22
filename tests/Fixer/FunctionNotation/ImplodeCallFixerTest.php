@@ -186,6 +186,13 @@ implode($a);implode($a);implode($a);implode($a);implode($a);implode($a);
                     "",
                 );',
         ];
+
+        yield ['<?php implode(...$args);'];
+
+        yield [
+            '<?php implode(\'\', foo(...$args));',
+            '<?php implode(foo(...$args));',
+        ];
     }
 
     /**
