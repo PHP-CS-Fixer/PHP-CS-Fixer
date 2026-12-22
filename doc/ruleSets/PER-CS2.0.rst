@@ -20,6 +20,7 @@ Rules
 - `array_syntax <./../rules/array_notation/array_syntax.rst>`_
 - `attribute_block_no_spaces <./../rules/attribute_notation/attribute_block_no_spaces.rst>`_
 - `cast_spaces <./../rules/cast_notation/cast_spaces.rst>`_
+- `colon_space <./../rules/whitespace/colon_space.rst>`_
 - `concat_space <./../rules/operator/concat_space.rst>`_ with config:
 
   ``['spacing' => 'one']``
