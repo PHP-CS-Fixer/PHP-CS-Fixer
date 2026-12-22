@@ -1,0 +1,17 @@
+tests/Console/Command/FixCommandTest.php
+  h_44235ea8856697 45,65-66,80,110,146
+  h_44235ea8856697 64,67
+tests/Console/Command/CheckCommandTest.php
+  h_44235ea8856697 89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "fa38de970f0b5e0d763981128fa2d56629788612",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
