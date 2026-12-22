@@ -18,6 +18,7 @@ use PhpCsFixer\Fixer\Strict\StrictParamFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -216,6 +217,76 @@ final class StrictParamFixerTest extends AbstractFixerTestCase
         yield [
             '<?php in_array($b, $c/* 0 *//* 1 */, true,/* 2 *//* 3 */);',
             '<?php in_array($b, $c/* 0 *//* 1 */,/* 2 *//* 3 */);',
+        ];
+
+        yield [
+            '<?php in_array($b, ...$c);',
+        ];
+
+        yield [
+            '<?php in_array($b, array_merge(...$c), true);',
+            '<?php in_array($b, array_merge(...$c));',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix80Cases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testFix80(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideFix80Cases(): iterable
+    {
+        yield 'named argument' => [
+            '<?php mb_detect_encoding($value, strict: true);',
+        ];
+
+        yield 'only named arguments' => [
+            '<?php in_array(needle: $b, haystack: $c);',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'variadic placeholder' => [
+            '<?php $f = in_array(?, ...);',
+        ];
+
+        yield 'variadic placeholder after a value' => [
+            '<?php $f = array_search($needle, ...);',
+        ];
+
+        yield 'variadic placeholder after a named argument' => [
+            '<?php $f = in_array(needle: ?, ...);',
+        ];
+
+        yield 'variadic placeholder in a nested call' => [
+            '<?php in_array(foo(1, ...), $callbacks, true);',
+            '<?php in_array(foo(1, ...), $callbacks);',
         ];
     }
 }

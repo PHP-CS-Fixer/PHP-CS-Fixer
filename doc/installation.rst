@@ -73,9 +73,9 @@ To integrate PHP CS Fixer as check into a GitHub Action step, you can use a conf
 
     - name: PHP-CS-Fixer
       uses: docker://ghcr.io/php-cs-fixer/php-cs-fixer:3-php8.3
-        with:
-          args: check
-          # use `check .` if your repository not having paths configured in .php-cs-fixer[.dist].php
+      with:
+        args: check
+        # use `check .` if your repository not having paths configured in .php-cs-fixer[.dist].php
 
 Gitlab-CI (Docker)
 ------------------
