@@ -33,6 +33,7 @@ use PhpCsFixer\Linter\LintingResultInterface;
 use PhpCsFixer\Runner\Event\AnalysisStarted;
 use PhpCsFixer\Runner\Event\FileProcessed;
 use PhpCsFixer\Runner\Parallel\ParallelConfig;
+use PhpCsFixer\Runner\Parallel\ParallelisationException;
 use PhpCsFixer\Runner\Runner;
 use PhpCsFixer\Tests\TestCase;
 use PhpCsFixer\ToolInfo;
@@ -78,6 +79,29 @@ final class RunnerTest extends TestCase
         );
 
         self::assertCount(1, $runner->fix());
+    }
+
+    public function testParallelFixFailsWhenAWorkerExitsWithCodeZeroBeforeFinishing(): void
+    {
+        $runner = new Runner(
+            Finder::create()->in(__DIR__.'/../Fixtures/FixerTest/fix'),
+            [],
+            new NullDiffer(),
+            null,
+            new ErrorsManager(),
+            new Linter(),
+            true,
+            new NullCacheManager(),
+            null,
+            false,
+            new ParallelConfig(2, 1),
+            new ArrayInput(['--config' => __DIR__.'/../Fixtures/.php-cs-fixer.worker-exit.php'], (new FixCommand(new ToolInfo()))->getDefinition()),
+        );
+
+        self::expectException(ParallelisationException::class);
+        self::expectExceptionMessage('Worker process exited unexpectedly (exit code: 0');
+
+        $runner->fix();
     }
 
     public function testParallelFixSkipsWorkersWhenAllFilesAreCached(): void

@@ -37,6 +37,7 @@ use React\Socket\TcpServer;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Tester\ApplicationTester;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
@@ -67,17 +68,39 @@ final class WorkerCommandTest extends TestCase
         $this->doTestExecute(['--identifier' => ProcessIdentifier::create()->toString()]);
     }
 
-    public function testWorkerCantConnectToServerWhenExecutedDirectly(): void
+    public function testWorkerReportsFailureToCreateRunner(): void
     {
-        $commandTester = $this->doTestExecute([
+        self::expectException(ParallelisationException::class);
+        self::expectExceptionMessage('Unable to create runner: Passing both `--config` and `--rules` options is not allowed');
+
+        $this->doTestExecute([
             '--identifier' => ProcessIdentifier::create()->toString(),
             '--port' => 12_345,
+            '--rules' => 'single_quote',
+        ]);
+    }
+
+    public function testWorkerCantConnectToServerWhenExecutedDirectly(): void
+    {
+        $server = new TcpServer('127.0.0.1:0', new StreamSelectLoop());
+        $port = parse_url($server->getAddress() ?? '', \PHP_URL_PORT);
+        $server->close();
+        self::assertIsInt($port);
+
+        $application = new Application();
+        $application->setAutoExit(false);
+
+        $tester = new ApplicationTester($application);
+        $tester->run([
+            'command' => 'worker',
+            '--config' => __DIR__.'/../../Fixtures/.php-cs-fixer.parallel.php',
+            '--identifier' => ProcessIdentifier::create()->toString(),
+            '--port' => $port,
         ]);
 
-        self::assertStringContainsString(
-            'Connection refused',
-            $commandTester->getErrorOutput(),
-        );
+        self::assertSame(Command::FAILURE, $tester->getStatusCode());
+        self::assertStringContainsString(WorkerCommand::ERROR_PREFIX, $tester->getDisplay());
+        self::assertStringContainsString('Connection refused', $tester->getDisplay());
     }
 
     /**
