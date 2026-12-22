@@ -1,0 +1,14 @@
+tests/Console/Report/FixReport/AiReporterTest.php
+  h_44235ea8856697 68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "7b021d4143ad70d8b8c194fabf163ee07be57f6b",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
