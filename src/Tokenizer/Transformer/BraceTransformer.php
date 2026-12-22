@@ -28,7 +28,7 @@ use PhpCsFixer\Tokenizer\Tokens;
  * - closing `}` for T_DOLLAR_OPEN_CURLY_BRACES into CT::T_DOLLAR_CLOSE_CURLY_BRACES,
  * - in `$foo->{$bar}` into CT::T_DYNAMIC_PROP_BRACE_OPEN and CT::T_DYNAMIC_PROP_BRACE_CLOSE,
  * - in `${$foo}` into CT::T_DYNAMIC_VAR_BRACE_OPEN and CT::T_DYNAMIC_VAR_BRACE_CLOSE,
- * - in `$array{$index}` into CT::T_ARRAY_INDEX_CURLY_BRACE_OPEN and CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE,
+ * - in `$array{$index}` into CT::T_ARRAY_INDEX_BRACE_OPEN and CT::T_ARRAY_INDEX_BRACE_CLOSE,
  * - in `use some\a\{ClassA, ClassB, ClassC as C}` into CT::T_GROUP_IMPORT_BRACE_OPEN, CT::T_GROUP_IMPORT_BRACE_CLOSE,
  * - in `class PropertyHooks { public string $bar _{_ set(string $value) { } _}_` into CT::T_PROPERTY_HOOK_BRACE_OPEN, CT::T_PROPERTY_HOOK_BRACE_CLOSE.
  *
@@ -45,16 +45,29 @@ final class BraceTransformer extends AbstractTransformer
         return 5_00_00;
     }
 
-    public function process(Tokens $tokens, Token $token, int $index): void
+    public function isCandidate(Tokens $tokens): bool
     {
-        $this->transformIntoCurlyCloseBrace($tokens, $index);
-        $this->transformIntoDollarCloseBrace($tokens, $index);
-        $this->transformIntoDynamicPropBraces($tokens, $index);
-        $this->transformIntoDynamicVarBraces($tokens, $index);
-        $this->transformIntoPropertyHookBraces($tokens, $index);
-        $this->transformIntoCurlyIndexBraces($tokens, $index);
-        $this->transformIntoGroupUseBraces($tokens, $index);
-        $this->transformIntoDynamicClassConstantFetchBraces($tokens, $index);
+        return $tokens->isAnyTokenKindsFound([\T_CURLY_OPEN, \T_DOLLAR_OPEN_CURLY_BRACES, '{']);
+    }
+
+    public function process(Tokens $tokens): void
+    {
+        foreach ($tokens as $index => $token) {
+            if ($token->isGivenKind(\T_CURLY_OPEN)) {
+                $this->transformIntoCurlyCloseBrace($tokens, $index);
+            } elseif ($token->isGivenKind(\T_DOLLAR_OPEN_CURLY_BRACES)) {
+                $this->transformIntoDollarCloseBrace($tokens, $index);
+            } elseif ($token->isObjectOperator()) {
+                $this->transformIntoDynamicPropBraces($tokens, $index);
+            } elseif ($token->equals('$')) {
+                $this->transformIntoDynamicVarBraces($tokens, $index);
+            } elseif ($token->equals('{')) {
+                $this->transformIntoPropertyHookBraces($tokens, $index);
+                $this->transformIntoCurlyIndexBraces($tokens, $index);
+                $this->transformIntoGroupUseBraces($tokens, $index);
+                $this->transformIntoDynamicClassConstantFetchBraces($tokens, $index);
+            }
+        }
     }
 
     public function getCustomTokens(): array
@@ -66,12 +79,12 @@ final class BraceTransformer extends AbstractTransformer
             CT::T_DYNAMIC_PROP_BRACE_CLOSE,
             CT::T_DYNAMIC_VAR_BRACE_OPEN,
             CT::T_DYNAMIC_VAR_BRACE_CLOSE,
-            CT::T_ARRAY_INDEX_CURLY_BRACE_OPEN,
-            CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE,
+            CT::T_ARRAY_INDEX_BRACE_OPEN,
+            CT::T_ARRAY_INDEX_BRACE_CLOSE,
             CT::T_GROUP_IMPORT_BRACE_OPEN,
             CT::T_GROUP_IMPORT_BRACE_CLOSE,
-            CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_OPEN,
-            CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_CLOSE,
+            CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_OPEN,
+            CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_CLOSE,
             CT::T_PROPERTY_HOOK_BRACE_OPEN,
             CT::T_PROPERTY_HOOK_BRACE_CLOSE,
         ];
@@ -84,12 +97,6 @@ final class BraceTransformer extends AbstractTransformer
      */
     private function transformIntoCurlyCloseBrace(Tokens $tokens, int $index): void
     {
-        $token = $tokens[$index];
-
-        if (!$token->isGivenKind(\T_CURLY_OPEN)) {
-            return;
-        }
-
         $level = 1;
 
         do {
@@ -107,22 +114,12 @@ final class BraceTransformer extends AbstractTransformer
 
     private function transformIntoDollarCloseBrace(Tokens $tokens, int $index): void
     {
-        $token = $tokens[$index];
-
-        if ($token->isGivenKind(\T_DOLLAR_OPEN_CURLY_BRACES)) {
-            $nextIndex = $tokens->getNextTokenOfKind($index, ['}']);
-            $tokens[$nextIndex] = new Token([CT::T_DOLLAR_CLOSE_CURLY_BRACES, '}']);
-        }
+        $nextIndex = $tokens->getNextTokenOfKind($index, ['}']);
+        $tokens[$nextIndex] = new Token([CT::T_DOLLAR_CLOSE_CURLY_BRACES, '}']);
     }
 
     private function transformIntoDynamicPropBraces(Tokens $tokens, int $index): void
     {
-        $token = $tokens[$index];
-
-        if (!$token->isObjectOperator()) {
-            return;
-        }
-
         if (!$tokens[$index + 1]->equals('{')) {
             return;
         }
@@ -136,12 +133,6 @@ final class BraceTransformer extends AbstractTransformer
 
     private function transformIntoDynamicVarBraces(Tokens $tokens, int $index): void
     {
-        $token = $tokens[$index];
-
-        if (!$token->equals('$')) {
-            return;
-        }
-
         $openIndex = $tokens->getNextMeaningfulToken($index);
 
         if (null === $openIndex) {
@@ -166,10 +157,13 @@ final class BraceTransformer extends AbstractTransformer
             return; // @TODO: drop condition when PHP 8.4+ is required or majority of the users are using 8.4+
         }
 
-        $token = $tokens[$index];
-
-        if (!$token->equals('{')) {
-            return;
+        // the arms of a `match` can start with a constant named `get` or `set`
+        $prevIndex = $tokens->getPrevMeaningfulToken($index);
+        if ($tokens[$prevIndex]->equals(')')) {
+            $openParenthesisIndex = $tokens->findBlockStart(Tokens::BLOCK_TYPE_PARENTHESIS, $prevIndex);
+            if ($tokens[$tokens->getPrevMeaningfulToken($openParenthesisIndex)]->isGivenKind(\T_MATCH)) {
+                return;
+            }
         }
 
         $nextIndex = $tokens->getNextMeaningfulToken($index);
@@ -177,6 +171,11 @@ final class BraceTransformer extends AbstractTransformer
         // skip attributes
         while ($tokens[$nextIndex]->isGivenKind(FCT::T_ATTRIBUTE)) {
             $nextIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_ATTRIBUTE, $nextIndex);
+            $nextIndex = $tokens->getNextMeaningfulToken($nextIndex);
+        }
+
+        // skip `final` and `&` (hook returning by reference)
+        while ($tokens[$nextIndex]->isGivenKind([\T_FINAL, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG])) {
             $nextIndex = $tokens->getNextMeaningfulToken($nextIndex);
         }
 
@@ -194,9 +193,14 @@ final class BraceTransformer extends AbstractTransformer
         }
 
         if ($tokens[$nextNextIndex]->equals('(')) {
-            $closeParenthesisIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $nextNextIndex);
+            $closeParenthesisIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $nextNextIndex);
             $afterCloseParenthesisIndex = $tokens->getNextMeaningfulToken($closeParenthesisIndex);
-            if (!$tokens[$afterCloseParenthesisIndex]->equalsAny(['{', [\T_DOUBLE_ARROW]])) {
+            if ($tokens[$afterCloseParenthesisIndex]->equals(';')) {
+                // abstract hook, unless the brace opens a block that starts with a call of function named `get` or `set`
+                if (!$this->isAfterProperty($tokens, $index)) {
+                    return;
+                }
+            } elseif (!$tokens[$afterCloseParenthesisIndex]->equalsAny(['{', [\T_DOUBLE_ARROW]])) {
                 return;
             }
         }
@@ -205,6 +209,32 @@ final class BraceTransformer extends AbstractTransformer
 
         $tokens[$index] = new Token([CT::T_PROPERTY_HOOK_BRACE_OPEN, '{']);
         $tokens[$closeIndex] = new Token([CT::T_PROPERTY_HOOK_BRACE_CLOSE, '}']);
+    }
+
+    /**
+     * Checks if the brace follows a property, with or without default value.
+     */
+    private function isAfterProperty(Tokens $tokens, int $index): bool
+    {
+        $index = $tokens->getPrevMeaningfulToken($index);
+
+        if ($tokens[$index]->isGivenKind(\T_VARIABLE)) {
+            return true;
+        }
+
+        while (!$tokens[$index]->equals('=')) {
+            if ($tokens[$index]->equalsAny([';', '{', '}', [CT::T_PROPERTY_HOOK_BRACE_OPEN], [\T_CLOSE_TAG], [\T_FUNCTION], [\T_OPEN_TAG]])) {
+                return false;
+            }
+
+            if ($tokens[$index]->equals(')')) {
+                $index = $tokens->findBlockStart(Tokens::BLOCK_TYPE_PARENTHESIS, $index);
+            }
+
+            $index = $tokens->getPrevMeaningfulToken($index);
+        }
+
+        return $tokens[$tokens->getPrevMeaningfulToken($index)]->isGivenKind(\T_VARIABLE);
     }
 
     private function transformIntoCurlyIndexBraces(Tokens $tokens, int $index): void
@@ -229,7 +259,7 @@ final class BraceTransformer extends AbstractTransformer
         if (!$tokens[$prevIndex]->equalsAny([
             [\T_STRING],
             [\T_VARIABLE],
-            [CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE],
+            [CT::T_ARRAY_INDEX_BRACE_CLOSE],
             ']',
             ')',
         ])) {
@@ -246,7 +276,7 @@ final class BraceTransformer extends AbstractTransformer
         if (
             $tokens[$prevIndex]->equals(')')
             && !$tokens[$tokens->getPrevMeaningfulToken(
-                $tokens->findBlockStart(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $prevIndex),
+                $tokens->findBlockStart(Tokens::BLOCK_TYPE_PARENTHESIS, $prevIndex),
             )]->isGivenKind(\T_ARRAY)
         ) {
             return;
@@ -254,18 +284,12 @@ final class BraceTransformer extends AbstractTransformer
 
         $closeIndex = $this->naivelyFindCurlyBlockEnd($tokens, $index);
 
-        $tokens[$index] = new Token([CT::T_ARRAY_INDEX_CURLY_BRACE_OPEN, '{']);
-        $tokens[$closeIndex] = new Token([CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE, '}']);
+        $tokens[$index] = new Token([CT::T_ARRAY_INDEX_BRACE_OPEN, '{']);
+        $tokens[$closeIndex] = new Token([CT::T_ARRAY_INDEX_BRACE_CLOSE, '}']);
     }
 
     private function transformIntoGroupUseBraces(Tokens $tokens, int $index): void
     {
-        $token = $tokens[$index];
-
-        if (!$token->equals('{')) {
-            return;
-        }
-
         $prevIndex = $tokens->getPrevMeaningfulToken($index);
 
         if (!$tokens[$prevIndex]->isGivenKind(\T_NS_SEPARATOR)) {
@@ -284,12 +308,6 @@ final class BraceTransformer extends AbstractTransformer
             return; // @TODO: drop condition when PHP 8.3+ is required or majority of the users are using 8.3+
         }
 
-        $token = $tokens[$index];
-
-        if (!$token->equals('{')) {
-            return;
-        }
-
         $prevMeaningfulTokenIndex = $tokens->getPrevMeaningfulToken($index);
 
         while (!$tokens[$prevMeaningfulTokenIndex]->isGivenKind(\T_DOUBLE_COLON)) {
@@ -297,14 +315,14 @@ final class BraceTransformer extends AbstractTransformer
                 return;
             }
 
-            $prevMeaningfulTokenIndex = $tokens->findBlockStart(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $prevMeaningfulTokenIndex);
+            $prevMeaningfulTokenIndex = $tokens->findBlockStart(Tokens::BLOCK_TYPE_PARENTHESIS, $prevMeaningfulTokenIndex);
             $prevMeaningfulTokenIndex = $tokens->getPrevMeaningfulToken($prevMeaningfulTokenIndex);
 
             if (!$tokens[$prevMeaningfulTokenIndex]->equals('}')) {
                 return;
             }
 
-            $prevMeaningfulTokenIndex = $tokens->findBlockStart(Tokens::BLOCK_TYPE_CURLY_BRACE, $prevMeaningfulTokenIndex);
+            $prevMeaningfulTokenIndex = $tokens->findBlockStart(Tokens::BLOCK_TYPE_BRACE, $prevMeaningfulTokenIndex);
             $prevMeaningfulTokenIndex = $tokens->getPrevMeaningfulToken($prevMeaningfulTokenIndex);
         }
 
@@ -315,12 +333,12 @@ final class BraceTransformer extends AbstractTransformer
             return;
         }
 
-        $tokens[$index] = new Token([CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_OPEN, '{']);
-        $tokens[$closeIndex] = new Token([CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_CLOSE, '}']);
+        $tokens[$index] = new Token([CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_OPEN, '{']);
+        $tokens[$closeIndex] = new Token([CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_CLOSE, '}']);
     }
 
     /**
-     * We do not want to rely on `$tokens->findBlockEnd(Tokens::BLOCK_TYPE_CURLY_BRACE, $index)` here,
+     * We do not want to rely on `$tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $index)` here,
      * as it relies on block types that are assuming that `}` tokens are already transformed to Custom Tokens that are allowing to distinguish different block types.
      * As we are just about to transform `{` and `}` into Custom Tokens by this transformer, thus we need to compare those tokens manually by content without using `Tokens::findBlockEnd`.
      */

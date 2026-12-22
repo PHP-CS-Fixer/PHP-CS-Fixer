@@ -33,7 +33,6 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
-use Symfony\Component\Console\Output\ConsoleOutputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -90,7 +89,6 @@ final class WorkerCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $errorOutput = $output instanceof ConsoleOutputInterface ? $output->getErrorOutput() : $output;
         $identifier = $input->getOption('identifier');
         $port = $input->getOption('port');
 
@@ -104,12 +102,13 @@ final class WorkerCommand extends Command
             throw new ParallelisationException('Unable to create runner: '.$e->getMessage(), 0, $e);
         }
 
+        $connectionError = null;
         $loop = new StreamSelectLoop();
         $tcpConnector = new TcpConnector($loop);
         $tcpConnector
-            ->connect(\sprintf('127.0.0.1:%d', $port))
+            ->connect(\sprintf('127.0.0.1:%d', (int) $port))
+            // @codeCoverageIgnoreStart
             ->then(
-                /** @codeCoverageIgnore */
                 function (ConnectionInterface $connection) use ($loop, $runner, $identifier): void {
                     $out = new Encoder($connection, \JSON_INVALID_UTF8_IGNORE);
                     $in = new Decoder($connection, true, 512, \JSON_INVALID_UTF8_IGNORE);
@@ -186,15 +185,19 @@ final class WorkerCommand extends Command
                         // Request another file chunk (if available, the parallelisation operator will request new "run" action)
                         $out->write(['action' => ParallelAction::WORKER_GET_FILE_CHUNK]);
                     });
+                    // @codeCoverageIgnoreEnd
                 },
-                static function (\Throwable $error) use ($errorOutput): void {
-                    // @TODO Verify onRejected behaviour → https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/pull/7777#discussion_r1590399285
-                    $errorOutput->writeln($error->getMessage());
+                static function (\Throwable $error) use (&$connectionError): void {
+                    $connectionError = $error;
                 },
             )
         ;
 
         $loop->run();
+
+        if (null !== $connectionError) {
+            throw new ParallelisationException($connectionError->getMessage(), 0, $connectionError);
+        }
 
         return Command::SUCCESS;
     }

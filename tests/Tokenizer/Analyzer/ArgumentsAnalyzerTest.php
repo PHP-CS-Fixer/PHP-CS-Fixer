@@ -204,6 +204,44 @@ final class ArgumentsAnalyzerTest extends TestCase
     }
 
     /**
+     * @dataProvider provideHasPartialFunctionApplicationPlaceholderCases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideHasPartialFunctionApplicationPlaceholderCases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testHasPartialFunctionApplicationPlaceholder(string $code, bool $expected): void
+    {
+        $tokens = Tokens::fromCode($code);
+        $analyzer = new ArgumentsAnalyzer();
+        $openIndex = $tokens->getNextTokenOfKind(0, ['(']);
+        $closeIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openIndex);
+        $arguments = $analyzer->getArguments($tokens, $openIndex, $closeIndex);
+
+        self::assertSame($expected, $analyzer->hasPartialFunctionApplicationPlaceholder($tokens, $arguments));
+    }
+
+    /**
+     * @return iterable<string, array{string, bool}>
+     */
+    public static function provideHasPartialFunctionApplicationPlaceholderCases(): iterable
+    {
+        yield 'positional placeholder' => ['<?php foo(?, $value);', true];
+
+        yield 'named placeholder with comments' => ['<?php foo($value, name: /* before */ ? /* after */,);', true];
+
+        yield 'variadic placeholder' => ['<?php foo($value, ... /* rest */,);', true];
+
+        yield 'empty call' => ['<?php foo();', false];
+
+        yield 'first-class callable' => ['<?php foo(...);', false];
+
+        yield 'argument unpacking' => ['<?php foo($value, ...$args);', false];
+
+        yield 'nested placeholders' => ['<?php foo(bar(?), name: baz(1, ...));', false];
+    }
+
+    /**
      * @dataProvider provideArgumentInfoCases
      */
     #[DataProvider('provideArgumentInfoCases')]
@@ -577,7 +615,7 @@ class Foo
                 '$x',
                 7,
                 'staticfunction(,):void{}',
-                new TypeAnalysis('Closure', 5, 5),
+                new TypeAnalysis(\Closure::class, 5, 5),
             ),
         ];
 

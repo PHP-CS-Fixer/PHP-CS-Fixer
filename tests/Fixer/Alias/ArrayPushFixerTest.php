@@ -277,6 +277,18 @@ final class ArrayPushFixerTest extends AbstractFixerTestCase
             ',
         ];
 
+        yield 'a trailing comma does not introduce a value to append' => [
+            '<?php array_push($items,); $items[] = 1;',
+            '<?php array_push($items,); array_push($items, 1);',
+        ];
+
+        yield 'only a comment after the trailing comma' => [
+            '<?php \array_push(
+                $items,
+                /* no values */
+            );',
+        ];
+
         yield 'many calls' => [
             <<<'PHP'
                 <?php
@@ -373,6 +385,28 @@ final class ArrayPushFixerTest extends AbstractFixerTestCase
                 array_push($a, $b);
                 $a = array_push(...);
             ',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected): void
+    {
+        $this->doTest($expected);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'variadic placeholder' => [
+            '<?php array_push($items, ...);',
         ];
     }
 

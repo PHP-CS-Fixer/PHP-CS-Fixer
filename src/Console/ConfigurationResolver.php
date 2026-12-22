@@ -62,22 +62,22 @@ use Symfony\Component\Finder\Finder as SymfonyFinder;
  * @internal
  *
  * @phpstan-type _Options array{
- *      allow-risky: null|string,
- *      cache-file: null|string,
- *      config: null|string,
- *      diff: null|string,
- *      dry-run: null|bool,
- *      format: null|string,
- *      path: list<string>,
- *      path-mode: value-of<self::PATH_MODE_VALUES>,
- *      rules: null|string,
- *      sequential: null|string,
- *      show-progress: null|string,
- *      stop-on-violation: null|bool,
- *      using-cache: null|string,
- *      allow-unsupported-php-version: null|bool,
- *      verbosity: null|string,
- *  }
+ *     allow-risky: null|string,
+ *     cache-file: null|string,
+ *     config: null|string,
+ *     diff: null|string,
+ *     dry-run: null|bool,
+ *     format: null|string,
+ *     path: list<string>,
+ *     path-mode: value-of<self::PATH_MODE_VALUES>,
+ *     rules: null|string,
+ *     sequential: null|string,
+ *     show-progress: null|string,
+ *     stop-on-violation: null|bool,
+ *     using-cache: null|string,
+ *     allow-unsupported-php-version: null|bool,
+ *     verbosity: null|string,
+ * }
  *
  * @author Fabien Potencier <fabien@symfony.com>
  * @author Katsuhiro Ogawa <ko.fivestar@gmail.com>
@@ -353,7 +353,7 @@ final class ConfigurationResolver
             ;
 
             if (false === $this->getRiskyAllowed()) {
-                $riskyFixers = array_map(
+                $riskyFixers = \array_map(
                     static fn (FixerInterface $fixer): string => $fixer->getName(),
                     array_values(array_filter(
                         $this->fixers,
@@ -393,7 +393,7 @@ final class ConfigurationResolver
             if (1 === \count($this->options['path']) && '-' === $this->options['path'][0]) {
                 $this->path = $this->options['path'];
             } else {
-                $this->path = array_map(
+                $this->path = \array_map(
                     static function (string $rawPath) use ($cwd, $filesystem): string {
                         $path = trim($rawPath);
 
@@ -670,15 +670,6 @@ final class ConfigurationResolver
     private function resolveFormat(): string
     {
         if (null === $this->format) {
-            $agentDetector = new AgentDetector\Detector();
-
-            // When an AI agent is running, we ignore the format configuration entirely and use JSON format.
-            if ($agentDetector->isAgentPresent(getenv())) {
-                $this->format = 'json';
-
-                return $this->format;
-            }
-
             $formatCandidate = $this->options['format'] ?? $this->getConfig()->getFormat();
             $parts = explode(',', $formatCandidate);
 
@@ -689,11 +680,26 @@ final class ConfigurationResolver
             $this->format = $parts[0];
 
             if ('@auto' === $this->format) {
-                $this->format = $parts[1] ?? 'txt';
-
                 if (filter_var(getenv('GITLAB_CI'), \FILTER_VALIDATE_BOOL)) {
                     $this->format = 'gitlab';
+
+                    return $this->format;
                 }
+
+                // @TODO v4: drop v2 of `ergebnis/agent-detector` in `composer.json`
+                if (class_exists(AgentDetector\EnvironmentDetector::class)) {
+                    $agentDetector = new AgentDetector\EnvironmentDetector();
+                } else {
+                    $agentDetector = new AgentDetector\Detector();
+                }
+
+                if ($agentDetector->isAgentPresent()) {
+                    $this->format = 'json';
+
+                    return $this->format;
+                }
+
+                $this->format = $parts[1] ?? 'txt';
             }
         }
 
@@ -796,7 +802,7 @@ final class ConfigurationResolver
 
         $fixers = $this->createFixerFactory()->getFixers();
 
-        $availableFixers = array_map(static fn (FixerInterface $fixer): string => $fixer->getName(), $fixers);
+        $availableFixers = \array_map(static fn (FixerInterface $fixer): string => $fixer->getName(), $fixers);
 
         $unknownFixers = array_diff($configuredFixers, $availableFixers);
 
@@ -930,7 +936,7 @@ final class ConfigurationResolver
 
         $isIntersectionPathMode = self::PATH_MODE_INTERSECTION === $this->options['path-mode'];
 
-        $paths = array_map(
+        $paths = \array_map(
             static fn (string $path): string => realpath($path), // @phpstan-ignore return.type
             $this->getPath(),
         );

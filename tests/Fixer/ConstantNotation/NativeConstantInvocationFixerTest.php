@@ -49,7 +49,7 @@ final class NativeConstantInvocationFixerTest extends AbstractFixerTestCase
         $this->expectException(InvalidFixerConfigurationException::class);
         $this->expectExceptionMessage($exceptionExpression);
 
-        $this->fixer->configure($configuration);
+        $this->fixer->configure($configuration); // @phpstan-ignore argument.type
     }
 
     /**
@@ -60,6 +60,16 @@ final class NativeConstantInvocationFixerTest extends AbstractFixerTestCase
         yield 'unknown configuration key' => [
             ['foo' => 'bar'],
             '[native_constant_invocation] Invalid configuration: The option "foo" does not exist.',
+        ];
+
+        yield 'empty constant name in include' => [
+            ['include' => ['']],
+            '[native_constant_invocation] Invalid configuration: Each element must be a non-empty, trimmed string, got "string" instead.',
+        ];
+
+        yield 'empty constant name after a valid entry in exclude' => [
+            ['exclude' => ['M_PI', '']],
+            '[native_constant_invocation] Invalid configuration: Each element must be a non-empty, trimmed string, got "string" instead.',
         ];
 
         yield 'invalid exclude configuration element - null' => [

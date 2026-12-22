@@ -18,6 +18,7 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
@@ -54,12 +55,12 @@ final class ExplicitStringVariableFixer extends AbstractFixer
     /**
      * {@inheritdoc}
      *
-     * Must run before NoUselessConcatOperatorFixer.
+     * Must run before EscapeImplicitBackslashesFixer, NoUselessConcatOperatorFixer, StringImplicitBackslashesFixer.
      * Must run after BacktickToShellExecFixer.
      */
     public function getPriority(): int
     {
-        return 6;
+        return 16;
     }
 
     public function isCandidate(Tokens $tokens): bool
@@ -89,6 +90,11 @@ final class ExplicitStringVariableFixer extends AbstractFixer
                 continue;
             }
 
+            // a dollar sign before the opening brace would start a variable variable
+            if ($prevToken->isGivenKind(\T_ENCAPSED_AND_WHITESPACE) && Preg::match('/(?<!\\\)(?:\\\\\\\)*\$\z/', $prevToken->getContent())) {
+                $tokens[$index - 1] = new Token([\T_ENCAPSED_AND_WHITESPACE, substr($prevToken->getContent(), 0, -1).'\$']);
+            }
+
             $distinctVariableIndex = $index;
             $variableTokens = [
                 $distinctVariableIndex => [
@@ -104,6 +110,8 @@ final class ExplicitStringVariableFixer extends AbstractFixer
             while (!$this->isStringPartToken($tokens[$nextIndex])) {
                 if ($tokens[$nextIndex]->isGivenKind(\T_CURLY_OPEN)) {
                     $nextIndex = $tokens->getNextTokenOfKind($nextIndex, [[CT::T_CURLY_CLOSE]]);
+                } elseif ($tokens[$nextIndex]->isGivenKind(\T_DOLLAR_OPEN_CURLY_BRACES)) {
+                    $nextIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_COMPLEX_STRING_VARIABLE, $nextIndex);
                 } elseif ($tokens[$nextIndex]->isGivenKind(\T_VARIABLE) && 1 !== $squareBracketCount) {
                     $distinctVariableIndex = $nextIndex;
                     $variableTokens[$distinctVariableIndex] = [
@@ -136,7 +144,22 @@ final class ExplicitStringVariableFixer extends AbstractFixer
                 } else {
                     foreach ($distinctVariableSet['tokens'] as $variablePartIndex => $variablePartToken) {
                         if ($variablePartToken->isGivenKind(\T_NUM_STRING)) {
-                            $tokens[$variablePartIndex] = new Token([\T_LNUMBER, $variablePartToken->getContent()]);
+                            $content = $variablePartToken->getContent();
+                            $isNegative = $tokens[$variablePartIndex - 1]->equals('-');
+
+                            if ((string) (int) $content === $content && !($isNegative && '0' === $content)) {
+                                $tokens[$variablePartIndex] = new Token([\T_LNUMBER, $content]);
+
+                                continue;
+                            }
+
+                            // without braces, a key like `08`, `0x1` or `-0` is a string
+                            if ($isNegative) {
+                                $tokens->clearAt($variablePartIndex - 1);
+                                $content = '-'.$content;
+                            }
+
+                            $tokens[$variablePartIndex] = new Token([\T_CONSTANT_ENCAPSED_STRING, "'".$content."'"]);
 
                             continue;
                         }
