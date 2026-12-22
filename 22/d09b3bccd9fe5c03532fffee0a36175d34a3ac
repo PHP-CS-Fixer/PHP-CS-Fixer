@@ -1,0 +1,14 @@
+tests/Fixer/PhpUnit/PhpUnitDoesNotPerformAssertionsAnnotationFixerTest.php
+  h_44235ea8856697 17,19-20,31,37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "22d09b3bccd9fe5c03532fffee0a36175d34a3ac",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
