@@ -129,73 +129,111 @@ final class DiffConsoleFormatterTest extends TestCase
             '%s',
         ];
 
-        // CSI sequences (colours, cursor movement) are stripped even when decorated
+        // colour sequences (CSI)
         yield [
-            "<fg=green>+hello world</fg=green>",
+            '<fg=green>+hello \x1B[31mworld\x1B[0m</fg=green>',
             true,
             '%s',
             "+hello \x1B[31mworld\x1B[0m",
             '%s',
         ];
 
+        // colour sequences (CSI) without decoration
         yield [
-            '+hello world',
+            '+hello \x1B[31mworld\x1B[0m',
             false,
             '%s',
             "+hello \x1B[31mworld\x1B[0m",
             '%s',
         ];
 
-        // OSC terminated by BEL (window title) is stripped
+        // window title (OSC terminated by BEL)
         yield [
-            '<fg=red>-evil line</fg=red>',
+            '<fg=red>-evil \x1B]0;PWNED\x07line</fg=red>',
             true,
             '%s',
             "-evil \x1B]0;PWNED\x07line",
             '%s',
         ];
 
+        // hyperlink (OSC terminated by ST)
         yield [
-            '-evil line',
-            false,
-            '%s',
-            "-evil \x1B]0;PWNED\x07line",
-            '%s',
-        ];
-
-        // OSC terminated by ST (ESC \) – e.g. hyperlinks – is stripped
-        yield [
-            '<fg=green>+foo bar</fg=green>',
+            '<fg=green>+foo \x1B]8;;https://example.com\x1B\bar</fg=green>',
             true,
             '%s',
             "+foo \x1B]8;;https://example.com\x1B\\bar",
             '%s',
         ];
 
-        // two-byte escapes (e.g. reverse index ESC M) are stripped – pattern covers ESC [@-Z \ _
+        // reverse index (two-byte escape) on a context line
         yield [
-            ' context line',
+            ' context \x1BMline',
             true,
             '%s',
             " context \x1BMline",
             '%s',
         ];
 
-        // cursor movement / erase CSI sequences are stripped
+        // erased display and moved cursor on a hunk header
         yield [
-            '<fg=cyan>@@ -1 +1 @@</fg=cyan>',
+            '<fg=cyan>@@ -1 +1 @@ \x1B[2J\x1B[999;999H</fg=cyan>',
             true,
             '%s',
-            "@@ \x1B[2J\x1B[999;999H-1 +1 @@",
+            "@@ -1 +1 @@ \x1B[2J\x1B[999;999H",
             '%s',
         ];
 
-        // multiple mixed sequences on one line are all stripped
+        // backspaces hiding preceding text
         yield [
-            '<fg=green>+abc</fg=green>',
+            '<fg=green>+// abc\x08\x08\x08XYZ</fg=green>',
             true,
             '%s',
-            "+a\x1B[31mb\x1B]0;title\x07c\x1BM",
+            "+// abc\x08\x08\x08XYZ",
+            '%s',
+        ];
+
+        // NUL, unit separator and DEL
+        yield [
+            '+\x00\x1F\x7F',
+            false,
+            '%s',
+            "+\x00\x1F\x7F",
+            '%s',
+        ];
+
+        // single-character CSI (U+009B) next to other multibyte characters
+        yield [
+            '+ausgefüllt \xC2\x9B31mÀ',
+            false,
+            '%s',
+            "+ausgefüllt \u{9B}31mÀ",
+            '%s',
+        ];
+
+        // single-byte CSI in a line that is not valid UTF-8
+        yield [
+            (string) mb_convert_encoding('+ausgefüllt \x9B31m', 'ISO-8859-1'),
+            false,
+            '%s',
+            (string) mb_convert_encoding("+ausgefüllt \u{9B}31m", 'ISO-8859-1'),
+            '%s',
+        ];
+
+        // tabs are kept
+        yield [
+            "+\tfoo\tbar",
+            false,
+            '%s',
+            "+\tfoo\tbar",
+            '%s',
+        ];
+
+        // carriage returns of CRLF line endings are not shown
+        yield [
+            "-foo\n+bar",
+            false,
+            '%s',
+            "-foo\r\n+bar",
             '%s',
         ];
     }

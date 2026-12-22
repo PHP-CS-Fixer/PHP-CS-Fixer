@@ -28,12 +28,6 @@ use Symfony\Component\Console\Formatter\OutputFormatter;
  */
 final class DiffConsoleFormatter
 {
-    /**
-     * Matches ANSI/VT100 escape sequences: CSI (e.g. colours, cursor movement),
-     * OSC (e.g. window title) terminated by BEL or ST, and other two-byte escapes.
-     */
-    private const ESCAPE_SEQUENCES_PATTERN = '#\x1B(?:\[[0-?]*[ -/]*[@-~]|][^\x07\x1B]*(?:\x07|\x1B\x5C)|[\x40-\x5A\x5C\x5F])#';
-
     private bool $isDecoratedOutput;
 
     private string $template;
@@ -58,7 +52,12 @@ final class DiffConsoleFormatter
                 \PHP_EOL,
                 \array_map(
                     static function (string $line) use ($isDecorated, $lineTemplate): string {
-                        $line = Preg::replace(self::ESCAPE_SEQUENCES_PATTERN, '', $line);
+                        // Make control characters (except for tabs) visible, so that analysed code can neither control the terminal nor hide parts of the diff.
+                        $line = Preg::replaceCallback(
+                            '/[\x00-\x08\x0A-\x1F\x7F-\x9F]/',
+                            static fn (array $matches): string => '\x'.implode('\x', str_split(strtoupper(bin2hex($matches[0])), 2)),
+                            $line,
+                        );
 
                         if ($isDecorated) {
                             $count = 0;
