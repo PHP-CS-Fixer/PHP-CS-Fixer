@@ -48,6 +48,7 @@ final class AiReporter implements ReporterInterface
         $json = [
             'tool' => Application::NAME,
             'version' => Application::VERSION,
+            'about' => Application::getAbout(),
             'command' => $reportSummary->isDryRun() ? 'check' : 'fix',
             'result' => [] === $jsonFiles ? 'OK' : 'violations',
             'files_processed' => $reportSummary->getFilesCount(),
