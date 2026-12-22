@@ -22,6 +22,7 @@ use PhpCsFixer\ConfigurationException\InvalidConfigurationException;
 use PhpCsFixer\Console\Command\FixCommand;
 use PhpCsFixer\Console\ConfigurationResolver;
 use PhpCsFixer\Console\Output\Progress\ProgressOutputType;
+use PhpCsFixer\Console\Report\FixReport\AiReporter;
 use PhpCsFixer\Console\Report\FixReport\CheckstyleReporter;
 use PhpCsFixer\Console\Report\FixReport\GitlabReporter;
 use PhpCsFixer\Console\Report\FixReport\JsonReporter;
@@ -1550,7 +1551,7 @@ For more info about updating see: https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/b
         ];
 
         yield [
-            JsonReporter::class,
+            AiReporter::class,
             '@auto',
             [
                 'AGENT_DETECTOR_DISABLE' => '',
@@ -1581,7 +1582,7 @@ For more info about updating see: https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/b
         ];
 
         yield [
-            JsonReporter::class,
+            AiReporter::class,
             '@auto,json',
             [
                 'AI_AGENT' => 'true',
