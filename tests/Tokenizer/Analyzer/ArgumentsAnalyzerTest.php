@@ -204,6 +204,43 @@ final class ArgumentsAnalyzerTest extends TestCase
     }
 
     /**
+     * @dataProvider provideCallArgumentsCases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideCallArgumentsCases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testCallArguments(string $code, bool $named, bool $unpacked): void
+    {
+        $tokens = Tokens::fromCode($code);
+        $analyzer = new ArgumentsAnalyzer();
+        $openIndex = $tokens->getNextTokenOfKind(0, ['(']);
+        $closeIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openIndex);
+        $arguments = $analyzer->getArguments($tokens, $openIndex, $closeIndex);
+
+        self::assertSame($named, $analyzer->hasNamedArgument($tokens, $arguments));
+        self::assertSame($unpacked, $analyzer->hasUnpackedArgument($tokens, $arguments));
+    }
+
+    /**
+     * @return iterable<string, array{string, bool, bool}>
+     */
+    public static function provideCallArgumentsCases(): iterable
+    {
+        yield 'named arguments' => ['<?php foo(b: 2, a: 1);', true, false];
+
+        yield 'mixed arguments with comments' => ['<?php foo(1, /* comment */ b: 2,);', true, false];
+
+        yield 'unpacked argument' => ['<?php foo(1, /* comment */ ...$args);', false, true];
+
+        yield 'empty call' => ['<?php foo();', false, false];
+
+        yield 'positional arguments' => ['<?php foo(1, 2,);', false, false];
+
+        yield 'nested arguments' => ['<?php foo(bar(a: 1), baz(...$args));', false, false];
+    }
+
+    /**
      * @dataProvider provideHasPartialFunctionApplicationPlaceholderCases
      *
      * @requires PHP >= 8.6.0

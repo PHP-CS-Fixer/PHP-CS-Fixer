@@ -176,7 +176,7 @@ final class ModernizeStrposFixer extends AbstractFixer implements ConfigurableFi
             $closeIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openIndex);
             $arguments = $argumentsAnalyzer->getArguments($tokens, $openIndex, $closeIndex);
 
-            if (2 !== \count($arguments)) {
+            if (2 !== \count($arguments) || $argumentsAnalyzer->hasUnpackedArgument($tokens, $arguments)) {
                 continue;
             }
 
@@ -194,6 +194,11 @@ final class ModernizeStrposFixer extends AbstractFixer implements ConfigurableFi
 
             if (null !== $compareTokens) {
                 $isCaseInsensitive = $tokens[$index]->equalsAny([[\T_STRING, 'stripos'], [\T_STRING, 'mb_stripos']], false);
+                // Wrapping a named argument in strtolower() or mb_strtolower() would pass it the original parameter name.
+                if ($isCaseInsensitive && $argumentsAnalyzer->hasNamedArgument($tokens, $arguments)) {
+                    continue;
+                }
+
                 $wrapWithMultibyte = $tokens[$index]->equals([\T_STRING, 'mb_stripos'], false);
                 $this->fixCall($tokens, $index, $compareTokens, $isCaseInsensitive, $wrapWithMultibyte);
             }
