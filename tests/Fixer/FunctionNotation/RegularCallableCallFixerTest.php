@@ -224,6 +224,78 @@ final class RegularCallableCallFixerTest extends AbstractFixerTestCase
             '<?php call_user_func(" padded  ", 1,);',
         ];
 
+        yield 'hexadecimal escape in a function name' => [
+            '<?php call_user_func("\x73trlen", "abc");',
+        ];
+
+        yield 'octal escape in a function name' => [
+            '<?php call_user_func_array("\163trlen", ["abc"]);',
+        ];
+
+        yield 'escaped namespace separator before a lowercase name' => [
+            '<?php Acme\run();',
+            '<?php call_user_func("Acme\\\run");',
+        ];
+
+        yield 'single quoted namespace separator before a lowercase name' => [
+            '<?php Acme\run();',
+            '<?php call_user_func(\'Acme\run\');',
+        ];
+
+        yield 'carriage return escape in a double quoted string' => [
+            '<?php call_user_func("Acme\run");',
+        ];
+
+        yield 'uppercase hexadecimal escape' => [
+            '<?php call_user_func("\X73trlen", "abc");',
+        ];
+
+        yield 'unicode escape' => [
+            '<?php call_user_func("\u{73}trlen", "abc");',
+        ];
+
+        yield 'form feed after a function name' => [
+            "<?php call_user_func('strlen\f', 'abc');",
+        ];
+
+        yield 'whitespace inside a function name' => [
+            '<?php call_user_func("str len", "abc");',
+        ];
+
+        yield 'subtraction instead of a function name' => [
+            '<?php call_user_func("foo-bar", 1);',
+        ];
+
+        yield 'expression instead of a function name' => [
+            '<?php call_user_func_array("foo()", $args);',
+        ];
+
+        yield 'multiple static method separators' => [
+            '<?php call_user_func("Foo::bar::baz");',
+        ];
+
+        yield 'invalid method name' => [
+            '<?php call_user_func("Foo::123");',
+        ];
+
+        yield 'reserved word instead of a function name' => [
+            '<?php call_user_func("echo", "abc");',
+        ];
+
+        yield 'language construct instead of a function name' => [
+            '<?php call_user_func("exit", 1);',
+        ];
+
+        yield 'reserved word as a method name' => [
+            '<?php Acme\Foo::new();',
+            '<?php call_user_func("Acme\Foo::new");',
+        ];
+
+        yield 'non-ASCII function name' => [
+            '<?php тест();',
+            '<?php call_user_func("тест");',
+        ];
+
         yield 'binary string lower double quote' => [
             '<?php call_user_func(b"foo", 1,);',
         ];
