@@ -311,6 +311,13 @@ $l = 0 === Foo::strlen($b);
                 $a02 = 0 === strlen($b) instanceof stdClass;
                 $a02n = strlen($b) === 0 instanceof stdClass;',
         ];
+
+        yield ['<?php $x = strlen(...$args) === 0;'];
+
+        yield [
+            '<?php $x = foo(...$args) === \'\';',
+            '<?php $x = strlen(foo(...$args)) === 0;',
+        ];
     }
 
     /**

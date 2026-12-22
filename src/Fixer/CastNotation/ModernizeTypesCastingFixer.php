@@ -94,6 +94,7 @@ final class ModernizeTypesCastingFixer extends AbstractFunctionReferenceFixer
                     1 !== \count($arguments)
                     || $argumentsAnalyzer->hasNamedArgument($tokens, $arguments)
                     || $argumentsAnalyzer->hasPartialFunctionApplicationPlaceholder($tokens, $arguments)
+                    || $argumentsAnalyzer->hasUnpackedArgument($tokens, $arguments)
                 ) {
                     continue;
                 }

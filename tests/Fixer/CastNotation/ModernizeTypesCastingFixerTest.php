@@ -223,6 +223,13 @@ final class ModernizeTypesCastingFixerTest extends AbstractFixerTestCase
             '<?php $a = (string) ($b . $c);',
             '<?php $a = strval($b . $c, );',
         ];
+
+        yield ['<?php $x = intval(...$args);'];
+
+        yield [
+            '<?php $x = (int) (foo(...$args));',
+            '<?php $x = intval(foo(...$args));',
+        ];
     }
 
     /**
