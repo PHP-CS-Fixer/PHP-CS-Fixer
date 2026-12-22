@@ -535,8 +535,10 @@ final class PhpUnitDedicateAssertFixer extends AbstractPhpUnitFixer implements C
 
         $arguments = $argumentsAnalyzer->getArguments($tokens, $countCallOpenBraceIndex, $countCallCloseBraceIndex);
 
+        // A second count argument would become the assertion message.
         if (
-            $argumentsAnalyzer->hasPartialFunctionApplicationPlaceholder($tokens, $arguments)
+            1 !== \count($arguments)
+            || $argumentsAnalyzer->hasPartialFunctionApplicationPlaceholder($tokens, $arguments)
             || $argumentsAnalyzer->hasNamedArgument($tokens, $arguments)
             || $argumentsAnalyzer->hasUnpackedArgument($tokens, $arguments)
         ) {
