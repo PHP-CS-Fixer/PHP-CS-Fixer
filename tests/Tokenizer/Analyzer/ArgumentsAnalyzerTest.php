@@ -204,6 +204,40 @@ final class ArgumentsAnalyzerTest extends TestCase
     }
 
     /**
+     * @dataProvider provideHasNamedArgumentCases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideHasNamedArgumentCases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testHasNamedArgument(string $code, bool $expected): void
+    {
+        $tokens = Tokens::fromCode($code);
+        $analyzer = new ArgumentsAnalyzer();
+        $openIndex = $tokens->getNextTokenOfKind(0, ['(']);
+        $closeIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openIndex);
+        $arguments = $analyzer->getArguments($tokens, $openIndex, $closeIndex);
+
+        self::assertSame($expected, $analyzer->hasNamedArgument($tokens, $arguments));
+    }
+
+    /**
+     * @return iterable<string, array{string, bool}>
+     */
+    public static function provideHasNamedArgumentCases(): iterable
+    {
+        yield 'named arguments' => ['<?php foo(b: 2, a: 1);', true];
+
+        yield 'mixed arguments with comments' => ['<?php foo(1, /* comment */ b: 2,);', true];
+
+        yield 'empty call' => ['<?php foo();', false];
+
+        yield 'positional arguments' => ['<?php foo(1, 2,);', false];
+
+        yield 'nested named argument' => ['<?php foo(bar(a: 1), 2);', false];
+    }
+
+    /**
      * @dataProvider provideHasPartialFunctionApplicationPlaceholderCases
      *
      * @requires PHP >= 8.6.0
