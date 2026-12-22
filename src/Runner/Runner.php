@@ -514,16 +514,12 @@ final class Runner
                         );
                     }
 
-                    if ($wasExpected || (0 === $exitCode && null === $termSignal)) {
-                        return;
+                    // Even a zero exit code can leave files unprocessed if the worker was still active.
+                    if (!$wasExpected) {
+                        $processPool->endAll();
+
+                        throw ParallelisationException::forUnexpectedWorkerExit($exitCode, $termSignal, $output);
                     }
-
-                    // @codeCoverageIgnoreStart
-                    // Non-exception fatal (e.g. memory limit) or killed process: no structured error, but chunk was lost
-                    $processPool->endAll();
-
-                    throw ParallelisationException::forUnexpectedWorkerExit($exitCode, $termSignal, $output);
-                    // @codeCoverageIgnoreEnd
                 },
             );
         }
