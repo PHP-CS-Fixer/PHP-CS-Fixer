@@ -40,12 +40,12 @@ PHP CS Fixer executes in parallel by default, utilising more CPU cores. You can 
         ->setParallelConfig(new PhpCsFixer\Runner\Parallel\ParallelConfig(4, 20))
     ;
 
-The ``--format`` option for the output format. Supported formats are ``@auto`` (default one on v4+), ``txt`` (default one on v3), ``checkstyle``, ``gitlab``, ``json``, ``json_v4``, ``junit`` and ``xml``.
+The ``--format`` option for the output format. Supported formats are ``@auto`` (default one on v4+), ``txt`` (default one on v3), ``ai``, ``checkstyle``, ``gitlab``, ``json``, ``json_v4``, ``junit`` and ``xml``.
 
 * ``@auto`` aims to auto-select best reporter for given CI or local execution (resolution into best format is outside of BC promise and is future-ready)
 
   * ``gitlab`` when running in GitLab CI
-  * best fit for the AI agent (currently: ``json``) when running in an AI agent (for example, when the ``AI_AGENT`` environment variable, or another popular one, is set), unless running in GitLab CI
+  * ``ai`` when running in an AI agent (for example, when the ``AI_AGENT`` environment variable, or another popular one, is set)
 
 * ``@auto,{format}`` takes ``@auto`` under CI, and {format} otherwise
 

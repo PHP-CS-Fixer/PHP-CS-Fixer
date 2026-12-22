@@ -54,6 +54,7 @@ final class TextDiffTest extends TestCase
                 '--rules' => 'cast_spaces',
                 '--using-cache' => 'no',
                 '--config' => ConfigurationResolver::IGNORE_CONFIG_FILE,
+                '--allow-unsupported-php-version' => 'yes',
             ],
             [
                 'decorated' => $isDecorated,
@@ -109,7 +110,7 @@ final class TextDiffTest extends TestCase
         sort($formats);
 
         self::assertSame(
-            ['checkstyle', 'gitlab', 'json', 'json_v4', 'junit', 'txt', 'xml'],
+            ['ai', 'checkstyle', 'gitlab', 'json', 'json_v4', 'junit', 'txt', 'xml'],
             $formats,
         );
     }
