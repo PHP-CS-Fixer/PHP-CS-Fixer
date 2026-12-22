@@ -81,7 +81,7 @@ final class MbStrFunctionsFixer extends AbstractFixer implements ConfigurableFix
         'strtolower' => ['alternativeName' => 'mb_strtolower', 'argumentCount' => [1]],
         'strtoupper' => ['alternativeName' => 'mb_strtoupper', 'argumentCount' => [1]],
         'substr' => ['alternativeName' => 'mb_substr', 'argumentCount' => [2, 3]],
-        'substr_count' => ['alternativeName' => 'mb_substr_count', 'argumentCount' => [2, 3, 4]],
+        'substr_count' => ['alternativeName' => 'mb_substr_count', 'argumentCount' => [2]],
         'trim' => ['alternativeName' => 'mb_trim', 'argumentCount' => [1, 2]],
     ];
 
