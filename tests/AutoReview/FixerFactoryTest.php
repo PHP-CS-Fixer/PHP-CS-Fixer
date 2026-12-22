@@ -280,9 +280,23 @@ final class FixerFactoryTest extends TestCase
             $phpDoc = $method->getDocComment();
 
             if (false === $phpDoc) {
-                $fixersPhpDocIssues[$fixerName] = \sprintf("PHPDoc for %s::getPriority is missing.\nExpected:\n%s", $fixers[$fixerName]['short_classname'], $expectedMessage);
+                $fixerFile = $fixers[$fixerName]['reflection']->getFileName();
+                $relativePath = str_replace(
+                    (string) getcwd(),
+                    '.',
+                    false !== $fixerFile ? $fixerFile : 'unknown',
+                );
+
+                $fixersPhpDocIssues[$fixerName] = \sprintf("PHPDoc for %s::getPriority ('%s') is missing.\nExpected:\n%s", $fixers[$fixerName]['short_classname'], $relativePath, $expectedMessage);
             } elseif ($expectedMessage !== $phpDoc) {
-                $fixersPhpDocIssues[$fixerName] = \sprintf("PHPDoc for %s::getPriority is not as expected.\nExpected:\n%s", $fixers[$fixerName]['short_classname'], $expectedMessage);
+                $fixerFile = $fixers[$fixerName]['reflection']->getFileName();
+                $relativePath = str_replace(
+                    (string) getcwd(),
+                    '.',
+                    false !== $fixerFile ? $fixerFile : 'unknown',
+                );
+
+                $fixersPhpDocIssues[$fixerName] = \sprintf("PHPDoc for %s::getPriority ('%s') is not as expected.\nExpected:\n%s", $fixers[$fixerName]['short_classname'], $relativePath, $expectedMessage);
             }
         }
 
@@ -442,6 +456,7 @@ final class FixerFactoryTest extends TestCase
             ],
             'declare_strict_types' => [
                 'blank_line_after_opening_tag',
+                'blank_line_after_statement',
                 'declare_equal_normalize',
                 'header_comment',
             ],
@@ -485,6 +500,7 @@ final class FixerFactoryTest extends TestCase
                 'trailing_comma_in_multiline',
             ],
             'fully_qualified_strict_types' => [
+                'blank_line_after_statement',
                 'no_superfluous_phpdoc_tags',
                 'ordered_attributes',
                 'ordered_imports',
@@ -564,6 +580,7 @@ final class FixerFactoryTest extends TestCase
             ],
             'method_argument_space' => [
                 'array_indentation',
+                'braces',
                 'no_trailing_comma_in_singleline',
                 'statement_indentation',
             ],
@@ -706,6 +723,7 @@ final class FixerFactoryTest extends TestCase
             ],
             'no_unneeded_control_parentheses' => [
                 'concat_space',
+                'exit_parentheses',
                 'new_expression_parentheses',
                 'no_trailing_whitespace',
                 'ternary_to_null_coalescing',
@@ -739,6 +757,7 @@ final class FixerFactoryTest extends TestCase
                 'set_type_to_cast',
             ],
             'no_useless_else' => [
+                'blank_line_after_statement',
                 'blank_line_before_statement',
                 'braces',
                 'combine_consecutive_unsets',
