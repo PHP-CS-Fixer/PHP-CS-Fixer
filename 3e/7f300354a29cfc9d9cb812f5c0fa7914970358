@@ -1,0 +1,19 @@
+tests/AutoReview/CiConfigurationTest.php
+  h_44235ea8856697 311-317
+tests/Console/WarningsDetectorTest.php
+  h_44235ea8856697 79
+  h_44235ea8856697 19
+src/Metadata.php
+  h_44235ea8856697 28-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "3e7f300354a29cfc9d9cb812f5c0fa7914970358",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
