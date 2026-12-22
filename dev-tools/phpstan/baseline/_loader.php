@@ -2,12 +2,8 @@
 
 return ['includes' => [
     __DIR__ . '/argument.type.php',
-    __DIR__ . '/assign.overwritten.php',
     __DIR__ . '/assign.propertyType.php',
-    __DIR__ . '/assign.redundant.php',
-    __DIR__ . '/assign.unused.php',
     __DIR__ . '/foreach.nonIterable.php',
-    __DIR__ . '/foreach.unusedKey.php',
     __DIR__ . '/method.childReturnType.php',
     __DIR__ . '/new.interface.php',
     __DIR__ . '/offsetAccess.notFound.php',

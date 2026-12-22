@@ -84,7 +84,7 @@ final class PowToExponentiationFixer extends AbstractFunctionReferenceFixer
             }
 
             for ($i = $candidate[1]; $i < $candidate[2]; ++$i) {
-                if ($tokens[$i]->isGivenKind(\T_ELLIPSIS)) {
+                if ($tokens[$i]->isGivenKind([\T_ELLIPSIS, CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER, CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS])) {
                     continue 2;
                 }
             }

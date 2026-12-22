@@ -686,6 +686,24 @@ final class NoEmptyStatementFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'interface with property hook returning by reference' => [
+            <<<'PHP'
+                <?php interface I
+                {
+                    public array $a { &get; set; }
+                }
+                PHP,
+        ];
+
+        yield 'interface with setter with parameter before getter' => [
+            <<<'PHP'
+                <?php interface I
+                {
+                    public string $a { set(string $value); get; }
+                }
+                PHP,
+        ];
+
         yield 'abstract class with property hooks' => [
             <<<'PHP'
                 <?php abstract class A
