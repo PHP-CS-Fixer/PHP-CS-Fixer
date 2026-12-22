@@ -122,7 +122,7 @@ final class PhpdocToPropertyTypeFixer extends AbstractPhpdocToTypeDeclarationFix
 
     protected function isSkippedType(string $type): bool
     {
-        return isset($this->skippedTypes[$type]);
+        return isset($this->skippedTypes[strtolower($type)]);
     }
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void

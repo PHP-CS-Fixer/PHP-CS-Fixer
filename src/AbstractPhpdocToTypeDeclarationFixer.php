@@ -205,7 +205,7 @@ abstract class AbstractPhpdocToTypeDeclarationFixer extends AbstractFixer implem
             return null;
         }
 
-        if ($isNullable && \in_array($commonType, ['never', 'void'], true)) {
+        if ($isNullable && \in_array(strtolower($commonType), ['never', 'void'], true)) {
             return null;
         }
 

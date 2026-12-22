@@ -743,6 +743,10 @@ final class PhpdocToReturnTypeFixerTest extends AbstractFixerTestCase
             '<?php /** @return Void|int */ function my_foo() {}',
         ];
 
+        yield 'skip nullable void in different case' => [
+            '<?php /** @return null|Void */ function my_foo() {}',
+        ];
+
         yield 'skip union types with object and a class in different case' => [
             '<?php /** @return Object|Foo */ function my_foo() {}',
         ];
@@ -803,6 +807,10 @@ final class PhpdocToReturnTypeFixerTest extends AbstractFixerTestCase
 
         yield 'skip nullable never' => [
             '<?php /** @return null|never */ function bar() {}',
+        ];
+
+        yield 'skip nullable never in different case' => [
+            '<?php /** @return Never|null */ function bar() {}',
         ];
     }
 }

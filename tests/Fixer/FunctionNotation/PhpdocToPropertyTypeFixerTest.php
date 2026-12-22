@@ -777,6 +777,10 @@ final class PhpdocToPropertyTypeFixerTest extends AbstractFixerTestCase
         yield 'skip union types with object and a class in different case' => [
             '<?php class Foo { /** @var Object|Bar */ private $foo; }',
         ];
+
+        yield 'skip union types with callable in different case' => [
+            '<?php class Foo { /** @var Callable|int */ private $foo; }',
+        ];
     }
 
     /**
