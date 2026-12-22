@@ -90,6 +90,23 @@ final class ArgumentsAnalyzer
         return $arguments;
     }
 
+    /**
+     * @param array<int, int> $arguments Argument ranges returned by getArguments()
+     */
+    public function hasPartialFunctionApplicationPlaceholder(Tokens $tokens, array $arguments): bool
+    {
+        foreach ($arguments as $argumentEnd) {
+            // A direct placeholder ends the argument, even when named. A nested call ends with ")".
+            $index = $tokens->getPrevMeaningfulToken($argumentEnd + 1);
+
+            if ($tokens[$index]->isGivenKind([CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER, CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function getArgumentInfo(Tokens $tokens, int $argumentStart, int $argumentEnd): ArgumentAnalysis
     {
         $info = [
