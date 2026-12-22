@@ -245,19 +245,22 @@ final class PhpUnitDedicateAssertFixer extends AbstractPhpUnitFixer implements C
         $argumentsAnalyzer = new ArgumentsAnalyzer();
 
         foreach ($this->getPreviousAssertCall($tokens, $startIndex, $endIndex) as $assertCall) {
-            // test and fix for assertTrue/False to dedicated asserts
-            if (\in_array($assertCall['loweredName'], ['asserttrue', 'assertfalse'], true)) {
-                $this->fixAssertTrueFalse($tokens, $argumentsAnalyzer, $assertCall);
+            $isTrueFalse = \in_array($assertCall['loweredName'], ['asserttrue', 'assertfalse'], true);
 
+            if (!$isTrueFalse && !\in_array($assertCall['loweredName'], ['assertsame', 'assertnotsame', 'assertequals', 'assertnotequals'], true)) {
                 continue;
             }
 
-            if (\in_array(
-                $assertCall['loweredName'],
-                ['assertsame', 'assertnotsame', 'assertequals', 'assertnotequals'],
-                true,
-            )) {
-                $this->fixAssertSameEquals($tokens, $assertCall);
+            $arguments = $argumentsAnalyzer->getArguments($tokens, $assertCall['openBraceIndex'], $assertCall['closeBraceIndex']);
+
+            if ($argumentsAnalyzer->hasPartialFunctionApplicationPlaceholder($tokens, $arguments)) {
+                continue;
+            }
+
+            if ($isTrueFalse) {
+                $this->fixAssertTrueFalse($tokens, $argumentsAnalyzer, $assertCall);
+            } else {
+                $this->fixAssertSameEquals($tokens, $argumentsAnalyzer, $assertCall);
             }
         }
     }
@@ -325,6 +328,11 @@ final class PhpUnitDedicateAssertFixer extends AbstractPhpUnitFixer implements C
         }
 
         $arguments = $argumentsAnalyzer->getArguments($tokens, $testOpenIndex, $testCloseIndex);
+
+        if ($argumentsAnalyzer->hasPartialFunctionApplicationPlaceholder($tokens, $arguments)) {
+            return;
+        }
+
         $isPositive = 'asserttrue' === $assertCall['loweredName'];
 
         if (isset(self::FIX_MAP[$content]) && \is_array(self::FIX_MAP[$content])) {
@@ -463,7 +471,7 @@ final class PhpUnitDedicateAssertFixer extends AbstractPhpUnitFixer implements C
      *     closeBraceIndex: int,
      * } $assertCall
      */
-    private function fixAssertSameEquals(Tokens $tokens, array $assertCall): void
+    private function fixAssertSameEquals(Tokens $tokens, ArgumentsAnalyzer $argumentsAnalyzer, array $assertCall): void
     {
         // @ $this->/self::assertEquals/Same([$nextIndex])
         $expectedIndex = $tokens->getNextMeaningfulToken($assertCall['openBraceIndex']);
@@ -518,6 +526,12 @@ final class PhpUnitDedicateAssertFixer extends AbstractPhpUnitFixer implements C
         $afterCountCallCloseBraceIndex = $tokens->getNextMeaningfulToken($countCallCloseBraceIndex);
 
         if (!$tokens[$afterCountCallCloseBraceIndex]->equalsAny([')', ','])) {
+            return;
+        }
+
+        $arguments = $argumentsAnalyzer->getArguments($tokens, $countCallOpenBraceIndex, $countCallCloseBraceIndex);
+
+        if ($argumentsAnalyzer->hasPartialFunctionApplicationPlaceholder($tokens, $arguments)) {
             return;
         }
 
