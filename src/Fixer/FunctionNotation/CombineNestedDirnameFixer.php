@@ -142,14 +142,8 @@ final class CombineNestedDirnameFixer extends AbstractFixer
                 return false;
             }
 
-            // a call with a partial function application placeholder is a closure, not a path, so leave such call as is
-            $argumentIndex = $next;
-
-            if ($tokens[$argumentIndex]->isGivenKind(CT::T_NAMED_ARGUMENT_NAME)) {
-                $argumentIndex = $tokens->getNextMeaningfulToken($tokens->getNextMeaningfulToken($argumentIndex));
-            }
-
-            if ($tokens[$argumentIndex]->isGivenKind(CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER)) {
+            // Combining calls adds a positional level after the path.
+            if ($tokens[$next]->isGivenKind([CT::T_NAMED_ARGUMENT_NAME, CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER])) {
                 return false;
             }
 

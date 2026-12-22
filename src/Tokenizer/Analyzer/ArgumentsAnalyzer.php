@@ -93,6 +93,20 @@ final class ArgumentsAnalyzer
     /**
      * @param array<int, int> $arguments Argument ranges returned by getArguments()
      */
+    public function hasNamedArgument(Tokens $tokens, array $arguments): bool
+    {
+        foreach (array_keys($arguments) as $start) {
+            if ($tokens[$tokens->getNextMeaningfulToken($start - 1)]->isGivenKind(CT::T_NAMED_ARGUMENT_NAME)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param array<int, int> $arguments Argument ranges returned by getArguments()
+     */
     public function hasPartialFunctionApplicationPlaceholder(Tokens $tokens, array $arguments): bool
     {
         foreach ($arguments as $argumentEnd) {

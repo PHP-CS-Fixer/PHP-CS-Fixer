@@ -79,7 +79,7 @@ final class PowToExponentiationFixer extends AbstractFunctionReferenceFixer
 
             $arguments = $argumentsAnalyzer->getArguments($tokens, $candidate[1], $candidate[2]);
 
-            if (2 !== \count($arguments)) {
+            if (2 !== \count($arguments) || $argumentsAnalyzer->hasNamedArgument($tokens, $arguments)) {
                 continue;
             }
 
