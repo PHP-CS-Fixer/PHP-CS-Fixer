@@ -22,6 +22,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 
 /**
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
@@ -93,7 +94,7 @@ final class PhpdocAnnotationWithoutDotFixer extends AbstractFixer
 
                 $lineAfterAnnotation = $doc->getLine($annotation->getEnd() + 1);
                 if (null !== $lineAfterAnnotation) {
-                    $lineAfterAnnotationTrimmed = ltrim($lineAfterAnnotation->getContent());
+                    $lineAfterAnnotationTrimmed = ltrim($lineAfterAnnotation->getContent(), TrimCharacters::PRE_8_6_DEFAULT);
                     if ('' === $lineAfterAnnotationTrimmed || !str_starts_with($lineAfterAnnotationTrimmed, '*')) {
                         // malformed PHPDoc, missing asterisk !
                         continue;

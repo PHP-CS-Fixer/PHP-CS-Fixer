@@ -32,6 +32,7 @@ use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
+use PhpCsFixer\TrimCharacters;
 use PhpCsFixer\Utils;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Options;
@@ -382,7 +383,7 @@ final class OrderedImportsFixer extends AbstractFixer implements ConfigurableFix
 
     private function prepareNamespace(string $namespace): string
     {
-        return trim(Preg::replace('%/\*(.*)\*/%s', '', $namespace));
+        return trim(Preg::replace('%/\*(.*)\*/%s', '', $namespace), TrimCharacters::PRE_8_6_DEFAULT);
     }
 
     /**
@@ -478,14 +479,14 @@ final class OrderedImportsFixer extends AbstractFixer implements ConfigurableFix
                                 $namespacePart .= $namespaceTokens[$k2]->getContent();
                             }
 
-                            $namespacePart = trim($namespacePart);
+                            $namespacePart = trim($namespacePart, TrimCharacters::PRE_8_6_DEFAULT);
                             if ('' === $namespacePart) {
                                 $hasGroupTrailingComma = true;
 
                                 continue;
                             }
 
-                            $comment = trim($comment);
+                            $comment = trim($comment, TrimCharacters::PRE_8_6_DEFAULT);
                             if ('' !== $comment) {
                                 $namespacePart .= ' '.$comment;
                             }

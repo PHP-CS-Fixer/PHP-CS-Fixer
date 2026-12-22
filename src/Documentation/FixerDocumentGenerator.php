@@ -34,6 +34,7 @@ use PhpCsFixer\RuleSet\RuleSetDefinitionInterface;
 use PhpCsFixer\RuleSet\RuleSets;
 use PhpCsFixer\StdinFileInfo;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 use PhpCsFixer\Utils;
 
 /**
@@ -252,7 +253,7 @@ final class FixerDocumentGenerator
                     RST;
             }
 
-            $doc = trim($doc);
+            $doc = trim($doc, TrimCharacters::PRE_8_6_DEFAULT);
         }
 
         $reflectionObject = new \ReflectionObject($fixer);
