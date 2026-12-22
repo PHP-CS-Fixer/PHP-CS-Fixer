@@ -208,7 +208,7 @@ final class NativeConstantInvocationFixer extends AbstractFixer implements Confi
     {
         $constantChecker = static function (array $value): bool {
             foreach ($value as $constantName) {
-                if (trim($constantName) !== $constantName) {
+                if ('' === $constantName || trim($constantName) !== $constantName) {
                     throw new InvalidOptionsException(\sprintf(
                         'Each element must be a non-empty, trimmed string, got "%s" instead.',
                         get_debug_type($constantName),

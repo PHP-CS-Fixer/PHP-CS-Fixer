@@ -16,6 +16,7 @@ namespace PhpCsFixer\Tests\Fixer\Phpdoc;
 
 use PhpCsFixer\Fixer\Phpdoc\PhpdocParamOrderFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PhpCsFixer\WhitespacesFixerConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -33,6 +34,16 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(PhpdocParamOrderFixer::class)]
 final class PhpdocParamOrderFixerTest extends AbstractFixerTestCase
 {
+    public function testWithWhitespacesConfig(): void
+    {
+        $this->fixer->setWhitespacesConfig(new WhitespacesFixerConfig("\t", "\r\n"));
+
+        $this->doTest(
+            "<?php\r\n\t/**\r\n\t * @param int \$a\r\n\t * @param int \$b\r\n\t */\r\n\tfunction example(int \$a, int \$b) {}\r\n",
+            "<?php\r\n\t/** @param int \$b\r\n\t * @param int \$a */\r\n\tfunction example(int \$a, int \$b) {}\r\n",
+        );
+    }
+
     /**
      * @dataProvider provideFixCases
      */
@@ -47,6 +58,62 @@ final class PhpdocParamOrderFixerTest extends AbstractFixerTestCase
      */
     public static function provideFixCases(): iterable
     {
+        yield 'annotations on DocBlock boundary lines' => [
+            <<<'EOT'
+                <?php
+                /**
+                 * @param string $first
+                 * @param string $second
+                 */
+                function example($first, $second): void {}
+                EOT,
+            <<<'EOT'
+                <?php
+                /** @param string $second
+                 * @param string $first */
+                function example($first, $second): void {}
+                EOT,
+        ];
+
+        yield 'ordered annotations on DocBlock boundary lines stay compact' => [
+            <<<'EOT'
+                <?php
+                /** @param string $first
+                 * @param string $second */
+                function example($first, $second): void {}
+                EOT,
+        ];
+
+        yield 'closing boundary on annotation continuation' => [
+            <<<'EOT'
+                <?php
+                /**
+                 * @param string $first
+                 * description
+                 * @param string $second
+                 */
+                function example($first, $second): void {}
+                EOT,
+            <<<'EOT'
+                <?php
+                /**
+                 * @param string $second
+                 * @param string $first
+                 * description */
+                function example($first, $second): void {}
+                EOT,
+        ];
+
+        yield 'ordered annotations with continuation stay compact' => [
+            <<<'EOT'
+                <?php
+                /** @param string $first
+                 * @param string $second
+                 * description */
+                function example($first, $second): void {}
+                EOT,
+        ];
+
         yield 'no changes' => [<<<'EOT'
             <?php
             class C {

@@ -20,6 +20,7 @@ Rules
 - `array_syntax <./../rules/array_notation/array_syntax.rst>`_
 - `attribute_block_no_spaces <./../rules/attribute_notation/attribute_block_no_spaces.rst>`_
 - `cast_spaces <./../rules/cast_notation/cast_spaces.rst>`_
+- `colon_space <./../rules/whitespace/colon_space.rst>`_
 - `concat_space <./../rules/operator/concat_space.rst>`_ with config:
 
   ``['spacing' => 'one']``
@@ -36,6 +37,7 @@ Rules
 
   ``['anonymous_class' => false]``
 
+- `no_trailing_comma_in_singleline <./../rules/basic/no_trailing_comma_in_singleline.rst>`_
 - `single_line_empty_body <./../rules/basic/single_line_empty_body.rst>`_
 - `single_space_around_construct <./../rules/language_construct/single_space_around_construct.rst>`_ with config:
 
@@ -43,5 +45,5 @@ Rules
 
 - `trailing_comma_in_multiline <./../rules/control_structure/trailing_comma_in_multiline.rst>`_ with config:
 
-  ``['after_heredoc' => true, 'elements' => ['arguments', 'array_destructuring', 'arrays', 'match', 'parameters']]``
+  ``['after_heredoc' => true, 'elements' => ['arguments', 'array_destructuring', 'arrays', 'closure_use', 'match', 'parameters']]``
 

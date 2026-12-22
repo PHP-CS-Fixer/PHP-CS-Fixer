@@ -828,7 +828,7 @@ final class PhpdocToParamTypeFixerTest extends AbstractFixerTestCase
     }
 
     /**
-     * @return iterable<string, array{string, string}>
+     * @return iterable<string, array{0: string, 1?: string}>
      */
     public static function provideFix80Cases(): iterable
     {
@@ -878,6 +878,31 @@ final class PhpdocToParamTypeFixerTest extends AbstractFixerTestCase
         yield 'mixed type' => [
             '<?php /** @param mixed $bar */ function my_foo(mixed $bar) {}',
             '<?php /** @param mixed $bar */ function my_foo($bar) {}',
+        ];
+
+        yield 'skip union types with mixed' => [
+            '<?php /** @param mixed|string $bar */ function my_foo($bar) {}',
+        ];
+
+        yield 'skip union types with object and a class' => [
+            '<?php /** @param object|Foo $bar */ function my_foo($bar) {}',
+        ];
+
+        yield 'skip union types with object and self' => [
+            '<?php class Foo { /** @param object|self $bar */ public function my_foo($bar) {} }',
+        ];
+
+        yield 'skip union types with mixed in different case' => [
+            '<?php /** @param Mixed|string $bar */ function my_foo($bar) {}',
+        ];
+
+        yield 'skip union types with object and a class in different case' => [
+            '<?php /** @param Object|Foo $bar */ function my_foo($bar) {}',
+        ];
+
+        yield 'union types with object and builtin types' => [
+            '<?php /** @param object|string $bar */ function my_foo(object|string $bar) {}',
+            '<?php /** @param object|string $bar */ function my_foo($bar) {}',
         ];
     }
 }
