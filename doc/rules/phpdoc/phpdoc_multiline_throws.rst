@@ -1,6 +1,6 @@
-=================================
-Rule ``phpdoc_multi_line_throws``
-=================================
+================================
+Rule ``phpdoc_multiline_throws``
+================================
 
 Throws annotations should be either in union or multiline format.
 
@@ -95,7 +95,7 @@ With configuration: ``['format' => 'union']``.
 References
 ----------
 
-- Fixer class: `PhpCsFixer\\Fixer\\Phpdoc\\PhpdocMultiLineThrowsFixer <./../../../src/Fixer/Phpdoc/PhpdocMultiLineThrowsFixer.php>`_
-- Test class: `PhpCsFixer\\Tests\\Fixer\\Phpdoc\\PhpdocMultiLineThrowsFixerTest <./../../../tests/Fixer/Phpdoc/PhpdocMultiLineThrowsFixerTest.php>`_
+- Fixer class: `PhpCsFixer\\Fixer\\Phpdoc\\PhpdocMultilineThrowsFixer <./../../../src/Fixer/Phpdoc/PhpdocMultilineThrowsFixer.php>`_
+- Test class: `PhpCsFixer\\Tests\\Fixer\\Phpdoc\\PhpdocMultilineThrowsFixerTest <./../../../tests/Fixer/Phpdoc/PhpdocMultilineThrowsFixerTest.php>`_
 
 The test class defines officially supported behaviour. Each test case is a part of our backward compatibility promise.
