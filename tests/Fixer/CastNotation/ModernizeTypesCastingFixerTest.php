@@ -14,7 +14,12 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Fixer\CastNotation;
 
+use PhpCsFixer\AbstractFunctionReferenceFixer;
+use PhpCsFixer\Fixer\CastNotation\ModernizeTypesCastingFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -28,11 +33,14 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(AbstractFunctionReferenceFixer::class)]
+#[CoversClass(ModernizeTypesCastingFixer::class)]
 final class ModernizeTypesCastingFixerTest extends AbstractFixerTestCase
 {
     /**
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -220,8 +228,10 @@ final class ModernizeTypesCastingFixerTest extends AbstractFixerTestCase
     /**
      * @dataProvider provideFixPre80Cases
      *
-     * @requires PHP <8.0
+     * @requires PHP < 8.0.0
      */
+    #[DataProvider('provideFixPre80Cases')]
+    #[RequiresPhp('< 8.0.0')]
     public function testFixPre80(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -263,8 +273,10 @@ intval#
     /**
      * @dataProvider provideFix81Cases
      *
-     * @requires PHP 8.1
+     * @requires PHP >= 8.1.0
      */
+    #[DataProvider('provideFix81Cases')]
+    #[RequiresPhp('>= 8.1.0')]
     public function testFix81(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -277,6 +289,57 @@ intval#
     {
         yield [
             '<?php $x = intval(...);',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'partial function application placeholder for intval' => [
+            '<?php $f = intval(?);',
+        ];
+
+        yield 'partial function application placeholder for intval with leading slash' => [
+            '<?php $f = \intval(?);',
+        ];
+
+        yield 'partial function application placeholder for floatval' => [
+            '<?php $f = floatval(?);',
+        ];
+
+        yield 'partial function application placeholder for doubleval' => [
+            '<?php $f = doubleval(?);',
+        ];
+
+        yield 'partial function application placeholder for strval' => [
+            '<?php $f = strval(?);',
+        ];
+
+        yield 'partial function application placeholder for boolval' => [
+            '<?php $f = boolval(?);',
+        ];
+
+        yield 'partial function application placeholder as named argument' => [
+            '<?php $f = intval(value: ?);',
+        ];
+
+        yield 'partial function application placeholder next to call with value' => [
+            '<?php $f = intval(?); $x = (int) $y;',
+            '<?php $f = intval(?); $x = intval($y);',
         ];
     }
 }

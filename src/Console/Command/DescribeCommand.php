@@ -268,13 +268,13 @@ final class DescribeCommand extends Command
                 if (null === $allowed) {
                     $allowedTypes = $option->getAllowedTypes();
                     if (null !== $allowedTypes) {
-                        $allowed = array_map(
+                        $allowed = \array_map(
                             static fn (string $type): string => '<comment>'.$type.'</comment>',
                             $allowedTypes,
                         );
                     }
                 } else {
-                    $allowed = array_map(static fn ($value): string => $value instanceof AllowedValueSubset
+                    $allowed = \array_map(static fn ($value): string => $value instanceof AllowedValueSubset
                         ? 'a subset of <comment>'.Utils::toString($value->getAllowedValues()).'</comment>'
                         : '<comment>'.Utils::toString($value).'</comment>', $allowed);
                 }
@@ -437,12 +437,12 @@ final class DescribeCommand extends Command
                 [
                     'getDescription' => 'Rules that are not part of any set.',
                     'getName' => '@- - rules without set',
-                    'getRules' => array_combine(
-                        array_map(
+                    'getRules' => array_fill_keys(
+                        \array_map(
                             static fn (FixerInterface $fixer): string => $fixer->getName(),
                             $rulesWithoutSet,
                         ),
-                        array_fill(0, \count($rulesWithoutSet), true),
+                        true,
                     ),
                     'isRisky' => array_any(
                         $rulesWithoutSet,
@@ -509,7 +509,7 @@ final class DescribeCommand extends Command
     {
         $tags = DocumentationTagGenerator::analyseRuleSet($ruleSetDefinition);
         $extra = [] !== $tags
-            ? ' '.implode(' ', array_map(
+            ? ' '.implode(' ', \array_map(
                 static fn (DocumentationTag $tag): string => "<error>{$tag->type}</error>",
                 $tags,
             ))
@@ -525,12 +525,14 @@ final class DescribeCommand extends Command
             \assert(isset($rules[$rule]));
             $config = $rules[$rule];
             if (str_starts_with($rule, '@')) {
+                \assert(isset($ruleSetDefinitions[$rule]));
                 $child = $this->createTreeNode($ruleSetDefinitions[$rule], $ruleSetDefinitions, $fixers);
             } else {
+                \assert(isset($fixers[$rule]));
                 $fixer = $fixers[$rule];
                 $tags = DocumentationTagGenerator::analyseRule($fixer);
                 $extra = [] !== $tags
-                    ? ' '.implode(' ', array_map(
+                    ? ' '.implode(' ', \array_map(
                         static fn (DocumentationTag $tag): string => "<error>{$tag->type}</error>",
                         $tags,
                     ))
@@ -581,7 +583,7 @@ final class DescribeCommand extends Command
                     " * <info>%s</info>%s%s\n   | %s\n\n",
                     $rule,
                     [] !== $tags ? ' ' : '',
-                    implode(' ', array_map(
+                    implode(' ', \array_map(
                         static fn (DocumentationTag $tag): string => "<error>{$tag->type}</error>",
                         $tags,
                     )),
@@ -600,7 +602,7 @@ final class DescribeCommand extends Command
                 " * <info>%s</info>%s%s\n   | %s\n%s\n",
                 $rule,
                 [] !== $tags ? ' ' : '',
-                implode(' ', array_map(
+                implode(' ', \array_map(
                     static fn (DocumentationTag $tag): string => "<error>{$tag->type}</error>",
                     $tags,
                 )),
@@ -720,13 +722,13 @@ final class DescribeCommand extends Command
             public function getDescription(): string
             {
                 return $this->overrides[__FUNCTION__]
-                    ?? (null !== $this->original ? $this->original->{__FUNCTION__}() : 'unknown description'); // @phpstan-ignore method.dynamicName
+                    ?? (null !== $this->original ? $this->original->getDescription() : 'unknown description');
             }
 
             public function getName(): string
             {
                 $value = $this->overrides[__FUNCTION__]
-                    ?? (null !== $this->original ? $this->original->{__FUNCTION__}() : 'unknown name'); // @phpstan-ignore method.dynamicName
+                    ?? (null !== $this->original ? $this->original->getName() : 'unknown name');
 
                 if (\in_array('expand', $this->adjustments, true)) {
                     $value .= ' (expanded)';
@@ -738,7 +740,7 @@ final class DescribeCommand extends Command
             public function getRules(): array
             {
                 $value = $this->overrides[__FUNCTION__]
-                    ?? (null !== $this->original ? $this->original->{__FUNCTION__}() : null); // @phpstan-ignore method.dynamicName
+                    ?? (null !== $this->original ? $this->original->getRules() : null);
 
                 if (null === $value) {
                     throw new \LogicException('Cannot get rules from unknown original rule set and missing overrides.');
@@ -754,7 +756,7 @@ final class DescribeCommand extends Command
             public function isRisky(): bool
             {
                 $value = $this->overrides[__FUNCTION__]
-                    ?? (null !== $this->original ? $this->original->{__FUNCTION__}() : null); // @phpstan-ignore method.dynamicName
+                    ?? (null !== $this->original ? $this->original->isRisky() : null);
 
                 if (null === $value) {
                     throw new \LogicException('Cannot get isRisky from unknown original rule set and missing overrides.');

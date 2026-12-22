@@ -23,6 +23,8 @@ use PhpCsFixer\Tests\Fixtures\ExternalRuleSet\ExampleRuleSet;
 use PhpCsFixer\Tests\Test\CiReader;
 use PhpCsFixer\Tests\Test\TestCaseUtils;
 use PhpCsFixer\Tests\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
@@ -33,6 +35,7 @@ use PhpCsFixer\Tests\TestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(RuleSets::class)]
 final class RuleSetsTest extends TestCase
 {
     protected function setUp(): void
@@ -82,7 +85,7 @@ final class RuleSetsTest extends TestCase
         $supportedPhpVersions = CiReader::getAllPhpVersionsUsedByCiForTests();
 
         $sets = RuleSets::getSetDefinitions();
-        self::assertNotEmpty($supportedPhpVersions);
+        self::assertNotSame([], $supportedPhpVersions);
         foreach ($supportedPhpVersions as $version) {
             foreach (['', ':risky'] as $suffix) {
                 $setName = \sprintf('@PHP%sMigration%s', str_replace('.', 'x', $version), $suffix);
@@ -95,6 +98,7 @@ final class RuleSetsTest extends TestCase
     /**
      * @dataProvider provideSetDefinitionNameCases
      */
+    #[DataProvider('provideSetDefinitionNameCases')]
     public function testHasIntegrationTest(string $setDefinitionName): void
     {
         /** @TODO v4 remove deprecated sets */
@@ -174,6 +178,7 @@ Integration of %s.
     /**
      * @dataProvider provideSetDefinitionNameCases
      */
+    #[DataProvider('provideSetDefinitionNameCases')]
     public function testBuildInSetDefinitionNames(string $setName): void
     {
         self::assertStringStartsWith('@', $setName);
@@ -182,6 +187,7 @@ Integration of %s.
     /**
      * @dataProvider provideSetDefinitionNameCases
      */
+    #[DataProvider('provideSetDefinitionNameCases')]
     public function testSetDefinitionsAreSorted(string $setDefinitionName): void
     {
         \assert(\array_key_exists($setDefinitionName, RuleSets::getSetDefinitions()));
@@ -202,7 +208,7 @@ Integration of %s.
     {
         $setDefinitionNames = RuleSets::getSetDefinitionNames();
 
-        return array_map(static fn (string $setDefinitionName): array => [$setDefinitionName], $setDefinitionNames);
+        return \array_map(static fn (string $setDefinitionName): array => [$setDefinitionName], $setDefinitionNames);
     }
 
     public function testSetDefinitionsItselfIsSorted(): void
@@ -217,6 +223,7 @@ Integration of %s.
     /**
      * @dataProvider providePHPUnitMigrationTargetVersionsCases
      */
+    #[DataProvider('providePHPUnitMigrationTargetVersionsCases')]
     public function testPHPUnitMigrationTargetVersions(string $setName): void
     {
         $ruleSet = new RuleSet([$setName => true]);
@@ -244,7 +251,7 @@ Integration of %s.
 
         $setDefinitionPHPUnitMigrationNames = array_filter($setDefinitionNames, static fn (string $setDefinitionName): bool => Preg::match('/^@PHPUnit\d+Migration:risky$/', $setDefinitionName));
 
-        return array_map(static fn (string $setDefinitionName): array => [$setDefinitionName], $setDefinitionPHPUnitMigrationNames);
+        return \array_map(static fn (string $setDefinitionName): array => [$setDefinitionName], $setDefinitionPHPUnitMigrationNames);
     }
 
     public function testRegisteringRulesetMultipleTimesCausesAnException(): void

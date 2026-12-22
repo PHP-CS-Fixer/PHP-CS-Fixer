@@ -17,6 +17,9 @@ namespace PhpCsFixer\Tests\AutoReview;
 use PhpCsFixer\Tests\TestCase;
 use PhpCsFixer\Tokenizer\TransformerInterface;
 use PhpCsFixer\Tokenizer\Transformers;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * @author Dave van der Brugge <dmvdbrugge@gmail.com>
@@ -30,11 +33,15 @@ use PhpCsFixer\Tokenizer\Transformers;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversNothing]
+#[Group('auto-review')]
+#[Group('covers-nothing')]
 final class TransformerTest extends TestCase
 {
     /**
      * @dataProvider provideTransformerPriorityCases
      */
+    #[DataProvider('provideTransformerPriorityCases')]
     public function testTransformerPriority(TransformerInterface $first, TransformerInterface $second): void
     {
         self::assertLessThan(
@@ -60,11 +67,13 @@ final class TransformerTest extends TestCase
         \assert(\array_key_exists('brace', $transformers));
         \assert(\array_key_exists('brace_class_instantiation', $transformers));
         \assert(\array_key_exists('disjunctive_normal_form_type_parenthesis', $transformers));
+        \assert(\array_key_exists('first_class_callable', $transformers));
         \assert(\array_key_exists('import', $transformers));
         \assert(\array_key_exists('name_qualified', $transformers));
         \assert(\array_key_exists('named_argument', $transformers));
         \assert(\array_key_exists('namespace_operator', $transformers));
         \assert(\array_key_exists('nullable_type', $transformers));
+        \assert(\array_key_exists('partial_function_application_placeholder', $transformers));
         \assert(\array_key_exists('return_ref', $transformers));
         \assert(\array_key_exists('square_brace', $transformers));
         \assert(\array_key_exists('type_alternation', $transformers));
@@ -82,7 +91,11 @@ final class TransformerTest extends TestCase
 
         yield [$transformers['brace'], $transformers['use']];
 
+        yield [$transformers['first_class_callable'], $transformers['partial_function_application_placeholder']];
+
         yield [$transformers['name_qualified'], $transformers['namespace_operator']];
+
+        yield [$transformers['partial_function_application_placeholder'], $transformers['nullable_type']];
 
         yield [$transformers['return_ref'], $transformers['import']];
 
@@ -110,6 +123,7 @@ final class TransformerTest extends TestCase
     /**
      * @dataProvider provideTransformerPriorityIsListedCases
      */
+    #[DataProvider('provideTransformerPriorityIsListedCases')]
     public function testTransformerPriorityIsListed(TransformerInterface $transformer): void
     {
         $priority = $transformer->getPriority();

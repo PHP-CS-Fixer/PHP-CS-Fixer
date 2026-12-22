@@ -17,6 +17,7 @@ namespace PhpCsFixer\Tests\Error;
 use PhpCsFixer\Error\Error;
 use PhpCsFixer\Error\ErrorsManager;
 use PhpCsFixer\Tests\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * @internal
@@ -25,6 +26,7 @@ use PhpCsFixer\Tests\TestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(ErrorsManager::class)]
 final class ErrorsManagerTest extends TestCase
 {
     public function testDefaults(): void
@@ -32,9 +34,9 @@ final class ErrorsManagerTest extends TestCase
         $errorsManager = new ErrorsManager();
 
         self::assertTrue($errorsManager->isEmpty());
-        self::assertEmpty($errorsManager->getInvalidErrors());
-        self::assertEmpty($errorsManager->getExceptionErrors());
-        self::assertEmpty($errorsManager->getLintErrors());
+        self::assertCount(0, $errorsManager->getInvalidErrors());
+        self::assertCount(0, $errorsManager->getExceptionErrors());
+        self::assertCount(0, $errorsManager->getLintErrors());
     }
 
     public function testThatCanReportAndRetrieveInvalidErrors(): void

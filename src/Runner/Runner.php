@@ -252,7 +252,7 @@ final class Runner
         }
 
         /** @TODO v3.999 check if rule is deprecated and show the replacement rules as well */
-        $missingRulesDesc = implode("\n", array_map(
+        $missingRulesDesc = implode("\n", \array_map(
             static function (string $name) use ($fixersByName): string {
                 $extra = '';
                 if ('' === $name) {
@@ -282,6 +282,13 @@ final class Runner
     {
         $this->dispatchEvent(AnalysisStarted::NAME, new AnalysisStarted(AnalysisStarted::MODE_PARALLEL, $this->isDryRun));
 
+        $fileIterator = $this->getFilteringFileIterator();
+        $fileIterator->rewind();
+
+        if (!$fileIterator->valid()) {
+            return [];
+        }
+
         $changed = [];
         $streamSelectLoop = new StreamSelectLoop();
         $server = new TcpServer('127.0.0.1:0', $streamSelectLoop);
@@ -301,8 +308,6 @@ final class Runner
             },
         );
         $maxFilesPerProcess = $this->parallelConfig->getFilesPerProcess();
-        $fileIterator = $this->getFilteringFileIterator();
-        $fileIterator->rewind();
 
         $getFileChunk = static function () use ($fileIterator, $maxFilesPerProcess): array {
             $files = [];
@@ -359,10 +364,12 @@ final class Runner
                 $fileChunk = $getFileChunk();
 
                 if (0 === \count($fileChunk)) {
+                    // @codeCoverageIgnoreStart
                     $process->request(['action' => ParallelAction::RUNNER_THANK_YOU]);
                     $processPool->endProcessIfKnown($identifier);
 
                     return;
+                    // @codeCoverageIgnoreEnd
                 }
 
                 $process->request(['action' => ParallelAction::RUNNER_REQUEST_ANALYSIS, 'files' => $fileChunk]);
@@ -459,9 +466,11 @@ final class Runner
                             return;
                         }
 
+                        // @codeCoverageIgnoreStart
                         $process->request(['action' => ParallelAction::RUNNER_REQUEST_ANALYSIS, 'files' => $fileChunk]);
 
                         return;
+                        // @codeCoverageIgnoreEnd
                     }
 
                     if (ParallelAction::WORKER_ERROR_REPORT === $workerResponse['action']) {
@@ -488,12 +497,10 @@ final class Runner
                 },
 
                 // [REACT] Handle worker's shutdown
-                static function ($exitCode, string $output) use ($processPool, $identifier): void {
+                static function (?int $exitCode, string $output, ?int $termSignal) use ($processPool, $identifier): void {
+                    // Workers that finished (or were ended on purpose) are already removed from the pool
+                    $wasExpected = !$processPool->isKnown($identifier);
                     $processPool->endProcessIfKnown($identifier);
-
-                    if (0 === $exitCode || null === $exitCode) {
-                        return;
-                    }
 
                     $errorsReported = Preg::matchAll(
                         \sprintf('/^(?:%s)([^\n]+)+/m', WorkerCommand::ERROR_PREFIX),
@@ -501,10 +508,17 @@ final class Runner
                         $matches,
                     );
 
-                    if ($errorsReported > 0) {
+                    if ($errorsReported > 0 && 0 !== $exitCode && null !== $exitCode) {
                         throw WorkerException::fromRaw(
                             json_decode($matches[1][0], true, 512, \JSON_THROW_ON_ERROR),
                         );
+                    }
+
+                    // Even a zero exit code can leave files unprocessed if the worker was still active.
+                    if (!$wasExpected) {
+                        $processPool->endAll();
+
+                        throw ParallelisationException::forUnexpectedWorkerExit($exitCode, $termSignal, $output);
                     }
                 },
             );

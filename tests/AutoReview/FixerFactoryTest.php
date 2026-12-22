@@ -19,6 +19,9 @@ use PhpCsFixer\FixerFactory;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tests\Test\IntegrationCaseFactory;
 use PhpCsFixer\Tests\TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\Finder\SplFileInfo;
 
 /**
@@ -33,6 +36,9 @@ use Symfony\Component\Finder\SplFileInfo;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversNothing]
+#[Group('auto-review')]
+#[Group('covers-nothing')]
 final class FixerFactoryTest extends TestCase
 {
     public function testFixersPriorityEdgeFixers(): void
@@ -81,6 +87,7 @@ final class FixerFactoryTest extends TestCase
      *
      * @dataProvider provideFixersPriorityCasesHaveIntegrationTestCases
      */
+    #[DataProvider('provideFixersPriorityCasesHaveIntegrationTestCases')]
     public function testFixersPriorityCasesHaveIntegrationTest(string $fixerName, array $edges): void
     {
         $forPerformanceEdgesOnly = [
@@ -160,6 +167,7 @@ final class FixerFactoryTest extends TestCase
     /**
      * @dataProvider providePriorityIntegrationTestFilesAreListedInPriorityGraphCases
      */
+    #[DataProvider('providePriorityIntegrationTestFilesAreListedInPriorityGraphCases')]
     public function testPriorityIntegrationTestFilesAreListedInPriorityGraph(\SplFileInfo $file): void
     {
         $fileName = $file->getFilename();
@@ -296,7 +304,6 @@ final class FixerFactoryTest extends TestCase
     {
         $knownIssues = [ // should only shrink
             'no_trailing_comma_in_singleline_function_call' => true, // had prio case but no longer, left prio the same for BC reasons, rule has been deprecated
-            'simple_to_complex_string_variable' => true, // had prio case but no longer, left prio the same for BC reasons
             'visibility_required' => true, // deprecated, legacy name of `ModifierKeywordsFixer`
         ];
 
@@ -304,7 +311,7 @@ final class FixerFactoryTest extends TestCase
         $factory->registerBuiltInFixers();
         $fixers = $factory->getFixers();
 
-        $fixerNamesWithTests = array_map(static fn () => true, self::getFixerWithFixedPosition());
+        $fixerNamesWithTests = \array_map(static fn () => true, self::getFixerWithFixedPosition());
 
         foreach ([
             self::getFixersPriorityGraph(),
@@ -337,7 +344,7 @@ final class FixerFactoryTest extends TestCase
             }
         }
 
-        self::assertEmpty($missing, 'Fixers with non-default priority and yet without priority unit tests [vide "getFixersPriorityGraph()" and "getPhpDocFixersPriorityGraph()"]: "'.implode('", "', array_keys($missing)).'."');
+        self::assertCount(0, $missing, 'Fixers with non-default priority and yet without priority unit tests [vide "getFixersPriorityGraph()" and "getPhpDocFixersPriorityGraph()"]: "'.implode('", "', array_keys($missing)).'."');
     }
 
     /**
@@ -418,11 +425,16 @@ final class FixerFactoryTest extends TestCase
                 'no_spaces_inside_parenthesis',
                 'spaces_inside_parentheses',
             ],
+            'comment_to_phpdoc' => [
+                'phpdoc_nullable_type',
+            ],
             'control_structure_braces' => [
                 'braces_position',
                 'control_structure_continuation_position',
                 'curly_braces_position',
                 'no_multiple_statements_per_line',
+                'no_superfluous_elseif',
+                'no_useless_else',
             ],
             'curly_braces_position' => [
                 'single_line_empty_body',
@@ -456,7 +468,9 @@ final class FixerFactoryTest extends TestCase
                 'single_quote',
             ],
             'explicit_string_variable' => [
+                'escape_implicit_backslashes',
                 'no_useless_concat_operator',
+                'string_implicit_backslashes',
             ],
             'final_class' => [
                 'protected_to_private',
@@ -465,6 +479,10 @@ final class FixerFactoryTest extends TestCase
             'final_internal_class' => [
                 'protected_to_private',
                 'self_static_accessor',
+            ],
+            'fully_multiline_array' => [
+                'array_indentation',
+                'trailing_comma_in_multiline',
             ],
             'fully_qualified_strict_types' => [
                 'no_superfluous_phpdoc_tags',
@@ -535,11 +553,18 @@ final class FixerFactoryTest extends TestCase
                 'no_singleline_whitespace_before_semicolons',
                 'standardize_increment',
             ],
+            'long_to_shorthand_operator_for_complex_targets' => [
+                'binary_operator_spaces',
+                'no_extra_blank_lines',
+                'no_singleline_whitespace_before_semicolons',
+                'standardize_increment',
+            ],
             'mb_str_functions' => [
                 'native_function_invocation',
             ],
             'method_argument_space' => [
                 'array_indentation',
+                'braces',
                 'no_trailing_comma_in_singleline',
                 'statement_indentation',
             ],
@@ -641,6 +666,7 @@ final class FixerFactoryTest extends TestCase
             ],
             'no_multiline_whitespace_around_double_arrow' => [
                 'binary_operator_spaces',
+                'fully_multiline_array',
                 'method_argument_space',
             ],
             'no_multiple_statements_per_line' => [
@@ -670,6 +696,7 @@ final class FixerFactoryTest extends TestCase
             ],
             'no_superfluous_phpdoc_tags' => [
                 'no_empty_phpdoc',
+                'phpdoc_line_span',
                 'void_return',
             ],
             'no_unneeded_braces' => [
@@ -682,6 +709,7 @@ final class FixerFactoryTest extends TestCase
                 'concat_space',
                 'new_expression_parentheses',
                 'no_trailing_whitespace',
+                'ternary_to_null_coalescing',
             ],
             'no_unneeded_curly_braces' => [
                 'no_useless_else',
@@ -829,9 +857,6 @@ final class FixerFactoryTest extends TestCase
                 'phpdoc_no_duplicate_types',
                 'phpdoc_types_order',
             ],
-            'phpdoc_line_span' => [
-                'no_superfluous_phpdoc_tags',
-            ],
             'phpdoc_list_type' => [
                 'phpdoc_no_duplicate_types',
                 'phpdoc_types_order',
@@ -859,6 +884,9 @@ final class FixerFactoryTest extends TestCase
                 'no_empty_phpdoc',
                 'no_trailing_whitespace_in_comment',
             ],
+            'phpdoc_nullable_type' => [
+                'phpdoc_align',
+            ],
             'phpdoc_order' => [
                 'phpdoc_separation',
                 'phpdoc_trim',
@@ -878,6 +906,7 @@ final class FixerFactoryTest extends TestCase
             'phpdoc_to_comment' => [
                 'no_empty_comment',
                 'phpdoc_no_useless_inheritdoc',
+                'phpdoc_nullable_type',
                 'single_line_comment_spacing',
                 'single_line_comment_style',
             ],
@@ -924,9 +953,9 @@ final class FixerFactoryTest extends TestCase
             'semicolon_after_instruction' => [
                 'simplified_if_return',
             ],
-            'simplified_if_return' => [
-                'multiline_whitespace_before_semicolons',
-                'no_singleline_whitespace_before_semicolons',
+            'simple_to_complex_string_variable' => [
+                'escape_implicit_backslashes',
+                'string_implicit_backslashes',
             ],
             'simplified_null_return' => [
                 'no_useless_return',

@@ -17,13 +17,16 @@ namespace PhpCsFixer\Tests\Fixer\AttributeNotation;
 use PhpCsFixer\ConfigurationException\InvalidFixerConfigurationException;
 use PhpCsFixer\Fixer\AttributeNotation\OrderedAttributesFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
  *
  * @covers \PhpCsFixer\Fixer\AttributeNotation\OrderedAttributesFixer
  *
- * @requires PHP 8.0
+ * @requires PHP >= 8.0.0
  *
  * @extends AbstractFixerTestCase<\PhpCsFixer\Fixer\AttributeNotation\OrderedAttributesFixer>
  *
@@ -33,6 +36,8 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(OrderedAttributesFixer::class)]
+#[RequiresPhp('>= 8.0.0')]
 final class OrderedAttributesFixerTest extends AbstractFixerTestCase
 {
     /**
@@ -40,12 +45,13 @@ final class OrderedAttributesFixerTest extends AbstractFixerTestCase
      *
      * @param array<string, mixed> $configuration
      */
+    #[DataProvider('provideInvalidConfigurationCases')]
     public function testInvalidConfiguration(array $configuration, string $expectedExceptionMessage): void
     {
         self::expectException(InvalidFixerConfigurationException::class);
         self::expectExceptionMessage($expectedExceptionMessage);
 
-        $this->fixer->configure($configuration);
+        $this->fixer->configure($configuration); // @phpstan-ignore argument.type
     }
 
     /**
@@ -73,6 +79,22 @@ final class OrderedAttributesFixerTest extends AbstractFixerTestCase
             ],
             'The list includes attributes that are not unique.',
         ];
+
+        yield 'Wildcard in the middle of FQNs' => [
+            [
+                'sort_algorithm' => OrderedAttributesFixer::ORDER_CUSTOM,
+                'order' => ['A\*\Bar'],
+            ],
+            'Wildcards are only allowed at the end of FQNs.',
+        ];
+
+        yield 'Wildcard in the middle and at the end of FQNs' => [
+            [
+                'sort_algorithm' => OrderedAttributesFixer::ORDER_CUSTOM,
+                'order' => ['A\*\Bar\*'],
+            ],
+            'Wildcards are only allowed at the end of FQNs.',
+        ];
     }
 
     /**
@@ -80,6 +102,7 @@ final class OrderedAttributesFixerTest extends AbstractFixerTestCase
      *
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null, array $configuration = []): void
     {
         $this->fixer->configure($configuration);
@@ -809,6 +832,107 @@ final class OrderedAttributesFixerTest extends AbstractFixerTestCase
                 'order' => ['Test\A\B\Quux', 'A\B\Bar', 'Test\Corge', 'A\B\Baz', 'A\B\Qux'],
             ],
         ];
+
+        yield 'Explicit with secondary sort' => [
+            '<?php
+            namespace Test;
+
+            #[\G\H\I\Garply]
+            #[\G\H\I\Grault]
+            #[\D\E\F\Baz]
+            #[\D\E\F\Qux]
+            #[\A\B\C\Bar]
+            #[\A\B\C\Foo]
+            #[\G\H\I\Corge]
+            #[\G\H\I\Quux]
+            function f() {}
+            ',
+            '<?php
+            namespace Test;
+
+            #[\A\B\C\Foo]
+            #[\A\B\C\Bar]
+            #[\G\H\I\Grault]
+            #[\G\H\I\Garply]
+            #[\D\E\F\Qux]
+            #[\D\E\F\Baz]
+            #[\G\H\I\Quux]
+            #[\G\H\I\Corge]
+            function f() {}
+            ',
+            [
+                'sort_algorithm' => OrderedAttributesFixer::ORDER_CUSTOM,
+                'order' => ['G\H\I\Garply', 'G\H\I\Grault', 'D\E\F\Baz', 'D\E\F\Qux'],
+                'secondary_sort' => true,
+            ],
+        ];
+
+        yield 'Explicit with wildcards and without secondary sort' => [
+            '<?php
+            namespace Test;
+
+            #[\G\H\I\Quux]
+            #[\G\H\I\Corge]
+            #[\D\E\F\Baz]
+            #[\D\E\F\Qux]
+            #[\A\B\C\Foo]
+            #[\A\B\C\Bar]
+            #[\G\H\I\Grault]
+            #[\G\H\I\Garply]
+            function f() {}
+            ',
+            '<?php
+            namespace Test;
+
+            #[\A\B\C\Foo]
+            #[\A\B\C\Bar]
+            #[\G\H\I\Grault]
+            #[\G\H\I\Garply]
+            #[\D\E\F\Qux]
+            #[\D\E\F\Baz]
+            #[\G\H\I\Quux]
+            #[\G\H\I\Corge]
+            function f() {}
+            ',
+            [
+                'sort_algorithm' => OrderedAttributesFixer::ORDER_CUSTOM,
+                'order' => ['*', 'D\E\F\Baz', 'D\E\F\Qux', 'A\B\C\*', 'G\H\I\G*'],
+            ],
+        ];
+
+        yield 'Explicit with wildcards and secondary sort' => [
+            '<?php
+            namespace Test;
+
+            #[\G\H\I\Corge]
+            #[\G\H\I\Quux]
+            #[\D\E\F\Baz]
+            #[\D\E\F\Qux]
+            #[\A\B\C\Bar]
+            #[\A\B\C\Foo]
+            #[\G\H\I\Garply]
+            #[\G\H\I\Grault]
+            function f() {}
+            ',
+            '<?php
+            namespace Test;
+
+            #[\A\B\C\Foo]
+            #[\A\B\C\Bar]
+            #[\G\H\I\Grault]
+            #[\G\H\I\Garply]
+            #[\D\E\F\Qux]
+            #[\D\E\F\Baz]
+            #[\G\H\I\Quux]
+            #[\G\H\I\Corge]
+            function f() {}
+            ',
+            [
+                'sort_algorithm' => OrderedAttributesFixer::ORDER_CUSTOM,
+                'order' => ['*', 'D\E\F\Baz', 'D\E\F\Qux', 'A\B\C\*', 'G\H\I\G*'],
+                'secondary_sort' => true,
+            ],
+        ];
     }
 
     /**
@@ -816,8 +940,10 @@ final class OrderedAttributesFixerTest extends AbstractFixerTestCase
      *
      * @dataProvider provideFix81Cases
      *
-     * @requires PHP 8.1
+     * @requires PHP >= 8.1.0
      */
+    #[DataProvider('provideFix81Cases')]
+    #[RequiresPhp('>= 8.1.0')]
     public function testFix81(string $expected, ?string $input = null, array $configuration = []): void
     {
         $this->testFix($expected, $input, $configuration);

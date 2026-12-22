@@ -16,6 +16,10 @@ namespace PhpCsFixer\Tests\Tokenizer\Transformer;
 
 use PhpCsFixer\Tests\Test\AbstractTransformerTestCase;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\Transformer\UseTransformer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
@@ -29,6 +33,7 @@ use PhpCsFixer\Tokenizer\CT;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(UseTransformer::class)]
 final class UseTransformerTest extends AbstractTransformerTestCase
 {
     /**
@@ -36,6 +41,7 @@ final class UseTransformerTest extends AbstractTransformerTestCase
      *
      * @dataProvider provideProcessCases
      */
+    #[DataProvider('provideProcessCases')]
     public function testProcess(string $source, array $expectedTokens = []): void
     {
         $this->doTest(
@@ -72,6 +78,20 @@ final class UseTransformerTest extends AbstractTransformerTestCase
             '<?php class Foo { use Bar; }',
             [
                 7 => CT::T_USE_TRAIT,
+            ],
+        ];
+
+        yield 'trait composition' => [
+            '<?php trait Foo { use Bar; }',
+            [
+                7 => CT::T_USE_TRAIT,
+            ],
+        ];
+
+        yield 'class constant before class with trait composition' => [
+            '<?php $name = Foo::class; class Bar { use Baz; }',
+            [
+                16 => CT::T_USE_TRAIT,
             ],
         ];
 
@@ -139,6 +159,19 @@ public function __construct($bar)
             ],
         ];
 
+        yield 'anonymous class with closure as constructor argument' => [
+            '<?php
+
+$foo = new class(function () use ($a, $b): void {}) {
+    use Bar;
+};
+',
+            [
+                15 => CT::T_USE_LAMBDA,
+                33 => CT::T_USE_TRAIT,
+            ],
+        ];
+
         yield [
             '<?php
 use A\{B,};
@@ -151,15 +184,26 @@ use C\{D,E,};
                 18 => \T_USE,
             ],
         ];
+
+        yield 'imports, classes and closures' => [
+            '<?php use Foo; class Bar {} $baz = function () use ($qux) {}; class Quux { use Corge; }',
+            [
+                1 => \T_USE,
+                22 => CT::T_USE_LAMBDA,
+                38 => CT::T_USE_TRAIT,
+            ],
+        ];
     }
 
     /**
      * @param _TransformerTestExpectedKindsUnderIndex $expectedTokens
      *
-     * @requires PHP 8.1
+     * @requires PHP >= 8.1.0
      *
      * @dataProvider provideProcessPhp81Cases
      */
+    #[RequiresPhp('>= 8.1.0')]
+    #[DataProvider('provideProcessPhp81Cases')]
     public function testProcessPhp81(string $source, array $expectedTokens = []): void
     {
         $this->doTest($source, $expectedTokens, [CT::T_USE_TRAIT]);

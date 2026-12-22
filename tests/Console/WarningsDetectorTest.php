@@ -16,8 +16,11 @@ namespace PhpCsFixer\Tests\Console;
 
 use PhpCsFixer\ComposerJsonReader;
 use PhpCsFixer\Console\WarningsDetector;
+use PhpCsFixer\Tests\Test\TestCaseUtils;
 use PhpCsFixer\Tests\TestCase;
 use PhpCsFixer\ToolInfoInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 /**
  * @author ntzm
@@ -28,6 +31,7 @@ use PhpCsFixer\ToolInfoInterface;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(WarningsDetector::class)]
 final class WarningsDetectorTest extends TestCase
 {
     public function testDetectOldVendorNotInstalledByComposer(): void
@@ -86,7 +90,7 @@ final class WarningsDetectorTest extends TestCase
 
         $warnings = $warningsDetector->getWarnings();
 
-        self::assertNotEmpty($warnings);
+        self::assertNotSame([], $warnings);
         self::assertStringStartsWith(
             \sprintf(
                 'You are running PHP CS Fixer on PHP %s, but the minimum PHP version supported by your project in composer.json is PHP %s',
@@ -102,6 +106,7 @@ final class WarningsDetectorTest extends TestCase
      *
      * @runInSeparateProcess
      */
+    #[RunInSeparateProcess]
     public function testDetectHigherPhpVersionWithEqualOrLowerVersion(): void
     {
         $originalDir = getcwd();
@@ -109,8 +114,7 @@ final class WarningsDetectorTest extends TestCase
             throw new \RuntimeException('Unable to determine current working directory');
         }
 
-        $tempDir = sys_get_temp_dir().\DIRECTORY_SEPARATOR.'phpcsfixer_test_'.uniqid('', true);
-        mkdir($tempDir);
+        $tempDir = TestCaseUtils::createTemporaryDirectory();
 
         try {
             // Change to temp directory so ComposerJsonReader looks for composer.json there.
@@ -148,6 +152,7 @@ final class WarningsDetectorTest extends TestCase
      *
      * @runInSeparateProcess
      */
+    #[RunInSeparateProcess]
     public function testDetectHigherPhpVersionWithMissingComposerJson(): void
     {
         $originalDir = getcwd();
@@ -155,8 +160,7 @@ final class WarningsDetectorTest extends TestCase
             throw new \RuntimeException('Unable to determine current working directory');
         }
 
-        $tempDir = sys_get_temp_dir().\DIRECTORY_SEPARATOR.'phpcsfixer_test_'.uniqid('', true);
-        mkdir($tempDir);
+        $tempDir = TestCaseUtils::createTemporaryDirectory();
 
         try {
             // Change to temp directory so ComposerJsonReader looks for composer.json there.
@@ -169,7 +173,7 @@ final class WarningsDetectorTest extends TestCase
 
             $warnings = $warningsDetector->getWarnings();
 
-            self::assertNotEmpty($warnings);
+            self::assertNotSame([], $warnings);
             self::assertStringContainsString('Unable to determine minimum PHP version supported by your project from composer.json:', $warnings[0]);
         } finally {
             chdir($originalDir);
@@ -182,6 +186,7 @@ final class WarningsDetectorTest extends TestCase
      *
      * @runInSeparateProcess
      */
+    #[RunInSeparateProcess]
     public function testDetectHigherPhpVersionWithNoPhpRequirement(): void
     {
         $originalDir = getcwd();
@@ -189,8 +194,7 @@ final class WarningsDetectorTest extends TestCase
             throw new \RuntimeException('Unable to determine current working directory');
         }
 
-        $tempDir = sys_get_temp_dir().\DIRECTORY_SEPARATOR.'phpcsfixer_test_'.uniqid('', true);
-        mkdir($tempDir);
+        $tempDir = TestCaseUtils::createTemporaryDirectory();
 
         try {
             // Change to temp directory so ComposerJsonReader looks for composer.json there.
@@ -209,7 +213,7 @@ final class WarningsDetectorTest extends TestCase
 
             $warnings = $warningsDetector->getWarnings();
 
-            self::assertNotEmpty($warnings);
+            self::assertNotSame([], $warnings);
             self::assertSame(
                 'No PHP version requirement found in composer.json. It is recommended to specify a minimum PHP version supported by your project.',
                 $warnings[0],

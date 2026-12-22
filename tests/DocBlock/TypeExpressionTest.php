@@ -19,6 +19,8 @@ use PhpCsFixer\Preg;
 use PhpCsFixer\Tests\TestCase;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceUseAnalysis;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \PhpCsFixer\DocBlock\TypeExpression
@@ -27,6 +29,7 @@ use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceUseAnalysis;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(TypeExpression::class)]
 final class TypeExpressionTest extends TestCase
 {
     /**
@@ -35,21 +38,19 @@ final class TypeExpressionTest extends TestCase
      * @dataProvider provideGetConstTypesCases
      * @dataProvider provideGetTypesCases
      */
+    #[DataProvider('provideGetConstTypesCases')]
+    #[DataProvider('provideGetTypesCases')]
     public function testGetTypes(string $typesExpression, ?array $expectedTypes = null): void
     {
         if (null === $expectedTypes) {
             $expectedTypes = [$typesExpression];
         }
 
-        $expression = $this->parseTypeExpression($typesExpression, null, []);
+        $expression = $this->parseTypeExpression($typesExpression);
         self::assertSame($expectedTypes, $expression->getTypes());
 
         $unionTestNs = '__UnionTest__';
-        $unionExpression = $this->parseTypeExpression(
-            $unionTestNs.'\A|'.$typesExpression.'|'.$unionTestNs.'\Z',
-            null,
-            [],
-        );
+        $unionExpression = $this->parseTypeExpression($unionTestNs.'\A|'.$typesExpression.'|'.$unionTestNs.'\Z');
         if (!$expression->isCompositeType() || $expression->isUnionType()) {
             self::assertSame(
                 [$unionTestNs.'\A', ...$expectedTypes, $unionTestNs.'\Z'],
@@ -343,6 +344,7 @@ final class TypeExpressionTest extends TestCase
     /**
      * @dataProvider provideParseInvalidExceptionCases
      */
+    #[DataProvider('provideParseInvalidExceptionCases')]
     public function testParseInvalidException(string $value): void
     {
         $this->expectException(\Exception::class);
@@ -502,6 +504,7 @@ final class TypeExpressionTest extends TestCase
     /**
      * @dataProvider provideGetTypesGlueCases
      */
+    #[DataProvider('provideGetTypesGlueCases')]
     public function testGetTypesGlue(?string $expectedTypesGlue, string $typesExpression): void
     {
         $expression = new TypeExpression($typesExpression, null, []);
@@ -523,6 +526,7 @@ final class TypeExpressionTest extends TestCase
     /**
      * @dataProvider provideIsCompositeTypeCases
      */
+    #[DataProvider('provideIsCompositeTypeCases')]
     public function testIsCompositeType(bool $expectedIsCompositeType, string $typeExpression): void
     {
         $expression = new TypeExpression($typeExpression, null, []);
@@ -549,6 +553,7 @@ final class TypeExpressionTest extends TestCase
     /**
      * @dataProvider provideIsUnionTypeCases
      */
+    #[DataProvider('provideIsUnionTypeCases')]
     public function testIsUnionType(bool $expectedIsUnionType, string $typeExpression): void
     {
         $expression = new TypeExpression($typeExpression, null, []);
@@ -581,6 +586,7 @@ final class TypeExpressionTest extends TestCase
     /**
      * @dataProvider provideIsIntersectionTypeCases
      */
+    #[DataProvider('provideIsIntersectionTypeCases')]
     public function testIsIntersectionType(bool $expectedIsIntersectionType, string $typeExpression): void
     {
         $expression = new TypeExpression($typeExpression, null, []);
@@ -609,6 +615,7 @@ final class TypeExpressionTest extends TestCase
      *
      * @dataProvider provideGetCommonTypeCases
      */
+    #[DataProvider('provideGetCommonTypeCases')]
     public function testGetCommonType(string $typesExpression, ?string $expectedCommonType, ?NamespaceAnalysis $namespace = null, array $namespaceUses = []): void
     {
         $expression = new TypeExpression($typesExpression, $namespace, $namespaceUses);
@@ -694,9 +701,9 @@ final class TypeExpressionTest extends TestCase
 
         yield ['iterable<int, string>', 'iterable'];
 
-        yield ['\Traversable<string>', '\Traversable'];
+        yield ['\Traversable<string>', '\\'.\Traversable::class];
 
-        yield ['Traversable<int, string>', 'Traversable'];
+        yield ['Traversable<int, string>', \Traversable::class];
 
         yield ['Collection<string>', 'Collection'];
 
@@ -750,6 +757,7 @@ final class TypeExpressionTest extends TestCase
     /**
      * @dataProvider provideAllowsNullCases
      */
+    #[DataProvider('provideAllowsNullCases')]
     public function testAllowsNull(string $typesExpression, bool $expectNullAllowed): void
     {
         $expression = new TypeExpression($typesExpression, null, []);
@@ -817,7 +825,7 @@ final class TypeExpressionTest extends TestCase
         self::assertSame([
             'Foo',
             'Bar',
-            '\Closure',
+            '\\'.\Closure::class,
             'X',
             'Y',
             'Z',
@@ -863,7 +871,7 @@ final class TypeExpressionTest extends TestCase
         self::assertSame([
             'Foo',
             'Bar',
-            '\Closure',
+            '\\'.\Closure::class,
             'X',
             'Y',
             'Z',
@@ -881,12 +889,13 @@ final class TypeExpressionTest extends TestCase
     /**
      * @dataProvider provideSortTypesCases
      */
+    #[DataProvider('provideSortTypesCases')]
     public function testSortTypes(string $typesExpression, string $expectResult): void
     {
         $sortCaseFx = static fn (TypeExpression $a, TypeExpression $b): int => strcasecmp($a->toString(), $b->toString());
         $sortCrc32Fx = static fn (TypeExpression $a, TypeExpression $b): int => crc32($a->toString()) <=> crc32($b->toString());
 
-        $expression = $this->parseTypeExpression($typesExpression, null, []);
+        $expression = $this->parseTypeExpression($typesExpression);
 
         $expression = $expression->sortTypes($sortCaseFx);
         $this->checkInnerTypeExpressionsStartIndex($expression);
@@ -1182,7 +1191,7 @@ final class TypeExpressionTest extends TestCase
     {
         return 'array{'.implode(
             ', ',
-            array_map(
+            \array_map(
                 static fn (int $k): string => \sprintf('key%sno%d: int', 0 === $k % 2 ? '-' : '_', $k),
                 range(1, 1_000),
             ),
@@ -1230,10 +1239,8 @@ final class TypeExpressionTest extends TestCase
 
     /**
      * Parse type expression with and without PCRE JIT.
-     *
-     * @param list<NamespaceUseAnalysis> $namespaceUses
      */
-    private function parseTypeExpression(string $value, ?NamespaceAnalysis $namespace, array $namespaceUses): TypeExpression
+    private function parseTypeExpression(string $value): TypeExpression
     {
         $pcreJitBackup = \ini_get('pcre.jit');
 

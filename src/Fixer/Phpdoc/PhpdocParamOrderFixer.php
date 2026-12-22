@@ -17,11 +17,14 @@ namespace PhpCsFixer\Fixer\Phpdoc;
 use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\DocBlock\Annotation;
 use PhpCsFixer\DocBlock\DocBlock;
+use PhpCsFixer\DocBlock\DocBlockBoundaryNormalizer;
 use PhpCsFixer\DocBlock\TypeExpression;
+use PhpCsFixer\Fixer\WhitespacesAwareFixerInterface;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Preg;
+use PhpCsFixer\Tokenizer\Analyzer\WhitespacesAnalyzer;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -30,7 +33,7 @@ use PhpCsFixer\Tokenizer\Tokens;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
-final class PhpdocParamOrderFixer extends AbstractFixer
+final class PhpdocParamOrderFixer extends AbstractFixer implements WhitespacesAwareFixerInterface
 {
     private const PARAM_TAG = 'param';
 
@@ -92,7 +95,12 @@ final class PhpdocParamOrderFixer extends AbstractFixer
                 return;
             }
 
-            $doc = new DocBlock($token->getContent());
+            $doc = DocBlockBoundaryNormalizer::normalize(
+                $token->getContent(),
+                WhitespacesAnalyzer::detectIndent($tokens, $index),
+                $this->whitespacesConfig->getLineEnding(),
+            );
+            $normalizedContent = $doc->getContent();
             $paramAnnotations = $doc->getAnnotationsOfType(self::PARAM_TAG);
 
             if ([] === $paramAnnotations) {
@@ -102,7 +110,9 @@ final class PhpdocParamOrderFixer extends AbstractFixer
             $paramNames = $this->getFunctionParamNames($tokens, $paramBlockStart);
             $doc = $this->rewriteDocBlock($doc, $paramNames, $paramAnnotations);
 
-            $tokens[$index] = new Token([\T_DOC_COMMENT, $doc->getContent()]);
+            if ($doc->getContent() !== $normalizedContent) {
+                $tokens[$index] = new Token([\T_DOC_COMMENT, $doc->getContent()]);
+            }
         }
     }
 
@@ -111,7 +121,7 @@ final class PhpdocParamOrderFixer extends AbstractFixer
      */
     private function getFunctionParamNames(Tokens $tokens, int $paramBlockStart): array
     {
-        $paramBlockEnd = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $paramBlockStart);
+        $paramBlockEnd = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $paramBlockStart);
 
         $paramNames = [];
         for (

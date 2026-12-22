@@ -14,7 +14,11 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Fixer\FunctionNotation;
 
+use PhpCsFixer\Fixer\FunctionNotation\CombineNestedDirnameFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -27,11 +31,13 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(CombineNestedDirnameFixer::class)]
 final class CombineNestedDirnameFixerTest extends AbstractFixerTestCase
 {
     /**
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -129,8 +135,10 @@ final class CombineNestedDirnameFixerTest extends AbstractFixerTestCase
     /**
      * @dataProvider provideFix81Cases
      *
-     * @requires PHP 8.1
+     * @requires PHP >= 8.1.0
      */
+    #[DataProvider('provideFix81Cases')]
+    #[RequiresPhp('>= 8.1.0')]
     public function testFix81(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -142,5 +150,44 @@ final class CombineNestedDirnameFixerTest extends AbstractFixerTestCase
     public static function provideFix81Cases(): iterable
     {
         yield ['<?php $a = dirname(dirname(...));'];
+    }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'partial function application placeholder' => [
+            '<?php $a = dirname(dirname(?));',
+        ];
+
+        yield 'partial function application placeholder with leading slash' => [
+            '<?php $a = dirname(\dirname(?));',
+        ];
+
+        yield 'partial function application placeholder as named argument' => [
+            '<?php $a = dirname(dirname(path: ?));',
+        ];
+
+        yield 'partial function application placeholder with levels' => [
+            '<?php $a = dirname(dirname(?, 2));',
+        ];
+
+        yield 'partial function application placeholder next to call with value' => [
+            '<?php $a = dirname(dirname(?)); $b = dirname($path, 2);',
+            '<?php $a = dirname(dirname(?)); $b = dirname(dirname($path));',
+        ];
     }
 }

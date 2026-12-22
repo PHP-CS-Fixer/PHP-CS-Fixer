@@ -19,6 +19,8 @@ use PhpCsFixer\Preg;
 use PhpCsFixer\Tests\Test\CiReader;
 use PhpCsFixer\Tests\TestCase;
 use PhpCsFixer\Tokenizer\Tokens;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Constraint\TraversableContainsIdentical;
 use Symfony\Component\Yaml\Yaml;
 
@@ -34,6 +36,9 @@ use Symfony\Component\Yaml\Yaml;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversNothing]
+#[Group('auto-review')]
+#[Group('covers-nothing')]
 final class CiConfigurationTest extends TestCase
 {
     public function testThatPhpVersionEnvsAreSetProperly(): void
@@ -58,7 +63,7 @@ final class CiConfigurationTest extends TestCase
 
         $ciVersions = CiReader::getAllPhpBuildsUsedByCiForTests();
 
-        self::assertNotEmpty($ciVersions);
+        self::assertNotSame([], $ciVersions);
 
         self::assertSupportedPhpVersionsAreCoveredByCiJobs($supportedVersions, $ciVersions);
         self::assertUpcomingPhpVersionIsCoveredByCiJob(end($supportedVersions), $ciVersions);
@@ -95,7 +100,7 @@ final class CiConfigurationTest extends TestCase
         sort($composeServices);
 
         $ci = Yaml::parseFile(__DIR__.'/../../.github/workflows/docker.yml');
-        $ciServices = array_map(
+        $ciServices = \array_map(
             static fn ($item) => $item['docker-service'],
             $ci['jobs']['docker-compose-build']['strategy']['matrix']['include'],
         );
@@ -116,11 +121,11 @@ final class CiConfigurationTest extends TestCase
         $dockerMap = [];
         foreach ($yaml['services'] as $item) {
             if (isset($item['build']['args']['PHP_VERSION'], $item['build']['args']['ALPINE_VERSION'])) {
-                // @TODO uncomment and adjust me when new development PHP version is added
-                // // PHP 8.x at this point is only allowed for local development and is not a part of Docker releases
-                // if (str_starts_with($item['build']['args']['PHP_VERSION'], '8.x')) {
-                //     continue;
-                // }
+                // @TODO comment/uncomment and adjust when new development PHP version is added.
+                // Newest PHP 8.x at this point is only allowed for local development and is not a part of Docker releases.
+                if (str_starts_with($item['build']['args']['PHP_VERSION'], '8.6')) {
+                    continue;
+                }
 
                 $dockerMap[$item['build']['args']['PHP_VERSION']] = $item['build']['args']['ALPINE_VERSION'];
             }
@@ -279,7 +284,7 @@ final class CiConfigurationTest extends TestCase
             throw new \LogicException(\sprintf('Can\'t parse version "%s" id.', $verId));
         }
 
-        return \sprintf('%d.%d', $capture['major'], $capture['minor']);
+        return \sprintf('%d.%d', (int) $capture['major'], (int) $capture['minor']);
     }
 
     private function getMaxPhpVersionFromEntryFile(): string
@@ -313,7 +318,7 @@ final class CiConfigurationTest extends TestCase
     {
         $yaml = Yaml::parseFile(__DIR__.'/../../.github/workflows/release.yml');
 
-        return array_map(
+        return \array_map(
             static fn ($item) => $item['php-version'],
             $yaml['jobs']['docker-images']['strategy']['matrix']['include'],
         );
@@ -326,10 +331,10 @@ final class CiConfigurationTest extends TestCase
     {
         $yaml = Yaml::parseFile(__DIR__.'/../../.github/workflows/docker.yml');
 
-        return array_map(
+        return \array_map(
             static fn ($item) => substr($item, 4),
             array_filter(
-                array_map(
+                \array_map(
                     static fn ($item) => $item['docker-service'],
                     $yaml['jobs']['docker-compose-build']['strategy']['matrix']['include'],
                 ),

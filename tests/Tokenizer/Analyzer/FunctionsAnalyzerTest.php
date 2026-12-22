@@ -19,6 +19,9 @@ use PhpCsFixer\Tokenizer\Analyzer\Analysis\ArgumentAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\TypeAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
 use PhpCsFixer\Tokenizer\Tokens;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @author VeeWee <toonverwerft@gmail.com>
@@ -29,6 +32,7 @@ use PhpCsFixer\Tokenizer\Tokens;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(FunctionsAnalyzer::class)]
 final class FunctionsAnalyzerTest extends TestCase
 {
     /**
@@ -36,6 +40,7 @@ final class FunctionsAnalyzerTest extends TestCase
      *
      * @dataProvider provideIsGlobalFunctionCallCases
      */
+    #[DataProvider('provideIsGlobalFunctionCallCases')]
     public function testIsGlobalFunctionCall(string $code, array $expectedIndices): void
     {
         $tokens = Tokens::fromCode($code);
@@ -302,8 +307,10 @@ A();
      *
      * @dataProvider provideIsGlobalFunctionCallPre80Cases
      *
-     * @requires PHP <8.0
+     * @requires PHP < 8.0.0
      */
+    #[DataProvider('provideIsGlobalFunctionCallPre80Cases')]
+    #[RequiresPhp('< 8.0.0')]
     public function testIsGlobalFunctionCallPre80(string $code, array $indices): void
     {
         $this->testIsGlobalFunctionCall($code, $indices);
@@ -328,8 +335,10 @@ A();
      *
      * @dataProvider provideIsGlobalFunctionCallPhp80Cases
      *
-     * @requires PHP 8.0
+     * @requires PHP >= 8.0.0
      */
+    #[DataProvider('provideIsGlobalFunctionCallPhp80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
     public function testIsGlobalFunctionCallPhp80(string $code, array $indices): void
     {
         $this->testIsGlobalFunctionCall($code, $indices);
@@ -377,8 +386,10 @@ class Foo {}
      *
      * @dataProvider provideIsGlobalFunctionCallPhp81Cases
      *
-     * @requires PHP 8.1
+     * @requires PHP >= 8.1.0
      */
+    #[DataProvider('provideIsGlobalFunctionCallPhp81Cases')]
+    #[RequiresPhp('>= 8.1.0')]
     public function testIsGlobalFunctionCallPhp81(string $code, array $indices): void
     {
         $this->testIsGlobalFunctionCall($code, $indices);
@@ -423,8 +434,10 @@ class(){};
      *
      * @dataProvider provideIsGlobalFunctionCallPhp84Cases
      *
-     * @requires PHP 8.4
+     * @requires PHP >= 8.4.0
      */
+    #[DataProvider('provideIsGlobalFunctionCallPhp84Cases')]
+    #[RequiresPhp('>= 8.4.0')]
     public function testIsGlobalFunctionCallPhp84(string $code, array $indices): void
     {
         $this->testIsGlobalFunctionCall($code, $indices);
@@ -494,6 +507,7 @@ class(){};
      *
      * @dataProvider provideFunctionArgumentInfoCases
      */
+    #[DataProvider('provideFunctionArgumentInfoCases')]
     public function testFunctionArgumentInfo(string $code, int $methodIndex, array $expected): void
     {
         $tokens = Tokens::fromCode($code);
@@ -685,8 +699,10 @@ class(){};
      *
      * @dataProvider provideFunctionArgumentInfoPre80Cases
      *
-     * @requires PHP <8.0
+     * @requires PHP < 8.0.0
      */
+    #[DataProvider('provideFunctionArgumentInfoPre80Cases')]
+    #[RequiresPhp('< 8.0.0')]
     public function testFunctionArgumentInfoPre80(string $code, int $methodIndex, array $expected): void
     {
         $this->testFunctionArgumentInfo($code, $methodIndex, $expected);
@@ -727,6 +743,7 @@ class(){};
     /**
      * @dataProvider provideFunctionReturnTypeInfoCases
      */
+    #[DataProvider('provideFunctionReturnTypeInfoCases')]
     public function testFunctionReturnTypeInfo(string $code, int $methodIndex, ?TypeAnalysis $expected): void
     {
         $tokens = Tokens::fromCode($code);
@@ -749,6 +766,16 @@ class(){};
 
         yield ['<?php function($a): /* not sure if really an array */array {};', 1, new TypeAnalysis('array', 8, 8)];
 
+        yield ['<?php function() use ($a) {};', 1, null];
+
+        yield ['<?php function($a) use ($b): array {};', 1, new TypeAnalysis('array', 13, 13)];
+
+        yield ['<?php function($a) use (&$b): array {};', 1, new TypeAnalysis('array', 14, 14)];
+
+        yield ['<?php function($a) use ($b, $c): \Foo\Bar {};', 1, new TypeAnalysis('\Foo\Bar', 16, 19)];
+
+        yield ['<?php function($a) use ($b): /* not sure if really an array */array {};', 1, new TypeAnalysis('array', 14, 14)];
+
         yield ['<?php fn() => null;', 1, null];
 
         yield ['<?php fn(array $a) => null;', 1, null];
@@ -763,8 +790,10 @@ class(){};
     /**
      * @dataProvider provideFunctionReturnTypeInfoPre80Cases
      *
-     * @requires PHP <8.0
+     * @requires PHP < 8.0.0
      */
+    #[DataProvider('provideFunctionReturnTypeInfoPre80Cases')]
+    #[RequiresPhp('< 8.0.0')]
     public function testFunctionReturnTypeInfoPre80(string $code, int $methodIndex, ?TypeAnalysis $expected): void
     {
         $this->testFunctionReturnTypeInfo($code, $methodIndex, $expected);
@@ -778,6 +807,53 @@ class(){};
         yield ['<?php function($a): \Foo/** TODO: change to something else */\Bar {};', 1, new TypeAnalysis('\Foo\Bar', 7, 11)];
 
         yield ['<?php fn($a): \Foo/** TODO: change to something else */\Bar => null;', 1, new TypeAnalysis('\Foo\Bar', 7, 11)];
+    }
+
+    /**
+     * @param list<int> $expectedIndices
+     *
+     * @dataProvider provideIsNamespacedFunctionInScopeCases
+     */
+    #[DataProvider('provideIsNamespacedFunctionInScopeCases')]
+    public function testIsNamespacedFunctionInScope(string $code, array $expectedIndices): void
+    {
+        $tokens = Tokens::fromCode($code);
+        $analyzer = new FunctionsAnalyzer();
+
+        $calculatedIndices = [];
+        foreach ($tokens as $index => $token) {
+            if (!$analyzer->isGlobalFunctionCall($tokens, $index)) {
+                continue;
+            }
+
+            if ($analyzer->isNamespacedFunctionInScope($tokens, $index)) {
+                $calculatedIndices[] = $index;
+            }
+        }
+
+        self::assertSame($expectedIndices, $calculatedIndices);
+    }
+
+    /**
+     * @return iterable<string, array{string, list<int>}>
+     */
+    public static function provideIsNamespacedFunctionInScopeCases(): iterable
+    {
+        yield 'global namespace' => ['<?php function reset() {} \reset($a);', []];
+
+        yield 'no declaration and no import' => ['<?php namespace Foo; \reset($a);', []];
+
+        yield 'declaration in same namespace' => ['<?php namespace Foo; function reset() {} \reset($a);', [16]];
+
+        yield 'declaration in same namespace, case insensitive' => ['<?php namespace Foo; function RESET() {} \reset($a);', [16]];
+
+        yield 'declaration in other namespace' => ['<?php namespace Foo { function reset() {} } namespace Bar { \reset($a); }', []];
+
+        yield 'import from other namespace' => ['<?php namespace Foo; use function Bar\reset; \reset($a);', [16]];
+
+        yield 'import from global namespace' => ['<?php namespace Foo; use function reset; \reset($a);', []];
+
+        yield 'import of other function' => ['<?php namespace Foo; use function Bar\end; \reset($a);', []];
     }
 
     public function testIsTheSameClassCallInvalidIndex(): void
@@ -796,6 +872,7 @@ class(){};
      *
      * @param list<int> $sameClassCallIndices
      */
+    #[DataProvider('provideIsTheSameClassCallCases')]
     public function testIsTheSameClassCall(string $code, array $sameClassCallIndices): void
     {
         $tokens = Tokens::fromCode($code);
@@ -877,8 +954,10 @@ class(){};
      *
      * @param list<int> $sameClassCallIndices
      *
-     * @requires PHP 8.0
+     * @requires PHP >= 8.0.0
      */
+    #[DataProvider('provideIsTheSameClassCall80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
     public function testIsTheSameClassCall80(string $code, array $sameClassCallIndices): void
     {
         $this->testIsTheSameClassCall($code, $sameClassCallIndices);
@@ -906,8 +985,10 @@ class(){};
      *
      * @dataProvider provideFunctionArgumentInfoPhp80Cases
      *
-     * @requires PHP 8.0
+     * @requires PHP >= 8.0.0
      */
+    #[DataProvider('provideFunctionArgumentInfoPhp80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
     public function testFunctionArgumentInfoPhp80(string $code, int $methodIndex, array $expected): void
     {
         $this->testFunctionArgumentInfo($code, $methodIndex, $expected);
@@ -948,8 +1029,10 @@ class(){};
      *
      * @dataProvider provideFunctionArgumentInfoPhp84Cases
      *
-     * @requires PHP 8.4
+     * @requires PHP >= 8.4.0
      */
+    #[DataProvider('provideFunctionArgumentInfoPhp84Cases')]
+    #[RequiresPhp('>= 8.4.0')]
     public function testFunctionArgumentInfoPhp84(string $code, int $methodIndex, array $expected): void
     {
         $this->testFunctionArgumentInfo($code, $methodIndex, $expected);

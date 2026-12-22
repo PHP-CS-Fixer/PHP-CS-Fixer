@@ -14,7 +14,11 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Fixer\StringNotation;
 
+use PhpCsFixer\Fixer\StringNotation\StringLengthToEmptyFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -25,11 +29,13 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(StringLengthToEmptyFixer::class)]
 final class StringLengthToEmptyFixerTest extends AbstractFixerTestCase
 {
     /**
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -43,6 +49,25 @@ final class StringLengthToEmptyFixerTest extends AbstractFixerTestCase
         yield [
             '<?php $a = \'\' === $b;',
             '<?php $a = 0 === strlen($b);',
+        ];
+
+        yield 'trailing comma' => [
+            '<?php $empty = $s === \'\';',
+            '<?php $empty = strlen($s,) === 0;',
+        ];
+
+        yield 'trailing comma before a comment in a yoda comparison' => [
+            '<?php $empty = \'\' === $s /* keep */;',
+            '<?php $empty = 0 === \strlen($s, /* keep */);',
+        ];
+
+        yield 'keep assignment parentheses and the nested trailing comma' => [
+            '<?php $ok = ($s = trim($input,)) !== \'\';',
+            '<?php $ok = strlen($s = trim($input,),) > 0;',
+        ];
+
+        yield 'keep trailing comma when the comparison is not simplified' => [
+            '<?php $ok = strlen($s,) === 2;',
         ];
 
         yield 'casing' => [
@@ -285,6 +310,45 @@ $l = 0 === Foo::strlen($b);
             '<?php
                 $a02 = 0 === strlen($b) instanceof stdClass;
                 $a02n = strlen($b) === 0 instanceof stdClass;',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'partial function application placeholder' => [
+            '<?php $f = strlen(?) === 0;',
+        ];
+
+        yield 'partial function application placeholder in yoda comparison' => [
+            '<?php $f = 0 === strlen(?);',
+        ];
+
+        yield 'partial function application placeholder with leading slash' => [
+            '<?php $f = \strlen(?) > 0;',
+        ];
+
+        yield 'partial function application placeholder as named argument' => [
+            '<?php $f = strlen(string: ?) === 0;',
+        ];
+
+        yield 'partial function application placeholder next to call with value' => [
+            '<?php $f = strlen(?) === 0; $x = $y === \'\';',
+            '<?php $f = strlen(?) === 0; $x = strlen($y) === 0;',
         ];
     }
 }

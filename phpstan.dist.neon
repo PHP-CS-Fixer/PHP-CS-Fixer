@@ -30,22 +30,8 @@ parameters:
         -
             message: '/^For loop initial assignment overwrites variable \$(i|index|endIndex)+\.$/'
             paths:
-                - src/Fixer/Comment/CommentToPhpdocFixer.php
-                - src/Fixer/ControlStructure/YodaStyleFixer.php
                 - src/Fixer/Import/GlobalNamespaceImportFixer.php
-                - src/Fixer/Import/OrderedImportsFixer.php
-                - src/Fixer/LanguageConstruct/SingleSpaceAroundConstructFixer.php
-                - src/Fixer/Operator/NoUselessConcatOperatorFixer.php
-                - src/Fixer/PhpUnit/PhpUnitDedicateAssertInternalTypeFixer.php
-                - src/Fixer/ReturnNotation/ReturnAssignmentFixer.php
                 - src/Fixer/Whitespace/StatementIndentationFixer.php
-                - tests/DocBlock/TypeExpressionTest.php
-        -
-            message: '/^Foreach overwrites \$index with its key variable.$/'
-            paths:
-                - src/Fixer/DoctrineAnnotation/DoctrineAnnotationIndentationFixer.php
-                - src/Fixer/Import/GlobalNamespaceImportFixer.php
-                - src/Fixer/LanguageConstruct/GetClassToClassKeywordFixer.php
 
         # We allow own config to eat internal rules/sets
         -
@@ -66,12 +52,49 @@ parameters:
         -
             message: '/^Unused PhpCsFixer\\[a-zA-Z\\]+Interface::[a-zA-Z]+$/'
             path: src
-            count: 19
+            count: 20
 
         -
             message: '/^AnonymousClass/'
             path: tests/
             identifier: phpCsFixer.internalTypeInPublicApi
+
+        -
+            message: '/deprecated class PhpCsFixer\\Utils/'
+            identifier: staticMethod.deprecatedClass
+
+        -
+            path: tests/
+            identifier: classConstant.deprecatedClass
+
+        -
+            path: tests/
+            identifier: method.deprecated
+
+        -
+            path: tests/
+            identifier: method.deprecatedClass
+
+        -
+            path: tests/
+            identifier: new.deprecatedClass
+
+        -
+            path: tests/
+            identifier: staticMethod.deprecated
+
+        -
+            path: tests/
+            identifier: staticMethod.deprecatedClass
+
+        -
+            path: tests/
+            identifier: phpunit.attributeRequiresPhpVersion
+
+    shipmonkDeadCode:
+        usageProviders:
+            phpbench:
+                enabled: true # PHPBench is not installed as a dependency, so the provider is not enabled automatically
     tipsOfTheDay: false
     symfony:
         consoleApplicationLoader: dev-tools/phpstan/console-application.php
@@ -92,3 +115,8 @@ services:
         class: PhpCsFixer\PHPStan\Extension\PregMatchTypeSpecifyingExtension
         tags:
             - phpstan.typeSpecifier.staticMethodTypeSpecifyingExtension
+
+    -
+        class: PhpCsFixer\PHPStan\Extension\PregReplaceCallbackClosureTypeExtension
+        tags:
+            - phpstan.staticMethodParameterClosureTypeExtension

@@ -15,7 +15,11 @@ declare(strict_types=1);
 namespace PhpCsFixer\Tests\Fixer\Phpdoc;
 
 use PhpCsFixer\ConfigurationException\InvalidFixerConfigurationException;
+use PhpCsFixer\Fixer\Phpdoc\PhpdocOrderFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PhpCsFixer\WhitespacesFixerConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @internal
@@ -31,19 +35,31 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(PhpdocOrderFixer::class)]
 final class PhpdocOrderFixerTest extends AbstractFixerTestCase
 {
+    public function testWithWhitespacesConfig(): void
+    {
+        $this->fixer->setWhitespacesConfig(new WhitespacesFixerConfig("\t", "\r\n"));
+
+        $this->doTest(
+            "<?php\r\n\t/**\r\n\t * @throws RuntimeException\r\n\t * @return int\r\n\t */\r\n\tfunction example(): int {}\r\n",
+            "<?php\r\n\t/** @return int\r\n\t * @throws RuntimeException */\r\n\tfunction example(): int {}\r\n",
+        );
+    }
+
     /**
      * @dataProvider provideInvalidConfigurationCases
      *
      * @param array<string, mixed> $configuration
      */
+    #[DataProvider('provideInvalidConfigurationCases')]
     public function testInvalidConfiguration(array $configuration, string $expectedExceptionMessage): void
     {
         self::expectException(InvalidFixerConfigurationException::class);
         self::expectExceptionMessage($expectedExceptionMessage);
 
-        $this->fixer->configure($configuration);
+        $this->fixer->configure($configuration); // @phpstan-ignore argument.type
     }
 
     /**
@@ -77,6 +93,7 @@ final class PhpdocOrderFixerTest extends AbstractFixerTestCase
      *
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null, array $configuration = []): void
     {
         $this->fixer->configure($configuration);
@@ -157,6 +174,25 @@ final class PhpdocOrderFixerTest extends AbstractFixerTestCase
             ['order' => ['param', 'return', 'throw']],
         ];
 
+        yield 'glob in an annotation description' => [
+            <<<'EOF'
+                <?php
+                /**
+                 * @throws RuntimeException
+                 * @return array Files from src/**
+                 */
+                function example(): array {}
+                EOF,
+            <<<'EOF'
+                <?php
+                /**
+                 * @return array Files from src/**
+                 * @throws RuntimeException
+                 */
+                function example(): array {}
+                EOF,
+        ];
+
         yield 'empty 1' => [
             '/***/',
             null,
@@ -215,6 +251,74 @@ final class PhpdocOrderFixerTest extends AbstractFixerTestCase
                      * @param string $foo
                      */
 
+                EOF,
+        ];
+
+        yield 'annotations on DocBlock boundary lines' => [
+            <<<'EOF'
+                <?php
+                    /**
+                     * @throws RuntimeException
+                     * @return array<string, mixed>
+                     */
+                    function reproduce(): array {}
+
+                EOF,
+            <<<'EOF'
+                <?php
+                    /** @return array<string, mixed>
+                     * @throws RuntimeException */
+                    function reproduce(): array {}
+
+                EOF,
+        ];
+
+        yield 'opening boundary on description when annotations are reordered' => [
+            <<<'EOF'
+                <?php
+                /**
+                 * Summary.
+                 * @throws RuntimeException
+                 * @return int
+                 */
+                function example(): int {}
+                EOF,
+            <<<'EOF'
+                <?php
+                /** Summary.
+                 * @return int
+                 * @throws RuntimeException */
+                function example(): int {}
+                EOF,
+        ];
+
+        yield 'closing boundary on annotation continuation' => [
+            <<<'EOF'
+                <?php
+                /**
+                 * @throws RuntimeException
+                 * description
+                 * @return int
+                 */
+                function example(): int {}
+                EOF,
+            <<<'EOF'
+                <?php
+                /**
+                 * @return int
+                 * @throws RuntimeException
+                 * description */
+                function example(): int {}
+                EOF,
+        ];
+
+        yield 'ordered annotations with continuation stay compact' => [
+            <<<'EOF'
+                <?php
+                /** @throws RuntimeException
+                 * @return int
+                 * description */
+                function example(): int {}
                 EOF,
         ];
 

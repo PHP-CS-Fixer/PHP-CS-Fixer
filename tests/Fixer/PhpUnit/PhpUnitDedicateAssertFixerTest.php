@@ -15,8 +15,13 @@ declare(strict_types=1);
 namespace PhpCsFixer\Tests\Fixer\PhpUnit;
 
 use PhpCsFixer\ConfigurationException\InvalidFixerConfigurationException;
+use PhpCsFixer\Fixer\AbstractPhpUnitFixer;
+use PhpCsFixer\Fixer\PhpUnit\PhpUnitDedicateAssertFixer;
 use PhpCsFixer\Fixer\PhpUnit\PhpUnitTargetVersion;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -30,6 +35,8 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(AbstractPhpUnitFixer::class)]
+#[CoversClass(PhpUnitDedicateAssertFixer::class)]
 final class PhpUnitDedicateAssertFixerTest extends AbstractFixerTestCase
 {
     /**
@@ -37,6 +44,7 @@ final class PhpUnitDedicateAssertFixerTest extends AbstractFixerTestCase
      *
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null, array $configuration = []): void
     {
         $this->fixer->configure($configuration);
@@ -382,9 +390,27 @@ $a#
             self::generateTest('self::assertTrue(is_resource($resource));'),
         ];
 
+        // These do not contain a "%s" placeholder, so running them once per function
+        // would just repeat the same case.
+        yield 'do not fix - assertSame with a single argument' => [
+            self::generateTest('$this->assertSame(1);'),
+        ];
+
+        yield 'do not fix - count inside an expression' => [
+            self::generateTest('$this->assertSame(2, count($array) - 1);'),
+        ];
+
+        yield 'do not fix - sizeof in other constructs' => [
+            self::generateTest('
+                    Foo::assertSame(1, sizeof($a));
+                    $this->assertSame(1, sizeof2(2));
+                    $this->assertSame(1, sizeof::foo);
+                '),
+        ];
+
         foreach (self::provideTestAssertCountCases() as $index => $case) {
             foreach (['count', 'sizeof'] as $function) {
-                yield $function.' - '.$index => array_map(
+                yield $function.' - '.$index => \array_map(
                     static fn (string $code): string => \sprintf($code, $function),
                     $case,
                 );
@@ -452,8 +478,10 @@ $a#
     /**
      * @dataProvider provideFix81Cases
      *
-     * @requires PHP 8.1
+     * @requires PHP >= 8.1.0
      */
+    #[DataProvider('provideFix81Cases')]
+    #[RequiresPhp('>= 8.1.0')]
     public function testFix81(string $expected, ?string $input = null): void
     {
         $this->fixer->configure(['target' => PhpUnitTargetVersion::VERSION_NEWEST]);
@@ -603,27 +631,11 @@ $a# 5
         ];
 
         yield 'do not fix 4' => [
-            self::generateTest('$this->assertSame(1);'),
-        ];
-
-        yield 'do not fix 5' => [
             self::generateTest('$this->assertSame(1, "%s");'),
         ];
 
-        yield 'do not fix 6' => [
+        yield 'do not fix 5' => [
             self::generateTest('$this->test(); // $this->assertSame($b, %s($a));'),
-        ];
-
-        yield 'do not fix 7' => [
-            self::generateTest('$this->assertSame(2, count($array) - 1);'),
-        ];
-
-        yield 'do not fix 8' => [
-            self::generateTest('
-                    Foo::assertSame(1, sizeof($a));
-                    $this->assertSame(1, sizeof2(2));
-                    $this->assertSame(1, sizeof::foo);
-                '),
         ];
     }
 

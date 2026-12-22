@@ -15,8 +15,12 @@ declare(strict_types=1);
 namespace PhpCsFixer\Tests\Fixer\ConstantNotation;
 
 use PhpCsFixer\ConfigurationException\InvalidFixerConfigurationException;
+use PhpCsFixer\Fixer\ConstantNotation\NativeConstantInvocationFixer;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -31,6 +35,7 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(NativeConstantInvocationFixer::class)]
 final class NativeConstantInvocationFixerTest extends AbstractFixerTestCase
 {
     /**
@@ -38,12 +43,13 @@ final class NativeConstantInvocationFixerTest extends AbstractFixerTestCase
      *
      * @dataProvider provideInvalidConfigurationCases
      */
+    #[DataProvider('provideInvalidConfigurationCases')]
     public function testInvalidConfiguration(array $configuration, string $exceptionExpression): void
     {
         $this->expectException(InvalidFixerConfigurationException::class);
         $this->expectExceptionMessage($exceptionExpression);
 
-        $this->fixer->configure($configuration);
+        $this->fixer->configure($configuration); // @phpstan-ignore argument.type
     }
 
     /**
@@ -54,6 +60,16 @@ final class NativeConstantInvocationFixerTest extends AbstractFixerTestCase
         yield 'unknown configuration key' => [
             ['foo' => 'bar'],
             '[native_constant_invocation] Invalid configuration: The option "foo" does not exist.',
+        ];
+
+        yield 'empty constant name in include' => [
+            ['include' => ['']],
+            '[native_constant_invocation] Invalid configuration: Each element must be a non-empty, trimmed string, got "string" instead.',
+        ];
+
+        yield 'empty constant name after a valid entry in exclude' => [
+            ['exclude' => ['M_PI', '']],
+            '[native_constant_invocation] Invalid configuration: Each element must be a non-empty, trimmed string, got "string" instead.',
         ];
 
         yield 'invalid exclude configuration element - null' => [
@@ -102,6 +118,7 @@ final class NativeConstantInvocationFixerTest extends AbstractFixerTestCase
      *
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null, array $configuration = []): void
     {
         $this->fixer->configure($configuration);
@@ -413,8 +430,9 @@ try {
     }
 
     /**
-     * @requires PHP <8.0
+     * @requires PHP < 8.0.0
      */
+    #[RequiresPhp('< 8.0.0')]
     public function testFixPre80(): void
     {
         $this->doTest(
@@ -440,8 +458,10 @@ echo M_PI;
     /**
      * @dataProvider provideFix80Cases
      *
-     * @requires PHP 8.0
+     * @requires PHP >= 8.0.0
      */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
     public function testFix80(string $expected): void
     {
         $this->fixer->configure(['strict' => true]);
@@ -468,8 +488,10 @@ echo M_PI;
     /**
      * @dataProvider provideFix81Cases
      *
-     * @requires PHP 8.1
+     * @requires PHP >= 8.1.0
      */
+    #[DataProvider('provideFix81Cases')]
+    #[RequiresPhp('>= 8.1.0')]
     public function testFix81(string $expected): void
     {
         $this->fixer->configure(['strict' => true]);
@@ -492,8 +514,10 @@ echo M_PI;
     /**
      * @dataProvider provideFix82Cases
      *
-     * @requires PHP 8.2
+     * @requires PHP >= 8.2.0
      */
+    #[DataProvider('provideFix82Cases')]
+    #[RequiresPhp('>= 8.2.0')]
     public function testFix82(string $expected): void
     {
         $this->fixer->configure(['strict' => true]);
@@ -513,8 +537,10 @@ echo M_PI;
     /**
      * @dataProvider provideFix83Cases
      *
-     * @requires PHP 8.3
+     * @requires PHP >= 8.3.0
      */
+    #[DataProvider('provideFix83Cases')]
+    #[RequiresPhp('>= 8.3.0')]
     public function testFix83(string $expected, string $input): void
     {
         $this->fixer->configure(['strict' => true]);

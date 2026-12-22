@@ -21,8 +21,12 @@ use PhpCsFixer\Documentation\RuleSetDocumentationGenerator;
 use PhpCsFixer\Fixer\FixerInterface;
 use PhpCsFixer\FixerFactory;
 use PhpCsFixer\Preg;
+use PhpCsFixer\RuleSet\RuleSetDefinitionInterface;
 use PhpCsFixer\RuleSet\RuleSets;
 use PhpCsFixer\Tests\TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\Finder\Finder;
 
 /**
@@ -35,11 +39,15 @@ use Symfony\Component\Finder\Finder;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversNothing]
+#[Group('legacy')]
+#[Group('auto-review')]
 final class DocumentationTest extends TestCase
 {
     /**
      * @dataProvider provideFixerDocumentationFileIsUpToDateCases
      */
+    #[DataProvider('provideFixerDocumentationFileIsUpToDateCases')]
     public function testFixerDocumentationFileIsUpToDate(FixerInterface $fixer): void
     {
         if ('ordered_imports' === $fixer->getName()) {
@@ -83,7 +91,6 @@ final class DocumentationTest extends TestCase
                 )
             /x',
             static function (array $matches) use ($actual): string {
-                /** @var array{before: string, after: string} $matches */
                 $before = preg_quote($matches['before'], '/');
                 $after = preg_quote($matches['after'], '/');
 
@@ -141,7 +148,7 @@ final class DocumentationTest extends TestCase
         $fixers = self::getFixers();
         $paths = [];
 
-        foreach (RuleSets::getBuiltInSetDefinitions() as $name => $definition) {
+        foreach (self::getDocumentedRuleSetDefinitions() as $name => $definition) {
             $path = $locator->getRuleSetsDocumentationFilePath($name);
             $paths[$path] = $definition;
 
@@ -166,7 +173,7 @@ final class DocumentationTest extends TestCase
         $generator = new DocumentationLocator();
 
         self::assertCount(
-            \count(RuleSets::getBuiltInSetDefinitions()) + 1,
+            \count(self::getDocumentedRuleSetDefinitions()) + 1,
             (new Finder())->files()->in($generator->getRuleSetsDocumentationDirectoryPath()),
         );
     }
@@ -256,5 +263,19 @@ final class DocumentationTest extends TestCase
         $fixerFactory->registerBuiltInFixers();
 
         return $fixerFactory->getFixers();
+    }
+
+    /**
+     * @return array<string, RuleSetDefinitionInterface>
+     */
+    private static function getDocumentedRuleSetDefinitions(): array
+    {
+        $ruleSetDefinitions = RuleSets::getBuiltInSetDefinitions();
+
+        foreach (RuleSetDocumentationGenerator::HIDDEN_RULE_SETS as $hiddenRuleSet) {
+            unset($ruleSetDefinitions[$hiddenRuleSet]);
+        }
+
+        return $ruleSetDefinitions;
     }
 }

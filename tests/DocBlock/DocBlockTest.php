@@ -16,6 +16,8 @@ namespace PhpCsFixer\Tests\DocBlock;
 
 use PhpCsFixer\DocBlock\DocBlock;
 use PhpCsFixer\Tests\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @author Graham Campbell <hello@gjcampbell.co.uk>
@@ -26,6 +28,7 @@ use PhpCsFixer\Tests\TestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(DocBlock::class)]
 final class DocBlockTest extends TestCase
 {
     /**
@@ -73,7 +76,7 @@ final class DocBlockTest extends TestCase
             self::assertSame($doc->getLine($index), $line);
         }
 
-        self::assertEmpty($doc->getLine(15));
+        self::assertNull($doc->getLine(15));
     }
 
     public function testGetAnnotations(): void
@@ -87,7 +90,7 @@ final class DocBlockTest extends TestCase
             self::assertSame($doc->getAnnotation($index), $annotation);
         }
 
-        self::assertEmpty($doc->getAnnotation(5));
+        self::assertNull($doc->getAnnotation(5));
     }
 
     public function testGetAnnotationsOfTypeParam(): void
@@ -156,6 +159,7 @@ final class DocBlockTest extends TestCase
     /**
      * @dataProvider provideMakeMultiLineCases
      */
+    #[DataProvider('provideMakeMultiLineCases')]
     public function testMakeMultiLine(string $inputDocBlock, ?string $outputDocBlock = null, string $indent = '', string $newLine = "\n"): void
     {
         $doc = new DocBlock($inputDocBlock);
@@ -185,6 +189,10 @@ final class DocBlockTest extends TestCase
             "/**\n\t *@foo\n\t */",
         ];
 
+        yield 'It leaves delimiter lines with annotations unchanged in a multi line doc block' => [
+            "/** @param string \$first\n * @param string \$second */",
+        ];
+
         yield 'It Converts a single line to multi line with no indentation' => [
             '/** Hello */',
             "/**\n * Hello\n */",
@@ -207,6 +215,7 @@ final class DocBlockTest extends TestCase
     /**
      * @dataProvider provideMakeSingleLineCases
      */
+    #[DataProvider('provideMakeSingleLineCases')]
     public function testMakeSingleLine(string $inputDocBlock, ?string $outputDocBlock = null): void
     {
         $doc = new DocBlock($inputDocBlock);

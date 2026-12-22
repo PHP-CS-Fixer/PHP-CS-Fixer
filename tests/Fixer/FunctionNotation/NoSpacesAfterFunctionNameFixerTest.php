@@ -14,7 +14,11 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Fixer\FunctionNotation;
 
+use PhpCsFixer\Fixer\FunctionNotation\NoSpacesAfterFunctionNameFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -27,11 +31,13 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(NoSpacesAfterFunctionNameFixer::class)]
 final class NoSpacesAfterFunctionNameFixerTest extends AbstractFixerTestCase
 {
     /**
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -45,6 +51,30 @@ final class NoSpacesAfterFunctionNameFixerTest extends AbstractFixerTestCase
         yield 'test function call' => [
             '<?php abc($a);',
             '<?php abc ($a);',
+        ];
+
+        yield 'control structure body starting with a parenthesis' => [
+            '<?php if ($a) (f() && g()) || h();',
+        ];
+
+        yield 'loop body starting with a parenthesis' => [
+            '<?php foreach ($a as $b) (f() && g()) || h();',
+        ];
+
+        yield 'while body starting with a parenthesis' => [
+            '<?php while ($a) (f() && g()) || h();',
+        ];
+
+        yield 'for body starting with a parenthesis' => [
+            '<?php for ($i = 0; $i < 1; ++$i) (f() && g()) || h();',
+        ];
+
+        yield 'elseif body starting with a parenthesis' => [
+            '<?php if ($a) f(); elseif ($b) (f() && g()) || h();',
+        ];
+
+        yield 'declare body starting with a parenthesis' => [
+            '<?php declare(ticks=1) (f() && g()) || h();',
         ];
 
         yield 'test method call' => [
@@ -228,8 +258,10 @@ $$e(2);
     /**
      * @dataProvider provideFixPre80Cases
      *
-     * @requires PHP <8.0
+     * @requires PHP < 8.0.0
      */
+    #[DataProvider('provideFixPre80Cases')]
+    #[RequiresPhp('< 8.0.0')]
     public function testFixPre80(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -254,8 +286,10 @@ $$e(2);
     /**
      * @dataProvider provideFix81Cases
      *
-     * @requires PHP 8.1
+     * @requires PHP >= 8.1.0
      */
+    #[DataProvider('provideFix81Cases')]
+    #[RequiresPhp('>= 8.1.0')]
     public function testFix81(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
