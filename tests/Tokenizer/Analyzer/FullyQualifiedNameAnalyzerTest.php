@@ -147,6 +147,30 @@ final class FullyQualifiedNameAnalyzerTest extends TestCase
             NamespaceUseAnalysis::TYPE_CLASS,
         ];
 
+        yield 'no namespace and relative name' => [
+            'Foo\Bar',
+            '<?php function f(namespace\Foo\Bar $x) {}',
+            'namespace\Foo\Bar',
+            5,
+            NamespaceUseAnalysis::TYPE_CLASS,
+        ];
+
+        yield 'namespaced with relative name' => [
+            'N\Foo\Bar',
+            '<?php namespace N; function f(namespace\Foo\Bar $x) {}',
+            'namespace\Foo\Bar',
+            10,
+            NamespaceUseAnalysis::TYPE_CLASS,
+        ];
+
+        yield 'namespaced with relative name and import with same short name' => [
+            'N\Foo',
+            '<?php namespace N; use A\Foo; function f(namespace\Foo $x) {}',
+            'namespace\Foo',
+            17,
+            NamespaceUseAnalysis::TYPE_CLASS,
+        ];
+
         yield 'multiple imports' => [
             'FooClass\Bar',
             <<<'PHP'

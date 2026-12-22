@@ -1,0 +1,11 @@
+--TEST--
+Integration of fixers: simple_to_complex_string_variable,string_implicit_backslashes.
+--RULESET--
+{"simple_to_complex_string_variable": true, "string_implicit_backslashes": true}
+--EXPECT--
+<?php
+$a = "\\section\\{{$b}}";
+
+--INPUT--
+<?php
+$a = "\section\{${b}}";

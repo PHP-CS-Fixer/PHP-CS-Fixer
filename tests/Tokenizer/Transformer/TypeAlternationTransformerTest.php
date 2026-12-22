@@ -192,6 +192,15 @@ function Bar1(A|B|int $a) {
             ],
         ];
 
+        yield 'names relative to namespace' => [
+            '<?php function foo(\X\Foo|namespace\Bar $a, namespace\Foo|int $b): \X\Foo|namespace\Bar {}',
+            [
+                9 => CT::T_TYPE_ALTERNATION,
+                20 => CT::T_TYPE_ALTERNATION,
+                31 => CT::T_TYPE_ALTERNATION,
+            ],
+        ];
+
         yield 'class method variable unions' => ['<?php
 class Foo
 {
