@@ -19,6 +19,7 @@ use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
+use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -138,6 +139,17 @@ final class CombineNestedDirnameFixer extends AbstractFixer
             $next = $tokens->getNextMeaningfulToken($next);
 
             if ($tokens[$next]->equals(')')) {
+                return false;
+            }
+
+            // a call with a partial function application placeholder is a closure, not a path, so leave such call as is
+            $argumentIndex = $next;
+
+            if ($tokens[$argumentIndex]->isGivenKind(CT::T_NAMED_ARGUMENT_NAME)) {
+                $argumentIndex = $tokens->getNextMeaningfulToken($tokens->getNextMeaningfulToken($argumentIndex));
+            }
+
+            if ($tokens[$argumentIndex]->isGivenKind(CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER)) {
                 return false;
             }
 

@@ -23,8 +23,8 @@ Example #1
      *
      *
      * while 2 of them are blank!
-     *
    - *
+     *
      * @param string $foo
    - *
      *

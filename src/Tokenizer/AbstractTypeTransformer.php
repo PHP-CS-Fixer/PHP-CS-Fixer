@@ -28,28 +28,44 @@ abstract class AbstractTypeTransformer extends AbstractTransformer
     private const TYPE_END_TOKENS = [')', [\T_CALLABLE], [\T_NS_SEPARATOR], [\T_STATIC], [\T_STRING], [CT::T_ARRAY_TYPEHINT]];
 
     private const TYPE_TOKENS = [
-        '|', '&', '(',
+        '|', '&', '(', [CT::T_NAMESPACE_OPERATOR],
         ...self::TYPE_END_TOKENS,
         [CT::T_TYPE_ALTERNATION], [CT::T_TYPE_INTERSECTION], // some siblings may already be transformed
         [\T_WHITESPACE], [\T_COMMENT], [\T_DOC_COMMENT], // technically these can be inside of type tokens array
     ];
 
-    abstract protected function replaceToken(Tokens $tokens, int $index): void;
+    /**
+     * @var _PhpTokenPrototype
+     *
+     * @readonly
+     */
+    private $originalToken;
+
+    /**
+     * @readonly
+     */
+    private Token $replacementToken;
 
     /**
      * @param _PhpTokenPrototype $originalToken
+     * @param _PhpTokenPrototype $replacementToken
      */
-    protected function doProcess(Tokens $tokens, int $index, $originalToken): void
+    public function __construct($originalToken, $replacementToken)
     {
-        if (!$tokens[$index]->equals($originalToken)) {
-            return;
-        }
+        $this->originalToken = $originalToken;
+        $this->replacementToken = new Token($replacementToken);
+    }
 
-        if (!$this->isPartOfType($tokens, $index)) {
-            return;
+    public function process(Tokens $tokens): void
+    {
+        foreach ($tokens as $index => $token) {
+            if (
+                $token->equals($this->originalToken)
+                && $this->isPartOfType($tokens, $index)
+            ) {
+                $tokens[$index] = clone $this->replacementToken;
+            }
         }
-
-        $this->replaceToken($tokens, $index);
     }
 
     private function isPartOfType(Tokens $tokens, int $index): bool

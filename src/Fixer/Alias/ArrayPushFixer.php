@@ -106,6 +106,10 @@ final class ArrayPushFixer extends AbstractFixer
             // a third argument (or more) passed to `array_push`
 
             $secondArgumentStart = $tokens->getNextMeaningfulToken($firstArgumentStop);
+            if ($secondArgumentStart === $closeBraceIndex) {
+                continue; // trailing comma after the array
+            }
+
             $secondArgumentStop = $this->getSecondArgumentEnd($tokens, $secondArgumentStart, $closeBraceIndex);
 
             if (null === $secondArgumentStop) {
@@ -179,7 +183,7 @@ final class ArrayPushFixer extends AbstractFixer
      */
     private function getSecondArgumentEnd(Tokens $tokens, int $index, int $endIndex): ?int
     {
-        if ($tokens[$index]->isGivenKind(\T_ELLIPSIS)) {
+        if ($tokens[$index]->isGivenKind([\T_ELLIPSIS, CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS])) {
             return null;
         }
 

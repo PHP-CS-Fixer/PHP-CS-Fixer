@@ -73,6 +73,88 @@ final class NoUselessPrintfFixerTest extends AbstractFixerTestCase
             '<?php \printf("bar");',
         ];
 
+        yield 'comment' => [
+            '<?php print /* foo */ "bar";',
+            '<?php printf(/* foo */ "bar");',
+        ];
+
+        yield 'variable' => [
+            '<?php printf($bar);',
+        ];
+
+        yield 'integer' => [
+            '<?php printf(1);',
+        ];
+
+        yield 'escaped percent sign' => [
+            '<?php printf("100%%");',
+        ];
+
+        yield 'conversion specification without value' => [
+            "<?php printf('%s');",
+        ];
+
+        yield 'interpolated string' => [
+            '<?php printf("bar $baz");',
+        ];
+
+        yield 'concatenation' => [
+            '<?php printf("bar" . "baz");',
+        ];
+
+        yield 'multiple calls' => [
+            '<?php print "foo"; print "bar";',
+            '<?php printf("foo"); printf("bar");',
+        ];
+
+        yield 'statement after statement' => [
+            '<?php $a = 1; print "bar";',
+            '<?php $a = 1; printf("bar");',
+        ];
+
+        yield 'statement at start of block' => [
+            '<?php if ($a) { print "bar"; }',
+            '<?php if ($a) { printf("bar"); }',
+        ];
+
+        yield 'statement after block' => [
+            '<?php if ($a) {} print "bar";',
+            '<?php if ($a) {} printf("bar");',
+        ];
+
+        yield 'statement before close tag' => [
+            '<?php print "bar" ?>',
+            '<?php printf("bar") ?>',
+        ];
+
+        yield 'skip assignment' => [
+            '<?php $length = printf("bar");',
+        ];
+
+        yield 'skip condition' => [
+            '<?php if (printf("bar")) {}',
+        ];
+
+        yield 'skip logical operator' => [
+            '<?php printf("bar") or die();',
+        ];
+
+        yield 'skip argument' => [
+            '<?php foo(printf("bar"));',
+        ];
+
+        yield 'skip return' => [
+            '<?php return printf("bar");',
+        ];
+
+        yield 'skip echo' => [
+            '<?php echo printf("bar");',
+        ];
+
+        yield 'skip ternary' => [
+            '<?php $a ? printf("bar") : printf("baz");',
+        ];
+
         yield 'skip not global function' => [
             <<<'PHP'
                 <?php
@@ -115,6 +197,28 @@ final class NoUselessPrintfFixerTest extends AbstractFixerTestCase
     }
 
     /**
+     * @dataProvider provideFix80Cases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testFix80(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix80Cases(): iterable
+    {
+        yield 'named argument' => [
+            '<?php printf(format: "bar");',
+        ];
+    }
+
+    /**
      * @dataProvider provideFix81Cases
      *
      * @requires PHP >= 8.1.0
@@ -133,6 +237,45 @@ final class NoUselessPrintfFixerTest extends AbstractFixerTestCase
     {
         yield 'skip first class callable' => [
             '<?php return printf(...);',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'partial function application placeholder' => [
+            '<?php $f = printf(?);',
+        ];
+
+        yield 'partial function application placeholder with leading slash' => [
+            '<?php $f = \printf(?,);',
+        ];
+
+        yield 'placeholder with comments and trailing comma' => [
+            '<?php $f = printf(/* format */ ? /* value */, /* end */);',
+        ];
+
+        yield 'partial function application placeholder as named argument' => [
+            '<?php $f = printf(format: ?);',
+        ];
+
+        yield 'partial function application placeholder next to call with value' => [
+            '<?php $f = printf(?); print "bar";',
+            '<?php $f = printf(?); printf("bar");',
         ];
     }
 }

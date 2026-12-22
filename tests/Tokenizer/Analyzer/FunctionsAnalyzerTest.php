@@ -766,6 +766,16 @@ class(){};
 
         yield ['<?php function($a): /* not sure if really an array */array {};', 1, new TypeAnalysis('array', 8, 8)];
 
+        yield ['<?php function() use ($a) {};', 1, null];
+
+        yield ['<?php function($a) use ($b): array {};', 1, new TypeAnalysis('array', 13, 13)];
+
+        yield ['<?php function($a) use (&$b): array {};', 1, new TypeAnalysis('array', 14, 14)];
+
+        yield ['<?php function($a) use ($b, $c): \Foo\Bar {};', 1, new TypeAnalysis('\Foo\Bar', 16, 19)];
+
+        yield ['<?php function($a) use ($b): /* not sure if really an array */array {};', 1, new TypeAnalysis('array', 14, 14)];
+
         yield ['<?php fn() => null;', 1, null];
 
         yield ['<?php fn(array $a) => null;', 1, null];
@@ -797,6 +807,53 @@ class(){};
         yield ['<?php function($a): \Foo/** TODO: change to something else */\Bar {};', 1, new TypeAnalysis('\Foo\Bar', 7, 11)];
 
         yield ['<?php fn($a): \Foo/** TODO: change to something else */\Bar => null;', 1, new TypeAnalysis('\Foo\Bar', 7, 11)];
+    }
+
+    /**
+     * @param list<int> $expectedIndices
+     *
+     * @dataProvider provideIsNamespacedFunctionInScopeCases
+     */
+    #[DataProvider('provideIsNamespacedFunctionInScopeCases')]
+    public function testIsNamespacedFunctionInScope(string $code, array $expectedIndices): void
+    {
+        $tokens = Tokens::fromCode($code);
+        $analyzer = new FunctionsAnalyzer();
+
+        $calculatedIndices = [];
+        foreach ($tokens as $index => $token) {
+            if (!$analyzer->isGlobalFunctionCall($tokens, $index)) {
+                continue;
+            }
+
+            if ($analyzer->isNamespacedFunctionInScope($tokens, $index)) {
+                $calculatedIndices[] = $index;
+            }
+        }
+
+        self::assertSame($expectedIndices, $calculatedIndices);
+    }
+
+    /**
+     * @return iterable<string, array{string, list<int>}>
+     */
+    public static function provideIsNamespacedFunctionInScopeCases(): iterable
+    {
+        yield 'global namespace' => ['<?php function reset() {} \reset($a);', []];
+
+        yield 'no declaration and no import' => ['<?php namespace Foo; \reset($a);', []];
+
+        yield 'declaration in same namespace' => ['<?php namespace Foo; function reset() {} \reset($a);', [16]];
+
+        yield 'declaration in same namespace, case insensitive' => ['<?php namespace Foo; function RESET() {} \reset($a);', [16]];
+
+        yield 'declaration in other namespace' => ['<?php namespace Foo { function reset() {} } namespace Bar { \reset($a); }', []];
+
+        yield 'import from other namespace' => ['<?php namespace Foo; use function Bar\reset; \reset($a);', [16]];
+
+        yield 'import from global namespace' => ['<?php namespace Foo; use function reset; \reset($a);', []];
+
+        yield 'import of other function' => ['<?php namespace Foo; use function Bar\end; \reset($a);', []];
     }
 
     public function testIsTheSameClassCallInvalidIndex(): void

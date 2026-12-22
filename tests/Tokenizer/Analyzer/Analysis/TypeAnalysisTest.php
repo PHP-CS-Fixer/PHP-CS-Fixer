@@ -76,6 +76,8 @@ final class TypeAnalysisTest extends TestCase
 
         yield ['callable', true];
 
+        yield ['enum', true];
+
         yield ['float', true];
 
         yield ['int', true];
@@ -89,6 +91,8 @@ final class TypeAnalysisTest extends TestCase
         yield ['never', true];
 
         yield ['null', true];
+
+        yield ['numeric', true];
 
         yield ['object', true];
 
@@ -109,8 +113,6 @@ final class TypeAnalysisTest extends TestCase
         yield ['other', false];
 
         yield ['OTHER', false];
-
-        yield ['numeric', false];
     }
 
     /**
