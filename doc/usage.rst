@@ -40,7 +40,7 @@ PHP CS Fixer executes in parallel by default, utilising more CPU cores. You can 
         ->setParallelConfig(new PhpCsFixer\Runner\Parallel\ParallelConfig(4, 20))
     ;
 
-The ``--format`` option for the output format. Supported formats are ``@auto`` (default one on v4+), ``txt`` (default one on v3), ``checkstyle``, ``gitlab``, ``json``, ``junit`` and ``xml``.
+The ``--format`` option for the output format. Supported formats are ``@auto`` (default one on v4+), ``txt`` (default one on v3), ``checkstyle``, ``gitlab``, ``json``, ``json_v4``, ``junit`` and ``xml``.
 
 * ``@auto`` aims to auto-select best reporter for given CI or local execution (resolution into best format is outside of BC promise and is future-ready)
 
@@ -56,6 +56,7 @@ NOTE: the output for the following formats are generated in accordance with sche
 * ``checkstyle`` follows the common `"checkstyle" XML schema </doc/schemas/fix/checkstyle.xsd>`_
 * ``gitlab`` follows the `codeclimate JSON schema </doc/schemas/fix/codeclimate.json>`_
 * ``json`` follows the `own JSON schema </doc/schemas/fix/schema.json>`_
+* ``json_v4`` follows the `own JSON schema </doc/schemas/fix/json.json>`_
 * ``junit`` follows the `JUnit XML schema from Jenkins </doc/schemas/fix/junit-10.xsd>`_
 * ``xml`` follows the `own XML schema </doc/schemas/fix/xml.xsd>`_
 
@@ -143,7 +144,8 @@ The only difference is that ``check`` command won't apply any changes, but will 
 The ``list-files`` command
 --------------------------
 
-The ``list-files`` command will list all files which need fixing.
+The ``list-files`` command lists the files selected by the configured finder, including files that already follow the configured rules.
+It does not run the fixers. Use the ``check`` command to report files that would change.
 
 .. code-block:: console
 
