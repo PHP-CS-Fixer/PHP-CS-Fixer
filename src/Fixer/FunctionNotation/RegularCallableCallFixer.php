@@ -18,6 +18,7 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Analyzer\ArgumentsAnalyzer;
 use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
 use PhpCsFixer\Tokenizer\Token;
@@ -126,17 +127,10 @@ final class RegularCallableCallFixer extends AbstractFixer
                 return; // first argument is an expression like `call_user_func("foo"."bar", ...)`, not supported!
             }
 
-            $firstArgTokenContent = $firstArgToken->getContent();
-
-            if (!$this->isValidFunctionInvoke($firstArgTokenContent)) {
+            $newCallTokens = $this->getLiteralCallbackTokens($firstArgToken->getContent());
+            if (null === $newCallTokens) {
                 return;
             }
-
-            $newCallTokens = Tokens::fromCode('<?php '.substr(str_replace('\\\\', '\\', $firstArgToken->getContent()), 1, -1).'();');
-            $newCallTokensSize = $newCallTokens->count();
-            $newCallTokens->clearAt(0);
-            $newCallTokens->clearRange($newCallTokensSize - 3, $newCallTokensSize - 1);
-            $newCallTokens->clearEmptyTokens();
 
             $this->replaceCallUserFuncWithCallback($tokens, $index, $newCallTokens, $firstArgIndex, $firstArgIndex);
         } elseif (
@@ -243,18 +237,34 @@ final class RegularCallableCallFixer extends AbstractFixer
         return $subCollection;
     }
 
-    private function isValidFunctionInvoke(string $name): bool
+    private function getLiteralCallbackTokens(string $literal): ?Tokens
     {
-        if (\strlen($name) < 3 || 'b' === $name[0] || 'B' === $name[0]) {
-            return false;
+        if ('b' === $literal[0] || 'B' === $literal[0]) {
+            return null;
         }
 
-        $name = substr($name, 1, -1);
-
-        if ($name !== trim($name)) {
-            return false;
+        // Ignore escaped backslashes when looking for double-quoted escape sequences.
+        if ('"' === $literal[0] && Preg::match('/\\\(?:[efnrtv0-7]|[xX][0-9a-fA-F]|u\{)/', str_replace('\\\\', '', $literal))) {
+            return null;
         }
 
-        return true;
+        $name = str_replace('\\\\', '\\', substr($literal, 1, -1));
+        $identifier = '(?![0-9])(?:[a-zA-Z0-9_]|[^\x00-\x7f])++';
+        if (!Preg::match('/\A\\\?'.$identifier.'(?:\\\\'.$identifier.')*+(?:::'.$identifier.')?\z/', $name)) {
+            return null;
+        }
+
+        try {
+            $tokens = Tokens::fromCode('<?php '.$name.'();');
+        } catch (\ParseError $e) {
+            return null; // A reserved word such as "echo" cannot be called directly.
+        }
+
+        // Language constructs such as exit() also parse successfully.
+        if (!$tokens[1]->isGivenKind([\T_STRING, \T_NS_SEPARATOR, \T_STATIC])) {
+            return null;
+        }
+
+        return $this->getTokensSubcollection($tokens, 1, $tokens->count() - 4);
     }
 }
