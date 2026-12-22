@@ -24,4 +24,7 @@ namespace PhpCsFixer;
 final class TrimCharacters
 {
     public const PRE_8_6_DEFAULT = " \t\n\r\0\v";
+
+    // Keep the native behaviour where changing it could affect generated code.
+    public const RUNTIME_DEFAULT = \PHP_VERSION_ID >= 8_06_00 ? self::PRE_8_6_DEFAULT."\f" : self::PRE_8_6_DEFAULT;
 }
