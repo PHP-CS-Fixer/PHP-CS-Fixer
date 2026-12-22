@@ -157,8 +157,8 @@ final class FixCommandTest extends TestCase
      */
     public function testUnsupportedVersionWarningRun(): void
     {
-        if (version_compare(\PHP_VERSION, Metadata::PHP_VERSION_SYNTAX_SUPPORTED.'.99', '<=')) {
-            self::markTestSkipped('This test requires version of PHP higher than '.Metadata::PHP_VERSION_SYNTAX_SUPPORTED);
+        if (version_compare(\PHP_VERSION, Metadata::PHP_MAX_VERSION_SUPPORTED.'.99', '<=')) {
+            self::markTestSkipped('This test requires version of PHP higher than '.Metadata::PHP_MAX_VERSION_SUPPORTED);
         }
 
         $pathToDistConfig = __DIR__.'/../../Fixtures/.php-cs-fixer.vanilla.php';
@@ -180,14 +180,14 @@ final class FixCommandTest extends TestCase
             ],
         );
 
-        self::assertStringContainsString('PHP CS Fixer currently supports PHP syntax only up to PHP '.Metadata::PHP_VERSION_SYNTAX_SUPPORTED, $cmdTester->getDisplay());
+        self::assertStringContainsString('PHP CS Fixer currently supports PHP syntax only up to PHP '.Metadata::PHP_MAX_VERSION_SUPPORTED, $cmdTester->getDisplay());
         self::assertStringContainsString('Execution may be unstable. You may experience code modified in a wrong way.', $cmdTester->getDisplay());
     }
 
     public function testUnsupportedVersionErrorRun(): void
     {
-        if (version_compare(\PHP_VERSION, Metadata::PHP_VERSION_SYNTAX_SUPPORTED.'.99', '<=')) {
-            self::markTestSkipped('This test requires version of PHP higher than '.Metadata::PHP_VERSION_SYNTAX_SUPPORTED);
+        if (version_compare(\PHP_VERSION, Metadata::PHP_MAX_VERSION_SUPPORTED.'.99', '<=')) {
+            self::markTestSkipped('This test requires version of PHP higher than '.Metadata::PHP_MAX_VERSION_SUPPORTED);
         }
 
         $pathToDistConfig = __DIR__.'/../../Fixtures/.php-cs-fixer.vanilla.php';
@@ -209,7 +209,7 @@ final class FixCommandTest extends TestCase
             ],
         );
 
-        self::assertStringContainsString('PHP CS Fixer currently supports PHP syntax only up to PHP '.Metadata::PHP_VERSION_SYNTAX_SUPPORTED, $cmdTester->getDisplay());
+        self::assertStringContainsString('PHP CS Fixer currently supports PHP syntax only up to PHP '.Metadata::PHP_MAX_VERSION_SUPPORTED, $cmdTester->getDisplay());
         self::assertStringContainsString('Add `Config::setUnsupportedPhpVersionAllowed(true)` to allow executions on unsupported PHP versions.', $cmdTester->getDisplay());
         self::assertSame(1, $cmdTester->getStatusCode());
     }

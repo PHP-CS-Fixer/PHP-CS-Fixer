@@ -273,10 +273,10 @@ use Symfony\Component\Stopwatch\Stopwatch;
         if (null !== $stdErr) {
             $stdErr->writeln(Application::getAboutWithRuntime(true));
 
-            if (version_compare(\PHP_VERSION, Metadata::PHP_VERSION_SYNTAX_SUPPORTED.'.99', '>')) {
+            if (version_compare(\PHP_VERSION, Metadata::PHP_MAX_VERSION_SUPPORTED.'.99', '>')) {
                 $message = \sprintf(
                     'PHP CS Fixer currently supports PHP syntax only up to PHP %s, current PHP version: %s.',
-                    Metadata::PHP_VERSION_SYNTAX_SUPPORTED,
+                    Metadata::PHP_MAX_VERSION_SUPPORTED,
                     \PHP_VERSION,
                 );
 

@@ -289,7 +289,7 @@ final class CiConfigurationTest extends TestCase
 
     private function getMaxPhpVersionFromEntryFile(): string
     {
-        return Metadata::PHP_VERSION_SYNTAX_SUPPORTED;
+        return Metadata::PHP_MAX_VERSION_SUPPORTED;
     }
 
     private function getMinPhpVersionFromEntryFile(): string
