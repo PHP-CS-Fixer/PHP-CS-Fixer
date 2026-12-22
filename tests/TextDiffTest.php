@@ -54,6 +54,7 @@ final class TextDiffTest extends TestCase
                 '--rules' => 'cast_spaces',
                 '--using-cache' => 'no',
                 '--config' => ConfigurationResolver::IGNORE_CONFIG_FILE,
+                '--allow-unsupported-php-version' => 'yes',
             ],
             [
                 'decorated' => $isDecorated,
