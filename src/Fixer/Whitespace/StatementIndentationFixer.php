@@ -518,6 +518,8 @@ final class StatementIndentationFixer extends AbstractFixer implements Configura
                                 // so the comment is a dedicated comment for that next case
                                 && $scopes[$currentScope]['end_index'] === $tokens->getNextMeaningfulToken($firstNonWhitespaceTokenIndex)
                                 && $tokens[$scopes[$currentScope]['end_index']]->isGivenKind([\T_CASE, \T_DEFAULT])
+                                // ...and the comment is not indented deeper than that `case`/`default`, so it does not belong to the case body
+                                && \strlen($this->extractIndent($content)) <= \strlen($this->extractIndent($tokens[$scopes[$currentScope]['end_index'] - 1]->getContent()))
                                 // keep "no break" comments indented
                                 && !Preg::match('~^(//|#)\s*no break\s*$~i', $tokens[$firstNonWhitespaceTokenIndex]->getContent())
                             )) {

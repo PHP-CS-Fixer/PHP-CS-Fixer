@@ -1130,13 +1130,57 @@ switch ($foo) {
   // still about one
         echo "one";
           // no break
-            // about two
+    // about two
   // still about two
     case 2:
   # No break
     case 3:
         // NO BREAK
-        // about default
+   // about default
+    default:
+        echo "other";
+}',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comments at the end of a case body WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        echo "one";
+        // about the end of one
+    case 2:
+        echo "two";
+        break;
+        // after break
+    case 3:
+        echo "three";
+        // about the end of three
+    // about four
+    case 4:
+        echo "four";
+        break;
+        // before default
+    default:
+        echo "other";
+}',
+            '<?php
+switch ($foo) {
+    case 1:
+        echo "one";
+          // about the end of one
+    case 2:
+        echo "two";
+        break;
+            // after break
+    case 3:
+        echo "three";
+        // about the end of three
+    // about four
+    case 4:
+        echo "four";
+        break;
+      // before default
     default:
         echo "other";
 }',
