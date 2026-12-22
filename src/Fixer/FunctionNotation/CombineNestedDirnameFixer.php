@@ -143,7 +143,7 @@ final class CombineNestedDirnameFixer extends AbstractFixer
             }
 
             // Combining calls adds a positional level after the path.
-            if ($tokens[$next]->isGivenKind([CT::T_NAMED_ARGUMENT_NAME, CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER])) {
+            if ($tokens[$next]->isGivenKind([CT::T_NAMED_ARGUMENT_NAME, CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER, \T_ELLIPSIS])) {
                 return false;
             }
 

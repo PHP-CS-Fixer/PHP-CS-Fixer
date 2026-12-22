@@ -95,13 +95,15 @@ final class ArgumentsAnalyzer
      */
     public function hasNamedArgument(Tokens $tokens, array $arguments): bool
     {
-        foreach (array_keys($arguments) as $start) {
-            if ($tokens[$tokens->getNextMeaningfulToken($start - 1)]->isGivenKind(CT::T_NAMED_ARGUMENT_NAME)) {
-                return true;
-            }
-        }
+        return $this->hasArgumentStartingWith($tokens, $arguments, CT::T_NAMED_ARGUMENT_NAME);
+    }
 
-        return false;
+    /**
+     * @param array<int, int> $arguments Argument ranges returned by getArguments()
+     */
+    public function hasUnpackedArgument(Tokens $tokens, array $arguments): bool
+    {
+        return $this->hasArgumentStartingWith($tokens, $arguments, \T_ELLIPSIS);
     }
 
     /**
@@ -192,5 +194,19 @@ final class ArgumentsAnalyzer
             $info['default'],
             null !== $info['type'] ? new TypeAnalysis($info['type'], $info['type_index_start'], $info['type_index_end']) : null,
         );
+    }
+
+    /**
+     * @param array<int, int> $arguments
+     */
+    private function hasArgumentStartingWith(Tokens $tokens, array $arguments, int $kind): bool
+    {
+        foreach (array_keys($arguments) as $start) {
+            if ($tokens[$tokens->getNextMeaningfulToken($start - 1)]->isGivenKind($kind)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

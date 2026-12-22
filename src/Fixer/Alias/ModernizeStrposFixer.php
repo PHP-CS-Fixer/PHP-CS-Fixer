@@ -176,7 +176,7 @@ final class ModernizeStrposFixer extends AbstractFixer implements ConfigurableFi
             $closeIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openIndex);
             $arguments = $argumentsAnalyzer->getArguments($tokens, $openIndex, $closeIndex);
 
-            if (2 !== \count($arguments)) {
+            if (2 !== \count($arguments) || $argumentsAnalyzer->hasUnpackedArgument($tokens, $arguments)) {
                 continue;
             }
 
