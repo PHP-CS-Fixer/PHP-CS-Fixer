@@ -21,7 +21,7 @@ namespace PhpCsFixer;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
-final readonly class Metadata
+final class Metadata
 {
     public const PHP_MAX_VERSION_SUPPORTED = '8.5';
 
