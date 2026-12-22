@@ -174,6 +174,25 @@ final class PhpdocOrderFixerTest extends AbstractFixerTestCase
             ['order' => ['param', 'return', 'throw']],
         ];
 
+        yield 'glob in an annotation description' => [
+            <<<'EOF'
+                <?php
+                /**
+                 * @throws RuntimeException
+                 * @return array Files from src/**
+                 */
+                function example(): array {}
+                EOF,
+            <<<'EOF'
+                <?php
+                /**
+                 * @return array Files from src/**
+                 * @throws RuntimeException
+                 */
+                function example(): array {}
+                EOF,
+        ];
+
         yield 'empty 1' => [
             '/***/',
             null,

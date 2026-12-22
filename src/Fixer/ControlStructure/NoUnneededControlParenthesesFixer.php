@@ -268,7 +268,7 @@ final class NoUnneededControlParenthesesFixer extends AbstractFixer implements C
     /**
      * {@inheritdoc}
      *
-     * Must run before ConcatSpaceFixer, NewExpressionParenthesesFixer, NoTrailingWhitespaceFixer, TernaryToNullCoalescingFixer.
+     * Must run before ConcatSpaceFixer, ExitParenthesesFixer, NewExpressionParenthesesFixer, NoTrailingWhitespaceFixer, TernaryToNullCoalescingFixer.
      * Must run after ModernizeTypesCastingFixer, NoAlternativeSyntaxFixer.
      */
     public function getPriority(): int

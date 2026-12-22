@@ -18,9 +18,7 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
-use PhpCsFixer\Tokenizer\Analyzer\ArgumentsAnalyzer;
 use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
-use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -68,7 +66,6 @@ final class NoUselessPrintfFixer extends AbstractFixer
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         $functionsAnalyzer = new FunctionsAnalyzer();
-        $argumentsAnalyzer = new ArgumentsAnalyzer();
 
         $printfIndices = [];
 
@@ -86,22 +83,7 @@ final class NoUselessPrintfFixer extends AbstractFixer
             }
 
             $openParenthesisIndex = $tokens->getNextTokenOfKind($index, ['(']);
-
-            if ($tokens[$tokens->getNextMeaningfulToken($openParenthesisIndex)]->isGivenKind([\T_ELLIPSIS, CT::T_FIRST_CLASS_CALLABLE])) {
-                continue;
-            }
-
             $closeParenthesisIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openParenthesisIndex);
-
-            $lastIndex = $tokens->getPrevMeaningfulToken($closeParenthesisIndex);
-            $hasTrailingComma = $tokens[$lastIndex]->equals(',');
-            $argumentEndIndex = $hasTrailingComma ? $tokens->getPrevMeaningfulToken($lastIndex) : $lastIndex;
-
-            if (1 !== $argumentsAnalyzer->countArguments($tokens, $openParenthesisIndex, $closeParenthesisIndex)
-                || $tokens[$argumentEndIndex]->isGivenKind(CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER)
-            ) {
-                continue;
-            }
 
             // only a string literal without a percent sign has neither a conversion specification nor an escaped percent sign, so leave any other argument as is
             if (!$this->isStringLiteralWithoutPercentSign($tokens, $openParenthesisIndex, $closeParenthesisIndex)) {
@@ -115,8 +97,10 @@ final class NoUselessPrintfFixer extends AbstractFixer
 
             $tokens->clearTokenAndMergeSurroundingWhitespace($closeParenthesisIndex);
 
-            if ($hasTrailingComma) {
-                $tokens->clearTokenAndMergeSurroundingWhitespace($lastIndex);
+            $prevMeaningfulTokenIndex = $tokens->getPrevMeaningfulToken($closeParenthesisIndex);
+
+            if ($tokens[$prevMeaningfulTokenIndex]->equals(',')) {
+                $tokens->clearTokenAndMergeSurroundingWhitespace($prevMeaningfulTokenIndex);
             }
 
             $tokens->clearTokenAndMergeSurroundingWhitespace($openParenthesisIndex);

@@ -464,6 +464,60 @@ class Test extends \PhpUnit\FrameWork\TestCase
 }',
         ];
 
+        yield 'do not duplicate @test next to the closing delimiter after a glob' => [
+            '<?php
+class Test extends \PHPUnit\Framework\TestCase
+{
+    /**
+     * Files from src/**
+     * @test*/
+    public function foo() {}
+}',
+            null,
+            ['style' => 'annotation'],
+        ];
+
+        yield 'preserve a glob on the closing line when adding @test' => [
+            '<?php
+class Test extends \PHPUnit\Framework\TestCase
+{
+    /**
+     * Files from src/**
+     *
+     * @test
+     */
+    public function foo() {}
+}',
+            '<?php
+class Test extends \PHPUnit\Framework\TestCase
+{
+    /**
+     * Files from src/** */
+    public function testFoo() {}
+}',
+            ['style' => 'annotation'],
+        ];
+
+        yield 'preserve a glob in a single-line DocBlock when adding @test' => [
+            '<?php
+class Test extends \PHPUnit\Framework\TestCase
+{
+    /**
+     * Files from src/**
+     *
+     * @test
+     */
+    public function foo() {}
+}',
+            '<?php
+class Test extends \PHPUnit\Framework\TestCase
+{
+    /** Files from src/** */
+    public function testFoo() {}
+}',
+            ['style' => 'annotation'],
+        ];
+
         yield 'Test annotation has to be added, but there is already a one line doc block' => [
             '<?php
 class Test extends \PhpUnit\FrameWork\TestCase
