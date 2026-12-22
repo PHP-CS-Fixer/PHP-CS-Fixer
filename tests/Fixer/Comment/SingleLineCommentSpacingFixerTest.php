@@ -45,6 +45,11 @@ final class SingleLineCommentSpacingFixerTest extends AbstractFixerTestCase
      */
     public static function provideFixCases(): iterable
     {
+        yield 'form feed before the closing delimiter' => [
+            "<?php /* comment\f */",
+            "<?php /*comment\f*/",
+        ];
+
         yield 'comment list' => [
             '<?php
                 // following:
