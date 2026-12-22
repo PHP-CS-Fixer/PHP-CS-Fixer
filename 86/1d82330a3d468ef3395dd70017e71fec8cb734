@@ -1,0 +1,20 @@
+tests/AutoReview/CiConfigurationTest.php
+  h_44235ea8856697 292
+src/Console/Command/FixCommand.php
+  h_44235ea8856697 276,279
+src/Metadata.php
+  h_44235ea8856697 26
+tests/Console/Command/FixCommandTest.php
+  h_44235ea8856697 160-161,183,189-190,212
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "861d82330a3d468ef3395dd70017e71fec8cb734",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
