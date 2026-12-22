@@ -280,9 +280,23 @@ final class FixerFactoryTest extends TestCase
             $phpDoc = $method->getDocComment();
 
             if (false === $phpDoc) {
-                $fixersPhpDocIssues[$fixerName] = \sprintf("PHPDoc for %s::getPriority is missing.\nExpected:\n%s", $fixers[$fixerName]['short_classname'], $expectedMessage);
+                $fixerFile = $fixers[$fixerName]['reflection']->getFileName();
+                $relativePath = str_replace(
+                    (string) getcwd(),
+                    '.',
+                    false !== $fixerFile ? $fixerFile : 'unknown',
+                );
+
+                $fixersPhpDocIssues[$fixerName] = \sprintf("PHPDoc for %s::getPriority ('%s') is missing.\nExpected:\n%s", $fixers[$fixerName]['short_classname'], $relativePath, $expectedMessage);
             } elseif ($expectedMessage !== $phpDoc) {
-                $fixersPhpDocIssues[$fixerName] = \sprintf("PHPDoc for %s::getPriority is not as expected.\nExpected:\n%s", $fixers[$fixerName]['short_classname'], $expectedMessage);
+                $fixerFile = $fixers[$fixerName]['reflection']->getFileName();
+                $relativePath = str_replace(
+                    (string) getcwd(),
+                    '.',
+                    false !== $fixerFile ? $fixerFile : 'unknown',
+                );
+
+                $fixersPhpDocIssues[$fixerName] = \sprintf("PHPDoc for %s::getPriority ('%s') is not as expected.\nExpected:\n%s", $fixers[$fixerName]['short_classname'], $relativePath, $expectedMessage);
             }
         }
 
@@ -304,6 +318,7 @@ final class FixerFactoryTest extends TestCase
     {
         $knownIssues = [ // should only shrink
             'no_trailing_comma_in_singleline_function_call' => true, // had prio case but no longer, left prio the same for BC reasons, rule has been deprecated
+            'return_type_declaration' => true, // had prio case but no longer, left prio the same for BC reasons, rule has been deprecated in favour of `colon_space`
             'visibility_required' => true, // deprecated, legacy name of `ModifierKeywordsFixer`
         ];
 
@@ -442,6 +457,7 @@ final class FixerFactoryTest extends TestCase
             ],
             'declare_strict_types' => [
                 'blank_line_after_opening_tag',
+                'blank_line_after_statement',
                 'declare_equal_normalize',
                 'header_comment',
             ],
@@ -485,6 +501,7 @@ final class FixerFactoryTest extends TestCase
                 'trailing_comma_in_multiline',
             ],
             'fully_qualified_strict_types' => [
+                'blank_line_after_statement',
                 'no_superfluous_phpdoc_tags',
                 'ordered_attributes',
                 'ordered_imports',
@@ -710,6 +727,7 @@ final class FixerFactoryTest extends TestCase
             ],
             'no_unneeded_control_parentheses' => [
                 'concat_space',
+                'exit_parentheses',
                 'new_expression_parentheses',
                 'no_trailing_whitespace',
                 'ternary_to_null_coalescing',
@@ -743,6 +761,7 @@ final class FixerFactoryTest extends TestCase
                 'set_type_to_cast',
             ],
             'no_useless_else' => [
+                'blank_line_after_statement',
                 'blank_line_before_statement',
                 'braces',
                 'combine_consecutive_unsets',
@@ -810,8 +829,8 @@ final class FixerFactoryTest extends TestCase
                 'no_blank_lines_after_class_opening',
             ],
             'php_unit_data_provider_return_type' => [
+                'colon_space',
                 'return_to_yield_from',
-                'return_type_declaration',
             ],
             'php_unit_dedicate_assert' => [
                 'no_unused_imports',
@@ -921,10 +940,10 @@ final class FixerFactoryTest extends TestCase
                 'no_superfluous_phpdoc_tags',
             ],
             'phpdoc_to_return_type' => [
+                'colon_space',
                 'fully_qualified_strict_types',
                 'no_superfluous_phpdoc_tags',
                 'return_to_yield_from',
-                'return_type_declaration',
             ],
             'phpdoc_types' => [
                 'phpdoc_to_return_type',
@@ -1045,8 +1064,8 @@ final class FixerFactoryTest extends TestCase
                 'function_declaration',
             ],
             'void_return' => [
+                'colon_space',
                 'phpdoc_no_empty_return',
-                'return_type_declaration',
             ],
             'yield_from_array_to_yields' => [
                 'blank_line_before_statement',
