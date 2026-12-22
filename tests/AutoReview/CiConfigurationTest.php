@@ -308,7 +308,13 @@ final class CiConfigurationTest extends TestCase
 
         $phpVerId = trim(end($sequence)->getContent(), '\'');
 
-        return $this->convertPhpVerIdToNiceVer($phpVerId);
+        $niceVer = $this->convertPhpVerIdToNiceVer($phpVerId);
+
+        if (Metadata::PHP_MIN_VERSION_SUPPORTED !== $niceVer) {
+            throw new \LogicException('Min PHP version mismatch between Metadata and entry file.');
+        }
+
+        return $niceVer;
     }
 
     /**

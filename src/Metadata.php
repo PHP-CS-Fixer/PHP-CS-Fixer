@@ -25,5 +25,7 @@ final readonly class Metadata
 {
     public const PHP_MAX_VERSION_SUPPORTED = '8.5';
 
+    public const PHP_MIN_VERSION_SUPPORTED = '7.4';
+
     private function __construct() {}
 }
