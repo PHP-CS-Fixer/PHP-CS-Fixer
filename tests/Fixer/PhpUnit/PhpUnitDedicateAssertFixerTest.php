@@ -509,6 +509,15 @@ $a#
             self::generateTest('$this->assertTrue(str_starts_with($s, needle: "a"));'),
         ];
 
+        yield 'a positional count mode would collide with the named message' => [
+            self::generateTest('self::assertSame(2, count([[1]], COUNT_RECURSIVE), message: "items");'),
+        ];
+
+        yield 'a named message can follow an ordinary count' => [
+            self::generateTest('self::assertCount(1, $items, message: "items");'),
+            self::generateTest('self::assertSame(1, count($items), message: "items");'),
+        ];
+
         yield 'count with a named mode' => [
             self::generateTest('self::assertSame(0, count($items, mode: COUNT_RECURSIVE));'),
         ];
