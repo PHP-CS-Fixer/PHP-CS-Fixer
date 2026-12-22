@@ -23,5 +23,7 @@ namespace PhpCsFixer;
  */
 final readonly class Metadata
 {
+    public const PHP_VERSION_SYNTAX_SUPPORTED = '8.5';
+
     private function __construct() {}
 }

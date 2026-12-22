@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\AutoReview;
 
-use PhpCsFixer\ConfigInterface;
+use PhpCsFixer\Metadata;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tests\Test\CiReader;
 use PhpCsFixer\Tests\TestCase;
@@ -289,7 +289,7 @@ final class CiConfigurationTest extends TestCase
 
     private function getMaxPhpVersionFromEntryFile(): string
     {
-        return ConfigInterface::PHP_VERSION_SYNTAX_SUPPORTED;
+        return Metadata::PHP_VERSION_SYNTAX_SUPPORTED;
     }
 
     private function getMinPhpVersionFromEntryFile(): string
