@@ -28,7 +28,7 @@ Whether to use union or multiline.
 
 Allowed values: ``'multi'`` and ``'union'``
 
-Default value: ``'union'``
+Default value: ``'multi'``
 
 Examples
 --------
@@ -45,33 +45,15 @@ Example #1
     <?php
     /**
    - * @throws InvalidArgumentException|RuntimeException
-   - * @throws DivisionByZeroException
-   - * @throws Throwable&Exception
-   + * @throws InvalidArgumentException|RuntimeException|DivisionByZeroException|(Throwable&Exception)
+   + * @throws InvalidArgumentException
+   + * @throws RuntimeException
+     * @throws DivisionByZeroException
+     * @throws Throwable&Exception
      * @throws OutOfBoundsException with a comment about this specific exception
      * @throws OverFlowException|RangeException with a comment about this specific union exception
      */
 
 Example #2
-~~~~~~~~~~
-
-With configuration: ``['format' => 'union']``.
-
-.. code-block:: diff
-
-   --- Original
-   +++ New
-    <?php
-    /**
-   - * @throws InvalidArgumentException|RuntimeException
-   - * @throws DivisionByZeroException
-   - * @throws Throwable&Exception
-   + * @throws InvalidArgumentException|RuntimeException|DivisionByZeroException|(Throwable&Exception)
-     * @throws OutOfBoundsException with a comment about this specific exception
-     * @throws OverFlowException|RangeException with a comment about this specific union exception
-     */
-
-Example #3
 ~~~~~~~~~~
 
 With configuration: ``['format' => 'multi']``.
@@ -87,6 +69,25 @@ With configuration: ``['format' => 'multi']``.
    + * @throws RuntimeException
      * @throws DivisionByZeroException
      * @throws Throwable&Exception
+     * @throws OutOfBoundsException with a comment about this specific exception
+     * @throws OverFlowException|RangeException with a comment about this specific union exception
+     */
+
+Example #3
+~~~~~~~~~~
+
+With configuration: ``['format' => 'union']``.
+
+.. code-block:: diff
+
+   --- Original
+   +++ New
+    <?php
+    /**
+   - * @throws InvalidArgumentException|RuntimeException
+   - * @throws DivisionByZeroException
+   - * @throws Throwable&Exception
+   + * @throws InvalidArgumentException|RuntimeException|DivisionByZeroException|(Throwable&Exception)
      * @throws OutOfBoundsException with a comment about this specific exception
      * @throws OverFlowException|RangeException with a comment about this specific union exception
      */

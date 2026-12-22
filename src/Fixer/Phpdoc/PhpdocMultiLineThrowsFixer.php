@@ -63,8 +63,8 @@ final class PhpdocMultiLineThrowsFixer extends AbstractFixer implements Configur
             'Throws annotations should be either in union or multiline format.',
             [
                 new CodeSample($code),
-                new CodeSample($code, ['format' => 'union']),
                 new CodeSample($code, ['format' => 'multi']),
+                new CodeSample($code, ['format' => 'union']),
             ],
             'Formatting is only applied on lines without comments. Intersection types are preserved when one of the union types is an intersection type of itself.',
         );
@@ -91,7 +91,7 @@ final class PhpdocMultiLineThrowsFixer extends AbstractFixer implements Configur
         return new FixerConfigurationResolver([
             (new FixerOptionBuilder('format', 'Whether to use union or multiline.'))
                 ->setAllowedValues(['union', 'multi'])
-                ->setDefault('union')
+                ->setDefault('multi') // `It is also RECOMMENDED that this tag occurs for every occurrence of an exception` from https://github.com/php-fig/fig-standards/blob/master/proposed/phpdoc-tags.md#515-throws
                 ->getOption(),
         ]);
     }
