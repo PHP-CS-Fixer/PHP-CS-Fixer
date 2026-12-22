@@ -161,6 +161,7 @@ final class SymfonySet extends AbstractRuleSetDefinition
             'phpdoc_annotation_without_dot' => true,
             'phpdoc_indent' => true,
             'phpdoc_inline_tag_normalizer' => true,
+            'phpdoc_multiline_throws' => true,
             'phpdoc_no_access' => true,
             'phpdoc_no_alias_tag' => [
                 'replacements' => [
