@@ -304,7 +304,6 @@ final class FixerFactoryTest extends TestCase
     {
         $knownIssues = [ // should only shrink
             'no_trailing_comma_in_singleline_function_call' => true, // had prio case but no longer, left prio the same for BC reasons, rule has been deprecated
-            'simple_to_complex_string_variable' => true, // had prio case but no longer, left prio the same for BC reasons
             'visibility_required' => true, // deprecated, legacy name of `ModifierKeywordsFixer`
         ];
 
@@ -426,11 +425,16 @@ final class FixerFactoryTest extends TestCase
                 'no_spaces_inside_parenthesis',
                 'spaces_inside_parentheses',
             ],
+            'comment_to_phpdoc' => [
+                'phpdoc_nullable_type',
+            ],
             'control_structure_braces' => [
                 'braces_position',
                 'control_structure_continuation_position',
                 'curly_braces_position',
                 'no_multiple_statements_per_line',
+                'no_superfluous_elseif',
+                'no_useless_else',
             ],
             'curly_braces_position' => [
                 'single_line_empty_body',
@@ -464,7 +468,9 @@ final class FixerFactoryTest extends TestCase
                 'single_quote',
             ],
             'explicit_string_variable' => [
+                'escape_implicit_backslashes',
                 'no_useless_concat_operator',
+                'string_implicit_backslashes',
             ],
             'final_class' => [
                 'protected_to_private',
@@ -473,6 +479,10 @@ final class FixerFactoryTest extends TestCase
             'final_internal_class' => [
                 'protected_to_private',
                 'self_static_accessor',
+            ],
+            'fully_multiline_array' => [
+                'array_indentation',
+                'trailing_comma_in_multiline',
             ],
             'fully_qualified_strict_types' => [
                 'no_superfluous_phpdoc_tags',
@@ -538,6 +548,12 @@ final class FixerFactoryTest extends TestCase
                 'ternary_operator_spaces',
             ],
             'long_to_shorthand_operator' => [
+                'binary_operator_spaces',
+                'no_extra_blank_lines',
+                'no_singleline_whitespace_before_semicolons',
+                'standardize_increment',
+            ],
+            'long_to_shorthand_operator_for_complex_targets' => [
                 'binary_operator_spaces',
                 'no_extra_blank_lines',
                 'no_singleline_whitespace_before_semicolons',
@@ -649,6 +665,7 @@ final class FixerFactoryTest extends TestCase
             ],
             'no_multiline_whitespace_around_double_arrow' => [
                 'binary_operator_spaces',
+                'fully_multiline_array',
                 'method_argument_space',
             ],
             'no_multiple_statements_per_line' => [
@@ -691,6 +708,7 @@ final class FixerFactoryTest extends TestCase
                 'concat_space',
                 'new_expression_parentheses',
                 'no_trailing_whitespace',
+                'ternary_to_null_coalescing',
             ],
             'no_unneeded_curly_braces' => [
                 'no_useless_else',
@@ -865,6 +883,9 @@ final class FixerFactoryTest extends TestCase
                 'no_empty_phpdoc',
                 'no_trailing_whitespace_in_comment',
             ],
+            'phpdoc_nullable_type' => [
+                'phpdoc_align',
+            ],
             'phpdoc_order' => [
                 'phpdoc_separation',
                 'phpdoc_trim',
@@ -884,6 +905,7 @@ final class FixerFactoryTest extends TestCase
             'phpdoc_to_comment' => [
                 'no_empty_comment',
                 'phpdoc_no_useless_inheritdoc',
+                'phpdoc_nullable_type',
                 'single_line_comment_spacing',
                 'single_line_comment_style',
             ],
@@ -929,6 +951,10 @@ final class FixerFactoryTest extends TestCase
             ],
             'semicolon_after_instruction' => [
                 'simplified_if_return',
+            ],
+            'simple_to_complex_string_variable' => [
+                'escape_implicit_backslashes',
+                'string_implicit_backslashes',
             ],
             'simplified_null_return' => [
                 'no_useless_return',

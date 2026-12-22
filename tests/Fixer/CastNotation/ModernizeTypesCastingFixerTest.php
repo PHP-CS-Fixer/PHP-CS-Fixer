@@ -291,4 +291,55 @@ intval#
             '<?php $x = intval(...);',
         ];
     }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'partial function application placeholder for intval' => [
+            '<?php $f = intval(?);',
+        ];
+
+        yield 'partial function application placeholder for intval with leading slash' => [
+            '<?php $f = \intval(?);',
+        ];
+
+        yield 'partial function application placeholder for floatval' => [
+            '<?php $f = floatval(?);',
+        ];
+
+        yield 'partial function application placeholder for doubleval' => [
+            '<?php $f = doubleval(?);',
+        ];
+
+        yield 'partial function application placeholder for strval' => [
+            '<?php $f = strval(?);',
+        ];
+
+        yield 'partial function application placeholder for boolval' => [
+            '<?php $f = boolval(?);',
+        ];
+
+        yield 'partial function application placeholder as named argument' => [
+            '<?php $f = intval(value: ?);',
+        ];
+
+        yield 'partial function application placeholder next to call with value' => [
+            '<?php $f = intval(?); $x = (int) $y;',
+            '<?php $f = intval(?); $x = intval($y);',
+        ];
+    }
 }

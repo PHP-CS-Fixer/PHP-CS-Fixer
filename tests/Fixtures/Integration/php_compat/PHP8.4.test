@@ -3,12 +3,16 @@ PHP 8.4 test.
 --RULESET--
 {
     "@PhpCsFixer": true,
-    "@PHP8x4Migration": true
+    "@PhpCsFixer:risky": true,
+    "@PHP8x4Migration": true,
+    "@PHP8x4Migration:risky": true
 }
 --REQUIREMENTS--
 {"php": 80400}
 --EXPECT--
 <?php
+
+declare(strict_types=1);
 
 // based on https://www.php.net/releases/8.4/en.php
 
@@ -30,7 +34,7 @@ abstract class PropertyHooks
 
     public string $foo = 'default value' {
         get => $this->foo.($this->modified ? ' (modified)' : '');
-        set => \strtolower($value);
+        set => strtolower($value);
     }
 
     final public string $bar {

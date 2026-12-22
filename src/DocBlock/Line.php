@@ -79,7 +79,7 @@ final class Line implements \Stringable
      */
     public function isTheStart(): bool
     {
-        return str_contains($this->content, '/**');
+        return str_starts_with(ltrim($this->content), '/**');
     }
 
     /**
