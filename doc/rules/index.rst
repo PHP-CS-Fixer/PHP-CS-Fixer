@@ -19,7 +19,7 @@ Alias
   Replace non multibyte-safe functions with corresponding mb function.
 - `modernize_strpos <./alias/modernize_strpos.rst>`_ *(risky, configurable)*
 
-  Replace ``strpos()`` and ``stripos()`` calls with ``str_starts_with()`` or ``str_contains()`` if possible.
+  Replace ``strpos()|mb_strpos()`` and ``stripos()|mb_stripos()`` calls with ``str_starts_with()`` or ``str_contains()`` if possible.
 - `no_alias_functions <./alias/no_alias_functions.rst>`_ *(risky, configurable)*
 
   Master functions shall be used instead of aliases.
@@ -362,7 +362,7 @@ Control Structure
   Switch case must not be ended with ``continue`` but with ``break``.
 - `trailing_comma_in_multiline <./control_structure/trailing_comma_in_multiline.rst>`_ *(configurable)*
 
-  Arguments lists, array destructuring lists, arrays that are multi-line, ``match``-lines and parameters lists must have a trailing comma.
+  Arguments lists, array destructuring lists, arrays that are multi-line, closure ``use`` lists, ``match``-lines and parameters lists must have a trailing comma.
 - `yoda_style <./control_structure/yoda_style.rst>`_ *(configurable)*
 
   Write conditions in Yoda style (``true``), non-Yoda style (``['equal' => false, 'identical' => false, 'less_and_greater' => false]``) or ignore those conditions (``null``) based on configuration.
@@ -526,6 +526,9 @@ Language Construct
 - `error_suppression <./language_construct/error_suppression.rst>`_ *(risky, configurable)*
 
   Error control operator should be added to deprecation notices and/or removed from other cases.
+- `exit_parentheses <./language_construct/exit_parentheses.rst>`_
+
+  Language constructs ``exit`` and ``die`` must be called with parentheses.
 - `explicit_indirect_variable <./language_construct/explicit_indirect_variable.rst>`_
 
   Add curly braces to indirect variables to make them clear to understand.
@@ -709,6 +712,9 @@ PHPUnit
 - `php_unit_dedicate_assert_internal_type <./php_unit/php_unit_dedicate_assert_internal_type.rst>`_ *(risky, configurable)*
 
   PHPUnit assertions like ``assertIsArray`` should be used over ``assertInternalType``.
+- `php_unit_does_not_perform_assertions_annotation <./php_unit/php_unit_does_not_perform_assertions_annotation.rst>`_
+
+  Use PHPUnit assertion ``expectNotToPerformAssertion`` instead of ``@doesNotPerformAssertions`` annotation.
 - `php_unit_expectation <./php_unit/php_unit_expectation.rst>`_ *(risky, configurable)*
 
   Usages of ``->setExpectedException*`` methods MUST be replaced by ``->expectException*`` methods.
@@ -976,6 +982,9 @@ Whitespace
 - `array_indentation <./whitespace/array_indentation.rst>`_
 
   Each element of an array must be indented exactly once.
+- `blank_line_after_statement <./whitespace/blank_line_after_statement.rst>`_ *(configurable)*
+
+  An empty line feed must follow any configured statement.
 - `blank_line_before_statement <./whitespace/blank_line_before_statement.rst>`_ *(configurable)*
 
   An empty line feed must precede any configured statement.

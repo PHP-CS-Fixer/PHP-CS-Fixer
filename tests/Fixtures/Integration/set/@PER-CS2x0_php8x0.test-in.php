@@ -10,3 +10,8 @@ $matchMultilineWithoutComma = match ($a) {
 };
 #[SingleLineAttribute(1, 2,)]
 class SingleLineAttributeClass {}
+
+$closureUseMultilineWithoutComma = function () use (
+    $x,
+    $y
+) {};
