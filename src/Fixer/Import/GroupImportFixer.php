@@ -84,6 +84,16 @@ final class GroupImportFixer extends AbstractFixer implements ConfigurableFixerI
         );
     }
 
+    /**
+     * {@inheritdoc}
+     *
+     * Must run before ImportGroupDepthFixer.
+     */
+    public function getPriority(): int
+    {
+        return 0;
+    }
+
     public function isCandidate(Tokens $tokens): bool
     {
         return $tokens->isTokenKindFound(\T_USE);

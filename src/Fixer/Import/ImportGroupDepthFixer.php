@@ -74,7 +74,9 @@ final class ImportGroupDepthFixer extends AbstractFixer implements ConfigurableF
     }
 
     /**
-     * Must run after GroupImportFixer so newly-created groups are checked as well.
+     * {@inheritdoc}
+     *
+     * Must run after GroupImportFixer.
      */
     public function getPriority(): int
     {

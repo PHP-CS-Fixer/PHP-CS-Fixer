@@ -520,6 +520,9 @@ final class FixerFactoryTest extends TestCase
                 'ordered_imports',
                 'statement_indentation',
             ],
+            'group_import' => [
+                'import_group_depth',
+            ],
             'header_comment' => [
                 'blank_lines_before_namespace',
                 'single_blank_line_before_namespace',
