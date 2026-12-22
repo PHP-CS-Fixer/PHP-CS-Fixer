@@ -298,6 +298,7 @@ final class Runner
             $fileIterator->next();
         }
 
+        // If there are no files after initial `$firstChunk`, fallback to sequential mode and skip parallel orchestration
         if (!$fileIterator->valid()) {
             return $this->fixFilteredFiles(new \ArrayIterator($firstChunk));
         }
