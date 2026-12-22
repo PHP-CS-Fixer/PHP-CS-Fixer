@@ -1,0 +1,14 @@
+src/Metadata.php
+  h_44235ea8856697 24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "06f8e27f28dde26483dede445392d958ed3bbf38",
+  "prompts": {},
+  "humans": {
+    "h_44235ea8856697": {
+      "author": "Dariusz Ruminski <dariusz.ruminski@gmail.com>"
+    }
+  }
+}
