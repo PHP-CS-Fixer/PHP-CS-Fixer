@@ -26,7 +26,6 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Future;
 use PhpCsFixer\Tokenizer\Analyzer\ArgumentsAnalyzer;
 use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
-use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -169,10 +168,8 @@ final class ModernizeStrposFixer extends AbstractFixer implements ConfigurableFi
             }
 
             // a call with a partial function application placeholder is a closure, not a position, so leave such call as is
-            foreach (array_keys($arguments) as $argumentStartIndex) {
-                if ($this->isPartialFunctionApplicationPlaceholder($tokens, $argumentStartIndex)) {
-                    continue 2;
-                }
+            if ($argumentsAnalyzer->hasPartialFunctionApplicationPlaceholder($tokens, $arguments)) {
+                continue;
             }
 
             // check if part condition and fix if needed
@@ -304,17 +301,6 @@ final class ModernizeStrposFixer extends AbstractFixer implements ConfigurableFi
         }
 
         return ['operator_index' => $operatorIndex, 'operand_index' => $operandIndex];
-    }
-
-    private function isPartialFunctionApplicationPlaceholder(Tokens $tokens, int $argumentStartIndex): bool
-    {
-        $index = $tokens->getNextMeaningfulToken($argumentStartIndex - 1);
-
-        if ($tokens[$index]->isGivenKind(CT::T_NAMED_ARGUMENT_NAME)) {
-            $index = $tokens->getNextMeaningfulToken($tokens->getNextMeaningfulToken($index));
-        }
-
-        return $tokens[$index]->isGivenKind([CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER, CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS]);
     }
 
     private function isOfHigherPrecedence(Token $token): bool
