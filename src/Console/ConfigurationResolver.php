@@ -694,7 +694,7 @@ final class ConfigurationResolver
                 }
 
                 if ($agentDetector->isAgentPresent()) {
-                    $this->format = 'json';
+                    $this->format = 'ai';
 
                     return $this->format;
                 }
