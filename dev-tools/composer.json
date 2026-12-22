@@ -1,7 +1,7 @@
 {
     "type": "project",
     "require": {
-        "php": "^8.5",
+        "php": "^8.6",
         "ergebnis/composer-normalize": "^2.59.0",
         "kubawerlos/composer-smaller-lock": "^1.1.0",
         "mi-schi/phpmd-extension": "^4.3.0",
@@ -30,7 +30,7 @@
         "bump-after-update": true,
         "optimize-autoloader": true,
         "platform": {
-            "php": "8.5"
+            "php": "8.6"
         },
         "prefer-stable": true,
         "sort-packages": true

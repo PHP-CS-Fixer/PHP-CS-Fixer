@@ -27,7 +27,7 @@ use PhpCsFixer\Fixer\FixerInterface;
 interface ConfigInterface
 {
     /** @internal */
-    public const PHP_VERSION_SYNTAX_SUPPORTED = '8.5';
+    public const PHP_VERSION_SYNTAX_SUPPORTED = '8.6';
 
     /**
      * Returns the path to the cache file.
