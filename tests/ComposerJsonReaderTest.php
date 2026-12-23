@@ -315,6 +315,15 @@ final class ComposerJsonReaderTest extends TestCase
 }',
         ];
 
+        yield 'leading form feed in the PHP constraint' => [
+            \PHP_VERSION_ID >= 8_06_00 ? '8.2' : null,
+            '{
+    "require": {
+        "php": "\f^8.2"
+    }
+}',
+        ];
+
         yield 'all mixed with prio for require' => [
             '7.0',
             '{
