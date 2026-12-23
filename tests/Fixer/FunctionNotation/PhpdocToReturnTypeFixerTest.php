@@ -510,6 +510,19 @@ final class PhpdocToReturnTypeFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'types defined with "phpstan-import-type" with alias followed by a form feed' => [
+            <<<PHP
+                <?php
+                /**
+                 * @phpstan-import-type User from Types as UserData\f
+                 */
+                class Foo {
+                    /** @return UserData */
+                    public function f() {}
+                }
+                PHP,
+        ];
+
         yield 'types defined with "psalm-type"' => [
             <<<'PHP'
                 <?php
@@ -589,6 +602,19 @@ final class PhpdocToReturnTypeFixerTest extends AbstractFixerTestCase
                     public function f3() {}
                     /** @return Bar */
                     public function f4() {}
+                }
+                PHP,
+        ];
+
+        yield 'types defined with "psalm-import-type" with alias followed by a form feed' => [
+            <<<PHP
+                <?php
+                /**
+                 * @psalm-import-type User from Types as UserData\f
+                 */
+                class Foo {
+                    /** @return UserData */
+                    public function f() {}
                 }
                 PHP,
         ];

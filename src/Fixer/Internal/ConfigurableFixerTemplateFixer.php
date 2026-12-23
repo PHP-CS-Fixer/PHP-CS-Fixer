@@ -49,7 +49,6 @@ use PhpCsFixer\Tests\AbstractDoctrineAnnotationFixerTestCase;
 use PhpCsFixer\Tests\AbstractFixerTest;
 use PhpCsFixer\Tests\AbstractFunctionReferenceFixerTest;
 use PhpCsFixer\Tests\AbstractNoUselessElseFixerTest;
-use PhpCsFixer\Tests\AbstractPhpdocToTypeDeclarationFixerTest;
 use PhpCsFixer\Tests\AbstractProxyFixerTest;
 use PhpCsFixer\Tests\Fixer\Whitespace\AbstractNullableTypeDeclarationFixerTestCase;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
@@ -480,7 +479,6 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
                 self::getShortClassName(AbstractFixerTest::class),
                 self::getShortClassName(AbstractProxyFixerTest::class),
                 self::getShortClassName(AbstractNoUselessElseFixerTest::class),
-                self::getShortClassName(AbstractPhpdocToTypeDeclarationFixerTest::class),
             ], true);
     }
 
