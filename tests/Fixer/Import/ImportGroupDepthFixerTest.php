@@ -436,13 +436,13 @@ final class ImportGroupDepthFixerTest extends AbstractFixerTestCase
                 <?php
                 use Foo\{Bar, Baz};
                 use Bar\A\B\C;
-                use Bar\Baz;
+                use Bar\Bazz;
 
                 PHP,
             <<<'PHP'
                 <?php
                 use Foo\{Bar, Baz};
-                use Bar\{A\B\C, Baz};
+                use Bar\{A\B\C, Bazz};
 
                 PHP,
         ];
