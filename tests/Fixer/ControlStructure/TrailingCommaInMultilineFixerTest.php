@@ -654,15 +654,17 @@ $a = [11,2,3];
     public function testFixPre80(): void
     {
         $this->fixer->configure([
-            'elements' => [TrailingCommaInMultilineFixer::ELEMENTS_ARRAYS, TrailingCommaInMultilineFixer::ELEMENTS_PARAMETERS],
+            'elements' => [TrailingCommaInMultilineFixer::ELEMENTS_ARRAYS, TrailingCommaInMultilineFixer::ELEMENTS_PARAMETERS, 'closure_use'],
         ]);
 
-        // ELEMENTS_PARAMETERS got unconfigured, as not valid <8.0
+        // ELEMENTS_PARAMETERS and closure_use got unconfigured, as not valid <8.0
 
         $this->doTest(
             "<?php function foo(\$a\n) { return [1,\n]; }",
             "<?php function foo(\$a\n) { return [1\n]; }",
         );
+
+        $this->doTest("<?php \$f = function () use (\n\$a\n) {};");
     }
 
     /**
@@ -685,6 +687,82 @@ $a = [11,2,3];
      */
     public static function provideFix80Cases(): iterable
     {
+        yield 'doc comment after the default value' => [
+            '<?php function search(
+                    int $limit = 10 /** Maximum number of results */,
+                ): void {}',
+            '<?php function search(
+                    int $limit = 10 /** Maximum number of results */
+                ): void {}',
+            ['elements' => [TrailingCommaInMultilineFixer::ELEMENTS_PARAMETERS]],
+        ];
+
+        yield 'doc comment before a line comment' => [
+            '<?php $f = fn(
+                    int $n /** Number of items */, // keep
+                ) => $n;',
+            '<?php $f = fn(
+                    int $n /** Number of items */ // keep
+                ) => $n;',
+            ['elements' => [TrailingCommaInMultilineFixer::ELEMENTS_PARAMETERS]],
+        ];
+
+        yield 'doc comment after a parameter in a function returning by reference' => [
+            '<?php function &getValue(
+                    &$value /** Value */,
+                ) { return $value; }',
+            '<?php function &getValue(
+                    &$value /** Value */
+                ) { return $value; }',
+            ['elements' => [TrailingCommaInMultilineFixer::ELEMENTS_PARAMETERS]],
+        ];
+
+        yield 'closure returning by reference' => [
+            '<?php $f = function &(
+                    &$value /** Value */,
+                ) { return $value; };',
+            '<?php $f = function &(
+                    &$value /** Value */
+                ) { return $value; };',
+            ['elements' => [TrailingCommaInMultilineFixer::ELEMENTS_PARAMETERS]],
+        ];
+
+        yield 'ordinary comments after a parameter' => [
+            '<?php $f = function (
+                    /** Input */ $x, /* note */
+                ) {};',
+            '<?php $f = function (
+                    /** Input */ $x /* note */
+                ) {};',
+            ['elements' => [TrailingCommaInMultilineFixer::ELEMENTS_PARAMETERS]],
+        ];
+
+        yield 'doc comment after an argument' => [
+            '<?php search(
+                    10, /** Maximum number of results */
+                );',
+            '<?php search(
+                    10 /** Maximum number of results */
+                );',
+            ['elements' => [TrailingCommaInMultilineFixer::ELEMENTS_ARGUMENTS]],
+        ];
+
+        yield 'doc comment after an existing trailing comma' => [
+            '<?php function search(
+                    int $limit = 10, /** note */
+                ): void {}',
+            null,
+            ['elements' => [TrailingCommaInMultilineFixer::ELEMENTS_PARAMETERS]],
+        ];
+
+        yield 'function returning by reference is not a call' => [
+            '<?php function &getValue(
+                    &$value /** Value */
+                ) { return $value; }',
+            null,
+            ['elements' => [TrailingCommaInMultilineFixer::ELEMENTS_ARGUMENTS]],
+        ];
+
         yield [
             '<?php function foo($x, $y) {}',
             null,
@@ -823,6 +901,64 @@ $x = match ($a) { 1 => 0,
                 };
                 PHP,
             ['elements' => ['match']],
+        ];
+
+        yield 'closure use' => [
+            <<<'PHP'
+                <?php
+                $a = function () use (
+                    $x,
+                    $y,
+                ) {};
+                $b = static function ($p) use (
+                    &$x,
+                    $y, // comment
+                ): int {
+                    return $p;
+                };
+                $c = function () use ($x, $y) {};
+                $d = function (
+                    $p
+                ) use ($x) {};
+                PHP,
+            <<<'PHP'
+                <?php
+                $a = function () use (
+                    $x,
+                    $y
+                ) {};
+                $b = static function ($p) use (
+                    &$x,
+                    $y // comment
+                ): int {
+                    return $p;
+                };
+                $c = function () use ($x, $y) {};
+                $d = function (
+                    $p
+                ) use ($x) {};
+                PHP,
+            ['elements' => ['closure_use']],
+        ];
+
+        yield 'closure use not fixed when not configured' => [
+            <<<'PHP'
+                <?php
+                $a = function (
+                    $p,
+                ) use (
+                    $x
+                ) {};
+                PHP,
+            <<<'PHP'
+                <?php
+                $a = function (
+                    $p
+                ) use (
+                    $x
+                ) {};
+                PHP,
+            ['elements' => [TrailingCommaInMultilineFixer::ELEMENTS_ARGUMENTS, TrailingCommaInMultilineFixer::ELEMENTS_PARAMETERS]],
         ];
     }
 

@@ -40,6 +40,7 @@ final class PERCS2x0Set extends AbstractRuleSetDefinition
             'array_syntax' => true,
             'attribute_block_no_spaces' => true,
             'cast_spaces' => true,
+            'colon_space' => true,
             'concat_space' => ['spacing' => 'one'],
             'function_declaration' => [
                 'closure_fn_spacing' => 'none',
@@ -50,6 +51,7 @@ final class PERCS2x0Set extends AbstractRuleSetDefinition
             'new_with_parentheses' => [
                 'anonymous_class' => false,
             ],
+            'no_trailing_comma_in_singleline' => true,
             'single_line_empty_body' => true,
             'single_space_around_construct' => [
                 'constructs_followed_by_a_single_space' => [
@@ -103,6 +105,7 @@ final class PERCS2x0Set extends AbstractRuleSetDefinition
                     'arguments',
                     'array_destructuring',
                     'arrays',
+                    'closure_use',
                     'match',
                     'parameters',
                 ],
