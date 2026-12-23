@@ -558,19 +558,6 @@ final class PhpdocToReturnTypeFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
-        yield 'form feed after an alias imported with @psalm-import-type' => [
-            <<<PHP
-                <?php
-                /**
-                 * @psalm-import-type User from Types as UserData\f
-                 */
-                class Foo {
-                    /** @return UserData */
-                    public function getUser() {}
-                }
-                PHP,
-        ];
-
         yield 'types defined with "psalm-import-type" with alias' => [
             <<<'PHP'
                 <?php

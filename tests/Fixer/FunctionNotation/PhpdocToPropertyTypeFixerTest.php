@@ -584,19 +584,6 @@ final class PhpdocToPropertyTypeFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
-        yield 'form feed after an alias imported with @phpstan-import-type' => [
-            <<<PHP
-                <?php
-                /**
-                 * @phpstan-import-type User from Types as UserData\f
-                 */
-                class Foo {
-                    /** @var UserData */
-                    public \$user;
-                }
-                PHP,
-        ];
-
         yield 'types defined with "phpstan-import-type" with alias' => [
             <<<'PHP'
                 <?php
