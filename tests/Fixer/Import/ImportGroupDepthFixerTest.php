@@ -797,6 +797,219 @@ final class ImportGroupDepthFixerTest extends AbstractFixerTestCase
 
                 PHP,
         ];
+
+        yield 'inline line comment after a comma is preserved in source order' => [
+            <<<'PHP'
+                <?php
+                use Foo\Deep\Nested\ClassA;
+                // Keep this note after the first import.
+                use Foo\Bar;
+
+                PHP,
+            <<<'PHP'
+                <?php
+                use Foo\{
+                    Deep\Nested\ClassA, // Keep this note after the first import.
+                    Bar,
+                };
+
+                PHP,
+        ];
+
+        yield 'inline block comment after a comma is preserved in source order' => [
+            <<<'PHP'
+                <?php
+                use Foo\Deep\Nested\ClassA;
+                /* Keep this note between imports. */
+                use Foo\Bar;
+
+                PHP,
+            <<<'PHP'
+                <?php
+                use Foo\{
+                    Deep\Nested\ClassA, /* Keep this note between imports. */
+                    Bar,
+                };
+
+                PHP,
+        ];
+
+        yield 'inline block comment before a comma is preserved' => [
+            <<<'PHP'
+                <?php
+                use Foo\Deep\Nested\ClassA;
+                /* Keep this comment after ClassA. */
+                use Foo\Bar;
+
+                PHP,
+            <<<'PHP'
+                <?php
+                use Foo\{
+                    Deep\Nested\ClassA /* Keep this comment after ClassA. */,
+                    Bar,
+                };
+
+                PHP,
+        ];
+
+        yield 'multiple inline comments between imports retain their order' => [
+            <<<'PHP'
+                <?php
+                use Foo\Deep\Nested\ClassA;
+                /* First comment. */
+                // Second comment.
+                use Foo\Bar;
+
+                PHP,
+            <<<'PHP'
+                <?php
+                use Foo\{
+                    Deep\Nested\ClassA, /* First comment. */ // Second comment.
+                    Bar,
+                };
+
+                PHP,
+        ];
+
+        yield 'hash comment after an entry is preserved' => [
+            <<<'PHP'
+                <?php
+                use Foo\Deep\Nested\ClassA;
+                # Keep this hash comment.
+                use Foo\Bar;
+
+                PHP,
+            <<<'PHP'
+                <?php
+                use Foo\{
+                    Deep\Nested\ClassA, # Keep this hash comment.
+                    Bar,
+                };
+
+                PHP,
+        ];
+
+        yield 'inline comment after the closing brace and before the semicolon is preserved' => [
+            <<<'PHP'
+                <?php
+                use Foo\Deep\Nested\ClassA;
+                use Foo\Bar;
+                /* Comment between the closing brace and semicolon. */
+
+                PHP,
+            <<<'PHP'
+                <?php
+                use Foo\{Deep\Nested\ClassA, Bar} /* Comment between the closing brace and semicolon. */;
+
+                PHP,
+        ];
+
+        yield 'comment after a trailing comma and before the closing brace is preserved' => [
+            <<<'PHP'
+                <?php
+                use Foo\Deep\Nested\ClassA;
+                use Foo\Bar;
+                /* Comment after the trailing comma. */
+
+                PHP,
+            <<<'PHP'
+                <?php
+                use Foo\{
+                    Deep\Nested\ClassA,
+                    Bar,
+                    /* Comment after the trailing comma. */
+                };
+
+                PHP,
+        ];
+
+        yield 'inline comment after the semicolon remains attached to the statement' => [
+            <<<'PHP'
+                <?php
+                use Foo\Deep\Nested\ClassA;
+                use Foo\Bar; // Keep the trailing line comment.
+
+                PHP,
+            <<<'PHP'
+                <?php
+                use Foo\{Deep\Nested\ClassA, Bar}; // Keep the trailing line comment.
+
+                PHP,
+        ];
+
+        yield 'unusual spaces around entries and commas are normalized' => [
+            <<<'PHP'
+                <?php
+                use Foo\Deep\Nested\ClassA;
+                use Foo\Bar;
+
+                PHP,
+            <<<'PHP'
+                <?php
+                use Foo\ {  Deep\Nested\ClassA  ,   Bar  };
+
+                PHP,
+        ];
+
+        yield 'tabs and blank lines between entries are normalized' => [
+            <<<'PHP'
+                <?php
+                use Foo\Deep\Nested\ClassA;
+                use Foo\Bar;
+
+                PHP,
+            "<?php\nuse Foo\\{\n\tDeep\\Nested\\ClassA,\n\n\t\tBar,\n};\n",
+        ];
+
+        yield 'spacing between use and the namespace prefix is preserved' => [
+            <<<'PHP'
+                <?php
+                use    Foo\Deep\Nested\ClassA;
+                use    Foo\Bar;
+
+                PHP,
+            <<<'PHP'
+                <?php
+                use    Foo\{Deep\Nested\ClassA, Bar};
+
+                PHP,
+        ];
+
+        yield 'leading whitespace before the use statement is preserved' => [
+            <<<'PHP'
+                <?php
+                    use Foo\Deep\Nested\ClassA;
+                    use Foo\Bar;
+
+                PHP,
+            <<<'PHP'
+                <?php
+                    use Foo\{Deep\Nested\ClassA, Bar};
+
+                PHP,
+        ];
+
+        yield 'inline comment and unusual whitespace in a bracketed namespace are preserved' => [
+            <<<'PHP'
+                <?php
+                namespace Example {
+                    use Foo\Deep\Nested\ClassA;
+                    /* Keep this comment. */
+                    use Foo\Bar;
+                }
+
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace Example {
+                    use Foo\{
+                        Deep\Nested\ClassA, /* Keep this comment. */
+                        Bar,
+                    };
+                }
+
+                PHP,
+        ];
     }
 
     /**
