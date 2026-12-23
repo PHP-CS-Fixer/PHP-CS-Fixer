@@ -16,6 +16,7 @@ namespace PhpCsFixer\Tokenizer\Transformer;
 
 use PhpCsFixer\Tokenizer\AbstractTransformer;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -37,7 +38,11 @@ final class ReturnRefTransformer extends AbstractTransformer
 
     public function isCandidate(Tokens $tokens): bool
     {
-        return $tokens->isAnyTokenKindsFound([\T_FUNCTION, \T_FN]);
+        return $tokens->isAnyTokenKindsFound([
+            '&',
+            FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG,
+            FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG,
+        ]) && $tokens->isAnyTokenKindsFound([\T_FUNCTION, \T_FN]);
     }
 
     public function process(Tokens $tokens): void
