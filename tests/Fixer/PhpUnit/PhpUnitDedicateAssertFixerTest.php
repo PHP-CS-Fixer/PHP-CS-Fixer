@@ -476,6 +476,67 @@ $a#
     }
 
     /**
+     * @dataProvider provideFix80Cases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testFix80(string $expected, ?string $input = null): void
+    {
+        $this->fixer->configure(['target' => PhpUnitTargetVersion::VERSION_NEWEST]);
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix80Cases(): iterable
+    {
+        yield 'named argument of count' => [
+            self::generateTest('self::assertSame(0, count(value: $items));'),
+        ];
+
+        yield 'named argument of sizeof before a positional message' => [
+            self::generateTest('$this->assertEquals(0, sizeof(value: $items), "empty");'),
+        ];
+
+        yield 'named argument of is_null' => [
+            self::generateTest('$this->assertFalse(is_null(value: $value));'),
+        ];
+
+        yield 'swapping the arguments would put a positional argument after a named one' => [
+            self::generateTest('$this->assertTrue(str_starts_with($s, needle: "a"));'),
+        ];
+
+        yield 'a positional count mode would collide with the named message' => [
+            self::generateTest('self::assertSame(2, count([[1]], COUNT_RECURSIVE), message: "items");'),
+        ];
+
+        yield 'a named message can follow an ordinary count' => [
+            self::generateTest('self::assertCount(1, $items, message: "items");'),
+            self::generateTest('self::assertSame(1, count($items), message: "items");'),
+        ];
+
+        yield 'count with a named mode' => [
+            self::generateTest('self::assertSame(0, count($items, mode: COUNT_RECURSIVE));'),
+        ];
+
+        yield 'unpacked arguments of count' => [
+            self::generateTest('self::assertSame(0, count(...["value" => $items]));'),
+        ];
+
+        yield 'unpacked argument of a predicate' => [
+            self::generateTest('self::assertTrue(is_null(...["value" => $item]));'),
+        ];
+
+        yield 'named argument belongs to a call inside count' => [
+            self::generateTest('$this->assertCount(0, array_filter(array: $items));'),
+            self::generateTest('$this->assertSame(0, count(array_filter(array: $items)));'),
+        ];
+    }
+
+    /**
      * @dataProvider provideFix81Cases
      *
      * @requires PHP >= 8.1.0
