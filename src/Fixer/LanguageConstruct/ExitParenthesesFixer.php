@@ -18,6 +18,7 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -69,7 +70,7 @@ final class ExitParenthesesFixer extends AbstractFixer
 
             $nextIndex = $tokens->getNextMeaningfulToken($index);
 
-            if (null !== $nextIndex && $tokens[$nextIndex]->equals('(')) {
+            if (null !== $nextIndex && $tokens[$nextIndex]->equalsAny(['(', [CT::T_CLASS_INSTANTIATION_PARENTHESIS_OPEN]])) {
                 continue;
             }
 
