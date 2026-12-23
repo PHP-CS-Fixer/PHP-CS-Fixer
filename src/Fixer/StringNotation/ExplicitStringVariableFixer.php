@@ -105,14 +105,13 @@ final class ExplicitStringVariableFixer extends AbstractFixer
             ];
 
             $nextIndex = $index + 1;
-            $squareBracketCount = 0;
 
             while (!$this->isStringPartToken($tokens[$nextIndex])) {
                 if ($tokens[$nextIndex]->isGivenKind(\T_CURLY_OPEN)) {
                     $nextIndex = $tokens->getNextTokenOfKind($nextIndex, [[CT::T_CURLY_CLOSE]]);
                 } elseif ($tokens[$nextIndex]->isGivenKind(\T_DOLLAR_OPEN_CURLY_BRACES)) {
                     $nextIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_COMPLEX_STRING_VARIABLE, $nextIndex);
-                } elseif ($tokens[$nextIndex]->isGivenKind(\T_VARIABLE) && 1 !== $squareBracketCount) {
+                } elseif ($tokens[$nextIndex]->isGivenKind(\T_VARIABLE) && !$tokens[$nextIndex - 1]->equals('[')) {
                     $distinctVariableIndex = $nextIndex;
                     $variableTokens[$distinctVariableIndex] = [
                         'tokens' => [$nextIndex => $tokens[$nextIndex]],
@@ -122,10 +121,6 @@ final class ExplicitStringVariableFixer extends AbstractFixer
                 } else {
                     $variableTokens[$distinctVariableIndex]['tokens'][$nextIndex] = $tokens[$nextIndex];
                     $variableTokens[$distinctVariableIndex]['lastVariableTokenIndex'] = $nextIndex;
-
-                    if ($tokens[$nextIndex]->equalsAny(['[', ']'])) {
-                        ++$squareBracketCount;
-                    }
                 }
 
                 ++$nextIndex;

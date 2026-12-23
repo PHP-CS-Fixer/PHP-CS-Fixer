@@ -167,6 +167,38 @@ final class ExitParenthesesFixerTest extends AbstractFixerTestCase
         yield 'switch case label uppercase exit is not touched' => [
             '<?php switch ($x) { case EXIT: break; }',
         ];
+
+        yield 'exit with class instantiation argument' => [
+            '<?php exit(new Foo());',
+        ];
+
+        yield 'die with class instantiation argument' => [
+            '<?php die(new Foo());',
+        ];
+
+        yield 'exit with class instantiation argument without parentheses' => [
+            '<?php exit(new Foo);',
+        ];
+
+        yield 'exit with space before class instantiation argument' => [
+            '<?php exit (new Foo());',
+        ];
+
+        yield 'exit with comment before class instantiation argument' => [
+            '<?php exit /* c */ (new Foo());',
+        ];
+
+        yield 'exit with newline before class instantiation argument' => [
+            "<?php exit\n(new Foo());",
+        ];
+
+        yield 'exit with anonymous class instantiation argument' => [
+            '<?php exit(new class() {});',
+        ];
+
+        yield 'exit with wrapped class instantiation invoked' => [
+            '<?php exit((new Foo())());',
+        ];
     }
 
     /**
@@ -219,6 +251,32 @@ final class ExitParenthesesFixerTest extends AbstractFixerTestCase
     {
         yield 'enum case named exit is not touched' => [
             '<?php enum E { case EXIT; }',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix84Cases
+     *
+     * @requires PHP >= 8.4.0
+     */
+    #[DataProvider('provideFix84Cases')]
+    #[RequiresPhp('>= 8.4.0')]
+    public function testFix84(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: null|string}>
+     */
+    public static function provideFix84Cases(): iterable
+    {
+        yield 'exit with method call on class instantiation argument' => [
+            '<?php exit(new Foo()->bar());',
+        ];
+
+        yield 'exit with invoked class instantiation argument' => [
+            '<?php exit(new Foo()());',
         ];
     }
 }
