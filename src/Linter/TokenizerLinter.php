@@ -16,6 +16,7 @@ namespace PhpCsFixer\Linter;
 
 use PhpCsFixer\FileReader;
 use PhpCsFixer\Hasher;
+use PhpCsFixer\Tokenizer\Parser\NativeParser;
 use PhpCsFixer\Tokenizer\Tokens;
 
 /**
@@ -55,7 +56,7 @@ final class TokenizerLinter implements LinterInterface
     {
         try {
             // After fixing, only the syntax needs to be checked.
-            Tokens::tokenize($source);
+            NativeParser::parse($source);
 
             return new TokenizerLintingResult();
         } catch (\CompileError|\ParseError $e) {
