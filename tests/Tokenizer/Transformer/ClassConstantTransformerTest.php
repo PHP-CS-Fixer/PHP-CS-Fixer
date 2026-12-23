@@ -16,6 +16,7 @@ namespace PhpCsFixer\Tests\Tokenizer\Transformer;
 
 use PhpCsFixer\Tests\Test\AbstractTransformerTestCase;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\Transformer\ClassConstantTransformer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -34,6 +35,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(ClassConstantTransformer::class)]
 final class ClassConstantTransformerTest extends AbstractTransformerTestCase
 {
+    public function testIsNotCandidateWithoutDoubleColon(): void
+    {
+        self::assertFalse($this->transformer->isCandidate(Tokens::fromCode('<?php class Foo {}')));
+    }
+
     /**
      * @param _TransformerTestExpectedKindsUnderIndex $expectedTokens
      *
