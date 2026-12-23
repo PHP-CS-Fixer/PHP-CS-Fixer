@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\AutoReview;
 
-use PhpCsFixer\ConfigInterface;
+use PhpCsFixer\Metadata;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tests\Test\CiReader;
 use PhpCsFixer\Tests\TestCase;
@@ -289,7 +289,7 @@ final class CiConfigurationTest extends TestCase
 
     private function getMaxPhpVersionFromEntryFile(): string
     {
-        return ConfigInterface::PHP_VERSION_SYNTAX_SUPPORTED;
+        return Metadata::PHP_MAX_VERSION_SUPPORTED;
     }
 
     private function getMinPhpVersionFromEntryFile(): string
@@ -308,7 +308,13 @@ final class CiConfigurationTest extends TestCase
 
         $phpVerId = trim(end($sequence)->getContent(), '\'');
 
-        return $this->convertPhpVerIdToNiceVer($phpVerId);
+        $niceVer = $this->convertPhpVerIdToNiceVer($phpVerId);
+
+        if (Metadata::PHP_MIN_VERSION_SUPPORTED !== $niceVer) {
+            throw new \LogicException('Min PHP version mismatch between Metadata and entry file.');
+        }
+
+        return $niceVer;
     }
 
     /**

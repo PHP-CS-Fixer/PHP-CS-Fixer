@@ -277,6 +277,18 @@ final class ArrayPushFixerTest extends AbstractFixerTestCase
             ',
         ];
 
+        yield 'a trailing comma does not introduce a value to append' => [
+            '<?php array_push($items,); $items[] = 1;',
+            '<?php array_push($items,); array_push($items, 1);',
+        ];
+
+        yield 'only a comment after the trailing comma' => [
+            '<?php \array_push(
+                $items,
+                /* no values */
+            );',
+        ];
+
         yield 'many calls' => [
             <<<'PHP'
                 <?php
@@ -373,6 +385,45 @@ final class ArrayPushFixerTest extends AbstractFixerTestCase
                 array_push($a, $b);
                 $a = array_push(...);
             ',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'variadic placeholder' => [
+            '<?php array_push($items, ...);',
+        ];
+
+        yield 'placeholder with comments' => [
+            '<?php array_push($items, /* before */ ? /* after */);',
+        ];
+
+        yield 'partial function application placeholder' => [
+            '<?php array_push($items, ?);',
+        ];
+
+        yield 'partial function application placeholder with leading slash' => [
+            '<?php \array_push($items, ?);',
+        ];
+
+        yield 'partial function application in a nested call' => [
+            '<?php $items[] = foo(?);',
+            '<?php array_push($items, foo(?));',
         ];
     }
 

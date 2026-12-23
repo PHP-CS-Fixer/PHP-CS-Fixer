@@ -48,7 +48,10 @@ final class PartialFunctionApplicationPlaceholderTransformerTest extends Abstrac
             $source,
             $expectedTokens,
             [
+                \T_ELLIPSIS,
+                CT::T_FIRST_CLASS_CALLABLE,
                 CT::T_NULLABLE_TYPE,
+                CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS,
                 CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER,
                 '?',
             ],
@@ -79,8 +82,46 @@ final class PartialFunctionApplicationPlaceholderTransformerTest extends Abstrac
         yield 'placeholder before variadic placeholder' => [
             [
                 3 => CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER,
+                6 => CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS,
             ],
             '<?php foo(?, ...);',
+        ];
+
+        yield 'variadic placeholder without a question mark' => [
+            [
+                6 => CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS,
+            ],
+            '<?php foo(1, ...);',
+        ];
+
+        yield 'variadic placeholder with comments' => [
+            [
+                8 => CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS,
+            ],
+            '<?php foo(1, /* a */ ... /* b */);',
+        ];
+
+        yield 'variadic placeholder with a trailing comma' => [
+            [
+                6 => CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS,
+            ],
+            '<?php foo(1, ...,);',
+        ];
+
+        yield 'first-class callable' => [
+            [
+                3 => CT::T_FIRST_CLASS_CALLABLE,
+                9 => CT::T_FIRST_CLASS_CALLABLE,
+            ],
+            '<?php foo(...); foo(...,);',
+        ];
+
+        yield 'variadic parameter and argument unpacking' => [
+            [
+                5 => \T_ELLIPSIS,
+                13 => \T_ELLIPSIS,
+            ],
+            '<?php function foo(...$args) { bar(...$args); }',
         ];
 
         yield 'placeholder as named argument' => [
