@@ -110,6 +110,7 @@ final class ImportGroupDepthFixer extends AbstractFixer implements ConfigurableF
         $slices = [];
 
         for ($declarationIndex = 0; $declarationIndex < $declarationCount;) {
+            \assert(isset($useDeclarations[$declarationIndex]));
             $useDeclaration = $useDeclarations[$declarationIndex];
 
             if (!$useDeclaration->isInMulti()) {
@@ -152,6 +153,7 @@ final class ImportGroupDepthFixer extends AbstractFixer implements ConfigurableF
             $needsFix = false;
 
             for ($importIndex = $firstImportIndex; $importIndex <= $lastImportIndex; ++$importIndex) {
+                \assert(isset($useDeclarations[$importIndex]));
                 $import = $useDeclarations[$importIndex];
                 $chunkStartIndex = $import->getChunkStartIndex();
                 $chunkEndIndex = $import->getChunkEndIndex();
