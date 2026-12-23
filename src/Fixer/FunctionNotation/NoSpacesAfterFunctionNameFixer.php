@@ -47,6 +47,18 @@ final class NoSpacesAfterFunctionNameFixer extends AbstractFixer
     ];
 
     /**
+     * Token kinds after which a parenthesis followed by `new` opens an argument
+     * list, not an expression as in `echo (new Foo());`.
+     */
+    private const CLASS_INSTANTIATION_ARGUMENT_TOKEN_KINDS = [
+        \T_EMPTY,
+        \T_EVAL,
+        \T_EXIT,
+        \T_ISSET,
+        CT::T_DYNAMIC_VAR_BRACE_CLOSE,
+    ];
+
+    /**
      * Token kinds which can work as function calls.
      */
     private const FUNCTIONY_TOKEN_KINDS = [
@@ -94,6 +106,14 @@ final class NoSpacesAfterFunctionNameFixer extends AbstractFixer
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         foreach ($tokens as $index => $token) {
+            if ($token->isGivenKind(CT::T_CLASS_INSTANTIATION_PARENTHESIS_OPEN)) {
+                if ($tokens[$tokens->getPrevNonWhitespace($index)]->isGivenKind(self::CLASS_INSTANTIATION_ARGUMENT_TOKEN_KINDS)) {
+                    $this->fixFunctionCall($tokens, $index);
+                }
+
+                continue;
+            }
+
             // looking for start brace
             if (!$token->equals('(')) {
                 continue;
