@@ -76,6 +76,9 @@ final class GitlabReporter implements ReporterInterface
         foreach ($reportSummary->getChanged() as $fileName => $change) {
             $fixerDiffs = $change['fixerDiffs'] ?? null;
 
+            /** @var list<Diff> $previousDiffs */
+            $previousDiffs = [];
+
             foreach ($change['appliedFixers'] as $fixerName) {
                 $fixer = $this->fixers[$fixerName] ?? null;
                 $description = null !== $fixer
@@ -101,21 +104,25 @@ final class GitlabReporter implements ReporterInterface
                 $parsedDiffs = array_values($this->diffParser->parse($diffToParse));
                 $lineRanges = self::getAllLineRanges($parsedDiffs);
 
-                foreach ($lineRanges as $lines) {
+                foreach ($lineRanges as $index => $lines) {
                     $report[] = [
                         'check_name' => 'PHP-CS-Fixer.'.$fixerName,
                         'description' => $description,
                         'content' => ['body' => $body],
                         'categories' => ['Style'],
-                        // Include line range in the fingerprint so multiple chunks for the
-                        // same fixer × file remain distinguishable to consumers.
-                        'fingerprint' => md5($fileName.$fixerName.$lines['begin'].'-'.$lines['end']),
+                        // Number the chunks for the same fixer and file, so they remain distinguishable to consumers.
+                        // Do not include the lines, as the fingerprint must not change when the code is only moved.
+                        'fingerprint' => md5($fileName.$fixerName.(0 === $index ? '' : '#'.$index)),
                         'severity' => 'minor',
                         'location' => [
                             'path' => $fileName,
-                            'lines' => $lines,
+                            'lines' => self::getOriginalLines($lines, $previousDiffs),
                         ],
                     ];
+                }
+
+                if (isset($fixerDiffs[$fixerName])) {
+                    $previousDiffs = array_merge($previousDiffs, $parsedDiffs);
                 }
             }
         }
@@ -146,6 +153,76 @@ final class GitlabReporter implements ReporterInterface
         }
 
         return [] !== $ranges ? $ranges : [['begin' => 0, 'end' => 0]];
+    }
+
+    /**
+     * The diff of a fixer is relative to the code left behind by the fixers applied before it,
+     * thus its lines need to be mapped back to the lines of the original file.
+     *
+     * @param array{begin: int, end: int} $lines
+     * @param list<Diff>                  $previousDiffs
+     *
+     * @return array{begin: int, end: int}
+     */
+    private static function getOriginalLines(array $lines, array $previousDiffs): array
+    {
+        foreach (array_reverse($previousDiffs) as $diff) {
+            $lines = [
+                'begin' => self::getLineBeforeDiff($lines['begin'], $diff),
+                // `end` is the line after the last line of the chunk
+                'end' => self::getLineBeforeDiff($lines['end'] - 1, $diff) + 1,
+            ];
+        }
+
+        return $lines;
+    }
+
+    private static function getLineBeforeDiff(int $line, Diff $diff): int
+    {
+        $offset = 0;
+
+        foreach (\Closure::bind(static fn (Diff $diff): array => $diff->chunks, null, $diff)($diff) as $chunk) {
+            $lineBefore = \Closure::bind(static fn (Chunk $chunk): int => $chunk->start, null, $chunk)($chunk);
+            $lineAfter = \Closure::bind(static fn (Chunk $chunk): int => $chunk->end, null, $chunk)($chunk);
+
+            if ($line < $lineAfter) {
+                break;
+            }
+
+            $removedLines = [];
+
+            foreach (\Closure::bind(static fn (Chunk $chunk): array => $chunk->lines, null, $chunk)($chunk) as $chunkLine) {
+                $type = \Closure::bind(static fn (Line $line): int => $line->type, null, $chunkLine)($chunkLine);
+
+                if (Line::REMOVED === $type) {
+                    $removedLines[] = $lineBefore++;
+
+                    continue;
+                }
+
+                if (Line::ADDED === $type) {
+                    // an added line replaces a removed one, or belongs to the line above it
+                    $replacedLine = array_shift($removedLines) ?? max(1, $lineBefore - 1);
+
+                    if ($line === $lineAfter++) {
+                        return $replacedLine;
+                    }
+
+                    continue;
+                }
+
+                if ($line === $lineAfter++) {
+                    return $lineBefore;
+                }
+
+                ++$lineBefore;
+                $removedLines = [];
+            }
+
+            $offset = $lineBefore - $lineAfter;
+        }
+
+        return $line + $offset;
     }
 
     /**
