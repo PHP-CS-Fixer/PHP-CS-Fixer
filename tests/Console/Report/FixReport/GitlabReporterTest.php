@@ -18,8 +18,10 @@ use PhpCsFixer\Console\Application;
 use PhpCsFixer\Console\Report\FixReport\GitlabReporter;
 use PhpCsFixer\Console\Report\FixReport\ReporterInterface;
 use PhpCsFixer\Console\Report\FixReport\ReportSummary;
+use PhpCsFixer\Differ\UnifiedDiffer;
 use PhpCsFixer\Tests\Test\Assert\AssertJsonSchemaTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @author Hans-Christian Otto <c.otto@suora.com>
@@ -66,7 +68,114 @@ final class GitlabReporterTest extends AbstractReporterTestCase
         self::assertSame(['begin' => 30, 'end' => 34], $entries[0]['location']['lines']);
 
         self::assertSame('PHP-CS-Fixer.fixer_b', $entries[1]['check_name']);
-        self::assertSame(['begin' => 84, 'end' => 85], $entries[1]['location']['lines']);
+        self::assertSame(['begin' => 85, 'end' => 86], $entries[1]['location']['lines'], 'line of the original file, before `fixer_a` removed a line');
+    }
+
+    /**
+     * @dataProvider provideLinesReferToOriginalFileCases
+     *
+     * @param array{begin: int, end: int} $expectedLines
+     * @param non-empty-list<string>      $codeAfterEachFixer
+     */
+    #[DataProvider('provideLinesReferToOriginalFileCases')]
+    public function testLinesReferToOriginalFile(array $expectedLines, string $originalCode, array $codeAfterEachFixer): void
+    {
+        $entries = $this->generateEntries($originalCode, $codeAfterEachFixer);
+
+        self::assertSame($expectedLines, $entries[\count($entries) - 1]['location']['lines']);
+    }
+
+    /**
+     * @return iterable<string, array{array{begin: int, end: int}, string, non-empty-list<string>}>
+     */
+    public static function provideLinesReferToOriginalFileCases(): iterable
+    {
+        $originalCode = implode("\n", range(1, 20))."\n";
+
+        yield 'no previous fixer' => [
+            ['begin' => 12, 'end' => 16],
+            $originalCode,
+            [
+                str_replace("\n12\n", "\ntwelve\n", $originalCode),
+            ],
+        ];
+
+        $codeWithRemovedLines = str_replace("\n2\n3\n", "\n", $originalCode);
+
+        yield 'previous fixer removed lines' => [
+            ['begin' => 12, 'end' => 16],
+            $originalCode,
+            [
+                $codeWithRemovedLines,
+                str_replace("\n12\n", "\ntwelve\n", $codeWithRemovedLines),
+            ],
+        ];
+
+        $codeWithAddedLines = str_replace("\n2\n", "\n2\nfoo\nbar\n", $originalCode);
+
+        yield 'previous fixer added lines' => [
+            ['begin' => 12, 'end' => 16],
+            $originalCode,
+            [
+                $codeWithAddedLines,
+                str_replace("\n12\n", "\ntwelve\n", $codeWithAddedLines),
+            ],
+        ];
+
+        yield 'previous fixer added lines below' => [
+            ['begin' => 2, 'end' => 6],
+            $originalCode,
+            [
+                str_replace("\n12\n", "\n12\nfoo\nbar\n", $originalCode),
+                str_replace(["\n2\n", "\n12\n"], ["\ntwo\n", "\n12\nfoo\nbar\n"], $originalCode),
+            ],
+        ];
+
+        $codeWithReplacedLines = str_replace("\n11\n12\n", "\neleven\ntwelve\n", $originalCode);
+
+        yield 'previous fixer replaced the same line' => [
+            ['begin' => 11, 'end' => 15],
+            $originalCode,
+            [
+                $codeWithReplacedLines,
+                str_replace("\neleven\n", "\nELEVEN\n", $codeWithReplacedLines),
+            ],
+        ];
+
+        $codeWithAddedLine = str_replace("\n12\n", "\n12\nfoo\n", $originalCode);
+
+        yield 'previous fixer added the line' => [
+            ['begin' => 12, 'end' => 16],
+            $originalCode,
+            [
+                $codeWithAddedLine,
+                str_replace("\nfoo\n", "\nbar\n", $codeWithAddedLine),
+            ],
+        ];
+
+        $codeWithRemovedAndAddedLines = str_replace("\n5\n", "\n5\nfoo\nbar\nbaz\n", $codeWithRemovedLines);
+
+        yield 'several previous fixers' => [
+            ['begin' => 16, 'end' => 20],
+            $originalCode,
+            [
+                $codeWithRemovedLines,
+                $codeWithRemovedAndAddedLines,
+                str_replace("\n16\n", "\nsixteen\n", $codeWithRemovedAndAddedLines),
+            ],
+        ];
+    }
+
+    public function testFingerprintsDoNotChangeWhenCodeIsMoved(): void
+    {
+        $originalCode = implode("\n", range(1, 30))."\n";
+        $fixedCode = str_replace(["\n5\n", "\n25\n"], ["\nfive\n", "\ntwenty-five\n"], $originalCode);
+
+        $fingerprints = array_column($this->generateEntries($originalCode, [$fixedCode]), 'fingerprint');
+        $fingerprintsOfMovedCode = array_column($this->generateEntries("foo\n".$originalCode, ["foo\n".$fixedCode]), 'fingerprint');
+
+        self::assertCount(2, array_unique($fingerprints));
+        self::assertSame($fingerprints, $fingerprintsOfMovedCode);
     }
 
     public function testKnownFixerUsesDefinitionAndDocumentationInReport(): void
@@ -151,7 +260,7 @@ final class GitlabReporterTest extends AbstractReporterTestCase
                             "content": {
                                 "body": "{$about}\\nCheck performed with a custom rule."
                             },
-                            "fingerprint": "1a745ca537fc8d1d7a4f332424bc100c",
+                            "fingerprint": "ad098ea6ea7a28dd85dfcdfc9e2bded0",
                             "severity": "minor",
                             "location": {
                                 "path": "someFile.php",
@@ -181,7 +290,7 @@ final class GitlabReporterTest extends AbstractReporterTestCase
                             "content": {
                                 "body": "{$about}\\nCheck performed with a custom rule."
                             },
-                            "fingerprint": "4a6d5ac462516458d5ae8718461dbe0b",
+                            "fingerprint": "b74e9385c8ae5b1f575c9c8226c7deff",
                             "severity": "minor",
                             "location": {
                                 "path": "someFile.php",
@@ -197,7 +306,7 @@ final class GitlabReporterTest extends AbstractReporterTestCase
                             "content": {
                                 "body": "{$about}\\nCheck performed with a custom rule."
                             },
-                            "fingerprint": "41bdef686a7c3912ca9fc00894987b85",
+                            "fingerprint": "acad4672140c737a83c18d1474d84074",
                             "severity": "minor",
                             "location": {
                                 "path": "someFile.php",
@@ -227,7 +336,7 @@ final class GitlabReporterTest extends AbstractReporterTestCase
                             "content": {
                                 "body": "{$about}\\nCheck performed with a custom rule."
                             },
-                            "fingerprint": "4a6d5ac462516458d5ae8718461dbe0b",
+                            "fingerprint": "b74e9385c8ae5b1f575c9c8226c7deff",
                             "severity": "minor",
                             "location": {
                                 "path": "someFile.php",
@@ -243,7 +352,7 @@ final class GitlabReporterTest extends AbstractReporterTestCase
                             "content": {
                                 "body": "{$about}\\nCheck performed with a custom rule."
                             },
-                            "fingerprint": "41bdef686a7c3912ca9fc00894987b85",
+                            "fingerprint": "acad4672140c737a83c18d1474d84074",
                             "severity": "minor",
                             "location": {
                                 "path": "someFile.php",
@@ -259,7 +368,7 @@ final class GitlabReporterTest extends AbstractReporterTestCase
                             "content": {
                                 "body": "{$about}\\nCheck performed with a custom rule."
                             },
-                            "fingerprint": "f0e531c97fedfbd779cb57e610c73648",
+                            "fingerprint": "30e86e533dac0f1b93bbc3a55c6908f8",
                             "severity": "minor",
                             "location": {
                                 "path": "anotherFile.php",
@@ -281,5 +390,40 @@ final class GitlabReporterTest extends AbstractReporterTestCase
     {
         self::assertJsonSchema(__DIR__.'/../../../../doc/schemas/fix/codeclimate.json', $input);
         self::assertJsonStringEqualsJsonString($expected, $input);
+    }
+
+    /**
+     * @param non-empty-list<string> $codeAfterEachFixer
+     *
+     * @return non-empty-list<array{fingerprint: string, location: array{lines: array{begin: int, end: int}}}>
+     */
+    private function generateEntries(string $originalCode, array $codeAfterEachFixer): array
+    {
+        $differ = new UnifiedDiffer();
+        $fixerDiffs = [];
+        $previousCode = $originalCode;
+
+        foreach ($codeAfterEachFixer as $index => $code) {
+            $fixerDiffs['fixer_'.$index] = $differ->diff($previousCode, $code);
+            $previousCode = $code;
+        }
+
+        $report = $this->reporter->generate(new ReportSummary(
+            [
+                'someFile.php' => [
+                    'appliedFixers' => array_keys($fixerDiffs),
+                    'diff' => $differ->diff($originalCode, $previousCode),
+                    'fixerDiffs' => $fixerDiffs,
+                ],
+            ],
+            10,
+            0,
+            0,
+            false,
+            false,
+            false,
+        ));
+
+        return json_decode($report, true, 512, \JSON_THROW_ON_ERROR);
     }
 }
