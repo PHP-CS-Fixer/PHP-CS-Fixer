@@ -16,6 +16,7 @@ namespace PhpCsFixer\Tokenizer\Transformer;
 
 use PhpCsFixer\Tokenizer\AbstractTransformer;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -35,10 +36,21 @@ final class ReturnRefTransformer extends AbstractTransformer
         return 5_00_00;
     }
 
-    public function process(Tokens $tokens, Token $token, int $index): void
+    public function isCandidate(Tokens $tokens): bool
     {
-        if ($token->equals('&') && $tokens[$tokens->getPrevMeaningfulToken($index)]->isGivenKind([\T_FUNCTION, \T_FN])) {
-            $tokens[$index] = new Token([CT::T_RETURN_REF, '&']);
+        return $tokens->isAnyTokenKindsFound([
+            '&',
+            FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG,
+            FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG,
+        ]) && $tokens->isAnyTokenKindsFound([\T_FUNCTION, \T_FN]);
+    }
+
+    public function process(Tokens $tokens): void
+    {
+        foreach ($tokens as $index => $token) {
+            if ($token->equals('&') && $tokens[$tokens->getPrevMeaningfulToken($index)]->isGivenKind([\T_FUNCTION, \T_FN])) {
+                $tokens[$index] = new Token([CT::T_RETURN_REF, '&']);
+            }
         }
     }
 

@@ -74,7 +74,7 @@ final class ModernizeTypesCastingFixer extends AbstractFunctionReferenceFixer
         ] as $functionIdentity => $newToken) {
             $currIndex = 0;
 
-            do {
+            while (true) {
                 // try getting function reference and translate boundaries for humans
                 $boundaries = $this->find($functionIdentity, $tokens, $currIndex, $tokens->count() - 1);
 
@@ -88,8 +88,14 @@ final class ModernizeTypesCastingFixer extends AbstractFunctionReferenceFixer
                 // analysing cursor shift
                 $currIndex = $openParenthesis;
 
-                // indicator that the function is overridden
-                if (1 !== $argumentsAnalyzer->countArguments($tokens, $openParenthesis, $closeParenthesis)) {
+                $arguments = $argumentsAnalyzer->getArguments($tokens, $openParenthesis, $closeParenthesis);
+
+                if (
+                    1 !== \count($arguments)
+                    || $argumentsAnalyzer->hasNamedArgument($tokens, $arguments)
+                    || $argumentsAnalyzer->hasPartialFunctionApplicationPlaceholder($tokens, $arguments)
+                    || $argumentsAnalyzer->hasUnpackedArgument($tokens, $arguments)
+                ) {
                     continue;
                 }
 
@@ -159,7 +165,7 @@ final class ModernizeTypesCastingFixer extends AbstractFunctionReferenceFixer
 
                 // nested transformations support
                 $currIndex = $functionName;
-            } while (null !== $currIndex);
+            }
         }
     }
 }

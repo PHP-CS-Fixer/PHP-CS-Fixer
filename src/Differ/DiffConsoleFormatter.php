@@ -50,8 +50,15 @@ final class DiffConsoleFormatter
             $template,
             implode(
                 \PHP_EOL,
-                array_map(
+                \array_map(
                     static function (string $line) use ($isDecorated, $lineTemplate): string {
+                        // Make control characters (except for tabs) visible, so that analysed code can neither control the terminal nor hide parts of the diff.
+                        $line = Preg::replaceCallback(
+                            '/[\x00-\x08\x0A-\x1F\x7F-\x9F]/',
+                            static fn (array $matches): string => '\x'.implode('\x', str_split(strtoupper(bin2hex($matches[0])), 2)),
+                            $line,
+                        );
+
                         if ($isDecorated) {
                             $count = 0;
                             $line = Preg::replaceCallback(

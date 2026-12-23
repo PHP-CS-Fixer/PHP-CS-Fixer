@@ -62,22 +62,22 @@ use Symfony\Component\Finder\Finder as SymfonyFinder;
  * @internal
  *
  * @phpstan-type _Options array{
- *      allow-risky: null|string,
- *      cache-file: null|string,
- *      config: null|string,
- *      diff: null|string,
- *      dry-run: null|bool,
- *      format: null|string,
- *      path: list<string>,
- *      path-mode: value-of<self::PATH_MODE_VALUES>,
- *      rules: null|string,
- *      sequential: null|string,
- *      show-progress: null|string,
- *      stop-on-violation: null|bool,
- *      using-cache: null|string,
- *      allow-unsupported-php-version: null|bool,
- *      verbosity: null|string,
- *  }
+ *     allow-risky: null|string,
+ *     cache-file: null|string,
+ *     config: null|string,
+ *     diff: null|string,
+ *     dry-run: null|bool,
+ *     format: null|string,
+ *     path: list<string>,
+ *     path-mode: value-of<self::PATH_MODE_VALUES>,
+ *     rules: null|string,
+ *     sequential: null|string,
+ *     show-progress: null|string,
+ *     stop-on-violation: null|bool,
+ *     using-cache: null|string,
+ *     allow-unsupported-php-version: null|bool,
+ *     verbosity: null|string,
+ * }
  *
  * @author Fabien Potencier <fabien@symfony.com>
  * @author Katsuhiro Ogawa <ko.fivestar@gmail.com>
@@ -353,7 +353,7 @@ final class ConfigurationResolver
             ;
 
             if (false === $this->getRiskyAllowed()) {
-                $riskyFixers = array_map(
+                $riskyFixers = \array_map(
                     static fn (FixerInterface $fixer): string => $fixer->getName(),
                     array_values(array_filter(
                         $this->fixers,
@@ -393,7 +393,7 @@ final class ConfigurationResolver
             if (1 === \count($this->options['path']) && '-' === $this->options['path'][0]) {
                 $this->path = $this->options['path'];
             } else {
-                $this->path = array_map(
+                $this->path = \array_map(
                     static function (string $rawPath) use ($cwd, $filesystem): string {
                         $path = trim($rawPath);
 
@@ -670,34 +670,52 @@ final class ConfigurationResolver
     private function resolveFormat(): string
     {
         if (null === $this->format) {
-            $agentDetector = new AgentDetector\Detector();
+            $format = $this->resolveFormatCandidate();
 
-            // When an AI agent is running, we ignore the format configuration entirely and use JSON format.
-            if ($agentDetector->isAgentPresent(getenv())) {
-                $this->format = 'json';
-
-                return $this->format;
+            if ('raw' === $format && !$this->isStdIn()) {
+                throw new InvalidConfigurationException('The format "raw" is available only when the input is read from STDIN.');
             }
 
-            $formatCandidate = $this->options['format'] ?? $this->getConfig()->getFormat();
-            $parts = explode(',', $formatCandidate);
-
-            if (\count($parts) > 2) {
-                throw new InvalidConfigurationException(\sprintf('The format "%s" is invalid.', $formatCandidate));
-            }
-
-            $this->format = $parts[0];
-
-            if ('@auto' === $this->format) {
-                $this->format = $parts[1] ?? 'txt';
-
-                if (filter_var(getenv('GITLAB_CI'), \FILTER_VALIDATE_BOOL)) {
-                    $this->format = 'gitlab';
-                }
-            }
+            $this->format = $format;
         }
 
         return $this->format;
+    }
+
+    private function resolveFormatCandidate(): string
+    {
+        $formatCandidate = $this->options['format'] ?? $this->getConfig()->getFormat();
+        $parts = explode(',', $formatCandidate);
+
+        if (\count($parts) > 2) {
+            throw new InvalidConfigurationException(\sprintf('The format "%s" is invalid.', $formatCandidate));
+        }
+
+        // @TODO v4: make `raw` the default for STDIN unconditionally and drop the future mode condition
+        if (null === $this->options['format'] && $this->isStdIn() && Future::isFutureModeEnabled()) {
+            return 'raw';
+        }
+
+        if ('@auto' === $parts[0]) {
+            if (filter_var(getenv('GITLAB_CI'), \FILTER_VALIDATE_BOOL)) {
+                return 'gitlab';
+            }
+
+            // @TODO v4: drop v2 of `ergebnis/agent-detector` in `composer.json`
+            if (class_exists(AgentDetector\EnvironmentDetector::class)) {
+                $agentDetector = new AgentDetector\EnvironmentDetector();
+            } else {
+                $agentDetector = new AgentDetector\Detector();
+            }
+
+            if ($agentDetector->isAgentPresent()) {
+                return 'ai';
+            }
+
+            return $parts[1] ?? 'txt';
+        }
+
+        return $parts[0];
     }
 
     private function getRuleSet(): RuleSetInterface
@@ -796,7 +814,7 @@ final class ConfigurationResolver
 
         $fixers = $this->createFixerFactory()->getFixers();
 
-        $availableFixers = array_map(static fn (FixerInterface $fixer): string => $fixer->getName(), $fixers);
+        $availableFixers = \array_map(static fn (FixerInterface $fixer): string => $fixer->getName(), $fixers);
 
         $unknownFixers = array_diff($configuredFixers, $availableFixers);
 
@@ -930,7 +948,7 @@ final class ConfigurationResolver
 
         $isIntersectionPathMode = self::PATH_MODE_INTERSECTION === $this->options['path-mode'];
 
-        $paths = array_map(
+        $paths = \array_map(
             static fn (string $path): string => realpath($path), // @phpstan-ignore return.type
             $this->getPath(),
         );

@@ -21,19 +21,16 @@ If you do not have config file, you can run following command to fix non-hidden,
 
     php php-cs-fixer.phar fix .
 
-You can also fix files in parallel, utilising more CPU cores. You can do this by using config class that implements
-`PhpCsFixer\\ParallelAwareConfigInterface <./../src/ParallelAwareConfigInterface.php>`_, and use ``setParallelConfig()`` method.
-Recommended way is to utilise auto-detecting parallel configuration:
+You can also specify a path to execute a command only over a nested directory or a file.
+By default ``--path-mode`` is set to ``override``, which means, that if you specify the path to a directory or a file via
+command arguments, then the paths provided to a ``Finder`` in config file will be ignored. You can use ``--path-mode=intersection``,
+which will use the intersection of the paths from the config file and from the argument:
 
-.. code-block:: php
+.. code-block:: console
 
-    <?php
+    php php-cs-fixer.phar fix --path-mode=intersection /path/to/dir
 
-    return (new PhpCsFixer\Config())
-        ->setParallelConfig(PhpCsFixer\Runner\Parallel\ParallelConfigFactory::detect())
-    ;
-
-However, in some case you may want to fine-tune parallelisation with explicit values (e.g. in environments where auto-detection does not work properly and suggests more cores than it should):
+PHP CS Fixer executes in parallel by default, utilising more CPU cores. You can also fine-tune parallelisation with explicit values (e.g. if you want to disable it, or in environments where auto-detection does not work properly and suggests more cores than it should):
 
 .. code-block:: php
 
@@ -43,36 +40,24 @@ However, in some case you may want to fine-tune parallelisation with explicit va
         ->setParallelConfig(new PhpCsFixer\Runner\Parallel\ParallelConfig(4, 20))
     ;
 
-You can limit process to given file or files in a given directory and its subdirectories:
-
-.. code-block:: console
-
-    php php-cs-fixer.phar fix /path/to/dir
-    php php-cs-fixer.phar fix /path/to/file
-
-By default ``--path-mode`` is set to ``override``, which means, that if you specify the path to a file or a directory via
-command arguments, then the paths provided to a ``Finder`` in config file will be ignored. You can also use ``--path-mode=intersection``,
-which will use the intersection of the paths from the config file and from the argument:
-
-.. code-block:: console
-
-    php php-cs-fixer.phar fix --path-mode=intersection /path/to/dir
-
-The ``--format`` option for the output format. Supported formats are ``@auto`` (default one on v4+), ``txt`` (default one on v3), ``checkstyle``, ``gitlab``, ``json``, ``junit`` and ``xml``.
+The ``--format`` option for the output format. Supported formats are ``@auto`` (default one on v4+), ``txt`` (default one on v3), ``ai``, ``checkstyle``, ``gitlab``, ``json``, ``json_v4``, ``junit``, ``raw`` and ``xml``.
 
 * ``@auto`` aims to auto-select best reporter for given CI or local execution (resolution into best format is outside of BC promise and is future-ready)
 
-  * ``gitlab`` for GitLab
+  * ``gitlab`` when running in GitLab CI
+  * ``ai`` when running in an AI agent (for example, when the ``AI_AGENT`` environment variable, or another popular one, is set)
 
 * ``@auto,{format}`` takes ``@auto`` under CI, and {format} otherwise
+* ``raw`` prints the resulting file instead of a report about it. It is described in `Reading from standard input`_ and is available for STDIN only, using it for any other input raises an error. Automatically selected for STDIN input when ``PHP_CS_FIXER_FUTURE_MODE=1``.
 
-When the ``AI_AGENT`` environment variable (or another popular one) is set, the format is unconditionally resolved to the selected best fit for the AI agent (currently ``json``).
+Agent detection only applies when the format is resolved automatically (``@auto``); an explicitly selected format (for example, ``--format=txt``) is never overridden. When both GitLab CI and an AI agent are detected, GitLab CI takes precedence and the format resolves to ``gitlab``.
 
 NOTE: the output for the following formats are generated in accordance with schemas
 
 * ``checkstyle`` follows the common `"checkstyle" XML schema </doc/schemas/fix/checkstyle.xsd>`_
 * ``gitlab`` follows the `codeclimate JSON schema </doc/schemas/fix/codeclimate.json>`_
 * ``json`` follows the `own JSON schema </doc/schemas/fix/schema.json>`_
+* ``json_v4`` follows the `own JSON schema </doc/schemas/fix/json.json>`_
 * ``junit`` follows the `JUnit XML schema from Jenkins </doc/schemas/fix/junit-10.xsd>`_
 * ``xml`` follows the `own XML schema </doc/schemas/fix/xml.xsd>`_
 
@@ -127,12 +112,7 @@ If the option is not provided, it defaults to ``bar`` unless a config file that 
 
     php php-cs-fixer.phar fix --verbose --show-progress=dots
 
-The command can also read from standard input, in which case it won't
-automatically fix anything:
-
-.. code-block:: console
-
-    cat foo.php | php php-cs-fixer.phar fix --diff -
+The command can also read from standard input, which is described in `Reading from standard input`_.
 
 Finally, if you don't need BC kept on CLI level, you might use ``PHP_CS_FIXER_FUTURE_MODE`` to start using options that
 would be default in next MAJOR release and to forbid using deprecated configuration:
@@ -151,6 +131,39 @@ fixed but without actually modifying them:
 By using ``--using-cache`` option with ``yes`` or ``no`` you can set if the caching
 mechanism should be used.
 
+Reading from standard input
+---------------------------
+
+The command can also read the analysed file from standard input, by passing ``-`` as the path:
+
+.. code-block:: console
+
+    php php-cs-fixer.phar fix --diff - < src/WordMatcher.php
+    cat src/WordMatcher.php | php php-cs-fixer.phar fix --diff -
+
+The file provided on standard input cannot be written to, so the analysis is always performed as if ``--dry-run``
+was passed. The outcome is therefore available in the report only, and the exit code follows the rules of the dry run.
+Config file discovery starts in the current working directory, as there is no path to derive it from.
+
+Output formats with STDIN:
+
+* Use ``--format=raw`` to output the fixed file content directly to stdout (useful for piping or redirecting,
+  autoselected when using STDIN with ``PHP_CS_FIXER_FUTURE_MODE=1``)
+* Use ``--format=txt --diff`` to see a diff of what changes would be applied
+
+The ``raw`` format makes the tool usable as a step of a formatting pipeline, for example for format-on-save in an
+editor:
+
+.. code-block:: console
+
+    php php-cs-fixer.phar fix --format=raw - < src/WordMatcher.php
+
+Everything the tool has to say about the run (the "about" line, the loaded config, the errors) goes to standard error (stderr),
+so standard output (stdout) holds the file and nothing else. When there is nothing to fix, the input is passed through unchanged.
+
+The ``raw`` format will become the default one for standard input in the next MAJOR release. An explicitly passed
+``--format`` is always respected. Using ``--format=raw`` for any input other than standard input raises an error.
+
 The ``check`` command
 ---------------------
 
@@ -160,7 +173,8 @@ The only difference is that ``check`` command won't apply any changes, but will 
 The ``list-files`` command
 --------------------------
 
-The ``list-files`` command will list all files which need fixing.
+The ``list-files`` command lists the files selected by the configured finder, including files that already follow the configured rules.
+It does not run the fixers. Use the ``check`` command to report files that would change.
 
 .. code-block:: console
 
@@ -294,7 +308,7 @@ NOTE: Execution may be unstable when used.
 
 .. code-block:: console
 
-    PHP_CS_FIXER_IGNORE_ENV=1 php php-cs-fixer.phar fix /path/to/dir
+    PHP_CS_FIXER_IGNORE_ENV=1 php php-cs-fixer.phar fix
 
 Exit code
 ---------

@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Runner;
 
+use PhpCsFixer\Cache\CacheManagerInterface;
 use PhpCsFixer\Cache\Directory;
 use PhpCsFixer\Cache\NullCacheManager;
 use PhpCsFixer\Config\RuleCustomisationPolicyInterface;
@@ -23,6 +24,7 @@ use PhpCsFixer\Differ\DifferInterface;
 use PhpCsFixer\Differ\NullDiffer;
 use PhpCsFixer\Error\Error;
 use PhpCsFixer\Error\ErrorsManager;
+use PhpCsFixer\FileReader;
 use PhpCsFixer\Fixer;
 use PhpCsFixer\Fixer\FixerInterface;
 use PhpCsFixer\Linter\Linter;
@@ -30,8 +32,11 @@ use PhpCsFixer\Linter\LinterInterface;
 use PhpCsFixer\Linter\LintingException;
 use PhpCsFixer\Linter\LintingResultInterface;
 use PhpCsFixer\Runner\Event\AnalysisStarted;
+use PhpCsFixer\Runner\Event\FileProcessed;
 use PhpCsFixer\Runner\Parallel\ParallelConfig;
+use PhpCsFixer\Runner\Parallel\ParallelisationException;
 use PhpCsFixer\Runner\Runner;
+use PhpCsFixer\StdinFileInfo;
 use PhpCsFixer\Tests\TestCase;
 use PhpCsFixer\ToolInfo;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -52,6 +57,99 @@ use Symfony\Component\Finder\Finder;
 #[CoversClass(Runner::class)]
 final class RunnerTest extends TestCase
 {
+    public function testParallelFixProcessesTheLastFileWhenEarlierFilesAreFilteredOut(): void
+    {
+        $path = __DIR__.'/../Fixtures';
+        $files = new \ArrayIterator([
+            new \SplFileInfo($path.'/empty.php'),
+            new \SplFileInfo($path.'/FixerTest/fix/somefile.php'),
+        ]);
+
+        $runner = new Runner(
+            $files,
+            [new Fixer\ClassNotation\ModifierKeywordsFixer()],
+            new NullDiffer(),
+            null,
+            new ErrorsManager(),
+            new Linter(),
+            true,
+            new NullCacheManager(),
+            null,
+            false,
+            new ParallelConfig(2, 1),
+            new ArrayInput(['--config' => ConfigurationResolver::IGNORE_CONFIG_FILE], (new FixCommand(new ToolInfo()))->getDefinition()),
+        );
+
+        self::assertCount(1, $runner->fix());
+    }
+
+    public function testParallelFixFailsWhenAWorkerExitsWithCodeZeroBeforeFinishing(): void
+    {
+        $runner = new Runner(
+            Finder::create()->in(__DIR__.'/../Fixtures/FixerTest/fix'),
+            [],
+            new NullDiffer(),
+            null,
+            new ErrorsManager(),
+            new Linter(),
+            true,
+            new NullCacheManager(),
+            null,
+            false,
+            new ParallelConfig(2, 1),
+            new ArrayInput(['--config' => __DIR__.'/../Fixtures/.php-cs-fixer.worker-exit.php'], (new FixCommand(new ToolInfo()))->getDefinition()),
+        );
+
+        self::expectException(ParallelisationException::class);
+        self::expectExceptionMessage('Worker process exited unexpectedly (exit code: 0');
+
+        $runner->fix();
+    }
+
+    public function testParallelFixSkipsWorkersWhenAllFilesAreCached(): void
+    {
+        $cacheManager = new class implements CacheManagerInterface {
+            public function needFixing(string $file, string $fileContent): bool
+            {
+                return false;
+            }
+
+            public function setFile(string $file, string $fileContent): void
+            {
+                throw new \LogicException('Cached files should not be updated.');
+            }
+
+            public function setFileHash(string $file, string $hash): void
+            {
+                throw new \LogicException('Cached files should not be updated.');
+            }
+        };
+
+        $statuses = [];
+        $dispatcher = new EventDispatcher();
+        $dispatcher->addListener(FileProcessed::NAME, static function (FileProcessed $event) use (&$statuses): void {
+            $statuses[] = $event->getStatus();
+        });
+
+        $runner = new Runner(
+            Finder::create()->in(__DIR__.'/../Fixtures/FixerTest/fix'),
+            [],
+            new NullDiffer(),
+            $dispatcher,
+            new ErrorsManager(),
+            new Linter(),
+            true,
+            $cacheManager,
+            null,
+            false,
+            new ParallelConfig(2, 1),
+            new ArrayInput([]), // No worker command options should be read.
+        );
+
+        self::assertSame([], $runner->fix());
+        self::assertSame([FileProcessed::STATUS_SKIPPED, FileProcessed::STATUS_SKIPPED], $statuses);
+    }
+
     /**
      * @covers \PhpCsFixer\Runner\Runner::fix
      * @covers \PhpCsFixer\Runner\Runner::fixFile
@@ -108,6 +206,57 @@ final class RunnerTest extends TestCase
 
         self::assertCount(1, $changed);
         self::assertSame($expectedChangedInfo, array_pop($changed));
+    }
+
+    /**
+     * @covers \PhpCsFixer\Runner\Runner::fix
+     * @covers \PhpCsFixer\Runner\Runner::fixFile
+     */
+    public function testThatFixOfStdInCollectsNewContent(): void
+    {
+        $writeStdinContent = \Closure::bind(
+            static function (?string $content): void {
+                FileReader::createSingleton()->stdinContent = $content;
+            },
+            null,
+            FileReader::class,
+        );
+
+        $originalStdinContent = \Closure::bind(
+            static fn (): ?string => FileReader::createSingleton()->stdinContent,
+            null,
+            FileReader::class,
+        )();
+
+        $writeStdinContent("<?php \$a = (int)\$b;\n");
+
+        try {
+            $runner = new Runner(
+                new \ArrayIterator([new StdinFileInfo()]),
+                [new Fixer\CastNotation\CastSpacesFixer()],
+                new NullDiffer(),
+                null,
+                new ErrorsManager(),
+                $this->createLinterDouble(),
+                true,
+                new NullCacheManager(),
+            );
+
+            $changed = $runner->fix();
+        } finally {
+            $writeStdinContent($originalStdinContent);
+        }
+
+        self::assertSame(
+            [
+                'php://stdin' => [
+                    'appliedFixers' => ['cast_spaces'],
+                    'diff' => '',
+                    'newContent' => "<?php \$a = (int) \$b;\n",
+                ],
+            ],
+            $changed,
+        );
     }
 
     /**
@@ -233,7 +382,7 @@ final class RunnerTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{0: ParallelConfig, 1: list<string>}>
+     * @return iterable<string, array{0: ParallelConfig, 1: list<string>, 2: 'parallel'|'sequential'}>
      */
     public static function provideRunnerUsesProperAnalysisModeCases(): iterable
     {
@@ -414,7 +563,7 @@ final class RunnerTest extends TestCase
         $fixedFiles = self::runRunnerWithPolicy($path, [$arraySyntaxFixer], $policy, $errorsManager);
         self::assertSame($expectedFixedFiles, $fixedFiles);
 
-        $actualErrors = array_map(
+        $actualErrors = \array_map(
             static fn (Error $error): array => [
                 'type' => $error->getType(),
                 'filePath' => $error->getFilePath(),

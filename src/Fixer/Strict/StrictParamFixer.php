@@ -94,17 +94,22 @@ final class StrictParamFixer extends AbstractFixer
     }
 
     /**
-     * @param list<?Token> $functionParams
+     * @param list<null|list<Token>|Token> $functionParams
      */
     private function fixFunction(Tokens $tokens, int $functionIndex, array $functionParams): void
     {
         $startBraceIndex = $tokens->getNextTokenOfKind($functionIndex, ['(']);
-        $endBraceIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $startBraceIndex);
+        $endBraceIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $startBraceIndex);
         $paramsQuantity = 0;
         $expectParam = true;
 
         for ($index = $startBraceIndex + 1; $index < $endBraceIndex; ++$index) {
             $token = $tokens[$index];
+
+            // a positional argument cannot follow a named argument, unpacking or a variadic placeholder
+            if ($token->isGivenKind([CT::T_NAMED_ARGUMENT_NAME, \T_ELLIPSIS, CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS])) {
+                return;
+            }
 
             if ($expectParam && !$token->isWhitespace() && !$token->isComment()) {
                 ++$paramsQuantity;
@@ -112,13 +117,13 @@ final class StrictParamFixer extends AbstractFixer
             }
 
             if ($token->equals('(')) {
-                $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $index);
+                $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $index);
 
                 continue;
             }
 
-            if ($token->isGivenKind(CT::T_ARRAY_SQUARE_BRACE_OPEN)) {
-                $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_ARRAY_SQUARE_BRACE, $index);
+            if ($token->isGivenKind(CT::T_ARRAY_BRACKET_OPEN)) {
+                $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_ARRAY_BRACKET, $index);
 
                 continue;
             }
@@ -136,11 +141,20 @@ final class StrictParamFixer extends AbstractFixer
             return;
         }
 
+        if (
+            1 === $paramsQuantity
+            && $tokens[$functionIndex]->equals([\T_STRING, 'mb_detect_encoding'], false)
+            && $tokens[$tokens->getNextMeaningfulToken($startBraceIndex)]->isGivenKind(CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER)
+        ) {
+            // Resolve the detection order when the closure is invoked, even in constant expressions.
+            $functionParams[1] = new Token([\T_STRING, 'null']);
+        }
+
         $tokensToInsert = [];
 
         for ($i = $paramsQuantity; $i < $functionParamsQuantity; ++$i) {
             // function call do not have all params that are required to set useStrict flag, exit from method!
-            if (null === $functionParams[$i]) {
+            if (!isset($functionParams[$i])) {
                 return;
             }
 

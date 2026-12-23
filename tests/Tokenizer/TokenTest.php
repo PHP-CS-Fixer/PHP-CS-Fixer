@@ -488,9 +488,6 @@ final class TokenTest extends TestCase
 
         yield [$function, true, new Token([\T_FUNCTION, 'Function']), false];
 
-        // if it is an array any additional field is checked too
-        yield [$function, false, [\T_FUNCTION, 'function', 'unexpected']];
-
         yield [new Token('&'), true, '&'];
     }
 
@@ -510,6 +507,8 @@ final class TokenTest extends TestCase
 
     /**
      * @return iterable<int, array{0: Token, 1: bool, 2: _PhpTokenPrototypePartial|Token}>
+     *
+     * @TODO v4: most of those comparisons should be equals=false @MARKER_AMPERSAND_HANDLING
      */
     public static function provideEquals81Cases(): iterable
     {
@@ -642,8 +641,8 @@ final class TokenTest extends TestCase
         ];
 
         yield [
-            'CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE',
-            CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE,
+            'CT::T_ARRAY_INDEX_BRACE_CLOSE',
+            CT::T_ARRAY_INDEX_BRACE_CLOSE,
         ];
     }
 

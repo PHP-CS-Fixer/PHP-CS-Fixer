@@ -47,7 +47,7 @@ final class FullyQualifiedNameAnalyzerTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string, string, string, int}>
+     * @return iterable<string, array{string, string, string, int, NamespaceUseAnalysis::TYPE_*}>
      */
     public static function provideGetFullyQualifiedNameCases(): iterable
     {
@@ -144,6 +144,30 @@ final class FullyQualifiedNameAnalyzerTest extends TestCase
             '<?php namespace N; use Foo\Bar as TheClass; function f(TheClass\Baz $x) {}',
             'TheClass\Baz',
             21,
+            NamespaceUseAnalysis::TYPE_CLASS,
+        ];
+
+        yield 'no namespace and relative name' => [
+            'Foo\Bar',
+            '<?php function f(namespace\Foo\Bar $x) {}',
+            'namespace\Foo\Bar',
+            5,
+            NamespaceUseAnalysis::TYPE_CLASS,
+        ];
+
+        yield 'namespaced with relative name' => [
+            'N\Foo\Bar',
+            '<?php namespace N; function f(namespace\Foo\Bar $x) {}',
+            'namespace\Foo\Bar',
+            10,
+            NamespaceUseAnalysis::TYPE_CLASS,
+        ];
+
+        yield 'namespaced with relative name and import with same short name' => [
+            'N\Foo',
+            '<?php namespace N; use A\Foo; function f(namespace\Foo $x) {}',
+            'namespace\Foo',
+            17,
             NamespaceUseAnalysis::TYPE_CLASS,
         ];
 

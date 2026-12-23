@@ -18,6 +18,7 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Tokenizer\Analyzer\ArgumentsAnalyzer;
 use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
 use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
@@ -51,6 +52,7 @@ final class ArrayPushFixer extends AbstractFixer
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         $functionsAnalyzer = new FunctionsAnalyzer();
+        $argumentsAnalyzer = new ArgumentsAnalyzer();
 
         for ($index = $tokens->count() - 7; $index > 0; --$index) {
             if (!$tokens[$index]->equals([\T_STRING, 'array_push'], false)) {
@@ -80,7 +82,7 @@ final class ArrayPushFixer extends AbstractFixer
             $openBraceIndex = $tokens->getNextMeaningfulToken($callIndex);
 
             // figure out where the arguments list closes
-            $closeBraceIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $openBraceIndex);
+            $closeBraceIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openBraceIndex);
 
             // meaningful after `)` must be `;`, `? >` or nothing
             $afterCloseBraceIndex = $tokens->getNextMeaningfulToken($closeBraceIndex);
@@ -106,9 +108,19 @@ final class ArrayPushFixer extends AbstractFixer
             // a third argument (or more) passed to `array_push`
 
             $secondArgumentStart = $tokens->getNextMeaningfulToken($firstArgumentStop);
+            if ($secondArgumentStart === $closeBraceIndex) {
+                continue; // trailing comma after the array
+            }
+
             $secondArgumentStop = $this->getSecondArgumentEnd($tokens, $secondArgumentStart, $closeBraceIndex);
 
             if (null === $secondArgumentStop) {
+                continue;
+            }
+
+            $secondArgument = [$firstArgumentStop + 1 => $secondArgumentStop - 1];
+
+            if ($argumentsAnalyzer->hasPartialFunctionApplicationPlaceholder($tokens, $secondArgument)) {
                 continue;
             }
 
@@ -143,7 +155,7 @@ final class ArrayPushFixer extends AbstractFixer
             '$',
             '[',
             '(',
-            [CT::T_ARRAY_INDEX_CURLY_BRACE_OPEN],
+            [CT::T_ARRAY_INDEX_BRACE_OPEN],
             [CT::T_DYNAMIC_PROP_BRACE_OPEN],
             [CT::T_DYNAMIC_VAR_BRACE_OPEN],
             [CT::T_NAMESPACE_OPERATOR],

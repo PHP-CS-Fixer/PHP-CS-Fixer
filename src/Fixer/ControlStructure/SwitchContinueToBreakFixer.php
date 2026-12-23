@@ -105,7 +105,7 @@ final class SwitchContinueToBreakFixer extends AbstractFixer
         if ($token->isGivenKind([\T_FOREACH, \T_FOR, \T_WHILE])) {
             // go to first `(`, go to its close ')', go to first of '{', ';', '? >'
             $index = $tokens->getNextTokenOfKind($index, ['(']);
-            $index = $tokens->getNextTokenOfKind($index, [')']);
+            $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $index);
             $index = $tokens->getNextTokenOfKind($index, ['{', ';', [\T_CLOSE_TAG]]);
 
             if (!$tokens[$index]->equals('{')) {
@@ -138,7 +138,7 @@ final class SwitchContinueToBreakFixer extends AbstractFixer
         $openIndex = $tokens->getNextTokenOfKind($switchIndex, ['{']);
 
         // figure out where the switch ends
-        $closeIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_CURLY_BRACE, $openIndex);
+        $closeIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $openIndex);
 
         for ($index = $openIndex + 1; $index < $closeIndex; ++$index) {
             $index = $this->doFix($tokens, $index, $depth, true);

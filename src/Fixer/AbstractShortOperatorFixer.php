@@ -63,6 +63,10 @@ abstract class AbstractShortOperatorFixer extends AbstractFixer
 
             // check if "assign" and "before" the operator are (functionally) the same
 
+            if (!$this->isAssignTargetCandidate($tokens, $assignRange)) {
+                continue;
+            }
+
             if (RangeAnalyzer::rangeEqualsRange($tokens, $assignRange, $beforeRange)) {
                 $this->shortenOperation($tokens, $equalsIndex, $index, $assignRange, $beforeRange);
 
@@ -83,6 +87,13 @@ abstract class AbstractShortOperatorFixer extends AbstractFixer
             $this->shortenOperation($tokens, $equalsIndex, $index, $assignRange, $afterRange);
         }
     }
+
+    /**
+     * Whether the assignment target may be rewritten into a shorthand operation.
+     *
+     * @param array{start: int, end: int} $assignRange
+     */
+    abstract protected function isAssignTargetCandidate(Tokens $tokens, array $assignRange): bool;
 
     abstract protected function getReplacementToken(Token $token): Token;
 
@@ -180,7 +191,7 @@ abstract class AbstractShortOperatorFixer extends AbstractFixer
             '$',
             ']',
             ')',
-            [CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE],
+            [CT::T_ARRAY_INDEX_BRACE_CLOSE],
             [CT::T_DYNAMIC_PROP_BRACE_CLOSE],
             [CT::T_DYNAMIC_VAR_BRACE_CLOSE],
             [\T_NS_SEPARATOR],

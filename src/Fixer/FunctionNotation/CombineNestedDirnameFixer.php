@@ -19,6 +19,7 @@ use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
+use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -138,6 +139,11 @@ final class CombineNestedDirnameFixer extends AbstractFixer
             $next = $tokens->getNextMeaningfulToken($next);
 
             if ($tokens[$next]->equals(')')) {
+                return false;
+            }
+
+            // Combining calls adds a positional level after the path.
+            if ($tokens[$next]->isGivenKind([CT::T_NAMED_ARGUMENT_NAME, CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER, \T_ELLIPSIS])) {
                 return false;
             }
 
