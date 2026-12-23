@@ -62,6 +62,16 @@ final class NativeConstantInvocationFixerTest extends AbstractFixerTestCase
             '[native_constant_invocation] Invalid configuration: The option "foo" does not exist.',
         ];
 
+        yield 'empty constant name in include' => [
+            ['include' => ['']],
+            '[native_constant_invocation] Invalid configuration: Each element must be a non-empty, trimmed string, got "string" instead.',
+        ];
+
+        yield 'empty constant name after a valid entry in exclude' => [
+            ['exclude' => ['M_PI', '']],
+            '[native_constant_invocation] Invalid configuration: Each element must be a non-empty, trimmed string, got "string" instead.',
+        ];
+
         yield 'invalid exclude configuration element - null' => [
             ['include' => [null]],
             '[native_constant_invocation] Invalid configuration: The option "include" with value array is expected to be of type "string[]", but one of the elements is of type "null".',

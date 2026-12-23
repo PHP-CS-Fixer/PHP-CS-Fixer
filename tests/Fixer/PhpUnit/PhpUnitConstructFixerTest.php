@@ -190,6 +190,46 @@ final class PhpUnitConstructFixerTest extends AbstractFixerTestCase
     }
 
     /**
+     * @dataProvider provideFix80Cases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testFix80(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix80Cases(): iterable
+    {
+        yield 'assertTrue has no actual parameter' => [
+            self::generateTest('self::assertSame(true, actual: $value);'),
+        ];
+
+        yield 'named actual after the message' => [
+            self::generateTest('$this->assertNotEquals(false, message: "check", actual: $value);'),
+        ];
+
+        yield 'unpacking can supply the actual parameter by name' => [
+            self::generateTest('self::assertSame(true, ...["actual" => true]);'),
+        ];
+
+        yield 'assertNull preserves the actual parameter name' => [
+            self::generateTest('self::assertNull(actual: $value);'),
+            self::generateTest('self::assertSame(null, actual: $value);'),
+        ];
+
+        yield 'the message parameter keeps its name' => [
+            self::generateTest('$this->assertTrue($value, message: "check");'),
+            self::generateTest('$this->assertSame(true, $value, message: "check");'),
+        ];
+    }
+
+    /**
      * @dataProvider provideFix81Cases
      *
      * @requires PHP >= 8.1.0
@@ -208,6 +248,45 @@ final class PhpUnitConstructFixerTest extends AbstractFixerTestCase
     {
         yield [
             self::generateTest('$this->assertEquals(...);'),
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'preserve the name of the actual parameter' => [
+            self::generateTest('$f = self::assertSame(true, ?); $f(actual: true);'),
+        ];
+
+        yield 'named placeholders in a different order' => [
+            self::generateTest('$f = $this->assertEquals(false, message: ?, actual: ?);'),
+        ];
+
+        yield 'variadic placeholder' => [
+            self::generateTest('$f = static::assertNotSame(false, ...);'),
+        ];
+
+        yield 'placeholder after a bound actual value' => [
+            self::generateTest('$f = $this->assertNotEquals(null, $value, ?);'),
+        ];
+
+        yield 'nested partial application' => [
+            self::generateTest('$this->assertTrue(check(trim(?)));'),
+            self::generateTest('$this->assertSame(true, check(trim(?)));'),
         ];
     }
 
