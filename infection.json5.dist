@@ -1,6 +1,6 @@
 {
     "$schema": "vendor/infection/infection/resources/schema.json",
-    "testFrameworkOptions": "--testsuite=unit --do-not-fail-on-empty-test-suite",
+    "testFrameworkOptions": "--testsuite=unit",
     "staticAnalysisTool": "phpstan",
     "phpStan": {
         "customPath": "dev-tools/vendor/bin/phpstan"
