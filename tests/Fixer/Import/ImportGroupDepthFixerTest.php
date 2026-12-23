@@ -431,6 +431,57 @@ final class ImportGroupDepthFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'an unchanged group before a group that needs fixing is preserved' => [
+            <<<'PHP'
+                <?php
+                use Foo\{Bar, Baz};
+                use Bar\A\B\C;
+                use Bar\Baz;
+
+                PHP,
+            <<<'PHP'
+                <?php
+                use Foo\{Bar, Baz};
+                use Bar\{A\B\C, Baz};
+
+                PHP,
+        ];
+
+        yield 'an unchanged group after a group that needs fixing is preserved' => [
+            <<<'PHP'
+                <?php
+                use Foo\A\B\C;
+                use Foo\Bar;
+                use Bar\{Baz, Qux};
+
+                PHP,
+            <<<'PHP'
+                <?php
+                use Foo\{A\B\C, Bar};
+                use Bar\{Baz, Qux};
+
+                PHP,
+        ];
+
+        yield 'alternating groups are fixed independently' => [
+            <<<'PHP'
+                <?php
+                use Foo\A\B\C;
+                use Foo\Bar;
+                use Bar\{Baz, Qux};
+                use Baz\D\E\F;
+                use Baz\G;
+
+                PHP,
+            <<<'PHP'
+                <?php
+                use Foo\{A\B\C, Bar};
+                use Bar\{Baz, Qux};
+                use Baz\{D\E\F, G};
+
+                PHP,
+        ];
+
         yield 'ordinary imports are not changed' => [
             <<<'PHP'
                 <?php
