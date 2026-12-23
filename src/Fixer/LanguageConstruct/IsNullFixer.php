@@ -18,6 +18,7 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Tokenizer\Analyzer\ArgumentsAnalyzer;
 use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
 use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
@@ -70,6 +71,7 @@ final class IsNullFixer extends AbstractFixer
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         $functionsAnalyzer = new FunctionsAnalyzer();
+        $argumentsAnalyzer = new ArgumentsAnalyzer();
         $currIndex = 0;
 
         while (true) {
@@ -103,12 +105,12 @@ final class IsNullFixer extends AbstractFixer
                 continue;
             }
 
-            // a partial function application placeholder is not a value that can be compared to `null`, so leave such call as is
-            if ($tokens[$next]->isGivenKind(CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER)) {
+            $referenceEnd = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $currIndex);
+            $arguments = $argumentsAnalyzer->getArguments($tokens, $currIndex, $referenceEnd);
+
+            if ($argumentsAnalyzer->hasPartialFunctionApplicationPlaceholder($tokens, $arguments)) {
                 continue;
             }
-
-            $referenceEnd = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $matches[1]);
 
             // `is_null()` takes a single parameter, so only the first token inside the parentheses can carry a name
             $possibleNamedArgumentColonIndex = $tokens->getNextMeaningfulToken($next);
@@ -116,11 +118,6 @@ final class IsNullFixer extends AbstractFixer
             if (null !== $possibleNamedArgumentColonIndex && $tokens[$possibleNamedArgumentColonIndex]->isGivenKind(CT::T_NAMED_ARGUMENT_COLON)) {
                 // a name other than the one `is_null()` declares does not resolve to its parameter, so leave such call as is
                 if (!$tokens[$next]->equals([CT::T_NAMED_ARGUMENT_NAME, self::PARAMETER_NAME], true)) {
-                    continue;
-                }
-
-                // named argument is valid, but value of it is partial function application placeholder, so leave such call as is
-                if ($tokens[$tokens->getNextMeaningfulToken($possibleNamedArgumentColonIndex)]->isGivenKind(CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER)) {
                     continue;
                 }
 

@@ -916,6 +916,37 @@ final class StringImplicitBackslashesFixerTest extends AbstractFixerTestCase
             ['heredoc' => 'unescape'],
         ];
 
+        yield 'implicit backslash before brace followed by variable' => [
+            <<<'EOD_'
+                <?php
+                "\{$v}";
+                "\{${v}}";
+                "\\\{$v}";
+                "\\{v} \{$v[0]}";
+                "\\{v}";
+                "$v\\{";
+                <<<EOD
+                \{$v}
+                \{${v}}
+                \\{v}
+                EOD;
+                EOD_,
+            <<<'EOD_'
+                <?php
+                "\{$v}";
+                "\{${v}}";
+                "\\\{$v}";
+                "\{v} \{$v[0]}";
+                "\{v}";
+                "$v\{";
+                <<<EOD
+                \{$v}
+                \{${v}}
+                \{v}
+                EOD;
+                EOD_,
+        ];
+
         yield 'ignored mixed implicit backslashes in single quoted string' => [
             <<<'EOD'
                 <?php

@@ -415,6 +415,19 @@ final class IsNullFixerTest extends AbstractFixerTestCase
      */
     public static function provideFix86Cases(): iterable
     {
+        yield 'variadic placeholder after a named value' => [
+            '<?php $f = is_null(value: $value, ... /* rest */,);',
+        ];
+
+        yield 'variadic placeholder in a nested call' => [
+            '<?php $x = null === foo(1, ...);',
+            '<?php $x = is_null(foo(1, ...));',
+        ];
+
+        yield 'variadic placeholder after a value' => [
+            '<?php $f = is_null(42, ...);',
+        ];
+
         yield 'partial function application placeholder' => [
             '<?php $f = is_null(?);',
         ];
