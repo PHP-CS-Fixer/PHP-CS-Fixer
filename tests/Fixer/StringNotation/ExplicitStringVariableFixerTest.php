@@ -188,6 +188,33 @@ EOF;
 ',
         ];
 
+        yield 'variable directly after explicit variable' => [
+            '<?php $a = "{$b}{$c} {$b}{$c[0]} {$b[$d]}{$c[$d]} {$b->c}{$d->e} {$b}{$c}{$d}{$e}{$f}";',
+            '<?php $a = "{$b}$c {$b}$c[0] {$b[$d]}$c[$d] {$b->c}$d->e {$b}$c$d{$e}$f";',
+        ];
+
+        yield 'variable directly after dollar brace' => [
+            '<?php $a = "${b}{$c} ${b[0]}{$c[0]} ${b}{$c->d} ${b}{$c}${d}{$e}";',
+            '<?php $a = "${b}$c ${b[0]}$c[0] ${b}$c->d ${b}$c${d}$e";',
+        ];
+
+        yield 'variable directly after explicit variable in heredoc' => [
+            '<?php $a = <<<EOF
+{$b}{$c}
+${b}{$c}
+EOF;
+',
+            '<?php $a = <<<EOF
+{$b}$c
+${b}$c
+EOF;
+',
+        ];
+
+        yield 'variable directly after explicit variable in backticks' => [
+            '<?php $a = `{$b}$c ${b}$c`;',
+        ];
+
         yield 'dollar sign before variable' => [
             '<?php $a = "\${$b} \${$b[0]} \${$b->c} \\\\\${$b} \${$b}";',
             '<?php $a = "$$b $$b[0] $$b->c \\\$$b \$$b";',
