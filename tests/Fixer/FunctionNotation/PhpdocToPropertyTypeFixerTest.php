@@ -611,6 +611,19 @@ final class PhpdocToPropertyTypeFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'types defined with "phpstan-import-type" with alias followed by a form feed' => [
+            <<<PHP
+                <?php
+                /**
+                 * @phpstan-import-type User from Types as UserData\f
+                 */
+                class Foo {
+                    /** @var UserData */
+                    private \$x;
+                }
+                PHP,
+        ];
+
         yield 'types defined with "psalm-type"' => [
             <<<'PHP'
                 <?php
@@ -682,6 +695,19 @@ final class PhpdocToPropertyTypeFixerTest extends AbstractFixerTestCase
                     private $c;
                     /** @var Bar */
                     private $d;
+                }
+                PHP,
+        ];
+
+        yield 'types defined with "psalm-import-type" with alias followed by a form feed' => [
+            <<<PHP
+                <?php
+                /**
+                 * @psalm-import-type User from Types as UserData\f
+                 */
+                class Foo {
+                    /** @var UserData */
+                    private \$x;
                 }
                 PHP,
         ];
