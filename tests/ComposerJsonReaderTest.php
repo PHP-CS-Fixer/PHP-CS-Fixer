@@ -43,17 +43,7 @@ final class ComposerJsonReaderTest extends TestCase
     #[DataProvider('provideGetPhpUnitCases')]
     public function testGetPhpUnit(?string $expected, string $inputJson): void
     {
-        self::assertJson($inputJson);
-
-        $instance = new ComposerJsonReader();
-
-        \Closure::bind(
-            static fn ($instance) => $instance->processJson($inputJson),
-            null,
-            \get_class($instance),
-        )($instance);
-
-        self::assertSame($expected, $instance->getPhpUnit());
+        self::assertSame($expected, self::createReader($inputJson)->getPhpUnit());
     }
 
     /**
@@ -283,17 +273,7 @@ final class ComposerJsonReaderTest extends TestCase
     #[DataProvider('provideGetPhpCases')]
     public function testGetPhp(?string $expected, string $inputJson): void
     {
-        self::assertJson($inputJson);
-
-        $instance = new ComposerJsonReader();
-
-        \Closure::bind(
-            static fn ($instance) => $instance->processJson($inputJson),
-            null,
-            \get_class($instance),
-        )($instance);
-
-        self::assertSame($expected, $instance->getPhp());
+        self::assertSame($expected, self::createReader($inputJson)->getPhp());
     }
 
     /**
@@ -311,15 +291,6 @@ final class ComposerJsonReaderTest extends TestCase
             '{
     "require": {
         "php": "^8.4"
-    }
-}',
-        ];
-
-        yield 'leading form feed in the PHP constraint' => [
-            \PHP_VERSION_ID >= 8_06_00 ? '8.2' : null,
-            '{
-    "require": {
-        "php": "\f^8.2"
     }
 }',
         ];
@@ -452,5 +423,27 @@ final class ComposerJsonReaderTest extends TestCase
     }
 }',
         ];
+    }
+
+    public function testLeadingFormFeedInPhpConstraint(): void
+    {
+        $reader = self::createReader('{"require": {"php": "\f^8.2"}}');
+
+        self::assertSame(\PHP_VERSION_ID >= 8_06_00 ? '8.2' : null, $reader->getPhp());
+    }
+
+    private static function createReader(string $inputJson): ComposerJsonReader
+    {
+        self::assertJson($inputJson);
+
+        $instance = new ComposerJsonReader();
+
+        \Closure::bind(
+            static fn ($instance) => $instance->processJson($inputJson),
+            null,
+            \get_class($instance),
+        )($instance);
+
+        return $instance;
     }
 }
