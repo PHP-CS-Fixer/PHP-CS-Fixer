@@ -92,7 +92,7 @@ $examplesForParameterDocs = [
         var_dump(__LINE__);
     },
     'Parameter typed in phpdoc of parameter' => static function (
-        /** @param string $query */ // @TODO: feature gap - handle moving the tyoe from doc to code, rules: phpdoc_to_*
+        /** @param string $query */ // @TODO: feature gap - handle moving the type from doc to code, rules: phpdoc_to_*
         $query,
     ): void {
         var_dump(__LINE__);
@@ -110,20 +110,22 @@ $examplesForParameterDocs = [
             private readonly int $timeoutMs = 250 * 4 + 50,
             /** Optional callback invoked on transport failure. */
             public ?Closure $onFailure = null,
+            /** Number of attempts made so far. */
+            public private(set) int $attempts = 0,
         ) {}
     },
     'Docblock Placement Variants' => static function (
         /** Before variadic & union type */
         int|string ...$chunks,
-        /** After type, before variable */
-        string $encoding = 'UTF-8',
+        string /** After type, before variable */ $encoding = 'UTF-8',
         array /** Between type and by-ref ampersand */ &$diagnostics = [],
-        /** Trailing docblock placed after default value */
-        int $maxDepth = 16,
+        int $maxDepth = 16 /** Trailing docblock placed after default value */,
+        /** Before type, on the same line */
+        bool $strict = false,
     ): array {
         var_dump(__LINE__);
 
-        return [$chunks, $encoding, $diagnostics, $maxDepth];
+        return [$chunks, $encoding, $diagnostics, $maxDepth, $strict];
     },
     'Closures, Arrow Functions, and Nested Callables with Parameter Docblocks' => static function (
         /** Input stream reader */
@@ -244,7 +246,7 @@ $examplesForParameterDocs = [
         var_dump(__LINE__);
     },
     'Parameter typed in phpdoc of parameter' => static function (
-        /** @param string $query */ // @TODO: feature gap - handle moving the tyoe from doc to code, rules: phpdoc_to_*
+        /** @param string $query */ // @TODO: feature gap - handle moving the type from doc to code, rules: phpdoc_to_*
         $query,
     ): void {
         var_dump(__LINE__);
@@ -262,18 +264,21 @@ $examplesForParameterDocs = [
             private readonly int $timeoutMs = 250 * 4 + 50,
             /** Optional callback invoked on transport failure. */
             public ?Closure $onFailure = null,
+            /** Number of attempts made so far. */
+            public private(set) int $attempts = 0,
         ) {}
     },
     'Docblock Placement Variants' => static function (
         /** Before variadic & union type */
         int|string ...$chunks,
-        /** After type, before variable */ string $encoding = 'UTF-8',
+        string /** After type, before variable */ $encoding = 'UTF-8',
         array /** Between type and by-ref ampersand */ &$diagnostics = [],
-        /** Trailing docblock placed after default value */ int $maxDepth = 16,
+        int $maxDepth = 16 /** Trailing docblock placed after default value */,
+        /** Before type, on the same line */ bool $strict = false,
     ): array {
         var_dump(__LINE__);
 
-        return [$chunks, $encoding, $diagnostics, $maxDepth];
+        return [$chunks, $encoding, $diagnostics, $maxDepth, $strict];
     },
     'Closures, Arrow Functions, and Nested Callables with Parameter Docblocks' => static function (
         /** Input stream reader */
@@ -307,7 +312,7 @@ $examplesForParameterDocs = [
          * Output format options.
          * Defaults to an empty associative array.
          */
-        array $options = [
+        array $options   =   [
             'precision' => 2,
             'include_meta' => false,
         ],
