@@ -1677,6 +1677,13 @@ if ($foo) {
             new WhitespacesFixerConfig("\t"),
         ];
 
+        yield 'nested blocks with CRLF line endings' => [
+            "<?php\r\nif (\$foo) {\r\n    if (\$bar) {\r\n        foo();\r\n    }\r\n}\r\n",
+            "<?php\r\nif (\$foo) {\r\n if (\$bar) {\r\n       foo();\r\n  }\r\n }\r\n",
+            [],
+            new WhitespacesFixerConfig('    ', "\r\n"),
+        ];
+
         yield 'multi-line ternary with closure in true branch' => [
             '<?php
 $handler = $useDefault
