@@ -41,7 +41,7 @@ final class NoShortBoolCastFixerTest extends AbstractFixerTestCase
     }
 
     /**
-     * @return iterable<int, array{string, string}>
+     * @return iterable<int, array{0: string, 1?: string}>
      */
     public static function provideFixCases(): iterable
     {
@@ -99,6 +99,29 @@ function foo($a, $b) {
     return !! $a;
 }
                 ',
+        ];
+
+        yield ['<?php $a = !!$b instanceof C;'];
+
+        yield ['<?php $a = ! ! /* comment */ $b::$c->d()["e"]->{$f} instanceof C;'];
+
+        yield ['<?php $a = !!!clone $b instanceof C;'];
+
+        yield ['<?php $a = !!(new B())->c instanceof namespace\C;'];
+
+        yield [
+            '<?php $a = (bool)$b && $c instanceof D;',
+            '<?php $a = !!$b && $c instanceof D;',
+        ];
+
+        yield [
+            '<?php $a = [(bool)$b, $c instanceof D];',
+            '<?php $a = [!!$b, $c instanceof D];',
+        ];
+
+        yield [
+            '<?php $a = (bool)$b ? $c instanceof D : (bool)($e instanceof F);',
+            '<?php $a = !!$b ? $c instanceof D : !!($e instanceof F);',
         ];
     }
 }
