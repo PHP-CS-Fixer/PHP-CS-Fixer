@@ -151,6 +151,10 @@ $a = function() use ($b) { new class(){ public function foo($b){echo $b;}}; }; /
             '<?php $foo = function() use ($b) { return \compact(\'b\'); };',
         ];
 
+        yield 'get_defined_vars' => [
+            '<?php $foo = function() use ($b) { return get_defined_vars(); };',
+        ];
+
         yield 'eval' => [
             '<?php $foo = function($c) use ($b) { eval($c); };',
         ];

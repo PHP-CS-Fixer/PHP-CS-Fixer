@@ -297,6 +297,39 @@ $load = function ($path) use ($data) {
 };',
         ];
 
+        yield 'do not convert when closure with use() calls compact()' => [
+            '<?php
+Route::get("/", function () use ($user) {
+    return view("profile", compact("user"));
+});',
+        ];
+
+        yield 'do not convert when closure with use() calls get_defined_vars()' => [
+            '<?php $f = function () use ($user) { return \GET_DEFINED_VARS(); };',
+        ];
+
+        yield 'do not convert when closure with use() evaluates code' => [
+            '<?php $f = function ($code) use ($user) { return eval($code); };',
+        ];
+
+        yield 'do not convert when closure with use() accesses variable variable' => [
+            '<?php $f = function ($name) use ($user) { return $$name; };',
+        ];
+
+        yield 'do not convert when closure with use() accesses variable by expression' => [
+            '<?php $f = function ($name) use ($user) { return ${"us".$name}; };',
+        ];
+
+        yield 'convert when closure without use() calls compact()' => [
+            '<?php $f = fn ($user) => compact("user");',
+            '<?php $f = function ($user) { return compact("user"); };',
+        ];
+
+        yield 'convert when closure with use() calls method or namespaced function named compact()' => [
+            '<?php $f = fn () => $user->compact("user") + Foo\compact("user");',
+            '<?php $f = function () use ($user) { return $user->compact("user") + Foo\compact("user"); };',
+        ];
+
         yield 'convert in class with properties without default value' => [
             '<?php
 class Foo {
