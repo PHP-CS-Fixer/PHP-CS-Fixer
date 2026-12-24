@@ -658,6 +658,17 @@ else?><?php echo 5;',
         yield [
             '<?php if ($a) {return;} else { interface Foo {} }',
         ];
+
+        foreach (['$a = $b or die;', '$a = $b["c"] or die("error");', '$a and exit(1);', '$a || exit;', '$a = $b ?? exit;'] as $statement) {
+            yield \sprintf('`exit` that depends on an expression: %s', $statement) => [
+                \sprintf('<?php if ($foo) { %s } else { echo 1; }', $statement),
+            ];
+        }
+
+        yield 'unconditional `exit` after a statement' => [
+            '<?php if ($foo) { bar() or baz(); exit; }   echo 1; ',
+            '<?php if ($foo) { bar() or baz(); exit; } else { echo 1; }',
+        ];
     }
 
     /**
