@@ -229,7 +229,7 @@ final class InitCommand extends Command
         }
 
         /** @var list<string> $sets */
-        $sets = array_filter($sets, static fn ($item) => 'none' !== $item);
+        $sets = array_filter($sets, static fn ($item): bool => 'none' !== $item);
 
         foreach ($sets as $set) {
             $rules[$set] = true;
