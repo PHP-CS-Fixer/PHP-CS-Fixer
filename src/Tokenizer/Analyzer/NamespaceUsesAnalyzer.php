@@ -73,7 +73,7 @@ final class NamespaceUsesAnalyzer
 
             $declarations = $this->parseDeclarations($index, $endIndex, $tokens);
             if (false === $allowMultiUses) {
-                $declarations = array_filter($declarations, static fn (NamespaceUseAnalysis $declaration) => !$declaration->isInMulti());
+                $declarations = array_filter($declarations, static fn (NamespaceUseAnalysis $declaration): bool => !$declaration->isInMulti());
             }
 
             if ([] !== $declarations) {
@@ -90,8 +90,7 @@ final class NamespaceUsesAnalyzer
     private function parseDeclarations(int $startIndex, int $endIndex, Tokens $tokens): array
     {
         $type = $this->determineImportType($tokens, $startIndex);
-        $potentialMulti = $tokens->getNextTokenOfKind($startIndex, [',', [CT::T_GROUP_IMPORT_BRACE_OPEN]]);
-        $multi = null !== $potentialMulti && $potentialMulti < $endIndex;
+        $multi = false;
         $index = $tokens->getNextTokenOfKind($startIndex, [[\T_STRING], [\T_NS_SEPARATOR]]);
         $imports = [];
 
@@ -115,7 +114,9 @@ final class NamespaceUsesAnalyzer
                     \assert('' !== $groupQualifiedName['fullName']);
                     \assert('' !== $groupQualifiedName['shortName']);
                     $imports[] = new NamespaceUseAnalysis(
-                        $type,
+                        NamespaceUseAnalysis::TYPE_CLASS === $type
+                            ? $this->determineImportType($tokens, $groupIndex) // `use Foo\{Bar, function baz};`
+                            : $type,
                         $qualifiedName['fullName'].$groupQualifiedName['fullName'],
                         $groupQualifiedName['shortName'],
                         $groupQualifiedName['aliased'],
@@ -131,6 +132,7 @@ final class NamespaceUsesAnalyzer
 
                 $index = $groupIndex;
             } elseif ($token->equalsAny([',', ';', [\T_CLOSE_TAG]])) {
+                $multi = $multi || $token->equals(',');
                 $previousToken = $tokens->getPrevMeaningfulToken($qualifiedName['afterIndex']);
 
                 if (!$tokens[$previousToken]->isGivenKind(CT::T_GROUP_IMPORT_BRACE_CLOSE)) {

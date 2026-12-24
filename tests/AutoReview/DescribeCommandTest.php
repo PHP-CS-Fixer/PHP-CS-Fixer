@@ -54,7 +54,7 @@ final class DescribeCommandTest extends TestCase
         //
         // @TODO: ideally, we don't have the global state but inject the state instead
         \Closure::bind(
-            static fn () => RuleSets::$customRuleSetDefinitions = [],
+            static fn (): array => RuleSets::$customRuleSetDefinitions = [],
             null,
             RuleSets::class,
         )();

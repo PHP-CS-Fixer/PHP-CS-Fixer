@@ -34,6 +34,7 @@ $toBool = boolval(?);
 $contains = false !== strpos(?, 'a');
 $startsWith = 0 === strpos(?, 'a');
 $format = sprintf(?);
+$search = in_array(?, ...);
 
 // https://wiki.php.net/rfc/readonly_property_defaults
 final class Point
@@ -189,6 +190,7 @@ $toBool = boolval(?);
 $contains = strpos(?, 'a') !== false;
 $startsWith = strpos(?, 'a') === 0;
 $format = sprintf(?);
+$search = in_array(?, ...);
 
 // https://wiki.php.net/rfc/readonly_property_defaults
 final class Point

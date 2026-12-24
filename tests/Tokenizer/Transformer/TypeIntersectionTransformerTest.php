@@ -78,6 +78,15 @@ final class TypeIntersectionTransformerTest extends AbstractTransformerTestCase
             ',
         ];
 
+        yield 'names relative to namespace' => [
+            '<?php function foo(\X\Foo&namespace\Bar $a, namespace\Foo&Baz $b): \X\Foo&namespace\Bar {}',
+            [
+                9 => CT::T_TYPE_INTERSECTION,
+                20 => CT::T_TYPE_INTERSECTION,
+                31 => CT::T_TYPE_INTERSECTION,
+            ],
+        ];
+
         yield 'arrow function' => [
             '<?php $a = fn(int&null $item): int&null => $item * 2;',
             [

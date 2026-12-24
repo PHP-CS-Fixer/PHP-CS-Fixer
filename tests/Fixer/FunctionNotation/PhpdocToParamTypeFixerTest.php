@@ -630,6 +630,19 @@ final class PhpdocToParamTypeFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'types defined with "phpstan-import-type" with alias followed by a form feed' => [
+            <<<PHP
+                <?php
+                /**
+                 * @phpstan-import-type User from Types as UserData\f
+                 */
+                class Foo {
+                    /** @param UserData \$x */
+                    public function f(\$x): void {}
+                }
+                PHP,
+        ];
+
         yield 'types defined with "psalm-type"' => [
             <<<'PHP'
                 <?php
@@ -709,6 +722,19 @@ final class PhpdocToParamTypeFixerTest extends AbstractFixerTestCase
                     public function f3($x): void {}
                     /** @param Bar $x */
                     public function f4($x): void {}
+                }
+                PHP,
+        ];
+
+        yield 'types defined with "psalm-import-type" with alias followed by a form feed' => [
+            <<<PHP
+                <?php
+                /**
+                 * @psalm-import-type User from Types as UserData\f
+                 */
+                class Foo {
+                    /** @param UserData \$x */
+                    public function f(\$x): void {}
                 }
                 PHP,
         ];
@@ -828,7 +854,7 @@ final class PhpdocToParamTypeFixerTest extends AbstractFixerTestCase
     }
 
     /**
-     * @return iterable<string, array{string, string}>
+     * @return iterable<string, array{0: string, 1?: string}>
      */
     public static function provideFix80Cases(): iterable
     {
@@ -878,6 +904,31 @@ final class PhpdocToParamTypeFixerTest extends AbstractFixerTestCase
         yield 'mixed type' => [
             '<?php /** @param mixed $bar */ function my_foo(mixed $bar) {}',
             '<?php /** @param mixed $bar */ function my_foo($bar) {}',
+        ];
+
+        yield 'skip union types with mixed' => [
+            '<?php /** @param mixed|string $bar */ function my_foo($bar) {}',
+        ];
+
+        yield 'skip union types with object and a class' => [
+            '<?php /** @param object|Foo $bar */ function my_foo($bar) {}',
+        ];
+
+        yield 'skip union types with object and self' => [
+            '<?php class Foo { /** @param object|self $bar */ public function my_foo($bar) {} }',
+        ];
+
+        yield 'skip union types with mixed in different case' => [
+            '<?php /** @param Mixed|string $bar */ function my_foo($bar) {}',
+        ];
+
+        yield 'skip union types with object and a class in different case' => [
+            '<?php /** @param Object|Foo $bar */ function my_foo($bar) {}',
+        ];
+
+        yield 'union types with object and builtin types' => [
+            '<?php /** @param object|string $bar */ function my_foo(object|string $bar) {}',
+            '<?php /** @param object|string $bar */ function my_foo($bar) {}',
         ];
     }
 }

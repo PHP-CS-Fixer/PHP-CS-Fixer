@@ -47,11 +47,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../../../src/Fixer/Internal/ConfigurableFixerTemplateFixer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Offset int might not exist on list<string>.',
-    'count' => 4,
-    'path' => __DIR__ . '/../../../src/Fixer/PhpUnit/PhpUnitTestAnnotationFixer.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Offset int<8, max> might not exist on list<string>.',
     'count' => 1,
     'path' => __DIR__ . '/../../../src/Fixer/PhpUnit/PhpUnitTestAnnotationFixer.php',
@@ -70,11 +65,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Offset 3 might not exist on array.',
     'count' => 1,
     'path' => __DIR__ . '/../../../src/Fixer/Phpdoc/PhpdocAnnotationWithoutDotFixer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Offset int<0, max> might not exist on non-empty-list<PhpCsFixer\\Tokenizer\\Token|null>.',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../src/Fixer/Strict/StrictParamFixer.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Offset \'string_implicit_backslashes\' might not exist on non-empty-array<string, PhpCsFixer\\Fixer\\FixerInterface>.',
