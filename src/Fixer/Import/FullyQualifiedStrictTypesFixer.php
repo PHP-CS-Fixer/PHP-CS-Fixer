@@ -335,7 +335,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
 
                 $fullName = ltrim($use->getFullName(), '\\');
                 \assert('' !== $fullName);
-                $uses[$use->getHumanFriendlyType()][$fullName] = $use->getShortName();
+                $uses[$use->getHumanFriendlyType()][$use->getShortName()] = $fullName; // keyed by short name, because a symbol can be imported with several aliases
                 $lastUse = $use;
             }
 
@@ -450,7 +450,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
         $this->cacheUseShortNameByNormalizedName = [];
 
         foreach ($uses as $kind => $kindUses) {
-            foreach ($kindUses as $useLongName => $useShortName) {
+            foreach ($kindUses as $useShortName => $useLongName) {
                 $this->cacheUseNameByShortNameLower[$kind][strtolower($useShortName)] = $useLongName;
                 $this->cacheUseShortNameByName[$kind][$useLongName] = $useShortName;
 
@@ -619,12 +619,12 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                 }
             }
 
-            foreach ($uses[$kind] ?? [] as $useLongName => $useShortName) {
+            foreach ($uses[$kind] ?? [] as $useShortName => $useLongName) {
                 $discoveredFqcnByShortNameLower[$kind][strtolower($useShortName)] = $useLongName;
             }
 
             $useByShortNameLower = [];
-            foreach ($uses[$kind] ?? [] as $useShortName) {
+            foreach (array_keys($uses[$kind] ?? []) as $useShortName) {
                 $useByShortNameLower[strtolower($useShortName)] = true;
             }
 
@@ -660,7 +660,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                 }
             }
 
-            foreach ($uses[$kind] ?? [] as $useLongName => $useShortName) {
+            foreach ($uses[$kind] ?? [] as $useShortName => $useLongName) {
                 $discoveredLongName = $discoveredFqcnByShortNameLower[$kind][strtolower($useShortName)] ?? null;
                 if (strtolower($discoveredLongName) === strtolower($useLongName)) {
                     unset($discoveredFqcnByShortNameLower[$kind][strtolower($useShortName)]);
@@ -677,7 +677,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                         continue; // symbols are never shortened to a reserved name, so the import would be unused or would clash with a class of the same name
                     }
 
-                    $uses[$kind][$fqcn] = $shortEndName;
+                    $uses[$kind][$shortEndName] = $fqcn;
                     $symbolsForImport[$importType][$shortEndName] = $fqcn;
                 }
             }
@@ -1090,6 +1090,14 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
         $shortenedType = $this->shortenSymbol($fqcn, $importKind, $uses, $namespaceName);
         if ($shortenedType === $typeName) {
             return null;
+        }
+
+        $firstPart = explode('\\', $typeName, 2)[0];
+        if (
+            isset($uses[self::getImportKindOfFirstPart($typeName, $importKind)][$firstPart])
+            && substr_count($shortenedType, '\\') === substr_count($typeName, '\\')
+        ) {
+            return null; // the symbol is imported with several aliases, keep the one that is used
         }
 
         return $this->namespacedStringToTokens($shortenedType);
