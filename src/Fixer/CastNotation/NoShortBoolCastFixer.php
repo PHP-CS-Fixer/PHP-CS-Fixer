@@ -18,6 +18,7 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -26,6 +27,8 @@ use PhpCsFixer\Tokenizer\Tokens;
  */
 final class NoShortBoolCastFixer extends AbstractFixer
 {
+    private const OPERAND_KINDS = [\T_CLONE, \T_DOUBLE_COLON, \T_NEW, \T_NS_SEPARATOR, \T_STATIC, \T_STRING, \T_VARIABLE, CT::T_NAMESPACE_OPERATOR];
+
     /**
      * {@inheritdoc}
      *
@@ -62,7 +65,9 @@ final class NoShortBoolCastFixer extends AbstractFixer
     {
         for ($i = $index - 1; $i > 1; --$i) {
             if ($tokens[$i]->equals('!')) {
-                $this->fixShortCastToBoolCast($tokens, $i, $index);
+                if (!$this->isInstanceofOperand($tokens, $index)) {
+                    $this->fixShortCastToBoolCast($tokens, $i, $index);
+                }
 
                 break;
             }
@@ -73,6 +78,24 @@ final class NoShortBoolCastFixer extends AbstractFixer
         }
 
         return $i;
+    }
+
+    /**
+     * A cast has higher precedence than `instanceof`, unlike `!`: `(bool) $a instanceof B` is `((bool) $a) instanceof B`.
+     */
+    private function isInstanceofOperand(Tokens $tokens, int $index): bool
+    {
+        while (true) {
+            $index = $tokens->getNextMeaningfulToken($index);
+            $token = $tokens[$index];
+            $blockType = Tokens::detectBlockType($token);
+
+            if (null !== $blockType && $blockType['isStart']) {
+                $index = $tokens->findBlockEnd($blockType['type'], $index);
+            } elseif (!$token->isGivenKind(self::OPERAND_KINDS) && !$token->isObjectOperator() && !$token->equalsAny(['$', '@'])) {
+                return $token->isGivenKind(\T_INSTANCEOF);
+            }
+        }
     }
 
     private function fixShortCastToBoolCast(Tokens $tokens, int $start, int $end): void
