@@ -131,27 +131,8 @@ final class LambdaNotUsedImportFixer extends AbstractFixer
                 continue;
             }
 
-            if ($token->isGivenKind(\T_STRING) && 'compact' === strtolower($token->getContent()) && $this->functionAnalyzer->isGlobalFunctionCall($tokens, $index)) {
+            if ($this->functionAnalyzer->isDynamicVariableAccess($tokens, $index)) {
                 return []; // wouldn't touch it with a ten-foot pole
-            }
-
-            if ($token->isGivenKind([
-                CT::T_DYNAMIC_VAR_BRACE_OPEN,
-                \T_EVAL,
-                \T_INCLUDE,
-                \T_INCLUDE_ONCE,
-                \T_REQUIRE,
-                \T_REQUIRE_ONCE,
-            ])) {
-                return [];
-            }
-
-            if ($token->equals('$')) {
-                $nextIndex = $tokens->getNextMeaningfulToken($index);
-
-                if ($tokens[$nextIndex]->isGivenKind(\T_VARIABLE)) {
-                    return []; // "$$a" case
-                }
             }
 
             if ($token->isGivenKind(\T_VARIABLE)) {

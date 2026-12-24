@@ -338,13 +338,13 @@ final class CiConfigurationTest extends TestCase
         $yaml = Yaml::parseFile(__DIR__.'/../../.github/workflows/docker.yml');
 
         return \array_map(
-            static fn ($item) => substr($item, 4),
+            static fn ($item): string => substr($item, 4),
             array_filter(
                 \array_map(
                     static fn ($item) => $item['docker-service'],
                     $yaml['jobs']['docker-compose-build']['strategy']['matrix']['include'],
                 ),
-                static fn ($item) => str_starts_with($item, 'php-'),
+                static fn ($item): bool => str_starts_with($item, 'php-'),
             ),
         );
     }
