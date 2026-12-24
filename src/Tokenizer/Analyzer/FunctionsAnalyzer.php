@@ -108,6 +108,30 @@ final class FunctionsAnalyzer
     }
 
     /**
+     * Checks whether the token at the given index may access variables that are not mentioned in the code, e.g. `$$name` or an included file.
+     */
+    public function isDynamicVariableAccess(Tokens $tokens, int $index): bool
+    {
+        if ($tokens[$index]->isGivenKind([
+            CT::T_DYNAMIC_VAR_BRACE_OPEN, // "${$a}" case
+            \T_EVAL,
+            \T_INCLUDE,
+            \T_INCLUDE_ONCE,
+            \T_REQUIRE,
+            \T_REQUIRE_ONCE,
+        ])) {
+            return true;
+        }
+
+        if ($tokens[$index]->equals('$')) {
+            return $tokens[$tokens->getNextMeaningfulToken($index)]->isGivenKind(\T_VARIABLE); // "$$a" case
+        }
+
+        return $tokens[$index]->equalsAny([[\T_STRING, 'compact'], [\T_STRING, 'get_defined_vars']], false)
+            && $this->isGlobalFunctionCall($tokens, $index);
+    }
+
+    /**
      * @return array<string, ArgumentAnalysis>
      */
     public function getFunctionArguments(Tokens $tokens, int $functionIndex): array

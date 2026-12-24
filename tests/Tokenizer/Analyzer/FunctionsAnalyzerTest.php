@@ -856,6 +856,48 @@ class(){};
         yield 'import of other function' => ['<?php namespace Foo; use function Bar\end; \reset($a);', []];
     }
 
+    /**
+     * @param list<int> $expectedIndices
+     *
+     * @dataProvider provideIsDynamicVariableAccessCases
+     */
+    #[DataProvider('provideIsDynamicVariableAccessCases')]
+    public function testIsDynamicVariableAccess(string $code, array $expectedIndices): void
+    {
+        $tokens = Tokens::fromCode($code);
+        $analyzer = new FunctionsAnalyzer();
+
+        $calculatedIndices = [];
+        foreach ($tokens as $index => $token) {
+            if ($analyzer->isDynamicVariableAccess($tokens, $index)) {
+                $calculatedIndices[] = $index;
+            }
+        }
+
+        self::assertSame($expectedIndices, $calculatedIndices);
+    }
+
+    /**
+     * @return iterable<string, array{string, list<int>}>
+     */
+    public static function provideIsDynamicVariableAccessCases(): iterable
+    {
+        yield 'variables and calls' => ['<?php $a = foo($b, "$c {$d} ${e}"); $f->{$g} = H::$i;', []];
+
+        yield 'variable variables' => ['<?php $$a; ${"b"}; $$$c;', [1, 6, 12]];
+
+        yield 'compact' => ['<?php compact("a"); \Compact("b");', [1, 8]];
+
+        yield 'get_defined_vars' => ['<?php get_defined_vars();', [1]];
+
+        yield 'not global functions' => ['<?php $a->compact("b"); A::get_defined_vars(); A\compact("b"); function compact() {}', []];
+
+        yield 'evaluated and included code' => [
+            '<?php eval($a); include $a; include_once $a; require $a; require_once $a;',
+            [1, 7, 12, 17, 22],
+        ];
+    }
+
     public function testIsTheSameClassCallInvalidIndex(): void
     {
         $tokens = Tokens::fromCode('<?php 1;2;');
