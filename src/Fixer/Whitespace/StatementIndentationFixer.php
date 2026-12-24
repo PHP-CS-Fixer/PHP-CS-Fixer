@@ -582,7 +582,7 @@ final class StatementIndentationFixer extends AbstractFixer implements Configura
                 --$currentScope;
             }
 
-            if ($token->isComment() || $token->equalsAny([';', ',', '}', [\T_OPEN_TAG], [\T_CLOSE_TAG], [CT::T_ATTRIBUTE_CLOSE]])) {
+            if ($token->isComment() || $token->equalsAny([';', ',', '}', [\T_OPEN_TAG], [\T_CLOSE_TAG], [CT::T_ATTRIBUTE_CLOSE], [CT::T_PROPERTY_HOOK_BRACE_CLOSE]])) {
                 continue;
             }
 
@@ -630,11 +630,13 @@ final class StatementIndentationFixer extends AbstractFixer implements Configura
                 continue;
             }
 
-            if ($searchEndToken->equalsAny(['(', '{', [CT::T_ARRAY_BRACKET_OPEN]])) {
+            if ($searchEndToken->equalsAny(['(', '{', [CT::T_ARRAY_BRACKET_OPEN], [CT::T_PROPERTY_HOOK_BRACE_OPEN]])) {
                 if ($searchEndToken->equals('(')) {
                     $blockType = Tokens::BLOCK_TYPE_PARENTHESIS;
                 } elseif ($searchEndToken->equals('{')) {
                     $blockType = Tokens::BLOCK_TYPE_BRACE;
+                } elseif ($searchEndToken->isGivenKind(CT::T_PROPERTY_HOOK_BRACE_OPEN)) {
+                    $blockType = Tokens::BLOCK_TYPE_PROPERTY_HOOK;
                 } else {
                     $blockType = Tokens::BLOCK_TYPE_ARRAY_BRACKET;
                 }
@@ -650,7 +652,7 @@ final class StatementIndentationFixer extends AbstractFixer implements Configura
                 }
             }
 
-            if (!$searchEndToken->equalsAny([';', ',', '}', [\T_CLOSE_TAG]])) {
+            if (!$searchEndToken->equalsAny([';', ',', '}', [\T_CLOSE_TAG], [CT::T_PROPERTY_HOOK_BRACE_CLOSE]])) {
                 continue;
             }
 
