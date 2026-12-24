@@ -14,23 +14,33 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Fixer\Operator;
 
+use PhpCsFixer\Fixer\AbstractIncrementOperatorFixer;
+use PhpCsFixer\Fixer\Operator\StandardizeIncrementFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
- * @author ntzm
- *
  * @internal
  *
  * @covers \PhpCsFixer\Fixer\AbstractIncrementOperatorFixer
  * @covers \PhpCsFixer\Fixer\Operator\StandardizeIncrementFixer
  *
  * @extends AbstractFixerTestCase<\PhpCsFixer\Fixer\Operator\StandardizeIncrementFixer>
+ *
+ * @author ntzm
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(AbstractIncrementOperatorFixer::class)]
+#[CoversClass(StandardizeIncrementFixer::class)]
 final class StandardizeIncrementFixerTest extends AbstractFixerTestCase
 {
     /**
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -41,6 +51,11 @@ final class StandardizeIncrementFixerTest extends AbstractFixerTestCase
      */
     public static function provideFixCases(): iterable
     {
+        yield [
+            '<?php $b = - --$a; $c = + ++$a; $d = -++$a; $e = +--$a;',
+            '<?php $b = -$a -= 1; $c = +$a += 1; $d = -$a += 1; $e = +$a -= 1;',
+        ];
+
         yield [
             '<?php ++$i;',
             '<?php $i += 1;',
@@ -728,20 +743,59 @@ $i#3
         yield [
             '<?php $i += 1_0;',
         ];
+
+        yield 'function call after variable' => [
+            '<?php echo $a; ++foo()->bar;',
+            '<?php echo $a; foo()->bar += 1;',
+        ];
+
+        yield 'function call without variable before' => [
+            '<?php --\Foo\bar($a)->baz[0];',
+            '<?php \Foo\bar($a)->baz[0] -= 1;',
+        ];
+
+        yield 'class instantiation in parentheses' => [
+            '<?php echo $a; ++(new Foo($a))->bar()->baz;',
+            '<?php echo $a; (new Foo($a))->bar()->baz += 1;',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix80Cases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testFix80(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix80Cases(): iterable
+    {
+        yield 'class name in interpolated string' => [
+            '<?php echo $a; "Foo$b"::$bar += 1;',
+        ];
     }
 
     /**
      * @dataProvider provideFixPre80Cases
      *
-     * @requires PHP <8.0
+     * @requires PHP < 8.0.0
      */
+    #[DataProvider('provideFixPre80Cases')]
+    #[RequiresPhp('< 8.0.0')]
     public function testFixPre80(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
     }
 
     /**
-     * @return iterable<array{string, string}>
+     * @return iterable<int, array{string, string}>
      */
     public static function provideFixPre80Cases(): iterable
     {

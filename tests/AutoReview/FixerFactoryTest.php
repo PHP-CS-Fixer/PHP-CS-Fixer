@@ -16,8 +16,12 @@ namespace PhpCsFixer\Tests\AutoReview;
 
 use PhpCsFixer\Fixer\FixerInterface;
 use PhpCsFixer\FixerFactory;
+use PhpCsFixer\Preg;
 use PhpCsFixer\Tests\Test\IntegrationCaseFactory;
 use PhpCsFixer\Tests\TestCase;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\Finder\SplFileInfo;
 
 /**
@@ -29,7 +33,12 @@ use Symfony\Component\Finder\SplFileInfo;
  *
  * @group auto-review
  * @group covers-nothing
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversNothing]
+#[Group('auto-review')]
+#[Group('covers-nothing')]
 final class FixerFactoryTest extends TestCase
 {
     public function testFixersPriorityEdgeFixers(): void
@@ -40,8 +49,10 @@ final class FixerFactoryTest extends TestCase
 
         foreach (self::getFixerWithFixedPosition() as $fixerName => $offset) {
             if ($offset < 0) {
+                \assert(\array_key_exists(\count($fixers) + $offset, $fixers));
                 self::assertSame($fixerName, $fixers[\count($fixers) + $offset]->getName(), $fixerName);
             } else {
+                \assert(\array_key_exists($offset, $fixers));
                 self::assertSame($fixerName, $fixers[$offset]->getName(), $fixerName);
             }
         }
@@ -58,9 +69,11 @@ final class FixerFactoryTest extends TestCase
 
         foreach ($graphs as $graph) {
             foreach ($graph as $fixerName => $edges) {
+                \assert(\array_key_exists($fixerName, $fixers));
                 $first = $fixers[$fixerName];
 
                 foreach ($edges as $edge) {
+                    \assert(\array_key_exists($edge, $fixers));
                     $second = $fixers[$edge];
 
                     self::assertLessThan($first->getPriority(), $second->getPriority(), \sprintf('"%s" should have less priority than "%s"', $edge, $fixerName));
@@ -74,9 +87,10 @@ final class FixerFactoryTest extends TestCase
      *
      * @dataProvider provideFixersPriorityCasesHaveIntegrationTestCases
      */
+    #[DataProvider('provideFixersPriorityCasesHaveIntegrationTestCases')]
     public function testFixersPriorityCasesHaveIntegrationTest(string $fixerName, array $edges): void
     {
-        static $forPerformanceEdgesOnly = [
+        $forPerformanceEdgesOnly = [
             'function_to_constant' => [
                 'native_function_casing' => true,
             ],
@@ -111,6 +125,8 @@ final class FixerFactoryTest extends TestCase
             }
 
             $file = realpath($file);
+            self::assertIsString($file);
+
             $factory = new IntegrationCaseFactory();
             $test = $factory->create(new SplFileInfo($file, './', __DIR__));
             $rules = $test->getRuleset()->getRules();
@@ -123,7 +139,7 @@ final class FixerFactoryTest extends TestCase
             self::assertSame(
                 \sprintf('Integration of fixers: %s,%s.', $fixerName, $edge),
                 $test->getTitle(),
-                \sprintf('Please fix the title in "%s".', $file)
+                \sprintf('Please fix the title in "%s".', $file),
             );
 
             self::assertCount(2, $rules, \sprintf('Only the two rules that are tested for priority should be in the ruleset of "%s".', $file));
@@ -138,6 +154,9 @@ final class FixerFactoryTest extends TestCase
         self::assertCount(0, $missingIntegrationsTests, \sprintf("There shall be an integration test. How do you know that priority set up is good, if there is no integration test to check it?\nMissing:\n- %s", implode("\n- ", $missingIntegrationsTests)));
     }
 
+    /**
+     * @return iterable<string, array{string, list<string>}>
+     */
     public static function provideFixersPriorityCasesHaveIntegrationTestCases(): iterable
     {
         foreach (self::getFixersPriorityGraph() as $fixerName => $edges) {
@@ -148,16 +167,16 @@ final class FixerFactoryTest extends TestCase
     /**
      * @dataProvider providePriorityIntegrationTestFilesAreListedInPriorityGraphCases
      */
+    #[DataProvider('providePriorityIntegrationTestFilesAreListedInPriorityGraphCases')]
     public function testPriorityIntegrationTestFilesAreListedInPriorityGraph(\SplFileInfo $file): void
     {
         $fileName = $file->getFilename();
 
         self::assertTrue($file->isFile(), \sprintf('Expected only files in the priority integration test directory, got "%s".', $fileName));
         self::assertFalse($file->isLink(), \sprintf('No (sym)links expected the priority integration test directory, got "%s".', $fileName));
-        self::assertSame(
-            1,
-            preg_match('#^([a-z][a-z0-9_]*),([a-z][a-z_]*)(?:_\d{1,3})?\.test(-(in|out)\.php)?$#', $fileName, $matches),
-            \sprintf('File with unexpected name "%s" in the priority integration test directory.', $fileName)
+        self::assertTrue(
+            Preg::match('#^([a-z][a-z0-9_]*),([a-z][a-z_]*)(?:_\d{1,3})?\.test(-(in|out)\.php)?$#', $fileName, $matches),
+            \sprintf('File with unexpected name "%s" in the priority integration test directory.', $fileName),
         );
 
         [, $fixerName1, $fixerName2] = $matches;
@@ -165,12 +184,12 @@ final class FixerFactoryTest extends TestCase
 
         self::assertTrue(
             isset($graph[$fixerName1]) && \in_array($fixerName2, $graph[$fixerName1], true),
-            \sprintf('Missing priority test entry for file "%s".', $fileName)
+            \sprintf('Missing priority test entry for file "%s".', $fileName),
         );
     }
 
     /**
-     * @return iterable<array{\DirectoryIterator}>
+     * @return iterable<int, array{\DirectoryIterator}>
      */
     public static function providePriorityIntegrationTestFilesAreListedInPriorityGraphCases(): iterable
     {
@@ -199,16 +218,16 @@ final class FixerFactoryTest extends TestCase
     public function testFixersPriorityComment(): void
     {
         $fixersPhpDocIssues = [];
-        $fixers = self::getAllFixers();
+        $fixers = [];
 
-        foreach ($fixers as $name => $fixer) {
+        foreach (self::getAllFixers() as $name => $fixer) {
             $reflection = new \ReflectionObject($fixer);
             $fixers[$name] = ['reflection' => $reflection, 'short_classname' => $reflection->getShortName()];
         }
 
         $mergedGraph = array_merge_recursive(
             self::getFixersPriorityGraph(),
-            self::getPhpDocFixersPriorityGraph()
+            self::getPhpDocFixersPriorityGraph(),
         );
 
         // expend $graph
@@ -237,13 +256,16 @@ final class FixerFactoryTest extends TestCase
         }
 
         foreach ($graph as $fixerName => $edges) {
+            \assert(\array_key_exists($fixerName, $fixers));
+
             $expectedMessage = "/**\n     * {@inheritdoc}\n     *";
 
             foreach ($edges as $label => $others) {
                 if (\count($others) > 0) {
                     $shortClassNames = [];
 
-                    foreach ($others as $other => $foo) {
+                    foreach ($others as $other => $true) {
+                        \assert(\array_key_exists($other, $fixers));
                         $shortClassNames[$other] = $fixers[$other]['short_classname'];
                     }
 
@@ -258,9 +280,23 @@ final class FixerFactoryTest extends TestCase
             $phpDoc = $method->getDocComment();
 
             if (false === $phpDoc) {
-                $fixersPhpDocIssues[$fixerName] = \sprintf("PHPDoc for %s::getPriority is missing.\nExpected:\n%s", $fixers[$fixerName]['short_classname'], $expectedMessage);
+                $fixerFile = $fixers[$fixerName]['reflection']->getFileName();
+                $relativePath = str_replace(
+                    (string) getcwd(),
+                    '.',
+                    false !== $fixerFile ? $fixerFile : 'unknown',
+                );
+
+                $fixersPhpDocIssues[$fixerName] = \sprintf("PHPDoc for %s::getPriority ('%s') is missing.\nExpected:\n%s", $fixers[$fixerName]['short_classname'], $relativePath, $expectedMessage);
             } elseif ($expectedMessage !== $phpDoc) {
-                $fixersPhpDocIssues[$fixerName] = \sprintf("PHPDoc for %s::getPriority is not as expected.\nExpected:\n%s", $fixers[$fixerName]['short_classname'], $expectedMessage);
+                $fixerFile = $fixers[$fixerName]['reflection']->getFileName();
+                $relativePath = str_replace(
+                    (string) getcwd(),
+                    '.',
+                    false !== $fixerFile ? $fixerFile : 'unknown',
+                );
+
+                $fixersPhpDocIssues[$fixerName] = \sprintf("PHPDoc for %s::getPriority ('%s') is not as expected.\nExpected:\n%s", $fixers[$fixerName]['short_classname'], $relativePath, $expectedMessage);
             }
         }
 
@@ -282,18 +318,15 @@ final class FixerFactoryTest extends TestCase
     {
         $knownIssues = [ // should only shrink
             'no_trailing_comma_in_singleline_function_call' => true, // had prio case but no longer, left prio the same for BC reasons, rule has been deprecated
-            'simple_to_complex_string_variable' => true, // had prio case but no longer, left prio the same for BC reasons
+            'return_type_declaration' => true, // had prio case but no longer, left prio the same for BC reasons, rule has been deprecated in favour of `colon_space`
+            'visibility_required' => true, // deprecated, legacy name of `ModifierKeywordsFixer`
         ];
 
         $factory = new FixerFactory();
         $factory->registerBuiltInFixers();
         $fixers = $factory->getFixers();
 
-        $fixerNamesWithTests = [];
-
-        foreach (self::getFixerWithFixedPosition() as $fixerName => $priority) {
-            $fixerNamesWithTests[$fixerName] = true;
-        }
+        $fixerNamesWithTests = \array_map(static fn (): bool => true, self::getFixerWithFixedPosition());
 
         foreach ([
             self::getFixersPriorityGraph(),
@@ -326,7 +359,7 @@ final class FixerFactoryTest extends TestCase
             }
         }
 
-        self::assertEmpty($missing, 'Fixers with non-default priority and yet without priority unit tests [vide "getFixersPriorityGraph()" and "getPhpDocFixersPriorityGraph()"]: "'.implode('", "', array_keys($missing)).'."');
+        self::assertCount(0, $missing, 'Fixers with non-default priority and yet without priority unit tests [vide "getFixersPriorityGraph()" and "getPhpDocFixersPriorityGraph()"]: "'.implode('", "', array_keys($missing)).'."');
     }
 
     /**
@@ -344,6 +377,7 @@ final class FixerFactoryTest extends TestCase
             ],
             'array_syntax' => [
                 'binary_operator_spaces',
+                'no_whitespace_in_empty_array',
                 'single_space_after_construct',
                 'single_space_around_construct',
                 'ternary_operator_spaces',
@@ -406,11 +440,16 @@ final class FixerFactoryTest extends TestCase
                 'no_spaces_inside_parenthesis',
                 'spaces_inside_parentheses',
             ],
+            'comment_to_phpdoc' => [
+                'phpdoc_nullable_type',
+            ],
             'control_structure_braces' => [
                 'braces_position',
                 'control_structure_continuation_position',
                 'curly_braces_position',
                 'no_multiple_statements_per_line',
+                'no_superfluous_elseif',
+                'no_useless_else',
             ],
             'curly_braces_position' => [
                 'single_line_empty_body',
@@ -418,6 +457,7 @@ final class FixerFactoryTest extends TestCase
             ],
             'declare_strict_types' => [
                 'blank_line_after_opening_tag',
+                'blank_line_after_statement',
                 'declare_equal_normalize',
                 'header_comment',
             ],
@@ -444,7 +484,9 @@ final class FixerFactoryTest extends TestCase
                 'single_quote',
             ],
             'explicit_string_variable' => [
+                'escape_implicit_backslashes',
                 'no_useless_concat_operator',
+                'string_implicit_backslashes',
             ],
             'final_class' => [
                 'protected_to_private',
@@ -454,7 +496,12 @@ final class FixerFactoryTest extends TestCase
                 'protected_to_private',
                 'self_static_accessor',
             ],
+            'fully_multiline_array' => [
+                'array_indentation',
+                'trailing_comma_in_multiline',
+            ],
             'fully_qualified_strict_types' => [
+                'blank_line_after_statement',
                 'no_superfluous_phpdoc_tags',
                 'ordered_attributes',
                 'ordered_imports',
@@ -523,8 +570,19 @@ final class FixerFactoryTest extends TestCase
                 'no_singleline_whitespace_before_semicolons',
                 'standardize_increment',
             ],
+            'long_to_shorthand_operator_for_complex_targets' => [
+                'binary_operator_spaces',
+                'no_extra_blank_lines',
+                'no_singleline_whitespace_before_semicolons',
+                'standardize_increment',
+            ],
+            'mb_str_functions' => [
+                'native_function_invocation',
+            ],
             'method_argument_space' => [
                 'array_indentation',
+                'braces',
+                'no_trailing_comma_in_singleline',
                 'statement_indentation',
             ],
             'modernize_strpos' => [
@@ -541,6 +599,13 @@ final class FixerFactoryTest extends TestCase
             ],
             'modernize_types_casting' => [
                 'no_unneeded_control_parentheses',
+            ],
+            'modifier_keywords' => [
+                'class_attributes_separation',
+            ],
+            'multiline_promoted_properties' => [
+                'braces_position',
+                'trailing_comma_in_multiline',
             ],
             'multiline_string_to_heredoc' => [
                 'escape_implicit_backslashes',
@@ -561,6 +626,7 @@ final class FixerFactoryTest extends TestCase
             ],
             'new_with_parentheses' => [
                 'class_definition',
+                'new_expression_parentheses',
             ],
             'no_alias_functions' => [
                 'implode_call',
@@ -587,6 +653,7 @@ final class FixerFactoryTest extends TestCase
                 'no_extra_blank_lines',
                 'no_trailing_whitespace',
                 'no_whitespace_in_blank_line',
+                'no_whitespace_in_empty_array',
             ],
             'no_empty_phpdoc' => [
                 'no_extra_blank_lines',
@@ -616,6 +683,7 @@ final class FixerFactoryTest extends TestCase
             ],
             'no_multiline_whitespace_around_double_arrow' => [
                 'binary_operator_spaces',
+                'fully_multiline_array',
                 'method_argument_space',
             ],
             'no_multiple_statements_per_line' => [
@@ -645,6 +713,7 @@ final class FixerFactoryTest extends TestCase
             ],
             'no_superfluous_phpdoc_tags' => [
                 'no_empty_phpdoc',
+                'phpdoc_line_span',
                 'void_return',
             ],
             'no_unneeded_braces' => [
@@ -655,7 +724,10 @@ final class FixerFactoryTest extends TestCase
             ],
             'no_unneeded_control_parentheses' => [
                 'concat_space',
+                'exit_parentheses',
+                'new_expression_parentheses',
                 'no_trailing_whitespace',
+                'ternary_to_null_coalescing',
             ],
             'no_unneeded_curly_braces' => [
                 'no_useless_else',
@@ -686,6 +758,7 @@ final class FixerFactoryTest extends TestCase
                 'set_type_to_cast',
             ],
             'no_useless_else' => [
+                'blank_line_after_statement',
                 'blank_line_before_statement',
                 'braces',
                 'combine_consecutive_unsets',
@@ -696,6 +769,11 @@ final class FixerFactoryTest extends TestCase
                 'no_whitespace_in_blank_line',
                 'simplified_if_return',
                 'statement_indentation',
+            ],
+            'no_useless_printf' => [
+                'echo_tag_syntax',
+                'no_extra_blank_lines',
+                'no_mixed_echo_print',
             ],
             'no_useless_return' => [
                 'blank_line_before_statement',
@@ -724,6 +802,7 @@ final class FixerFactoryTest extends TestCase
             'ordered_class_elements' => [
                 'class_attributes_separation',
                 'no_blank_lines_after_class_opening',
+                'php_unit_data_provider_method_order',
                 'space_after_semicolon',
             ],
             'ordered_imports' => [
@@ -734,6 +813,7 @@ final class FixerFactoryTest extends TestCase
             ],
             'php_unit_attributes' => [
                 'fully_qualified_strict_types',
+                'no_empty_phpdoc',
                 'phpdoc_separation',
                 'phpdoc_trim',
                 'phpdoc_trim_consecutive_blank_line_separation',
@@ -741,16 +821,13 @@ final class FixerFactoryTest extends TestCase
             'php_unit_construct' => [
                 'php_unit_dedicate_assert',
             ],
-            'php_unit_data_provider_name' => [
-                'php_unit_attributes',
+            'php_unit_data_provider_method_order' => [
+                'class_attributes_separation',
+                'no_blank_lines_after_class_opening',
             ],
             'php_unit_data_provider_return_type' => [
-                'php_unit_attributes',
+                'colon_space',
                 'return_to_yield_from',
-                'return_type_declaration',
-            ],
-            'php_unit_data_provider_static' => [
-                'php_unit_attributes',
             ],
             'php_unit_dedicate_assert' => [
                 'no_unused_imports',
@@ -765,11 +842,15 @@ final class FixerFactoryTest extends TestCase
                 'final_internal_class',
                 'phpdoc_separation',
             ],
+            'php_unit_namespaced' => [
+                'no_unneeded_import_alias',
+            ],
             'php_unit_no_expectation_annotation' => [
                 'no_empty_phpdoc',
                 'php_unit_expectation',
             ],
             'php_unit_size_class' => [
+                'php_unit_attributes',
                 'phpdoc_separation',
             ],
             'php_unit_test_annotation' => [
@@ -781,6 +862,7 @@ final class FixerFactoryTest extends TestCase
                 'self_static_accessor',
             ],
             'php_unit_test_class_requires_covers' => [
+                'php_unit_attributes',
                 'phpdoc_separation',
             ],
             'phpdoc_add_missing_param_annotation' => [
@@ -791,12 +873,11 @@ final class FixerFactoryTest extends TestCase
             ],
             'phpdoc_array_type' => [
                 'phpdoc_list_type',
+                'phpdoc_no_duplicate_types',
                 'phpdoc_types_order',
             ],
-            'phpdoc_line_span' => [
-                'no_superfluous_phpdoc_tags',
-            ],
             'phpdoc_list_type' => [
+                'phpdoc_no_duplicate_types',
                 'phpdoc_types_order',
             ],
             'phpdoc_no_access' => [
@@ -810,7 +891,6 @@ final class FixerFactoryTest extends TestCase
             ],
             'phpdoc_no_empty_return' => [
                 'no_empty_phpdoc',
-                'phpdoc_order',
                 'phpdoc_separation',
                 'phpdoc_trim',
             ],
@@ -823,6 +903,9 @@ final class FixerFactoryTest extends TestCase
                 'no_empty_phpdoc',
                 'no_trailing_whitespace_in_comment',
             ],
+            'phpdoc_nullable_type' => [
+                'phpdoc_align',
+            ],
             'phpdoc_order' => [
                 'phpdoc_separation',
                 'phpdoc_trim',
@@ -830,6 +913,7 @@ final class FixerFactoryTest extends TestCase
             'phpdoc_readonly_class_comment_to_keyword' => [
                 'no_empty_phpdoc',
                 'no_extra_blank_lines',
+                'no_redundant_readonly_property',
                 'phpdoc_align',
             ],
             'phpdoc_return_self_reference' => [
@@ -841,6 +925,7 @@ final class FixerFactoryTest extends TestCase
             'phpdoc_to_comment' => [
                 'no_empty_comment',
                 'phpdoc_no_useless_inheritdoc',
+                'phpdoc_nullable_type',
                 'single_line_comment_spacing',
                 'single_line_comment_style',
             ],
@@ -848,13 +933,14 @@ final class FixerFactoryTest extends TestCase
                 'no_superfluous_phpdoc_tags',
             ],
             'phpdoc_to_property_type' => [
+                'fully_qualified_strict_types',
                 'no_superfluous_phpdoc_tags',
             ],
             'phpdoc_to_return_type' => [
+                'colon_space',
                 'fully_qualified_strict_types',
                 'no_superfluous_phpdoc_tags',
                 'return_to_yield_from',
-                'return_type_declaration',
             ],
             'phpdoc_types' => [
                 'phpdoc_to_return_type',
@@ -869,6 +955,7 @@ final class FixerFactoryTest extends TestCase
             ],
             'protected_to_private' => [
                 'ordered_class_elements',
+                'static_private_method',
             ],
             'psr_autoloading' => [
                 'self_accessor',
@@ -885,9 +972,9 @@ final class FixerFactoryTest extends TestCase
             'semicolon_after_instruction' => [
                 'simplified_if_return',
             ],
-            'simplified_if_return' => [
-                'multiline_whitespace_before_semicolons',
-                'no_singleline_whitespace_before_semicolons',
+            'simple_to_complex_string_variable' => [
+                'escape_implicit_backslashes',
+                'string_implicit_backslashes',
             ],
             'simplified_null_return' => [
                 'no_useless_return',
@@ -935,6 +1022,9 @@ final class FixerFactoryTest extends TestCase
             'statement_indentation' => [
                 'heredoc_indentation',
             ],
+            'static_private_method' => [
+                'static_lambda',
+            ],
             'strict_comparison' => [
                 'binary_operator_spaces',
                 'modernize_strpos',
@@ -951,6 +1041,11 @@ final class FixerFactoryTest extends TestCase
                 'no_extra_blank_lines',
                 'no_trailing_whitespace',
             ],
+            'stringable_for_to_string' => [
+                'class_definition',
+                'global_namespace_import',
+                'ordered_interfaces',
+            ],
             'ternary_to_elvis_operator' => [
                 'no_trailing_whitespace',
                 'ternary_operator_spaces',
@@ -965,12 +1060,9 @@ final class FixerFactoryTest extends TestCase
             'use_arrow_functions' => [
                 'function_declaration',
             ],
-            'visibility_required' => [
-                'class_attributes_separation',
-            ],
             'void_return' => [
+                'colon_space',
                 'phpdoc_no_empty_return',
-                'return_type_declaration',
             ],
             'yield_from_array_to_yields' => [
                 'blank_line_before_statement',
@@ -1007,7 +1099,7 @@ final class FixerFactoryTest extends TestCase
 
         $docFixerNames = array_filter(
             array_keys(self::getAllFixers()),
-            static fn (string $name): bool => str_contains($name, 'phpdoc')
+            static fn (string $name): bool => str_contains($name, 'phpdoc'),
         );
 
         foreach ($docFixerNames as $docFixerName) {

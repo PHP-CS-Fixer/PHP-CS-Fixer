@@ -17,12 +17,16 @@ namespace PhpCsFixer\Console\Report\FixReport;
 /**
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
  *
+ * @readonly
+ *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class ReportSummary
 {
     /**
-     * @var array<string, array{appliedFixers: list<string>, diff: string}>
+     * @var array<string, array{appliedFixers: list<string>, diff: string, newContent?: string}>
      */
     private array $changed;
 
@@ -39,9 +43,9 @@ final class ReportSummary
     private bool $isDecoratedOutput;
 
     /**
-     * @param array<string, array{appliedFixers: list<string>, diff: string}> $changed
-     * @param int                                                             $time    duration in milliseconds
-     * @param int                                                             $memory  memory usage in bytes
+     * @param array<string, array{appliedFixers: list<string>, diff: string, newContent?: string}> $changed
+     * @param int                                                                                  $time    duration in milliseconds
+     * @param int                                                                                  $memory  memory usage in bytes
      */
     public function __construct(
         array $changed,
@@ -72,7 +76,7 @@ final class ReportSummary
     }
 
     /**
-     * @return array<string, array{appliedFixers: list<string>, diff: string}>
+     * @return array<string, array{appliedFixers: list<string>, diff: string, newContent?: string}>
      */
     public function getChanged(): array
     {

@@ -21,17 +21,16 @@ If you do not have config file, you can run following command to fix non-hidden,
 
     php php-cs-fixer.phar fix .
 
-You can also fix files in parallel, utilising more CPU cores. You can do this by using config class that implements ``PhpCsFixer\Runner\Parallel\ParallelConfig\ParallelAwareConfigInterface``, and use ``setParallelConfig()`` method. Recommended way is to utilise auto-detecting parallel configuration:
+You can also specify a path to execute a command only over a nested directory or a file.
+By default ``--path-mode`` is set to ``override``, which means, that if you specify the path to a directory or a file via
+command arguments, then the paths provided to a ``Finder`` in config file will be ignored. You can use ``--path-mode=intersection``,
+which will use the intersection of the paths from the config file and from the argument:
 
-.. code-block:: php
+.. code-block:: console
 
-    <?php
+    php php-cs-fixer.phar fix --path-mode=intersection /path/to/dir
 
-    return (new PhpCsFixer\Config())
-        ->setParallelConfig(PhpCsFixer\Runner\Parallel\ParallelConfigFactory::detect())
-    ;
-
-However, in some case you may want to fine-tune parallelisation with explicit values (e.g. in environments where auto-detection does not work properly and suggests more cores than it should):
+PHP CS Fixer executes in parallel by default, utilising more CPU cores. You can also fine-tune parallelisation with explicit values (e.g. if you want to disable it, or in environments where auto-detection does not work properly and suggests more cores than it should):
 
 .. code-block:: php
 
@@ -41,28 +40,24 @@ However, in some case you may want to fine-tune parallelisation with explicit va
         ->setParallelConfig(new PhpCsFixer\Runner\Parallel\ParallelConfig(4, 20))
     ;
 
-You can limit process to given file or files in a given directory and its subdirectories:
+The ``--format`` option for the output format. Supported formats are ``@auto`` (default one on v4+), ``txt`` (default one on v3), ``ai``, ``checkstyle``, ``gitlab``, ``json``, ``json_v4``, ``junit``, ``raw`` and ``xml``.
 
-.. code-block:: console
+* ``@auto`` aims to auto-select best reporter for given CI or local execution (resolution into best format is outside of BC promise and is future-ready)
 
-    php php-cs-fixer.phar fix /path/to/dir
-    php php-cs-fixer.phar fix /path/to/file
+  * ``gitlab`` when running in GitLab CI
+  * ``ai`` when running in an AI agent (for example, when the ``AI_AGENT`` environment variable, or another popular one, is set)
 
-By default ``--path-mode`` is set to ``override``, which means, that if you specify the path to a file or a directory via
-command arguments, then the paths provided to a ``Finder`` in config file will be ignored. You can also use ``--path-mode=intersection``,
-which will use the intersection of the paths from the config file and from the argument:
+* ``@auto,{format}`` takes ``@auto`` under CI, and {format} otherwise
+* ``raw`` prints the resulting file instead of a report about it. It is described in `Reading from standard input`_ and is available for STDIN only, using it for any other input raises an error. Automatically selected for STDIN input when ``PHP_CS_FIXER_FUTURE_MODE=1``.
 
-.. code-block:: console
-
-    php php-cs-fixer.phar fix --path-mode=intersection /path/to/dir
-
-The ``--format`` option for the output format. Supported formats are ``txt`` (default one), ``checkstyle``, ``gitlab``, ``json``, ``junit`` and ``xml``.
+Agent detection only applies when the format is resolved automatically (``@auto``); an explicitly selected format (for example, ``--format=txt``) is never overridden. When both GitLab CI and an AI agent are detected, GitLab CI takes precedence and the format resolves to ``gitlab``.
 
 NOTE: the output for the following formats are generated in accordance with schemas
 
 * ``checkstyle`` follows the common `"checkstyle" XML schema </doc/schemas/fix/checkstyle.xsd>`_
 * ``gitlab`` follows the `codeclimate JSON schema </doc/schemas/fix/codeclimate.json>`_
 * ``json`` follows the `own JSON schema </doc/schemas/fix/schema.json>`_
+* ``json_v4`` follows the `own JSON schema </doc/schemas/fix/json.json>`_
 * ``junit`` follows the `JUnit XML schema from Jenkins </doc/schemas/fix/junit-10.xsd>`_
 * ``xml`` follows the `own XML schema </doc/schemas/fix/xml.xsd>`_
 
@@ -76,39 +71,23 @@ NOTE: if there is an error like "errors reported during linting after fixing", y
 * ``-vv``: very verbose
 * ``-vvv``: debug
 
-The ``--rules`` option limits the rules to apply to the
-project:
+The ``--rules`` option allows to explicitly select rules to use, overriding the default PSR-12 or your own project config:
 
 .. code-block:: console
 
-    php php-cs-fixer.phar fix /path/to/project --rules=@PSR12
+    php php-cs-fixer.phar fix . --rules=line_ending,full_opening_tag,indentation_type
 
-By default the ``PSR12`` rules are used. If the ``--rules`` option is used rules from config files are ignored.
-
-The ``--rules`` option lets you choose the exact rules to apply (the rule names must be separated by a comma):
+You can also exclude the rules you don't want by placing a dash in front of the rule name, like ``-name_of_fixer``.
 
 .. code-block:: console
 
-    php php-cs-fixer.phar fix /path/to/dir --rules=line_ending,full_opening_tag,indentation_type
+    php php-cs-fixer.phar fix . --rules=@Symfony,-@PSR1,-blank_line_before_statement,strict_comparison
 
-You can also exclude the rules you don't want by placing a dash in front of the rule name, if this is more convenient,
-using ``-name_of_fixer``:
-
-.. code-block:: console
-
-    php php-cs-fixer.phar fix /path/to/dir --rules=-full_opening_tag,-indentation_type
-
-When using combinations of exact and exclude rules, applying exact rules along with above excluded results:
+Complete configuration for rules can be supplied using a ``json`` formatted string as well.
 
 .. code-block:: console
 
-    php php-cs-fixer.phar fix /path/to/project --rules=@Symfony,-@PSR1,-blank_line_before_statement,strict_comparison
-
-Complete configuration for rules can be supplied using a ``json`` formatted string.
-
-.. code-block:: console
-
-    php php-cs-fixer.phar fix /path/to/project --rules='{"concat_space": {"spacing": "none"}}'
+    php php-cs-fixer.phar fix . --rules='{"concat_space": {"spacing": "none"}}'
 
 The ``--dry-run`` flag will run the fixer without making changes to your files (implicitly set when you use ``check`` command).
 
@@ -133,12 +112,7 @@ If the option is not provided, it defaults to ``bar`` unless a config file that 
 
     php php-cs-fixer.phar fix --verbose --show-progress=dots
 
-The command can also read from standard input, in which case it won't
-automatically fix anything:
-
-.. code-block:: console
-
-    cat foo.php | php php-cs-fixer.phar fix --diff -
+The command can also read from standard input, which is described in `Reading from standard input`_.
 
 Finally, if you don't need BC kept on CLI level, you might use ``PHP_CS_FIXER_FUTURE_MODE`` to start using options that
 would be default in next MAJOR release and to forbid using deprecated configuration:
@@ -157,6 +131,39 @@ fixed but without actually modifying them:
 By using ``--using-cache`` option with ``yes`` or ``no`` you can set if the caching
 mechanism should be used.
 
+Reading from standard input
+---------------------------
+
+The command can also read the analysed file from standard input, by passing ``-`` as the path:
+
+.. code-block:: console
+
+    php php-cs-fixer.phar fix --diff - < src/WordMatcher.php
+    cat src/WordMatcher.php | php php-cs-fixer.phar fix --diff -
+
+The file provided on standard input cannot be written to, so the analysis is always performed as if ``--dry-run``
+was passed. The outcome is therefore available in the report only, and the exit code follows the rules of the dry run.
+Config file discovery starts in the current working directory, as there is no path to derive it from.
+
+Output formats with STDIN:
+
+* Use ``--format=raw`` to output the fixed file content directly to stdout (useful for piping or redirecting,
+  autoselected when using STDIN with ``PHP_CS_FIXER_FUTURE_MODE=1``)
+* Use ``--format=txt --diff`` to see a diff of what changes would be applied
+
+The ``raw`` format makes the tool usable as a step of a formatting pipeline, for example for format-on-save in an
+editor:
+
+.. code-block:: console
+
+    php php-cs-fixer.phar fix --format=raw - < src/WordMatcher.php
+
+Everything the tool has to say about the run (the "about" line, the loaded config, the errors) goes to standard error (stderr),
+so standard output (stdout) holds the file and nothing else. When there is nothing to fix, the input is passed through unchanged.
+
+The ``raw`` format will become the default one for standard input in the next MAJOR release. An explicitly passed
+``--format`` is always respected. Using ``--format=raw`` for any input other than standard input raises an error.
+
 The ``check`` command
 ---------------------
 
@@ -166,7 +173,8 @@ The only difference is that ``check`` command won't apply any changes, but will 
 The ``list-files`` command
 --------------------------
 
-The ``list-files`` command will list all files which need fixing.
+The ``list-files`` command lists the files selected by the configured finder, including files that already follow the configured rules.
+It does not run the fixers. Use the ``check`` command to report files that would change.
 
 .. code-block:: console
 
@@ -186,7 +194,7 @@ Note: You need to pass the config to the ``fix`` command, in order to make it wo
 
 .. code-block:: console
 
-    php php-cs-fixer.phar list-files --config=.php-cs-fixer.dist.php | xargs -n 50 -P 8 php php-cs-fixer.phar fix --config=.php-cs-fixer.dist.php --path-mode intersection -v
+    php php-cs-fixer.phar list-files --config=.php-cs-fixer.dist.php | xargs -n 50 -P 8 php php-cs-fixer.phar fix --config=.php-cs-fixer.dist.php --path-mode=intersection -v
 
 * ``-n`` defines how many files a single subprocess process
 * ``-P`` defines how many subprocesses the shell is allowed to spawn for parallel processing (usually similar to the number of CPUs your system has)
@@ -206,6 +214,33 @@ To visualize all the rules that belong to a ruleset:
 .. code-block:: console
 
     php php-cs-fixer.phar describe @PSR2
+
+The ``--expand`` option can be used to show all rules when describing a ruleset, including nested rulesets:
+
+.. code-block:: console
+
+    php php-cs-fixer.phar describe @PSR2 --expand
+
+You can also use the special ``@`` alias to describe the configuration currently in use:
+
+.. code-block:: console
+
+    php php-cs-fixer.phar describe @
+
+The ``--config`` option can be used to specify which config file to load:
+
+.. code-block:: console
+
+    php php-cs-fixer.phar describe @ --config=.php-cs-fixer.dist.php
+
+Command-line completion
+-----------------------
+
+Command-line completion can be enabled by running this command and following the instructions:
+
+.. code-block:: console
+
+    php php-cs-fixer.phar completion --help
 
 Caching
 -------
@@ -251,7 +286,7 @@ Then, add the following command to your CI:
     '
     CHANGED_FILES=$(git diff --name-only --diff-filter=ACMRTUXB "${COMMIT_RANGE}")
     if ! echo "${CHANGED_FILES}" | grep -qE "^(\\.php-cs-fixer(\\.dist)?\\.php|composer\\.lock)$"; then EXTRA_ARGS=$(printf -- '--path-mode=intersection\n--\n%s' "${CHANGED_FILES}"); else EXTRA_ARGS=''; fi
-    vendor/bin/php-cs-fixer check --config=.php-cs-fixer.dist.php -v --stop-on-violation --using-cache=no ${EXTRA_ARGS}
+    vendor/bin/php-cs-fixer check --config=.php-cs-fixer.dist.php -v --show-progress=dots --stop-on-violation --using-cache=no ${EXTRA_ARGS}
 
 Where ``$COMMIT_RANGE`` is your range of commits, e.g. ``${{github.event.before}}...${{github.event.after}}`` or ``HEAD~..HEAD``.
 
@@ -261,27 +296,29 @@ GitLab Code Quality Integration
 If you want to integrate with GitLab's Code Quality feature, in order for report to contain correct line numbers, you
 will need to use both ``--format=gitlab`` and ``--diff`` arguments.
 
-Environment options
--------------------
+Environment
+-----------
 
-The ``PHP_CS_FIXER_IGNORE_ENV`` environment variable can be used to ignore any environment requirements.
-This includes requirements like missing PHP extensions, unsupported PHP versions or by using HHVM.
+The ``--allow-unsupported-php-version=yes`` can be used to ignore any environment requirements.
+
+Also possible via ``PHP_CS_FIXER_IGNORE_ENV`` environment variable (deprecated),
+which also allows the Fixer to run with required PHP extensions missing.
 
 NOTE: Execution may be unstable when used.
 
 .. code-block:: console
 
-    PHP_CS_FIXER_IGNORE_ENV=1 php php-cs-fixer.phar fix /path/to/dir
+    PHP_CS_FIXER_IGNORE_ENV=1 php php-cs-fixer.phar fix
 
 Exit code
 ---------
 
-Exit code of the ``fix`` command is built using following bit flags:
+Exit code of the ``check`` and ``fix`` command is built using following bit flags:
 
 *  0 - OK.
 *  1 - General error (or PHP minimal requirement not matched).
-*  4 - Some files have invalid syntax (only in dry-run mode).
-*  8 - Some files need fixing (only in dry-run mode).
+*  4 - Some files have invalid syntax (only in ``check``/``fix --dry-run`` mode).
+*  8 - Some files need fixing (only in ``check``/``fix --dry-run`` mode).
 * 16 - Configuration error of the application.
 * 32 - Configuration error of a Fixer.
 * 64 - Exception raised within the application.

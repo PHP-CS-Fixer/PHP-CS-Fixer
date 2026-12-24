@@ -14,7 +14,11 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Fixer\FunctionNotation;
 
+use PhpCsFixer\Fixer\FunctionNotation\LambdaNotUsedImportFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -22,12 +26,16 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
  * @covers \PhpCsFixer\Fixer\FunctionNotation\LambdaNotUsedImportFixer
  *
  * @extends AbstractFixerTestCase<\PhpCsFixer\Fixer\FunctionNotation\LambdaNotUsedImportFixer>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(LambdaNotUsedImportFixer::class)]
 final class LambdaNotUsedImportFixerTest extends AbstractFixerTestCase
 {
     /**
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -143,6 +151,10 @@ $a = function() use ($b) { new class(){ public function foo($b){echo $b;}}; }; /
             '<?php $foo = function() use ($b) { return \compact(\'b\'); };',
         ];
 
+        yield 'get_defined_vars' => [
+            '<?php $foo = function() use ($b) { return get_defined_vars(); };',
+        ];
+
         yield 'eval' => [
             '<?php $foo = function($c) use ($b) { eval($c); };',
         ];
@@ -165,6 +177,15 @@ $a = function() use ($b) { new class(){ public function foo($b){echo $b;}}; }; /
 
         yield '${X}' => [
             '<?php $foo = function($g) use ($b) { $h = ${$g}; };',
+        ];
+
+        yield '"${X}"' => [
+            '<?php $foo = function($g) use ($b) { $h = "${$g}"; };',
+        ];
+
+        yield 'static property accessed by name' => [
+            '<?php $foo = function() use ($a ) { return Foo::$$a; };',
+            '<?php $foo = function() use ($a, $b) { return Foo::$$a; };',
         ];
 
         yield '$$c' => [
@@ -201,8 +222,10 @@ $foo();
     /**
      * @dataProvider provideFix80Cases
      *
-     * @requires PHP 8.0
+     * @requires PHP >= 8.0.0
      */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
     public function testFix80(string $expected, string $input): void
     {
         $this->doTest($expected, $input);

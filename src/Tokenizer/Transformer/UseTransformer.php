@@ -16,6 +16,7 @@ namespace PhpCsFixer\Tokenizer\Transformer;
 
 use PhpCsFixer\Tokenizer\AbstractTransformer;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -27,6 +28,8 @@ use PhpCsFixer\Tokenizer\Tokens;
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class UseTransformer extends AbstractTransformer
 {
@@ -41,45 +44,64 @@ final class UseTransformer extends AbstractTransformer
         return 5_03_00;
     }
 
-    public function process(Tokens $tokens, Token $token, int $index): void
+    public function isCandidate(Tokens $tokens): bool
     {
-        if ($token->isGivenKind(T_USE) && $this->isUseForLambda($tokens, $index)) {
-            $tokens[$index] = new Token([CT::T_USE_LAMBDA, $token->getContent()]);
+        return $tokens->isTokenKindFound(\T_USE);
+    }
 
-            return;
-        }
+    public function process(Tokens $tokens): void
+    {
+        $count = $tokens->count();
+        $remaining = $tokens->countTokenKind(\T_USE);
 
-        // Only search inside class/trait body for `T_USE` for traits.
-        // Cannot import traits inside interfaces or anywhere else
+        for ($index = 0; $remaining > 0 && $index < $count; ++$index) {
+            $id = $tokens[$index]->getId();
 
-        $classTypes = [T_TRAIT];
+            if (\T_USE === $id) {
+                if ($this->isUseForLambda($tokens, $index)) {
+                    $tokens[$index] = new Token([CT::T_USE_LAMBDA, $tokens[$index]->getContent()]);
+                }
 
-        if (\defined('T_ENUM')) { // @TODO: drop condition when PHP 8.1+ is required
-            $classTypes[] = T_ENUM;
-        }
+                --$remaining;
 
-        if ($token->isGivenKind(T_CLASS)) {
-            if ($tokens[$tokens->getPrevMeaningfulToken($index)]->isGivenKind(T_DOUBLE_COLON)) {
-                return;
-            }
-        } elseif (!$token->isGivenKind($classTypes)) {
-            return;
-        }
-
-        $index = $tokens->getNextTokenOfKind($index, ['{']);
-        $innerLimit = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_CURLY_BRACE, $index);
-
-        while ($index < $innerLimit) {
-            $token = $tokens[++$index];
-
-            if (!$token->isGivenKind(T_USE)) {
                 continue;
             }
 
-            if ($this->isUseForLambda($tokens, $index)) {
-                $tokens[$index] = new Token([CT::T_USE_LAMBDA, $token->getContent()]);
-            } else {
-                $tokens[$index] = new Token([CT::T_USE_TRAIT, $token->getContent()]);
+            // Only search inside class/trait body for `T_USE` for traits.
+            // Cannot import traits inside interfaces or anywhere else
+
+            if (\T_CLASS === $id) {
+                if ($tokens[$tokens->getPrevMeaningfulToken($index)]->isGivenKind(\T_DOUBLE_COLON)) {
+                    continue;
+                }
+            } elseif (\T_TRAIT !== $id && FCT::T_ENUM !== $id) {
+                continue;
+            }
+
+            $openBraceIndex = $index;
+            $nextIndex = $tokens->getNextMeaningfulToken($index);
+
+            if ($tokens[$nextIndex]->equals('(')) {
+                $openBraceIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $nextIndex);
+            }
+
+            $openBraceIndex = $tokens->getNextTokenOfKind($openBraceIndex, ['{']);
+            $innerLimit = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $openBraceIndex);
+
+            while ($remaining > 0 && $index < $innerLimit) {
+                $token = $tokens[++$index];
+
+                if (\T_USE !== $token->getId()) {
+                    continue;
+                }
+
+                if ($this->isUseForLambda($tokens, $index)) {
+                    $tokens[$index] = new Token([CT::T_USE_LAMBDA, $token->getContent()]);
+                } else {
+                    $tokens[$index] = new Token([CT::T_USE_TRAIT, $token->getContent()]);
+                }
+
+                --$remaining;
             }
         }
     }

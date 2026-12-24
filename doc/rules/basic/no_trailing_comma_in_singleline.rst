@@ -5,6 +5,14 @@ Rule ``no_trailing_comma_in_singleline``
 If a list of values separated by a comma is contained on a single line, then the
 last item MUST NOT have a trailing comma.
 
+Warning
+-------
+
+This rule is CONFIGURABLE
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+You can configure this rule using the following option: ``elements``.
+
 Configuration
 -------------
 
@@ -15,7 +23,7 @@ Which elements to fix.
 
 Allowed values: a subset of ``['arguments', 'array', 'array_destructuring', 'group_import']``
 
-Default value: ``['arguments', 'array_destructuring', 'array', 'group_import']``
+Default value: ``['arguments', 'array', 'array_destructuring', 'group_import']``
 
 Examples
 --------
@@ -58,6 +66,12 @@ Rule sets
 
 The rule is part of the following rule sets:
 
+- `@PER <./../../ruleSets/PER.rst>`_ *(deprecated)*
+- `@PER-CS <./../../ruleSets/PER-CS.rst>`_
+- `@PER-CS2.0 <./../../ruleSets/PER-CS2.0.rst>`_ *(deprecated)*
+- `@PER-CS2x0 <./../../ruleSets/PER-CS2x0.rst>`_
+- `@PER-CS3.0 <./../../ruleSets/PER-CS3.0.rst>`_ *(deprecated)*
+- `@PER-CS3x0 <./../../ruleSets/PER-CS3x0.rst>`_
 - `@PhpCsFixer <./../../ruleSets/PhpCsFixer.rst>`_
 - `@Symfony <./../../ruleSets/Symfony.rst>`_
 

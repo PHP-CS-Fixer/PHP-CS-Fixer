@@ -23,6 +23,8 @@ use PhpCsFixer\Tokenizer\Tokens;
 
 /**
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 abstract class AbstractShortOperatorFixer extends AbstractFixer
 {
@@ -55,11 +57,15 @@ abstract class AbstractShortOperatorFixer extends AbstractFixer
                 if (!$this->belongsToSwitchOrAlternativeSyntax($alternativeSyntaxAnalyzer, $tokens, $beforeAssignmentIndex)) {
                     continue;
                 }
-            } elseif (!$tokens[$beforeAssignmentIndex]->equalsAny([';', '{', '}', '(', ')', ',', [T_OPEN_TAG], [T_RETURN]])) {
+            } elseif (!$tokens[$beforeAssignmentIndex]->equalsAny([';', '{', '}', '(', ')', ',', [\T_OPEN_TAG], [\T_RETURN]])) {
                 continue;
             }
 
             // check if "assign" and "before" the operator are (functionally) the same
+
+            if (!$this->isAssignTargetCandidate($tokens, $assignRange)) {
+                continue;
+            }
 
             if (RangeAnalyzer::rangeEqualsRange($tokens, $assignRange, $beforeRange)) {
                 $this->shortenOperation($tokens, $equalsIndex, $index, $assignRange, $beforeRange);
@@ -81,6 +87,13 @@ abstract class AbstractShortOperatorFixer extends AbstractFixer
             $this->shortenOperation($tokens, $equalsIndex, $index, $assignRange, $afterRange);
         }
     }
+
+    /**
+     * Whether the assignment target may be rewritten into a shorthand operation.
+     *
+     * @param array{start: int, end: int} $assignRange
+     */
+    abstract protected function isAssignTargetCandidate(Tokens $tokens, array $assignRange): bool;
 
     abstract protected function getReplacementToken(Token $token): Token;
 
@@ -105,9 +118,9 @@ abstract class AbstractShortOperatorFixer extends AbstractFixer
             $i = $tokens->getNonEmptySibling($i, 1);
 
             if ($tokens[$i]->isWhitespace(" \t")) {
-                $tokens[$i] = new Token([T_WHITESPACE, ' ']);
+                $tokens[$i] = new Token([\T_WHITESPACE, ' ']);
             } elseif (!$tokens[$i]->isWhitespace()) {
-                $tokens->insertAt($i, new Token([T_WHITESPACE, ' ']));
+                $tokens->insertAt($i, new Token([\T_WHITESPACE, ' ']));
             }
         }
     }
@@ -123,7 +136,7 @@ abstract class AbstractShortOperatorFixer extends AbstractFixer
         while (true) {
             $nextIndex = $tokens->getNextMeaningfulToken($index);
 
-            if (null === $nextIndex || $tokens[$nextIndex]->equalsAny([';', ',', [T_CLOSE_TAG]])) {
+            if (null === $nextIndex || $tokens[$nextIndex]->equalsAny([';', ',', [\T_CLOSE_TAG]])) {
                 break;
             }
 
@@ -162,7 +175,7 @@ abstract class AbstractShortOperatorFixer extends AbstractFixer
             }
         }
 
-        $controlStructureWithoutBracesTypes = [T_IF, T_ELSE, T_ELSEIF, T_FOR, T_FOREACH, T_WHILE];
+        $controlStructureWithoutBracesTypes = [\T_IF, \T_ELSE, \T_ELSEIF, \T_FOR, \T_FOREACH, \T_WHILE];
 
         $previousIndex = $tokens->getPrevMeaningfulToken($index);
         $previousToken = $tokens[$previousIndex];
@@ -178,12 +191,12 @@ abstract class AbstractShortOperatorFixer extends AbstractFixer
             '$',
             ']',
             ')',
-            [CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE],
+            [CT::T_ARRAY_INDEX_BRACE_CLOSE],
             [CT::T_DYNAMIC_PROP_BRACE_CLOSE],
             [CT::T_DYNAMIC_VAR_BRACE_CLOSE],
-            [T_NS_SEPARATOR],
-            [T_STRING],
-            [T_VARIABLE],
+            [\T_NS_SEPARATOR],
+            [\T_STRING],
+            [\T_VARIABLE],
         ])) {
             $blockType = Tokens::detectBlockType($previousToken);
 
@@ -202,9 +215,9 @@ abstract class AbstractShortOperatorFixer extends AbstractFixer
             $previousToken = $tokens[$previousIndex];
         }
 
-        if ($previousToken->isGivenKind(T_OBJECT_OPERATOR)) {
+        if ($previousToken->isGivenKind(\T_OBJECT_OPERATOR)) {
             $index = $this->getBeforeOperatorRange($tokens, $previousIndex)['start'];
-        } elseif ($previousToken->isGivenKind(T_PAAMAYIM_NEKUDOTAYIM)) {
+        } elseif ($previousToken->isGivenKind(\T_PAAMAYIM_NEKUDOTAYIM)) {
             $index = $this->getBeforeOperatorRange($tokens, $tokens->getPrevMeaningfulToken($previousIndex))['start'];
         }
 
@@ -226,18 +239,17 @@ abstract class AbstractShortOperatorFixer extends AbstractFixer
 
     private function isOperatorCommutative(Token $operatorToken): bool
     {
-        static $commutativeKinds = ['*', '|', '&', '^']; // note that for arrays in PHP `+` is not commutative
-        static $nonCommutativeKinds = ['-', '/', '.', '%', '+'];
-
-        if ($operatorToken->isGivenKind(T_COALESCE)) {
+        if ($operatorToken->isGivenKind(\T_COALESCE)) {
             return false;
         }
 
-        if ($operatorToken->equalsAny($commutativeKinds)) {
+        // check for commutative kinds
+        if ($operatorToken->equalsAny(['*', '|', '&', '^'])) { // note that for arrays in PHP `+` is not commutative
             return true;
         }
 
-        if ($operatorToken->equalsAny($nonCommutativeKinds)) {
+        // check for non-commutative kinds
+        if ($operatorToken->equalsAny(['-', '/', '.', '%', '+'])) {
             return false;
         }
 
@@ -249,13 +261,13 @@ abstract class AbstractShortOperatorFixer extends AbstractFixer
         $candidate = $index;
         $index = $tokens->getPrevMeaningfulToken($candidate);
 
-        if ($tokens[$index]->isGivenKind(T_DEFAULT)) {
+        if ($tokens[$index]->isGivenKind(\T_DEFAULT)) {
             return true;
         }
 
         $index = $tokens->getPrevMeaningfulToken($index);
 
-        if ($tokens[$index]->isGivenKind(T_CASE)) {
+        if ($tokens[$index]->isGivenKind(\T_CASE)) {
             return true;
         }
 

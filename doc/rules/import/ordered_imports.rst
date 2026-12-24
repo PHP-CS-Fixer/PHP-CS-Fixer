@@ -4,6 +4,15 @@ Rule ``ordered_imports``
 
 Ordering ``use`` statements.
 
+Warning
+-------
+
+This rule is CONFIGURABLE
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+You can configure this rule using the following options: ``case_sensitive``,
+``imports_order``, ``sort_algorithm``.
+
 Configuration
 -------------
 
@@ -25,11 +34,13 @@ Allowed types: ``list<string>`` and ``null``
 
 Default value: ``null``
 
+Default value (future-mode): ``['class', 'function', 'const']``
+
 ``sort_algorithm``
 ~~~~~~~~~~~~~~~~~~
 
-Whether the statements should be sorted alphabetically or by length, or not
-sorted.
+Whether the statements should be sorted alphabetically or by length
+(*deprecated*), or not sorted.
 
 Allowed values: ``'alpha'``, ``'length'`` and ``'none'``
 
@@ -48,11 +59,11 @@ Example #1
    --- Original
    +++ New
     <?php
-   +use AAA;
-   +use const AAB;
-    use function AAC;
+   -use function AAC;
    -use const AAB;
-   -use AAA;
+    use AAA;
+   +use const AAB;
+   +use function AAC;
 
 Example #2
 ~~~~~~~~~~
@@ -64,9 +75,9 @@ With configuration: ``['case_sensitive' => true]``.
    --- Original
    +++ New
     <?php
-   +use const AA;
-    use function Aaa;
-   -use const AA;
+   -use function Aaa;
+    use const AA;
+   +use function Aaa;
 
 Example #3
 ~~~~~~~~~~
@@ -78,13 +89,13 @@ With configuration: ``['sort_algorithm' => 'length']``.
    --- Original
    +++ New
     <?php
-   +use Bar;
-   +use Acme;
-   +use Bar1;
-    use Acme\Bar;
+   -use Acme\Bar;
    -use Bar1;
    -use Acme;
-   -use Bar;
+    use Bar;
+   +use Acme;
+   +use Bar1;
+   +use Acme\Bar;
 
 Example #4
 ~~~~~~~~~~
@@ -96,13 +107,13 @@ With configuration: ``['sort_algorithm' => 'length', 'imports_order' => ['const'
    --- Original
    +++ New
     <?php
-   +use const BBB;
-    use const AAAA;
-   -use const BBB;
+   -use const AAAA;
+    use const BBB;
+   +use const AAAA;
 
-   +use AAC;
-    use Bar;
-   -use AAC;
+   -use Bar;
+    use AAC;
+   +use Bar;
     use Acme;
 
    +use function DDD;
@@ -119,13 +130,13 @@ With configuration: ``['sort_algorithm' => 'alpha', 'imports_order' => ['const',
    --- Original
    +++ New
     <?php
-   +use const AAAA;
-    use const BBB;
-   -use const AAAA;
+   -use const BBB;
+    use const AAAA;
+   +use const BBB;
 
-   +use AAC;
-    use Acme;
-   -use AAC;
+   -use Acme;
+    use AAC;
+   +use Acme;
     use Bar;
 
    +use function CCC\AA;
@@ -160,7 +171,7 @@ Rule sets
 
 The rule is part of the following rule sets:
 
-- `@PER <./../../ruleSets/PER.rst>`_ with config:
+- `@PER <./../../ruleSets/PER.rst>`_ *(deprecated)* with config:
 
   ``['imports_order' => ['class', 'function', 'const'], 'sort_algorithm' => 'none']``
 
@@ -168,15 +179,27 @@ The rule is part of the following rule sets:
 
   ``['imports_order' => ['class', 'function', 'const'], 'sort_algorithm' => 'none']``
 
-- `@PER-CS1.0 <./../../ruleSets/PER-CS1.0.rst>`_ with config:
+- `@PER-CS1.0 <./../../ruleSets/PER-CS1.0.rst>`_ *(deprecated)* with config:
 
   ``['imports_order' => ['class', 'function', 'const'], 'sort_algorithm' => 'none']``
 
-- `@PER-CS2.0 <./../../ruleSets/PER-CS2.0.rst>`_ with config:
+- `@PER-CS1x0 <./../../ruleSets/PER-CS1x0.rst>`_ with config:
 
   ``['imports_order' => ['class', 'function', 'const'], 'sort_algorithm' => 'none']``
 
-- `@PSR12 <./../../ruleSets/PSR12.rst>`_ with config:
+- `@PER-CS2.0 <./../../ruleSets/PER-CS2.0.rst>`_ *(deprecated)* with config:
+
+  ``['imports_order' => ['class', 'function', 'const'], 'sort_algorithm' => 'none']``
+
+- `@PER-CS2x0 <./../../ruleSets/PER-CS2x0.rst>`_ with config:
+
+  ``['imports_order' => ['class', 'function', 'const'], 'sort_algorithm' => 'none']``
+
+- `@PER-CS3.0 <./../../ruleSets/PER-CS3.0.rst>`_ *(deprecated)* with config:
+
+  ``['imports_order' => ['class', 'function', 'const'], 'sort_algorithm' => 'none']``
+
+- `@PER-CS3x0 <./../../ruleSets/PER-CS3x0.rst>`_ with config:
 
   ``['imports_order' => ['class', 'function', 'const'], 'sort_algorithm' => 'none']``
 
@@ -184,10 +207,13 @@ The rule is part of the following rule sets:
 
   ``['imports_order' => ['class', 'function', 'const'], 'sort_algorithm' => 'alpha']``
 
+- `@PSR12 <./../../ruleSets/PSR12.rst>`_ with config:
+
+  ``['imports_order' => ['class', 'function', 'const'], 'sort_algorithm' => 'none']``
+
 - `@Symfony <./../../ruleSets/Symfony.rst>`_ with config:
 
   ``['imports_order' => ['class', 'function', 'const'], 'sort_algorithm' => 'alpha']``
-
 
 References
 ----------

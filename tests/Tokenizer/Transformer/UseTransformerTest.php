@@ -16,6 +16,10 @@ namespace PhpCsFixer\Tests\Tokenizer\Transformer;
 
 use PhpCsFixer\Tests\Test\AbstractTransformerTestCase;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\Transformer\UseTransformer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
@@ -24,38 +28,42 @@ use PhpCsFixer\Tokenizer\CT;
  *
  * @covers \PhpCsFixer\Tokenizer\Transformer\UseTransformer
  *
- * @phpstan-import-type _TransformerTestExpectedTokens from AbstractTransformerTestCase
- * @phpstan-import-type _TransformerTestObservedKindsOrPrototypes from AbstractTransformerTestCase
+ * @phpstan-import-type _TransformerTestExpectedKindsUnderIndex from AbstractTransformerTestCase
+ * @phpstan-import-type _TransformerTestObservedKinds from AbstractTransformerTestCase
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(UseTransformer::class)]
 final class UseTransformerTest extends AbstractTransformerTestCase
 {
     /**
-     * @param _TransformerTestExpectedTokens $expectedTokens
+     * @param _TransformerTestExpectedKindsUnderIndex $expectedTokens
      *
      * @dataProvider provideProcessCases
      */
+    #[DataProvider('provideProcessCases')]
     public function testProcess(string $source, array $expectedTokens = []): void
     {
         $this->doTest(
             $source,
             $expectedTokens,
             [
-                T_USE,
+                \T_USE,
                 CT::T_USE_LAMBDA,
                 CT::T_USE_TRAIT,
-            ]
+            ],
         );
     }
 
     /**
-     * @return iterable<array{string, _TransformerTestExpectedTokens}>
+     * @return iterable<array{string, _TransformerTestExpectedKindsUnderIndex}>
      */
     public static function provideProcessCases(): iterable
     {
         yield [
             '<?php use Foo;',
             [
-                1 => T_USE,
+                1 => \T_USE,
             ],
         ];
 
@@ -73,10 +81,24 @@ final class UseTransformerTest extends AbstractTransformerTestCase
             ],
         ];
 
+        yield 'trait composition' => [
+            '<?php trait Foo { use Bar; }',
+            [
+                7 => CT::T_USE_TRAIT,
+            ],
+        ];
+
+        yield 'class constant before class with trait composition' => [
+            '<?php $name = Foo::class; class Bar { use Baz; }',
+            [
+                16 => CT::T_USE_TRAIT,
+            ],
+        ];
+
         yield [
             '<?php namespace Aaa; use Bbb; class Foo { use Bar; function baz() { $a=1; return function () use ($a) {}; } }',
             [
-                6 => T_USE,
+                6 => \T_USE,
                 17 => CT::T_USE_TRAIT,
                 42 => CT::T_USE_LAMBDA,
             ],
@@ -95,14 +117,14 @@ final class UseTransformerTest extends AbstractTransformerTestCase
                     echo 123;
                 }',
             [
-                30 => T_USE,
+                30 => \T_USE,
             ],
         ];
 
         yield [
             '<?php use Foo; $a = Bar::class;',
             [
-                1 => T_USE,
+                1 => \T_USE,
             ],
         ];
 
@@ -137,6 +159,19 @@ public function __construct($bar)
             ],
         ];
 
+        yield 'anonymous class with closure as constructor argument' => [
+            '<?php
+
+$foo = new class(function () use ($a, $b): void {}) {
+    use Bar;
+};
+',
+            [
+                15 => CT::T_USE_LAMBDA,
+                33 => CT::T_USE_TRAIT,
+            ],
+        ];
+
         yield [
             '<?php
 use A\{B,};
@@ -144,27 +179,38 @@ use function D;
 use C\{D,E,};
 ',
             [
-                1 => T_USE,
-                11 => T_USE,
-                18 => T_USE,
+                1 => \T_USE,
+                11 => \T_USE,
+                18 => \T_USE,
+            ],
+        ];
+
+        yield 'imports, classes and closures' => [
+            '<?php use Foo; class Bar {} $baz = function () use ($qux) {}; class Quux { use Corge; }',
+            [
+                1 => \T_USE,
+                22 => CT::T_USE_LAMBDA,
+                38 => CT::T_USE_TRAIT,
             ],
         ];
     }
 
     /**
-     * @param _TransformerTestExpectedTokens $expectedTokens
+     * @param _TransformerTestExpectedKindsUnderIndex $expectedTokens
      *
-     * @requires PHP 8.1
+     * @requires PHP >= 8.1.0
      *
      * @dataProvider provideProcessPhp81Cases
      */
+    #[RequiresPhp('>= 8.1.0')]
+    #[DataProvider('provideProcessPhp81Cases')]
     public function testProcessPhp81(string $source, array $expectedTokens = []): void
     {
         $this->doTest($source, $expectedTokens, [CT::T_USE_TRAIT]);
     }
 
     /**
-     * @return iterable<array{string, _TransformerTestExpectedTokens}>
+     * @return iterable<int, array{string, _TransformerTestExpectedKindsUnderIndex}>
      */
     public static function provideProcessPhp81Cases(): iterable
     {

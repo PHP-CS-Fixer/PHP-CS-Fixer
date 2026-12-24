@@ -14,7 +14,12 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Fixer\Alias;
 
+use PhpCsFixer\AbstractFunctionReferenceFixer;
+use PhpCsFixer\Fixer\Alias\PowToExponentiationFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -23,19 +28,24 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
  * @covers \PhpCsFixer\Fixer\Alias\PowToExponentiationFixer
  *
  * @extends AbstractFixerTestCase<\PhpCsFixer\Fixer\Alias\PowToExponentiationFixer>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(AbstractFunctionReferenceFixer::class)]
+#[CoversClass(PowToExponentiationFixer::class)]
 final class PowToExponentiationFixerTest extends AbstractFixerTestCase
 {
     /**
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
     }
 
     /**
-     * @return iterable<array{0: string, 1?: string}>
+     * @return iterable<int, array{0: string, 1?: string}>
      */
     public static function provideFixCases(): iterable
     {
@@ -164,8 +174,48 @@ final class PowToExponentiationFixerTest extends AbstractFixerTestCase
         ];
 
         yield [
-            '<?php (int)"2"**(float)"3.0";',
+            '<?php ((int)"2")**(float)"3.0";',
             '<?php pow((int)"2",(float)"3.0");',
+        ];
+
+        yield [
+            '<?php $a = ((float) $b)** (int) $c;',
+            '<?php $a = pow((float) $b, (int) $c);',
+        ];
+
+        yield [
+            '<?php $a = (/* foo */ +(int) $b)** 2;',
+            '<?php $a = pow(/* foo */ +(int) $b, 2);',
+        ];
+
+        yield [
+            '<?php $a = (@$b)** 2 + (~$c)** 2 + (!$d)** 2 + (clone $e)** 2 + ("$f")** 2;',
+            '<?php $a = pow(@$b, 2) + pow(~$c, 2) + pow(!$d, 2) + pow(clone $e, 2) + pow("$f", 2);',
+        ];
+
+        yield [
+            '<?php $a = foo((int) $b)** ((int) $c) + ((int) $d)** 2;',
+            '<?php $a = pow(foo((int) $b), ((int) $c)) + pow(((int) $d), 2);',
+        ];
+
+        yield [
+            '<?php $a = (2** 3) ** 4;',
+            '<?php $a = pow(2, 3) ** 4;',
+        ];
+
+        yield [
+            '<?php $a = 2 ** 3** 4;',
+            '<?php $a = 2 ** pow(3, 4);',
+        ];
+
+        yield [
+            '<?php $a = (($b** 2) /* foo */ ** 3)** $c;',
+            '<?php $a = pow(\pow($b, 2) /* foo */ ** 3, $c);',
+        ];
+
+        yield [
+            '<?php $a = -$b** 2 . (int) $c** 2;',
+            '<?php $a = -pow($b, 2) . (int) pow($c, 2);',
         ];
 
         yield [
@@ -276,6 +326,21 @@ final class PowToExponentiationFixerTest extends AbstractFixerTestCase
         ];
 
         yield [
+            '<?php
+$a = '.'
+    1**
+    2
+;
+',
+            '<?php
+$a = pow(
+    1,
+    2,
+);
+',
+        ];
+
+        yield [
             '<?php echo 10_0** 2;',
             '<?php echo pow(10_0, 2);',
         ];
@@ -300,15 +365,17 @@ final class PowToExponentiationFixerTest extends AbstractFixerTestCase
     /**
      * @dataProvider provideFixPre80Cases
      *
-     * @requires PHP <8.0
+     * @requires PHP < 8.0.0
      */
+    #[DataProvider('provideFixPre80Cases')]
+    #[RequiresPhp('< 8.0.0')]
     public function testFixPre80(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
     }
 
     /**
-     * @return iterable<array{string, string}>
+     * @return iterable<int, array{string, string}>
      */
     public static function provideFixPre80Cases(): iterable
     {
@@ -319,23 +386,85 @@ final class PowToExponentiationFixerTest extends AbstractFixerTestCase
     }
 
     /**
-     * @requires PHP 8.0
+     * @requires PHP >= 8.0.0
      *
      * @dataProvider provideFix80Cases
      */
-    public function testFix80(string $expected, string $input): void
+    #[RequiresPhp('>= 8.0.0')]
+    #[DataProvider('provideFix80Cases')]
+    public function testFix80(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
     }
 
     /**
-     * @return iterable<array{string, string}>
+     * @return iterable<array{0: string, 1?: string}>
      */
     public static function provideFix80Cases(): iterable
     {
+        yield 'named arguments in reverse order' => [
+            '<?php $x = pow(exponent: 2, num: 3);',
+        ];
+
+        yield 'named exponent after a comment' => [
+            '<?php $x = pow(3, /* power */ exponent: 2);',
+        ];
+
+        yield 'named argument belongs to the base expression' => [
+            '<?php $x = abs(num: -3)** 2;',
+            '<?php $x = pow(abs(num: -3), 2);',
+        ];
+
         yield [
             '<?php echo $a[2^3+1]?->test(1,2)** $b[2+$c];',
             '<?php echo pow($a[2^3+1]?->test(1,2), $b[2+$c]);',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'variadic placeholder' => [
+            '<?php $f = pow(2, ...);',
+        ];
+
+        yield 'partial function application placeholder for base' => [
+            '<?php $f = pow(?, 2);',
+        ];
+
+        yield 'partial function application placeholder for exponent' => [
+            '<?php $f = pow($x, ?);',
+        ];
+
+        yield 'partial function application placeholders for base and exponent' => [
+            '<?php $f = pow(?, ?);',
+        ];
+
+        yield 'partial function application placeholder with leading slash' => [
+            '<?php $f = \pow(?, 2);',
+        ];
+
+        yield 'partial function application placeholder as named argument' => [
+            '<?php $f = pow(num: ?, exponent: 2);',
+        ];
+
+        yield 'partial function application placeholder next to call with values' => [
+            '<?php $f = pow(?, 2); $x = $y** 2;',
+            '<?php $f = pow(?, 2); $x = pow($y, 2);',
         ];
     }
 }

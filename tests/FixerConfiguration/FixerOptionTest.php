@@ -16,12 +16,16 @@ namespace PhpCsFixer\Tests\FixerConfiguration;
 
 use PhpCsFixer\FixerConfiguration\FixerOption;
 use PhpCsFixer\Tests\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * @internal
  *
  * @covers \PhpCsFixer\FixerConfiguration\FixerOption
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(FixerOption::class)]
 final class FixerOptionTest extends TestCase
 {
     public function testGetName(): void
@@ -83,7 +87,7 @@ final class FixerOptionTest extends TestCase
         $option = new FixerOption('foo', 'Bar.', true, null, null, ['baz', 'qux']);
         self::assertSame(['baz', 'qux'], $option->getAllowedValues());
 
-        $option = new FixerOption('foo', 'Bar.', true, null, null, [static fn () => true]);
+        $option = new FixerOption('foo', 'Bar.', true, null, null, [static fn (): bool => true]);
         $allowedTypes = $option->getAllowedValues();
         self::assertIsArray($allowedTypes);
         self::assertCount(1, $allowedTypes);

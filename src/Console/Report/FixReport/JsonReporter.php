@@ -20,7 +20,13 @@ use Symfony\Component\Console\Formatter\OutputFormatter;
 /**
  * @author Boris Gorbylev <ekho@ekho.name>
  *
+ * @readonly
+ *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ *
+ * @TODO v4 replace with JsonV4Reporter
  */
 final class JsonReporter implements ReporterInterface
 {
@@ -56,7 +62,7 @@ final class JsonReporter implements ReporterInterface
             'memory' => round($reportSummary->getMemory() / 1_024 / 1_024, 3),
         ];
 
-        $json = json_encode($json, JSON_THROW_ON_ERROR);
+        $json = json_encode($json, \JSON_THROW_ON_ERROR);
 
         return $reportSummary->isDecoratedOutput() ? OutputFormatter::escape($json) : $json;
     }

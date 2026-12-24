@@ -22,6 +22,9 @@ use PhpCsFixer\Tokenizer\Analyzer\ArgumentsAnalyzer;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
+/**
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ */
 final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
 {
     public function getDefinition(): FixerDefinitionInterface
@@ -30,7 +33,7 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
             'String tests for empty must be done against `\'\'`, not with `strlen`.',
             [new CodeSample("<?php \$a = 0 === strlen(\$b) || \\STRLEN(\$c) < 1;\n")],
             null,
-            'Risky when `strlen` is overridden, when called using a `stringable` object, also no longer triggers warning when called using non-string(able).'
+            'Risky when `strlen` is overridden, when called using a `stringable` object, also no longer triggers warning when called using non-string(able).',
         );
     }
 
@@ -53,8 +56,13 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
             [$functionNameIndex, $openParenthesisIndex, $closeParenthesisIndex] = $candidate;
             $arguments = $argumentsAnalyzer->getArguments($tokens, $openParenthesisIndex, $closeParenthesisIndex);
 
-            if (1 !== \count($arguments)) {
-                continue; // must be one argument
+            if (
+                1 !== \count($arguments)
+                || $argumentsAnalyzer->hasNamedArgument($tokens, $arguments)
+                || $argumentsAnalyzer->hasPartialFunctionApplicationPlaceholder($tokens, $arguments)
+                || $argumentsAnalyzer->hasUnpackedArgument($tokens, $arguments)
+            ) {
+                continue;
             }
 
             // test for leading `\` before `strlen` call
@@ -62,7 +70,7 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
             $nextIndex = $tokens->getNextMeaningfulToken($closeParenthesisIndex);
             $previousIndex = $tokens->getPrevMeaningfulToken($functionNameIndex);
 
-            if ($tokens[$previousIndex]->isGivenKind(T_NS_SEPARATOR)) {
+            if ($tokens[$previousIndex]->isGivenKind(\T_NS_SEPARATOR)) {
                 $namespaceSeparatorIndex = $previousIndex;
                 $previousIndex = $tokens->getPrevMeaningfulToken($previousIndex);
             } else {
@@ -117,11 +125,15 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
                 continue;
             }
 
-            // prepare for fixing
+            $lastIndex = $tokens->getPrevMeaningfulToken($closeParenthesisIndex);
+
+            if ($tokens[$lastIndex]->equals(',')) {
+                $tokens->clearTokenAndMergeSurroundingWhitespace($lastIndex);
+            }
 
             $keepParentheses = $this->keepParentheses($tokens, $openParenthesisIndex, $closeParenthesisIndex);
 
-            if (T_IS_IDENTICAL === $replacement) {
+            if (\T_IS_IDENTICAL === $replacement) {
                 $operandContent = '===';
             } else { // T_IS_NOT_IDENTICAL === $replacement
                 $operandContent = '!==';
@@ -129,7 +141,7 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
 
             // apply fixing
 
-            $tokens[$operandIndex] = new Token([T_CONSTANT_ENCAPSED_STRING, "''"]);
+            $tokens[$operandIndex] = new Token([\T_CONSTANT_ENCAPSED_STRING, "''"]);
             $tokens[$operatorIndex] = new Token([$replacement, $operandContent]);
 
             if (!$keepParentheses) {
@@ -158,12 +170,12 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
         */
 
         if ('0' === $operand->getContent()) {
-            if ($operator->isGivenKind([T_IS_IDENTICAL, T_IS_GREATER_OR_EQUAL])) {
-                return T_IS_IDENTICAL;
+            if ($operator->isGivenKind([\T_IS_IDENTICAL, \T_IS_GREATER_OR_EQUAL])) {
+                return \T_IS_IDENTICAL;
             }
 
-            if ($operator->isGivenKind(T_IS_NOT_IDENTICAL) || $operator->equals('<')) {
-                return T_IS_NOT_IDENTICAL;
+            if ($operator->isGivenKind(\T_IS_NOT_IDENTICAL) || $operator->equals('<')) {
+                return \T_IS_NOT_IDENTICAL;
             }
 
             return null;
@@ -179,12 +191,12 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
         1 > strlen($b)   | '' === $b
         */
 
-        if ($operator->isGivenKind(T_IS_SMALLER_OR_EQUAL)) {
-            return T_IS_NOT_IDENTICAL;
+        if ($operator->isGivenKind(\T_IS_SMALLER_OR_EQUAL)) {
+            return \T_IS_NOT_IDENTICAL;
         }
 
         if ($operator->equals('>')) {
-            return T_IS_IDENTICAL;
+            return \T_IS_IDENTICAL;
         }
 
         return null;
@@ -203,12 +215,12 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
         */
 
         if ('0' === $operand->getContent()) {
-            if ($operator->isGivenKind([T_IS_IDENTICAL, T_IS_SMALLER_OR_EQUAL])) {
-                return T_IS_IDENTICAL;
+            if ($operator->isGivenKind([\T_IS_IDENTICAL, \T_IS_SMALLER_OR_EQUAL])) {
+                return \T_IS_IDENTICAL;
             }
 
-            if ($operator->isGivenKind(T_IS_NOT_IDENTICAL) || $operator->equals('>')) {
-                return T_IS_NOT_IDENTICAL;
+            if ($operator->isGivenKind(\T_IS_NOT_IDENTICAL) || $operator->equals('>')) {
+                return \T_IS_NOT_IDENTICAL;
             }
 
             return null;
@@ -224,12 +236,12 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
         strlen($b) > 1   | X         cannot simplify
         */
 
-        if ($operator->isGivenKind(T_IS_GREATER_OR_EQUAL)) {
-            return T_IS_NOT_IDENTICAL;
+        if ($operator->isGivenKind(\T_IS_GREATER_OR_EQUAL)) {
+            return \T_IS_NOT_IDENTICAL;
         }
 
         if ($operator->equals('<')) {
-            return T_IS_IDENTICAL;
+            return \T_IS_IDENTICAL;
         }
 
         return null;
@@ -237,7 +249,7 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
 
     private function isOperandOfInterest(Token $token): bool
     {
-        if (!$token->isGivenKind(T_LNUMBER)) {
+        if (!$token->isGivenKind(\T_LNUMBER)) {
             return false;
         }
 
@@ -249,13 +261,13 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
     private function isOperatorOfInterest(Token $token): bool
     {
         return
-            $token->isGivenKind([T_IS_IDENTICAL, T_IS_NOT_IDENTICAL, T_IS_SMALLER_OR_EQUAL, T_IS_GREATER_OR_EQUAL])
+            $token->isGivenKind([\T_IS_IDENTICAL, \T_IS_NOT_IDENTICAL, \T_IS_SMALLER_OR_EQUAL, \T_IS_GREATER_OR_EQUAL])
             || $token->equals('<') || $token->equals('>');
     }
 
     private function isOfHigherPrecedence(Token $token): bool
     {
-        static $operatorsPerContent = [
+        return $token->isGivenKind([\T_INSTANCEOF, \T_POW, \T_SL, \T_SR]) || $token->equalsAny([
             '!',
             '%',
             '*',
@@ -265,9 +277,7 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
             '/',
             '~',
             '?',
-        ];
-
-        return $token->isGivenKind([T_INSTANCEOF, T_POW, T_SL, T_SR]) || $token->equalsAny($operatorsPerContent);
+        ]);
     }
 
     private function keepParentheses(Tokens $tokens, int $openParenthesisIndex, int $closeParenthesisIndex): bool
@@ -281,7 +291,7 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
         for (; $i < $closeParenthesisIndex; ++$i) {
             $token = $tokens[$i];
 
-            if ($token->isGivenKind([T_VARIABLE, T_STRING]) || $token->isObjectOperator() || $token->isWhitespace() || $token->isComment()) {
+            if ($token->isGivenKind([\T_VARIABLE, \T_STRING]) || $token->isObjectOperator() || $token->isWhitespace() || $token->isComment()) {
                 continue;
             }
 
@@ -299,7 +309,10 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
         return false;
     }
 
-    private function findStrLengthCalls(Tokens $tokens): \Generator
+    /**
+     * @return iterable<array{int, int, int}>
+     */
+    private function findStrLengthCalls(Tokens $tokens): iterable
     {
         $candidates = [];
         $count = \count($tokens);

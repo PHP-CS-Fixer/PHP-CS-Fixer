@@ -23,15 +23,26 @@ use React\Socket\ServerInterface;
  * @author Greg Korba <greg@codito.dev>
  *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class ProcessPool
 {
+    /**
+     * @readonly
+     */
     private ServerInterface $server;
 
-    /** @var null|(callable(): void) */
+    /**
+     * @var null|(callable(): void)
+     *
+     * @readonly
+     */
     private $onServerClose;
 
-    /** @var array<string, Process> */
+    /**
+     * @var array<string, Process>
+     */
     private array $processes = [];
 
     /**
@@ -57,9 +68,14 @@ final class ProcessPool
         $this->processes[$identifier->toString()] = $process;
     }
 
+    public function isKnown(ProcessIdentifier $identifier): bool
+    {
+        return isset($this->processes[$identifier->toString()]);
+    }
+
     public function endProcessIfKnown(ProcessIdentifier $identifier): void
     {
-        if (!isset($this->processes[$identifier->toString()])) {
+        if (!$this->isKnown($identifier)) {
             return;
         }
 
@@ -68,7 +84,7 @@ final class ProcessPool
 
     public function endAll(): void
     {
-        foreach (array_keys($this->processes) as $identifier) {
+        foreach ($this->processes as $identifier => $process) {
             $this->endProcessIfKnown(ProcessIdentifier::fromRaw($identifier));
         }
     }

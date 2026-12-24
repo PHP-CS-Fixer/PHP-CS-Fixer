@@ -20,8 +20,10 @@ use PhpCsFixer\Preg;
  * This represents a line of a docblock.
  *
  * @author Graham Campbell <hello@gjcampbell.co.uk>
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
-final class Line
+final class Line implements \Stringable
 {
     /**
      * The content of this line.
@@ -77,7 +79,7 @@ final class Line
      */
     public function isTheStart(): bool
     {
-        return str_contains($this->content, '/**');
+        return str_starts_with(ltrim($this->content), '/**');
     }
 
     /**
@@ -99,7 +101,7 @@ final class Line
     /**
      * Remove this line by clearing its contents.
      *
-     * Note that this method technically brakes the internal state of the
+     * Note that this method technically breaks the internal state of the
      * docblock, but is useful when we need to retain the indices of lines
      * during the execution of an algorithm.
      */
@@ -111,7 +113,7 @@ final class Line
     /**
      * Append a blank docblock line to this line's contents.
      *
-     * Note that this method technically brakes the internal state of the
+     * Note that this method technically breaks the internal state of the
      * docblock, but is useful when we need to retain the indices of lines
      * during the execution of an algorithm.
      */

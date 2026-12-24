@@ -4,8 +4,28 @@ Rule ``statement_indentation``
 
 Each statement must be indented.
 
+Warning
+-------
+
+This rule is CONFIGURABLE
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+You can configure this rule using the following options:
+``indent_multiline_statements``,
+``stick_comment_to_next_continuous_control_statement``.
+
 Configuration
 -------------
+
+``indent_multiline_statements``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Whether to indent every line of a statement that spans multiple lines, instead
+of its first line only.
+
+Allowed types: ``bool``
+
+Default value: ``false``
 
 ``stick_comment_to_next_continuous_control_statement``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -85,25 +105,44 @@ With configuration: ``['stick_comment_to_next_continuous_control_statement' => t
    +    // this is treated as comment of `elseif(3)` block, as it is a comment in the final block
     }
 
+Example #4
+~~~~~~~~~~
+
+With configuration: ``['indent_multiline_statements' => true]``.
+
+.. code-block:: diff
+
+   --- Original
+   +++ New
+    <?php
+    return $foo
+   -&& $bar
+   -      && $baz;
+   +    && $bar
+   +    && $baz;
+
 Rule sets
 ---------
 
 The rule is part of the following rule sets:
 
-- `@PER <./../../ruleSets/PER.rst>`_
+- `@PER <./../../ruleSets/PER.rst>`_ *(deprecated)*
 - `@PER-CS <./../../ruleSets/PER-CS.rst>`_
-- `@PER-CS1.0 <./../../ruleSets/PER-CS1.0.rst>`_
-- `@PER-CS2.0 <./../../ruleSets/PER-CS2.0.rst>`_
-- `@PSR2 <./../../ruleSets/PSR2.rst>`_
-- `@PSR12 <./../../ruleSets/PSR12.rst>`_
+- `@PER-CS1.0 <./../../ruleSets/PER-CS1.0.rst>`_ *(deprecated)*
+- `@PER-CS1x0 <./../../ruleSets/PER-CS1x0.rst>`_
+- `@PER-CS2.0 <./../../ruleSets/PER-CS2.0.rst>`_ *(deprecated)*
+- `@PER-CS2x0 <./../../ruleSets/PER-CS2x0.rst>`_
+- `@PER-CS3.0 <./../../ruleSets/PER-CS3.0.rst>`_ *(deprecated)*
+- `@PER-CS3x0 <./../../ruleSets/PER-CS3x0.rst>`_
 - `@PhpCsFixer <./../../ruleSets/PhpCsFixer.rst>`_ with config:
 
   ``['stick_comment_to_next_continuous_control_statement' => true]``
 
+- `@PSR2 <./../../ruleSets/PSR2.rst>`_
+- `@PSR12 <./../../ruleSets/PSR12.rst>`_
 - `@Symfony <./../../ruleSets/Symfony.rst>`_ with config:
 
   ``['stick_comment_to_next_continuous_control_statement' => true]``
-
 
 References
 ----------

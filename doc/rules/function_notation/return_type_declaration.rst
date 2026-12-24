@@ -4,10 +4,18 @@ Rule ``return_type_declaration``
 
 Adjust spacing around colon in return type declarations and backed enum types.
 
-Description
------------
+Warnings
+--------
 
-Rule is applied only in a PHP 7+ environment.
+This rule is DEPRECATED and will be removed in the next major version 4.0
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+You should use ``colon_space`` instead.
+
+This rule is CONFIGURABLE
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+You can configure this rule using the following option: ``space_before``.
 
 Configuration
 -------------
@@ -62,19 +70,6 @@ With configuration: ``['space_before' => 'one']``.
     <?php
    -function foo(int $a):string {};
    +function foo(int $a) : string {};
-
-Rule sets
----------
-
-The rule is part of the following rule sets:
-
-- `@PER <./../../ruleSets/PER.rst>`_
-- `@PER-CS <./../../ruleSets/PER-CS.rst>`_
-- `@PER-CS1.0 <./../../ruleSets/PER-CS1.0.rst>`_
-- `@PER-CS2.0 <./../../ruleSets/PER-CS2.0.rst>`_
-- `@PSR12 <./../../ruleSets/PSR12.rst>`_
-- `@PhpCsFixer <./../../ruleSets/PhpCsFixer.rst>`_
-- `@Symfony <./../../ruleSets/Symfony.rst>`_
 
 References
 ----------

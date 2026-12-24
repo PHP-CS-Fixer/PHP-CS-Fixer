@@ -20,7 +20,11 @@ use Symfony\Component\Console\Formatter\OutputFormatter;
 /**
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
  *
+ * @readonly
+ *
  * @internal
+ *
+ * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 final class DiffConsoleFormatter
 {
@@ -45,9 +49,16 @@ final class DiffConsoleFormatter
         return \sprintf(
             $template,
             implode(
-                PHP_EOL,
-                array_map(
+                \PHP_EOL,
+                \array_map(
                     static function (string $line) use ($isDecorated, $lineTemplate): string {
+                        // Make control characters (except for tabs) visible, so that analysed code can neither control the terminal nor hide parts of the diff.
+                        $line = Preg::replaceCallback(
+                            '/[\x00-\x08\x0A-\x1F\x7F-\x9F]/',
+                            static fn (array $matches): string => '\x'.implode('\x', str_split(strtoupper(bin2hex($matches[0])), 2)),
+                            $line,
+                        );
+
                         if ($isDecorated) {
                             $count = 0;
                             $line = Preg::replaceCallback(
@@ -65,7 +76,7 @@ final class DiffConsoleFormatter
                                 },
                                 $line,
                                 1,
-                                $count
+                                $count,
                             );
 
                             if (0 === $count) {
@@ -75,9 +86,9 @@ final class DiffConsoleFormatter
 
                         return \sprintf($lineTemplate, $line);
                     },
-                    Preg::split('#\R#u', $diff)
-                )
-            )
+                    Preg::split('#\R#u', $diff),
+                ),
+            ),
         );
     }
 }

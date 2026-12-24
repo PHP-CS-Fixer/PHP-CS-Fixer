@@ -5,6 +5,15 @@ Rule ``fully_qualified_strict_types``
 Removes the leading part of fully qualified symbol references if a given symbol
 is imported or belongs to the current namespace.
 
+Warning
+-------
+
+This rule is CONFIGURABLE
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+You can configure this rule using the following options: ``import_symbols``,
+``leading_backslash_in_global_namespace``, ``phpdoc_tags``.
+
 Configuration
 -------------
 
@@ -177,6 +186,26 @@ With configuration: ``['import_symbols' => true]``.
    +            StaticFunctionCall::bar();
    +        } catch (CaughtThrowable $e) {}
         }
+    }
+
+Example #5
+~~~~~~~~~~
+
+With configuration: ``['import_symbols' => true]``.
+
+.. code-block:: diff
+
+   --- Original
+   +++ New
+    <?php
+
+    namespace Foo\Test;
+   +use Some\Attribute;
+
+   -#[\Some\Attribute]
+   +#[Attribute]
+    class Foo
+    {
     }
 
 Rule sets
