@@ -100,7 +100,7 @@ final class ConfiguredFixersBench
         foreach ($this->files as $item) {
             if (
                 !$this->fixer instanceof AbstractFixer
-                && (!$this->fixer->supports($item['file']) || !$this->fixer->isCandidate($tokens))
+                && (!$this->fixer->supports($item['file']) || !$this->fixer->isCandidate($ifem['tokens']))
             ) {
                 continue;
             }
