@@ -53,17 +53,18 @@ final class NoMixedEchoPrintFixerTest extends AbstractFixerTestCase
      */
     public static function provideFixCases(): iterable
     {
-        yield ['<?php print "test" and die;'];
+        yield ['<?php print "test" and die;', null, ['use' => 'echo']];
 
-        yield ['<?php print foo($a and $b) or bar();'];
+        yield ['<?php print foo($a and $b) or bar();', null, ['use' => 'echo']];
 
-        yield ['<?php print "test" xor $a ?>'];
+        yield ['<?php print "test" xor $a ?>', null, ['use' => 'echo']];
 
         yield ['<?php echo "test" and die;', null, ['use' => 'print']];
 
         yield [
             '<?php echo foo($a and $b); $c and $d;',
             '<?php print foo($a and $b); $c and $d;',
+            ['use' => 'echo'],
         ];
 
         yield [
