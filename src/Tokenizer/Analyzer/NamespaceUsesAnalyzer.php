@@ -73,7 +73,7 @@ final class NamespaceUsesAnalyzer
 
             $declarations = $this->parseDeclarations($index, $endIndex, $tokens);
             if (false === $allowMultiUses) {
-                $declarations = array_filter($declarations, static fn (NamespaceUseAnalysis $declaration) => !$declaration->isInMulti());
+                $declarations = array_filter($declarations, static fn (NamespaceUseAnalysis $declaration): bool => !$declaration->isInMulti());
             }
 
             if ([] !== $declarations) {
