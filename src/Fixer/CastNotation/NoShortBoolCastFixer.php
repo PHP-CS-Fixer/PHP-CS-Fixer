@@ -19,6 +19,7 @@ use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -27,7 +28,20 @@ use PhpCsFixer\Tokenizer\Tokens;
  */
 final class NoShortBoolCastFixer extends AbstractFixer
 {
-    private const OPERAND_KINDS = [\T_CLONE, \T_DOUBLE_COLON, \T_NEW, \T_NS_SEPARATOR, \T_STATIC, \T_STRING, \T_VARIABLE, CT::T_NAMESPACE_OPERATOR];
+    private const OPERAND_KINDS = [
+        \T_ARRAY,
+        \T_CLONE,
+        \T_CONSTANT_ENCAPSED_STRING,
+        \T_DOUBLE_COLON,
+        \T_NEW,
+        \T_NS_SEPARATOR,
+        \T_STATIC,
+        \T_STRING,
+        \T_VARIABLE,
+        CT::T_NAMESPACE_OPERATOR,
+        FCT::T_MATCH,
+        FCT::T_READONLY,
+    ];
 
     /**
      * {@inheritdoc}
@@ -92,10 +106,34 @@ final class NoShortBoolCastFixer extends AbstractFixer
 
             if (null !== $blockType && $blockType['isStart']) {
                 $index = $tokens->findBlockEnd($blockType['type'], $index);
-            } elseif (!$token->isGivenKind(self::OPERAND_KINDS) && !$token->isObjectOperator() && !$token->equalsAny(['$', '@'])) {
+            } elseif ($token->isGivenKind([\T_CLASS, \T_FUNCTION])) {
+                $index = $this->findBodyEnd($tokens, $index);
+            } elseif (
+                !$token->isGivenKind(self::OPERAND_KINDS)
+                && !$token->isCast()
+                && !$token->isObjectOperator()
+                && !$token->equalsAny(['$', '@'])
+            ) {
                 return $token->isGivenKind(\T_INSTANCEOF);
             }
         }
+    }
+
+    /**
+     * Finds the end of the body of an anonymous class or a closure.
+     */
+    private function findBodyEnd(Tokens $tokens, int $index): int
+    {
+        do {
+            $index = $tokens->getNextMeaningfulToken($index);
+            $blockType = Tokens::detectBlockType($tokens[$index]);
+
+            if (null !== $blockType && $blockType['isStart']) {
+                $index = $tokens->findBlockEnd($blockType['type'], $index);
+            }
+        } while (!$tokens[$index]->equals('}'));
+
+        return $index;
     }
 
     private function fixShortCastToBoolCast(Tokens $tokens, int $start, int $end): void
