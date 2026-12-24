@@ -113,7 +113,6 @@ final class FunctionsAnalyzer
     public function isDynamicVariableAccess(Tokens $tokens, int $index): bool
     {
         if ($tokens[$index]->isGivenKind([
-            CT::T_DYNAMIC_VAR_BRACE_OPEN, // "${$a}" case
             \T_EVAL,
             \T_INCLUDE,
             \T_INCLUDE_ONCE,
@@ -123,8 +122,15 @@ final class FunctionsAnalyzer
             return true;
         }
 
+        // `"${$a}"` in a string, but not `"${a}"`, which is the same as `"{$a}"`
+        if ($tokens[$index]->isGivenKind(\T_DOLLAR_OPEN_CURLY_BRACES)) {
+            return !$tokens[$index + 1]->isGivenKind(\T_STRING_VARNAME);
+        }
+
+        // `$$a` and `${$a}`, but not `A::$$a` and `A::${$a}`, which access static properties
         if ($tokens[$index]->equals('$')) {
-            return $tokens[$tokens->getNextMeaningfulToken($index)]->isGivenKind(\T_VARIABLE); // "$$a" case
+            return $tokens[$tokens->getNextMeaningfulToken($index)]->isGivenKind([\T_VARIABLE, CT::T_DYNAMIC_VAR_BRACE_OPEN])
+                && !$tokens[$tokens->getPrevMeaningfulToken($index)]->isGivenKind(\T_DOUBLE_COLON);
         }
 
         return $tokens[$index]->equalsAny([[\T_STRING, 'compact'], [\T_STRING, 'get_defined_vars']], false)
