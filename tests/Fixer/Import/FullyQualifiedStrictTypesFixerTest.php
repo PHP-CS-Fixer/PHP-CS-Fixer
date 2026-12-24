@@ -1717,6 +1717,24 @@ class Foo extends \A\A implements \B\A, \C\A
         ];
 
         // TODO: Ensure shortening for imported constants
+        yield 'Shorten symbol from grouped multi-use statement with different types' => [
+            <<<'EOD'
+                <?php
+                namespace Foo;
+                use Bar\{Service1, function func1, const CONST1};
+
+                func1(new Service1(\Bar\CONST1), new \Bar\func1(), new \Bar\CONST1());
+                EOD,
+            <<<'EOD'
+                <?php
+                namespace Foo;
+                use Bar\{Service1, function func1, const CONST1};
+
+                \Bar\func1(new \Bar\Service1(\Bar\CONST1), new \Bar\func1(), new \Bar\CONST1());
+                EOD,
+        ];
+
+        // TODO: Ensure shortening for imported constants
         yield 'Shorten symbol from multi-line grouped multi-use statement with some noise here and there' => [
             <<<'EOD'
                 <?php
