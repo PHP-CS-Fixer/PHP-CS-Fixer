@@ -114,7 +114,9 @@ final class NamespaceUsesAnalyzer
                     \assert('' !== $groupQualifiedName['fullName']);
                     \assert('' !== $groupQualifiedName['shortName']);
                     $imports[] = new NamespaceUseAnalysis(
-                        $type,
+                        NamespaceUseAnalysis::TYPE_CLASS === $type
+                            ? $this->determineImportType($tokens, $groupIndex) // `use Foo\{Bar, function baz};`
+                            : $type,
                         $qualifiedName['fullName'].$groupQualifiedName['fullName'],
                         $groupQualifiedName['shortName'],
                         $groupQualifiedName['aliased'],
