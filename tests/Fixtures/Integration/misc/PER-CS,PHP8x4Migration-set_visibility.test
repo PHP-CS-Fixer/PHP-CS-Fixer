@@ -1,0 +1,14 @@
+--TEST--
+Integration of @PER-CS followed by @PHP8x4Migration keeps `private(set)` without general visibility.
+--RULESET--
+{"@PER-CS": true, "@PHP8x4Migration": true}
+--REQUIREMENTS--
+{"php": 80400}
+--EXPECT--
+<?php
+
+class Foo
+{
+    private(set) int $a;
+    protected(set) int $b;
+}

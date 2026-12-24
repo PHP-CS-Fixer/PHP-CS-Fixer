@@ -222,8 +222,14 @@ The rule is part of the following rule sets:
 - `@PHP8x1Migration <./../../ruleSets/PHP8x1Migration.rst>`_
 - `@PHP8x2Migration <./../../ruleSets/PHP8x2Migration.rst>`_
 - `@PHP8x3Migration <./../../ruleSets/PHP8x3Migration.rst>`_
-- `@PHP8x4Migration <./../../ruleSets/PHP8x4Migration.rst>`_
-- `@PHP8x5Migration <./../../ruleSets/PHP8x5Migration.rst>`_
+- `@PHP8x4Migration <./../../ruleSets/PHP8x4Migration.rst>`_ with config:
+
+  ``['general_visibility_when_set_visibility_present' => 'ignore']``
+
+- `@PHP8x5Migration <./../../ruleSets/PHP8x5Migration.rst>`_ with config:
+
+  ``['general_visibility_when_set_visibility_present' => 'ignore']``
+
 - `@PHP71Migration <./../../ruleSets/PHP71Migration.rst>`_ *(deprecated)*
 - `@PHP73Migration <./../../ruleSets/PHP73Migration.rst>`_ *(deprecated)*
 - `@PHP74Migration <./../../ruleSets/PHP74Migration.rst>`_ *(deprecated)*
@@ -231,8 +237,14 @@ The rule is part of the following rule sets:
 - `@PHP81Migration <./../../ruleSets/PHP81Migration.rst>`_ *(deprecated)*
 - `@PHP82Migration <./../../ruleSets/PHP82Migration.rst>`_ *(deprecated)*
 - `@PHP83Migration <./../../ruleSets/PHP83Migration.rst>`_ *(deprecated)*
-- `@PHP84Migration <./../../ruleSets/PHP84Migration.rst>`_ *(deprecated)*
-- `@PHP85Migration <./../../ruleSets/PHP85Migration.rst>`_ *(deprecated)*
+- `@PHP84Migration <./../../ruleSets/PHP84Migration.rst>`_ *(deprecated)* with config:
+
+  ``['general_visibility_when_set_visibility_present' => 'ignore']``
+
+- `@PHP85Migration <./../../ruleSets/PHP85Migration.rst>`_ *(deprecated)* with config:
+
+  ``['general_visibility_when_set_visibility_present' => 'ignore']``
+
 - `@PhpCsFixer <./../../ruleSets/PhpCsFixer.rst>`_ with config:
 
   ``['general_visibility_when_set_visibility_present' => 'require']``

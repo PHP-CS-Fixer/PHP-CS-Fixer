@@ -27,6 +27,9 @@ final class PHP8x4MigrationSet extends AbstractMigrationSetDefinition
     {
         return [
             '@PHP8x3Migration' => true,
+            'modifier_keywords' => [ // overrides @PHP7x1Migration
+                'general_visibility_when_set_visibility_present' => 'ignore',
+            ],
             'new_expression_parentheses' => true,
             'nullable_type_declaration_for_default_null_value' => true,
         ];
