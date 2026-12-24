@@ -179,6 +179,15 @@ $a = function() use ($b) { new class(){ public function foo($b){echo $b;}}; }; /
             '<?php $foo = function($g) use ($b) { $h = ${$g}; };',
         ];
 
+        yield '"${X}"' => [
+            '<?php $foo = function($g) use ($b) { $h = "${$g}"; };',
+        ];
+
+        yield 'static property accessed by name' => [
+            '<?php $foo = function() use ($a ) { return Foo::$$a; };',
+            '<?php $foo = function() use ($a, $b) { return Foo::$$a; };',
+        ];
+
         yield '$$c' => [
             '<?php $foo = function($g) use ($b) { $h = $$g; };',
         ];

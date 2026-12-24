@@ -884,7 +884,11 @@ class(){};
     {
         yield 'variables and calls' => ['<?php $a = foo($b, "$c {$d} ${e}"); $f->{$g} = H::$i;', []];
 
-        yield 'variable variables' => ['<?php $$a; ${"b"}; $$$c;', [1, 6, 12]];
+        yield 'variable variables' => ['<?php $$a; ${"b"}; $$$c;', [1, 5, 12]];
+
+        yield 'variable variables in strings' => ['<?php "${$a}"; "${b}"; "${c[0]}";', [2]];
+
+        yield 'static properties accessed by name' => ['<?php A::$$b; A::${$b}; A::$$$b;', [18]];
 
         yield 'compact' => ['<?php compact("a"); \Compact("b");', [1, 8]];
 

@@ -320,6 +320,15 @@ Route::get("/", function () use ($user) {
             '<?php $f = function ($name) use ($user) { return ${"us".$name}; };',
         ];
 
+        yield 'do not convert when closure with use() accesses variable variable in string' => [
+            '<?php $f = function ($name) use ($user) { return "Hello ${$name}"; };',
+        ];
+
+        yield 'convert when closure with use() accesses static property by name' => [
+            '<?php $f = fn () => User::$$name.User::${$name};',
+            '<?php $f = function () use ($name) { return User::$$name.User::${$name}; };',
+        ];
+
         yield 'convert when closure without use() calls compact()' => [
             '<?php $f = fn ($user) => compact("user");',
             '<?php $f = function ($user) { return compact("user"); };',
