@@ -73,7 +73,7 @@ final class PhpdocSingleLineVarSpacingFixer extends AbstractFixer
     {
         return Preg::replaceCallback(
             '#^/\*\*\h*@var\h+(\S+)\h*(\$\S+)?\h*([^\n]*)\*/$#',
-            static function (array $matches) {
+            static function (array $matches): string {
                 $content = '/** @var';
 
                 for ($i = 1, $m = \count($matches); $i < $m; ++$i) {
