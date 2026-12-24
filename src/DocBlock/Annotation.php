@@ -261,8 +261,8 @@ final class Annotation implements \Stringable
         }
 
         $normalizedTypeExpression = $typeExpression
-            ->mapTypes(static fn (TypeExpression $v) => new TypeExpression(strtolower($v->toString()), null, []))
-            ->sortTypes(static fn (TypeExpression $a, TypeExpression $b) => $a->toString() <=> $b->toString())
+            ->mapTypes(static fn (TypeExpression $v): TypeExpression => new TypeExpression(strtolower($v->toString()), null, []))
+            ->sortTypes(static fn (TypeExpression $a, TypeExpression $b): int => $a->toString() <=> $b->toString())
         ;
 
         return $normalizedTypeExpression->getTypes();

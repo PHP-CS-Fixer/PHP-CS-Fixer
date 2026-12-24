@@ -326,6 +326,42 @@ final class NamespaceUsesAnalyzerTest extends TestCase
             ),
         ], true];
 
+        yield 'group import of class, function and constant' => ['<?php use Foo\{Bar, function baz, const QUX as Q};', [
+            new NamespaceUseAnalysis(
+                NamespaceUseAnalysis::TYPE_CLASS,
+                'Foo\Bar',
+                'Bar',
+                false,
+                true,
+                1,
+                22,
+                6,
+                6,
+            ),
+            new NamespaceUseAnalysis(
+                NamespaceUseAnalysis::TYPE_FUNCTION,
+                'Foo\baz',
+                'baz',
+                false,
+                true,
+                1,
+                22,
+                9,
+                11,
+            ),
+            new NamespaceUseAnalysis(
+                NamespaceUseAnalysis::TYPE_CONSTANT,
+                'Foo\QUX',
+                'Q',
+                true,
+                true,
+                1,
+                22,
+                14,
+                20,
+            ),
+        ], true];
+
         yield 'multiple multi-imports with comments' => [
             <<<'PHP'
                 <?php
