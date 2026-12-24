@@ -1414,6 +1414,31 @@ Bar3:
                 EOF,
         ];
 
+        yield 'grouped imports of different types' => [
+            <<<'EOF'
+                <?php
+                use Foo\{ClassA, function fn_a, const CONST_A};
+                use Bar\{
+                    function fn_c as fn_d,
+                    ClassD,
+                };
+
+                fn_d(new ClassA(), fn_a(CONST_A), ClassD::class);
+                EOF,
+            <<<'EOF'
+                <?php
+                use Foo\{ClassA, function fn_a, function fn_b, const CONST_A, const CONST_B};
+                use Bar\{
+                    function fn_c as fn_d,
+                    const CONST_C,
+                    ClassD,
+                    function ClassE,
+                };
+
+                fn_d(new ClassA(), fn_a(CONST_A), ClassD::class);
+                EOF,
+        ];
+
         yield 'multiline grouped imports with comments' => [
             <<<'EOF'
                 <?php
