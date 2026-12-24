@@ -436,12 +436,23 @@ try {
     }
 
     /**
+     * @dataProvider provideFixPre80Cases
+     *
      * @requires PHP < 8.0.0
      */
+    #[DataProvider('provideFixPre80Cases')]
     #[RequiresPhp('< 8.0.0')]
-    public function testFixPre80(): void
+    public function testFixPre80(string $expected, string $input): void
     {
-        $this->doTest(
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<int, array{string, string}>
+     */
+    public static function provideFixPre80Cases(): iterable
+    {
+        yield [
             '<?php
 echo \/**/M_PI;
 echo \ M_PI;
@@ -458,7 +469,32 @@ echo \#
 M_PI;
 echo M_PI;
 ',
-        );
+        ];
+
+        yield [
+            '<?php return FOO;',
+            '<?php return\FOO;',
+        ];
+
+        yield [
+            '<?php return FOO;',
+            '<?php return\ FOO;',
+        ];
+
+        yield [
+            '<?php return/* foo */FOO;',
+            '<?php return\/* foo */FOO;',
+        ];
+
+        yield [
+            '<?php switch ($foo) { case FOO: echo BAR and BAZ; }',
+            '<?php switch ($foo) { case\FOO: echo\BAR and\BAZ; }',
+        ];
+
+        yield [
+            '<?php return[-FOO, (int)BAR];',
+            '<?php return[-\FOO, (int)\BAR];',
+        ];
     }
 
     /**
