@@ -76,6 +76,14 @@ abstract class AbstractNoUselessElseFixer extends AbstractFixer
                 }
             }
 
+            // `exit` is an expression, so it is not always reached, e.g. in `$a = $b or exit;`
+            if (
+                $tokens[$candidateIndex]->isGivenKind(\T_EXIT)
+                && !$tokens[$tokens->getPrevMeaningfulToken($candidateIndex)]->equalsAny([';', '{', '}', ')', [\T_CLOSE_TAG], [\T_ELSE]])
+            ) {
+                return false;
+            }
+
             if ($this->isInConditional($tokens, $candidateIndex, $previousBlockStart)
                 || $this->isInConditionWithoutBraces($tokens, $candidateIndex, $previousBlockStart)
             ) {
