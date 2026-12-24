@@ -76,7 +76,7 @@ final class ConfiguredFixersBench
 
         $this->files = [];
 
-        foreach (Finder::create()->in($this->sourcePath)->files()->getIterator() as $file) {
+        foreach (Finder::create()->in($this->sourcePath)->name('*.php')->files()->getIterator() as $file) {
             $this->files[] = [
                 'file' => $file,
                 'tokens' => Tokens::fromCode($file->getContents()),
