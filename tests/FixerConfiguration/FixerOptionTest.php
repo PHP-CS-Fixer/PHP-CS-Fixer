@@ -87,7 +87,7 @@ final class FixerOptionTest extends TestCase
         $option = new FixerOption('foo', 'Bar.', true, null, null, ['baz', 'qux']);
         self::assertSame(['baz', 'qux'], $option->getAllowedValues());
 
-        $option = new FixerOption('foo', 'Bar.', true, null, null, [static fn () => true]);
+        $option = new FixerOption('foo', 'Bar.', true, null, null, [static fn (): bool => true]);
         $allowedTypes = $option->getAllowedValues();
         self::assertIsArray($allowedTypes);
         self::assertCount(1, $allowedTypes);
