@@ -151,6 +151,10 @@ $a = function() use ($b) { new class(){ public function foo($b){echo $b;}}; }; /
             '<?php $foo = function() use ($b) { return \compact(\'b\'); };',
         ];
 
+        yield 'get_defined_vars' => [
+            '<?php $foo = function() use ($b) { return get_defined_vars(); };',
+        ];
+
         yield 'eval' => [
             '<?php $foo = function($c) use ($b) { eval($c); };',
         ];
@@ -173,6 +177,15 @@ $a = function() use ($b) { new class(){ public function foo($b){echo $b;}}; }; /
 
         yield '${X}' => [
             '<?php $foo = function($g) use ($b) { $h = ${$g}; };',
+        ];
+
+        yield '"${X}"' => [
+            '<?php $foo = function($g) use ($b) { $h = "${$g}"; };',
+        ];
+
+        yield 'static property accessed by name' => [
+            '<?php $foo = function() use ($a ) { return Foo::$$a; };',
+            '<?php $foo = function() use ($a, $b) { return Foo::$$a; };',
         ];
 
         yield '$$c' => [

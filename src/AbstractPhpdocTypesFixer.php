@@ -78,7 +78,7 @@ abstract class AbstractPhpdocTypesFixer extends AbstractFixer
             return;
         }
 
-        $newTypeExpression = $typeExpression->mapTypes(function (TypeExpression $type) {
+        $newTypeExpression = $typeExpression->mapTypes(function (TypeExpression $type): TypeExpression {
             if (!$type->isCompositeType()) {
                 $value = $this->normalize($type->toString());
 

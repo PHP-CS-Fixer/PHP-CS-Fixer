@@ -41,6 +41,9 @@ final class PSR12Set extends AbstractRuleSetDefinition
                 'inline_constructor_arguments' => false, // handled by method_argument_space fixer
                 'space_before_parenthesis' => true, // defined in PSR12 ¶8. Anonymous Classes
             ],
+            'colon_space' => [
+                'space_before_named_argument' => 'ignore',
+            ],
             'compact_nullable_type_declaration' => true,
             'declare_equal_normalize' => true,
             'lowercase_cast' => true,
@@ -70,7 +73,6 @@ final class PSR12Set extends AbstractRuleSetDefinition
                 ],
                 'sort_algorithm' => 'none',
             ],
-            'return_type_declaration' => true,
             'short_scalar_cast' => true,
             'single_import_per_statement' => ['group_to_single_imports' => false],
             'single_space_around_construct' => [

@@ -73,7 +73,7 @@ final class NamespaceUsesAnalyzer
 
             $declarations = $this->parseDeclarations($index, $endIndex, $tokens);
             if (false === $allowMultiUses) {
-                $declarations = array_filter($declarations, static fn (NamespaceUseAnalysis $declaration) => !$declaration->isInMulti());
+                $declarations = array_filter($declarations, static fn (NamespaceUseAnalysis $declaration): bool => !$declaration->isInMulti());
             }
 
             if ([] !== $declarations) {
@@ -114,7 +114,9 @@ final class NamespaceUsesAnalyzer
                     \assert('' !== $groupQualifiedName['fullName']);
                     \assert('' !== $groupQualifiedName['shortName']);
                     $imports[] = new NamespaceUseAnalysis(
-                        $type,
+                        NamespaceUseAnalysis::TYPE_CLASS === $type
+                            ? $this->determineImportType($tokens, $groupIndex) // `use Foo\{Bar, function baz};`
+                            : $type,
                         $qualifiedName['fullName'].$groupQualifiedName['fullName'],
                         $groupQualifiedName['shortName'],
                         $groupQualifiedName['aliased'],

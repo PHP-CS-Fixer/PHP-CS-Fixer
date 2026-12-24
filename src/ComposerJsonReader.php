@@ -112,7 +112,7 @@ final class ComposerJsonReader
             return $v;
         }, $arr);
 
-        $textVersion = array_find($arr, static fn ($v) => true === Preg::match('/^\D/', $v));
+        $textVersion = array_find($arr, static fn ($v): bool => true === Preg::match('/^\D/', $v));
 
         if (null !== $textVersion) {
             return null;

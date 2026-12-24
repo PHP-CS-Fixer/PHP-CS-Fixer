@@ -101,6 +101,10 @@ final class GetClassToClassKeywordFixer extends AbstractFixer
                     ++$meaningfulTokensCount;
                 }
 
+                if ([] !== $variableTokensIndices && $tokens[$i]->equals('(')) {
+                    continue 2; // get_class($foo())
+                }
+
                 if (!$tokens[$i]->isGivenKind(\T_VARIABLE)) {
                     continue;
                 }

@@ -16,6 +16,7 @@ Rules
 -----
 
 - `@PER-CS2x0 <./PER-CS2x0.rst>`_
+- `exit_parentheses <./../rules/language_construct/exit_parentheses.rst>`_
 - `modifier_keywords <./../rules/class_notation/modifier_keywords.rst>`_ with config:
 
   ``['general_visibility_when_set_visibility_present' => 'ignore']``
