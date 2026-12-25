@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9c92644583a74a0947f8da3e86f865ba",
+    "content-hash": "c8dccb3f9c4db45f40a2db1a83e8a6bf",
     "packages": [
         {
             "name": "composer/pcre",
@@ -823,11 +823,11 @@
         },
         {
             "name": "phpstan/phpstan",
-            "version": "2.4.0",
+            "version": "2.4.1",
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpstan/zipball/ea68c21b4f16a6969196a8c663dcf58e7bae5504",
-                "reference": "ea68c21b4f16a6969196a8c663dcf58e7bae5504"
+                "url": "https://api.github.com/repos/phpstan/phpstan/zipball/bbf7021779e4d878e07921175373886dc8464944",
+                "reference": "bbf7021779e4d878e07921175373886dc8464944"
             },
             "require": {
                 "php": "^7.4|^8.0"
@@ -1089,16 +1089,16 @@
         },
         {
             "name": "shipmonk/dead-code-detector",
-            "version": "1.6.0",
+            "version": "1.6.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/shipmonk-rnd/dead-code-detector.git",
-                "reference": "a01116beb8c22faae02fb446f8b4b772b83667ba"
+                "reference": "1aa136021952df09caad0c415d3cf6662e466265"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/shipmonk-rnd/dead-code-detector/zipball/a01116beb8c22faae02fb446f8b4b772b83667ba",
-                "reference": "a01116beb8c22faae02fb446f8b4b772b83667ba"
+                "url": "https://api.github.com/repos/shipmonk-rnd/dead-code-detector/zipball/1aa136021952df09caad0c415d3cf6662e466265",
+                "reference": "1aa136021952df09caad0c415d3cf6662e466265"
             },
             "require": {
                 "php": "^8.1",
