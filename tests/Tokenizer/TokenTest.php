@@ -489,6 +489,28 @@ final class TokenTest extends TestCase
         yield [$function, true, new Token([\T_FUNCTION, 'Function']), false];
 
         yield [new Token('&'), true, '&'];
+
+        yield [new Token([CT::T_TYPE_INTERSECTION, '&']), false, '&'];
+
+        yield [new Token([CT::T_TYPE_INTERSECTION, '&']), false, new Token('&')];
+
+        yield [new Token('&'), false, new Token([CT::T_TYPE_INTERSECTION, '&'])];
+
+        yield [new Token('&'), false, [CT::T_TYPE_INTERSECTION, '&']];
+
+        yield [$function, false, 'function'];
+
+        yield [$function, false, $brace];
+
+        yield [$brace, false, $function];
+
+        yield [$brace, true, new Token('(')];
+
+        yield [$brace, false, new Token(')')];
+
+        yield [new Token('b'), false, new Token('B'), false];
+
+        yield [$function, false, [\T_FUNCTION, 'function', 1]];
     }
 
     /**
@@ -523,6 +545,10 @@ final class TokenTest extends TestCase
         yield [new Token([FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG, '&']), true, '&'];
 
         yield [new Token([FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG, '&']), true, new Token([FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG, '&'])];
+
+        yield [new Token([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, '&']), false, new Token('&')];
+
+        yield [new Token([FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG, '&']), false, new Token('&')];
     }
 
     public function testEqualsAnyDefaultIsCaseSensitive(): void
@@ -569,6 +595,10 @@ final class TokenTest extends TestCase
         yield [true, [$brace, $foreach, [\T_FUNCTION, 'Function']], false];
 
         yield [false, [[\T_VARIABLE, 'junction'], [\T_FUNCTION, 'junction']], false];
+
+        yield [false, ['(', 'function', [\T_VARIABLE], new Token('function')]];
+
+        yield [true, ['(', 'function', [\T_VARIABLE], new Token([\T_FUNCTION, 'function'])]];
     }
 
     /**
