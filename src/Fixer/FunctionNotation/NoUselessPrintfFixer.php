@@ -18,9 +18,7 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
-use PhpCsFixer\Tokenizer\Analyzer\ArgumentsAnalyzer;
 use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
-use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -68,7 +66,6 @@ final class NoUselessPrintfFixer extends AbstractFixer
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         $functionsAnalyzer = new FunctionsAnalyzer();
-        $argumentsAnalyzer = new ArgumentsAnalyzer();
 
         $printfIndices = [];
 
@@ -86,32 +83,24 @@ final class NoUselessPrintfFixer extends AbstractFixer
             }
 
             $openParenthesisIndex = $tokens->getNextTokenOfKind($index, ['(']);
-
-            if ($tokens[$tokens->getNextMeaningfulToken($openParenthesisIndex)]->isGivenKind([\T_ELLIPSIS, CT::T_FIRST_CLASS_CALLABLE])) {
-                continue;
-            }
-
             $closeParenthesisIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openParenthesisIndex);
-
-            $lastIndex = $tokens->getPrevMeaningfulToken($closeParenthesisIndex);
-            $hasTrailingComma = $tokens[$lastIndex]->equals(',');
-            $argumentEndIndex = $hasTrailingComma ? $tokens->getPrevMeaningfulToken($lastIndex) : $lastIndex;
-
-            if (1 !== $argumentsAnalyzer->countArguments($tokens, $openParenthesisIndex, $closeParenthesisIndex)
-                || $tokens[$argumentEndIndex]->isGivenKind(CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER)
-            ) {
-                continue;
-            }
 
             // only a string literal without a percent sign has neither a conversion specification nor an escaped percent sign, so leave any other argument as is
             if (!$this->isStringLiteralWithoutPercentSign($tokens, $openParenthesisIndex, $closeParenthesisIndex)) {
                 continue;
             }
 
+            // printf() returns the length of the output, but print always returns 1, so leave a call whose return value is used as is
+            if (!$this->isStatement($tokens, $index, $closeParenthesisIndex)) {
+                continue;
+            }
+
             $tokens->clearTokenAndMergeSurroundingWhitespace($closeParenthesisIndex);
 
-            if ($hasTrailingComma) {
-                $tokens->clearTokenAndMergeSurroundingWhitespace($lastIndex);
+            $prevMeaningfulTokenIndex = $tokens->getPrevMeaningfulToken($closeParenthesisIndex);
+
+            if ($tokens[$prevMeaningfulTokenIndex]->equals(',')) {
+                $tokens->clearTokenAndMergeSurroundingWhitespace($prevMeaningfulTokenIndex);
             }
 
             $tokens->clearTokenAndMergeSurroundingWhitespace($openParenthesisIndex);
@@ -130,10 +119,13 @@ final class NoUselessPrintfFixer extends AbstractFixer
             return;
         }
 
-        $tokens->insertSlices(array_fill_keys(
-            $printfIndices,
-            [new Token([\T_PRINT, 'print']), new Token([\T_WHITESPACE, ' '])],
-        ));
+        $slices = [];
+
+        foreach ($printfIndices as $printfIndex) {
+            $slices[$printfIndex] = [new Token([\T_PRINT, 'print']), new Token([\T_WHITESPACE, ' '])];
+        }
+
+        $tokens->insertSlices($slices);
     }
 
     private function isStringLiteralWithoutPercentSign(Tokens $tokens, int $openParenthesisIndex, int $closeParenthesisIndex): bool
@@ -155,5 +147,26 @@ final class NoUselessPrintfFixer extends AbstractFixer
         }
 
         return $closeParenthesisIndex === $nextIndex;
+    }
+
+    private function isStatement(Tokens $tokens, int $index, int $closeParenthesisIndex): bool
+    {
+        $prevIndex = $tokens->getPrevMeaningfulToken($index);
+
+        if ($tokens[$prevIndex]->isGivenKind(\T_NS_SEPARATOR)) {
+            $prevIndex = $tokens->getPrevMeaningfulToken($prevIndex);
+        }
+
+        if (!$tokens[$prevIndex]->equalsAny([';', '{', '}', [\T_OPEN_TAG]])) {
+            return false;
+        }
+
+        $nextIndex = $tokens->getNextMeaningfulToken($closeParenthesisIndex);
+
+        if (null === $nextIndex) {
+            return false;
+        }
+
+        return $tokens[$nextIndex]->equalsAny([';', [\T_CLOSE_TAG]]);
     }
 }

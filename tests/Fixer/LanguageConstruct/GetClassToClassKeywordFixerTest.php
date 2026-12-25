@@ -161,6 +161,18 @@ $after = get_class($after);
         ];
 
         yield [
+            '<?php get_class($foo());',
+        ];
+
+        yield [
+            '<?php get_class((($foo) /* bar */ ()));',
+        ];
+
+        yield [
+            '<?php get_class($foo()());',
+        ];
+
+        yield [
             '<?php \a\get_class($foo);',
         ];
 

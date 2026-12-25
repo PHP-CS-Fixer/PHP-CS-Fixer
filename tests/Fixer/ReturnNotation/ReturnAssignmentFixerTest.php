@@ -1584,6 +1584,36 @@ function foo() {
         }
 
         yield [$expected, $input];
+
+        yield 'low-precedence "or" after the assignment' => [
+            '<?php function foo() { $a = bar() or die(); return $a; }',
+        ];
+
+        yield 'low-precedence "and" after the assignment' => [
+            '<?php function foo() { $a = bar() and baz($a); return $a; }',
+        ];
+
+        yield 'low-precedence "xor" after the assignment' => [
+            '<?php function foo() { $a = bar() xor $b; return $a; }',
+        ];
+
+        yield 'low-precedence operator after a block and before a closing tag' => [
+            '<?php function foo() { $a = [1, 2] /* comment */ OR exit(1); return $a ?><?php }',
+        ];
+
+        yield 'low-precedence operators in blocks of the assigned expression' => [
+            '<?php function foo() { return bar($b or $c) + ($b and $c) + [$b xor $c][0]; }',
+            '<?php function foo() { $a = bar($b or $c) + ($b and $c) + [$b xor $c][0]; return $a; }',
+        ];
+
+        yield 'low-precedence operator in an assigned closure' => [
+            '<?php function foo() { return function () { $b or die(); }; }',
+            '<?php function foo() { $a = function () { $b or die(); }; return $a; }',
+        ];
+
+        yield 'low-precedence operator after a ternary with an arrow function' => [
+            '<?php function foo() { $a = $b ? fn() => 1 : bar() or die(); return $a; }',
+        ];
     }
 
     /**
