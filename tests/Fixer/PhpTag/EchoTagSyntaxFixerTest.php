@@ -198,5 +198,61 @@ final class EchoTagSyntaxFixerTest extends AbstractFixerTestCase
                 PHP,
             ['format' => 'short'],
         ];
+
+        foreach (['and', 'or', 'xor'] as $operator) {
+            yield [
+                \sprintf('<?php print "test" %s foo(); ?>', $operator),
+                null,
+                ['format' => 'short'],
+            ];
+
+            yield [
+                \sprintf('<?= "test" %s foo(); ?>', $operator),
+                null,
+                ['format' => 'long', 'long_function' => 'print'],
+            ];
+
+            yield [
+                \sprintf('<?= "test" %s foo(); ?>', $operator),
+                \sprintf('<?php echo "test" %s foo(); ?>', $operator),
+                ['format' => 'short'],
+            ];
+
+            yield [
+                \sprintf('<?php echo "test" %s foo(); ?>', $operator),
+                \sprintf('<?= "test" %s foo(); ?>', $operator),
+                ['format' => 'long', 'long_function' => 'echo'],
+            ];
+
+            yield [
+                \sprintf('<?= foo($a %s $b) ?>', $operator),
+                \sprintf('<?php print foo($a %s $b) ?>', $operator),
+                ['format' => 'short'],
+            ];
+
+            yield [
+                \sprintf('<?php print foo($a %s $b) ?>', $operator),
+                \sprintf('<?= foo($a %s $b) ?>', $operator),
+                ['format' => 'long', 'long_function' => 'print'],
+            ];
+        }
+
+        yield [
+            '<?= "test"; $a and $b; ?>',
+            '<?php print "test"; $a and $b; ?>',
+            ['format' => 'short', 'shorten_simple_statements_only' => false],
+        ];
+
+        yield [
+            '<?= "test" ?><?php $a and $b ?>',
+            '<?php print "test" ?><?php $a and $b ?>',
+            ['format' => 'short'],
+        ];
+
+        yield [
+            '<?php print foo("{$a}") or bar() ?>',
+            null,
+            ['format' => 'short'],
+        ];
     }
 }
