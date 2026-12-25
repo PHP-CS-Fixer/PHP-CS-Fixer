@@ -361,6 +361,10 @@ final class ReturnAssignmentFixer extends AbstractFixer implements ConfigurableF
                 continue;
             }
 
+            if ($this->isFollowedByLogicalOperator($tokens, $assignVarOperatorIndex, $index)) {
+                continue; // example: "$a = foo() or die(); return $a;"
+            }
+
             if (
                 $this->configuration['skip_named_var_tags']
                 && $this->hasNamedVarTag($tokens, $assignVarIndex, $functionOpenIndex)
@@ -560,6 +564,26 @@ final class ReturnAssignmentFixer extends AbstractFixer implements ConfigurableF
         $index = $tokens->getPrevMeaningfulToken($index);
 
         return $tokens[$index]->isGivenKind(\T_MATCH) ? $index : null;
+    }
+
+    /**
+     * `and`, `or` and `xor` have lower precedence than `=`, so outside of blocks they usually apply to the whole assignment.
+     */
+    private function isFollowedByLogicalOperator(Tokens $tokens, int $assignVarOperatorIndex, int $returnIndex): bool
+    {
+        for ($index = $assignVarOperatorIndex + 1; $index < $returnIndex; ++$index) {
+            if ($tokens[$index]->isGivenKind([\T_LOGICAL_AND, \T_LOGICAL_OR, \T_LOGICAL_XOR])) {
+                return true;
+            }
+
+            $blockType = Tokens::detectBlockType($tokens[$index]);
+
+            if (null !== $blockType) {
+                $index = $tokens->findBlockEnd($blockType['type'], $index);
+            }
+        }
+
+        return false;
     }
 
     private function hasNamedVarTag(Tokens $tokens, int $assignVarIndex, int $functionOpenIndex): bool

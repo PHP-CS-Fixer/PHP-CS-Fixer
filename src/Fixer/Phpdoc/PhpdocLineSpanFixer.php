@@ -16,6 +16,7 @@ namespace PhpCsFixer\Fixer\Phpdoc;
 
 use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\DocBlock\DocBlock;
+use PhpCsFixer\DocBlock\DocBlockBoundaryNormalizer;
 use PhpCsFixer\Fixer\ConfigurableFixerInterface;
 use PhpCsFixer\Fixer\ConfigurableFixerTrait;
 use PhpCsFixer\Fixer\WhitespacesAwareFixerInterface;
@@ -25,7 +26,6 @@ use PhpCsFixer\FixerConfiguration\FixerOptionBuilder;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
-use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Analyzer\WhitespacesAnalyzer;
 use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\FCT;
@@ -272,42 +272,18 @@ final class PhpdocLineSpanFixer extends AbstractFixer implements WhitespacesAwar
             return;
         }
 
-        $doc = new DocBlock($tokens[$docIndex]->getContent());
+        $content = $tokens[$docIndex]->getContent();
 
         if ('multi' === $this->configuration[$type]) {
-            $content = $this->formatMultiLineDocBlock(
-                $doc,
-                WhitespacesAnalyzer::detectIndent($tokens, $docIndex),
-                $this->whitespacesConfig->getLineEnding(),
-            );
-        } else {
-            $doc->makeSingleLine();
-            $content = $doc->getContent();
-        }
-
-        $tokens->offsetSet($docIndex, new Token([\T_DOC_COMMENT, $content]));
-    }
-
-    private function formatMultiLineDocBlock(DocBlock $doc, string $indent, string $lineEnding): string
-    {
-        if (!$doc->isMultiLine()) {
+            $indent = WhitespacesAnalyzer::detectIndent($tokens, $docIndex);
+            $lineEnding = $this->whitespacesConfig->getLineEnding();
+            $doc = DocBlockBoundaryNormalizer::normalize($content, $indent, $lineEnding);
             $doc->makeMultiLine($indent, $lineEnding);
-
-            return $doc->getContent();
+        } else {
+            $doc = new DocBlock($content);
+            $doc->makeSingleLine();
         }
 
-        $content = $doc->getContent();
-        $firstLine = $doc->getLine(0);
-        $lastLine = $doc->getLine(\count($doc->getLines()) - 1);
-
-        if (null !== $firstLine && $firstLine->containsUsefulContent()) {
-            $content = Preg::replace('/\A\/\*\*/', '/**'.$lineEnding.$indent.' *', $content);
-        }
-
-        if (null !== $lastLine && $lastLine->containsUsefulContent()) {
-            $content = Preg::replace('/\h*\*\/\z/', $lineEnding.$indent.' */', $content);
-        }
-
-        return $content;
+        $tokens->offsetSet($docIndex, new Token([\T_DOC_COMMENT, $doc->getContent()]));
     }
 }

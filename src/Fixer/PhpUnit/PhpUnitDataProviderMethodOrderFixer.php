@@ -49,17 +49,17 @@ final class PhpUnitDataProviderMethodOrderFixer extends AbstractPhpUnitFixer imp
     public function getDefinition(): FixerDefinitionInterface
     {
         return new FixerDefinition(
-            'Data provider method must be placed after/before the last/first test where used.',
+            'Data provider methods must be grouped with the tests that use them.',
             [
                 new CodeSample(
                     <<<'PHP'
                         <?php
                         class FooTest extends TestCase {
                             public function dataProvider() {}
-                            /**
-                             * @dataProvider dataProvider
-                             */
+                            /** @dataProvider dataProvider */
                             public function testSomething($expected, $actual) {}
+                            /** @dataProvider dataProvider */
+                            public function testSomethingElse($expected, $actual) {}
                         }
 
                         PHP,
@@ -68,11 +68,11 @@ final class PhpUnitDataProviderMethodOrderFixer extends AbstractPhpUnitFixer imp
                     <<<'PHP'
                         <?php
                         class FooTest extends TestCase {
-                            /**
-                             * @dataProvider dataProvider
-                             */
+                            /** @dataProvider dataProvider */
                             public function testSomething($expected, $actual) {}
                             public function dataProvider() {}
+                            /** @dataProvider dataProvider */
+                            public function testSomethingElse($expected, $actual) {}
                         }
 
                         PHP,
@@ -98,7 +98,7 @@ final class PhpUnitDataProviderMethodOrderFixer extends AbstractPhpUnitFixer imp
     protected function createConfigurationDefinition(): FixerConfigurationResolverInterface
     {
         return new FixerConfigurationResolver([
-            (new FixerOptionBuilder('placement', 'Where to place the data provider relative to the test where used.'))
+            (new FixerOptionBuilder('placement', 'When the tests use only one data provider, `after` keeps it in place if it immediately follows the first test that uses it. Otherwise, the provider moves after the last test that uses it. With `before`, the provider goes before the first test that uses it.'))
                 ->setAllowedValues(['after', 'before'])
                 ->setDefault('after')
                 ->getOption(),
@@ -169,7 +169,7 @@ final class PhpUnitDataProviderMethodOrderFixer extends AbstractPhpUnitFixer imp
     {
         $methodOrderFixer = new OrderedClassElementsFixer();
 
-        return \Closure::bind(static fn () => $methodOrderFixer->getElements($tokens, $startIndex), null, OrderedClassElementsFixer::class)();
+        return \Closure::bind(static fn (): array => $methodOrderFixer->getElements($tokens, $startIndex), null, OrderedClassElementsFixer::class)();
     }
 
     /**
