@@ -27,6 +27,15 @@ use PhpCsFixer\Fixer\FixerInterface;
 interface ConfigInterface
 {
     /**
+     * @internal
+     *
+     * @todo v4: remove me
+     *
+     * @deprecated
+     */
+    public const PHP_VERSION_SYNTAX_SUPPORTED = Metadata::PHP_MAX_VERSION_SUPPORTED; // @phpstan-ignore shipmonk.deadConstant
+
+    /**
      * Returns the path to the cache file.
      *
      * @return null|non-empty-string Returns null if not using cache

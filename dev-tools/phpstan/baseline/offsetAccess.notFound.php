@@ -67,11 +67,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../../../src/Fixer/Phpdoc/PhpdocAnnotationWithoutDotFixer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Offset int<0, max> might not exist on non-empty-list<PhpCsFixer\\Tokenizer\\Token|null>.',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../src/Fixer/Strict/StrictParamFixer.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Offset \'string_implicit_backslashes\' might not exist on non-empty-array<string, PhpCsFixer\\Fixer\\FixerInterface>.',
     'count' => 1,
     'path' => __DIR__ . '/../../../src/Fixer/StringNotation/EscapeImplicitBackslashesFixer.php',

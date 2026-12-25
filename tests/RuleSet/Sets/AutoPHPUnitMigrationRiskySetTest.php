@@ -62,7 +62,7 @@ final class AutoPHPUnitMigrationRiskySetTest extends AbstractSetTestCase
 
         $rulesWithTarget = array_filter(
             $set->getRules(),
-            static fn ($configuration) => \is_array($configuration) && isset($configuration['target']),
+            static fn ($configuration): bool => \is_array($configuration) && isset($configuration['target']),
         );
 
         if ([] === $rulesWithTarget) {
@@ -177,7 +177,7 @@ final class AutoPHPUnitMigrationRiskySetTest extends AbstractSetTestCase
         $options = $fixer->getConfigurationDefinition()->getOptions();
         $targetOption = array_find(
             $options,
-            static fn ($option) => 'target' === $option->getName(),
+            static fn ($option): bool => 'target' === $option->getName(),
         );
 
         if (null === $targetOption) {
@@ -186,7 +186,7 @@ final class AutoPHPUnitMigrationRiskySetTest extends AbstractSetTestCase
 
         $allowedVersionValues = array_filter(
             $targetOption->getAllowedValues(),
-            static fn ($value) => PhpUnitTargetVersion::VERSION_NEWEST !== $value,
+            static fn ($value): bool => PhpUnitTargetVersion::VERSION_NEWEST !== $value,
         );
         natsort($allowedVersionValues);
 

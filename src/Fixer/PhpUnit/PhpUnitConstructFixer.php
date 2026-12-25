@@ -26,6 +26,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Analyzer\ArgumentsAnalyzer;
 use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
+use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -211,6 +212,14 @@ final class PhpUnitConstructFixer extends AbstractPhpUnitFixer implements Config
         $arguments = $argumentsAnalyzer->getArguments($tokens, $sequenceIndices[1], $closeIndex);
 
         if ($argumentsAnalyzer->hasPartialFunctionApplicationPlaceholder($tokens, $arguments)) {
+            return $sequenceIndices[3];
+        }
+
+        // Boolean assertions rename $actual to $condition. Null assertions keep $actual.
+        if (
+            !$firstParameterToken->equals([\T_STRING, 'null'], false)
+            && $tokens[$tokens->getNextMeaningfulToken($sequenceIndices[3])]->isGivenKind([CT::T_NAMED_ARGUMENT_NAME, \T_ELLIPSIS])
+        ) {
             return $sequenceIndices[3];
         }
 

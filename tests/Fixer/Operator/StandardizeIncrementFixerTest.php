@@ -52,6 +52,11 @@ final class StandardizeIncrementFixerTest extends AbstractFixerTestCase
     public static function provideFixCases(): iterable
     {
         yield [
+            '<?php $b = - --$a; $c = + ++$a; $d = -++$a; $e = +--$a;',
+            '<?php $b = -$a -= 1; $c = +$a += 1; $d = -$a += 1; $e = +$a -= 1;',
+        ];
+
+        yield [
             '<?php ++$i;',
             '<?php $i += 1;',
         ];
