@@ -248,6 +248,10 @@ final class FunctionsAnalyzer
             return false;
         }
 
+        if (AttributeAnalyzer::isAttribute($tokens, $index)) {
+            return false;
+        }
+
         if ($previousIsNamespaceSeparator) {
             return true;
         }
@@ -266,10 +270,6 @@ final class FunctionsAnalyzer
         }
 
         if ($this->isNamespacedFunctionInScope($tokens, $index)) {
-            return false;
-        }
-
-        if (AttributeAnalyzer::isAttribute($tokens, $index)) {
             return false;
         }
 
