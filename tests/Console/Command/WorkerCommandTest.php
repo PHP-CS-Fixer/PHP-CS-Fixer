@@ -204,6 +204,46 @@ final class WorkerCommandTest extends TestCase
     }
 
     /**
+     * @requires OS Linux|Darwin
+     */
+    #[RequiresOperatingSystem('Linux|Darwin')]
+    public function testWorkerStopsWhenRunnerIsGoneBeforeAcceptingTheConnection(): void
+    {
+        $streamSelectLoop = new StreamSelectLoop();
+        $server = new TcpServer('127.0.0.1:0', $streamSelectLoop);
+        $server->pause(); // the worker can connect, but nobody accepts the connection
+        $process = new Process(implode(' ', (new ProcessFactory())->getCommandArgs(
+            parse_url($server->getAddress() ?? '', \PHP_URL_PORT), // @phpstan-ignore-line
+            ProcessIdentifier::create(),
+            new ArrayInput(
+                [
+                    '--config' => __DIR__.'/../../Fixtures/.php-cs-fixer.parallel.php',
+                ],
+                (new FixCommand(new ToolInfo()))->getDefinition(),
+            ),
+            new RunnerConfig(true, false, ParallelConfigFactory::sequential()),
+        )));
+        $process->on('exit', static function () use ($streamSelectLoop): void {
+            $streamSelectLoop->stop();
+        });
+        $process->start($streamSelectLoop);
+
+        // happens when the runner exits or is killed
+        self::assertNotNull($process->stdin);
+        $process->stdin->close();
+
+        $timeout = $streamSelectLoop->addTimer(5, static function () use ($process): void {
+            $process->terminate();
+        });
+        $streamSelectLoop->run();
+        $streamSelectLoop->cancelTimer($timeout);
+        $server->close();
+
+        self::assertNull($process->getTermSignal());
+        self::assertSame(Command::SUCCESS, $process->getExitCode());
+    }
+
+    /**
      * @param array<string, mixed> $arguments
      */
     private function doTestExecute(array $arguments): CommandTester
