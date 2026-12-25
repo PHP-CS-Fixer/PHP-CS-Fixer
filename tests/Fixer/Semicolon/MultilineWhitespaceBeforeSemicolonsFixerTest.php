@@ -106,6 +106,16 @@ final class MultilineWhitespaceBeforeSemicolonsFixerTest extends AbstractFixerTe
                     ;',
         ];
 
+        yield 'single-line comment before semicolon followed by code in the next line' => [
+            '<?php
+                    $foo = 1; // test
+                    bar();',
+            '<?php
+                    $foo = 1 // test
+                    ;
+                    bar();',
+        ];
+
         yield 'single-line comment before semicolon followed by code in the same line' => [
             '<?php
                     $foo = 1;
