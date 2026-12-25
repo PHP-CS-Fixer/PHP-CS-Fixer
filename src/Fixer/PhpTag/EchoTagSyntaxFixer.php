@@ -178,6 +178,12 @@ final class EchoTagSyntaxFixer extends AbstractFixer implements ConfigurableFixe
                 continue;
             }
 
+            if ($tokens[$echoPrintIndex]->isGivenKind(\T_PRINT) && $this->isFollowedByLogicalOperator($tokens, $echoPrintIndex)) {
+                $index = $echoPrintIndex;
+
+                continue;
+            }
+
             $tokens[$index] = new Token([\T_OPEN_TAG_WITH_ECHO, '<?=']);
             $tokens->ensureWhitespaceAtIndex($index + 1, 0, '');
 
@@ -201,6 +207,10 @@ final class EchoTagSyntaxFixer extends AbstractFixer implements ConfigurableFixe
 
             if (null === $index) {
                 return;
+            }
+
+            if (self::LONG_FUNCTION_PRINT === $this->configuration[self::OPTION_LONG_FUNCTION] && $this->isFollowedByLogicalOperator($tokens, $index)) {
+                continue;
             }
 
             $replace = [new Token([\T_OPEN_TAG, '<?php ']), new Token($echoToken)];
@@ -240,6 +250,26 @@ final class EchoTagSyntaxFixer extends AbstractFixer implements ConfigurableFixe
                 $semicolonFound = true;
             } elseif ($semicolonFound && !$token->isWhitespace()) {
                 return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * `print $a and $b;` prints `$a`, but `echo $a and $b;` prints the result of `$a and $b`.
+     */
+    private function isFollowedByLogicalOperator(Tokens $tokens, int $index): bool
+    {
+        for (++$index; !$tokens[$index]->equalsAny([';', [\T_CLOSE_TAG]]); ++$index) {
+            if ($tokens[$index]->isGivenKind([\T_LOGICAL_AND, \T_LOGICAL_OR, \T_LOGICAL_XOR])) {
+                return true;
+            }
+
+            $blockType = Tokens::detectBlockType($tokens[$index]);
+
+            if (null !== $blockType && $blockType['isStart']) {
+                $index = $tokens->findBlockEnd($blockType['type'], $index);
             }
         }
 
