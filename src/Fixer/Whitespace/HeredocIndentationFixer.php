@@ -130,6 +130,11 @@ final class HeredocIndentationFixer extends AbstractFixer implements Configurabl
             $indent .= $this->whitespacesConfig->getIndent();
         }
 
+        // PHP does not allow tabs and spaces to be mixed in the indentation of the closing marker
+        if (str_contains($indent, ' ') && str_contains($indent, "\t")) {
+            return;
+        }
+
         Preg::match('/^\h*/', $tokens[$end]->getContent(), $matches);
         \assert(isset($matches[0]));
         $currentIndent = $matches[0];
