@@ -1385,6 +1385,28 @@ class Bar
                 'import_functions' => true,
             ],
         ];
+
+        yield 'attributes with arguments' => [
+            <<<'EXPECTED'
+                <?php
+                namespace Foo;
+                use AnAttribute1;
+                use AnAttribute2;
+                #[AnAttribute1(1), AnAttribute2(2)]
+                class Bar {}
+                EXPECTED,
+            <<<'INPUT'
+                <?php
+                namespace Foo;
+                #[\AnAttribute1(1), \AnAttribute2(2)]
+                class Bar {}
+                INPUT,
+            [
+                'import_classes' => true,
+                'import_constants' => true,
+                'import_functions' => true,
+            ],
+        ];
     }
 
     /**
