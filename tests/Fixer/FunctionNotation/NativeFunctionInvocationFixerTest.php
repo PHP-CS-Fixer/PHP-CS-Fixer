@@ -841,5 +841,24 @@ echo strlen($a);
                 PHP,
             ['include' => ['@all']],
         ];
+
+        yield 'attribute after an attribute with a closure' => [
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                class Bar {
+                    #[When(static function ($bar) { return \count($bar) > 1; }), Count(max: 10)]
+                    public $baz;
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                class Bar {
+                    #[When(static function ($bar) { return count($bar) > 1; }), Count(max: 10)]
+                    public $baz;
+                }
+                PHP,
+        ];
     }
 }
