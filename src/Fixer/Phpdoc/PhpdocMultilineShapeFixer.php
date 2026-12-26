@@ -28,6 +28,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 use PhpCsFixer\Utils;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 
@@ -460,7 +461,7 @@ final class PhpdocMultilineShapeFixer extends AbstractFixer implements Configura
         $items[] = substr($content, $itemStart);
 
         return array_values(array_filter(
-            \array_map('trim', $items),
+            \array_map(static fn (string $item): string => trim($item, TrimCharacters::RUNTIME_DEFAULT), $items),
             static fn (string $item): bool => '' !== $item,
         ));
     }

@@ -421,6 +421,11 @@ final class ConfigurationResolverTest extends TestCase
     public static function provideRejectInvalidPathCases(): iterable
     {
         yield [
+            ["\fConsole"],
+            "The path \"\fConsole\" is not readable.",
+        ];
+
+        yield [
             [''],
             'Invalid path: "".',
         ];

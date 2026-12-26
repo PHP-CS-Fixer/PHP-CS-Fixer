@@ -177,6 +177,11 @@ final class DocBlockTest extends TestCase
      */
     public static function provideMakeMultiLineCases(): iterable
     {
+        yield 'It preserves form feeds in the description' => [
+            "/** \fHello\f */",
+            "/**\n * \fHello\f\n */",
+        ];
+
         yield 'It keeps a multi line doc block as is' => [
             "/**\n * Hello\n */",
         ];

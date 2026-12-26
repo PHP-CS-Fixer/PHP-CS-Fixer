@@ -18,6 +18,7 @@ use PhpCsFixer\AbstractDoctrineAnnotationFixer;
 use PhpCsFixer\ConfigurationException\InvalidFixerConfigurationException;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PhpCsFixer\TrimCharacters;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
@@ -138,7 +139,7 @@ $foo = bar();', $comment, false);
 
     private static function with(string $php, string $comment, bool $indent): string
     {
-        $comment = trim($comment);
+        $comment = trim($comment, TrimCharacters::PRE_8_6_DEFAULT);
 
         if ($indent) {
             $comment = str_replace("\n", "\n    ", $comment);
