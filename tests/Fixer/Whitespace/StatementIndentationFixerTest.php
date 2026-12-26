@@ -874,6 +874,36 @@ class Foo {
 }',
         ];
 
+        yield 'multiline group import' => [
+            '<?php
+use Foo\{
+    Bar,
+    Baz
+};',
+            '<?php
+use Foo\{
+        Bar,
+  Baz
+   };',
+        ];
+
+        yield 'multiline group import inside a namespace block' => [
+            '<?php
+namespace Foo {
+    use Bar\{
+        Baz,
+        Qux as Quux
+    };
+}',
+            '<?php
+namespace Foo {
+  use Bar\{
+ Baz,
+          Qux as Quux
+      };
+}',
+        ];
+
         yield 'multiline class definition' => [
             '<?php
 class Foo
@@ -1645,6 +1675,13 @@ if ($foo) {
  }',
             [],
             new WhitespacesFixerConfig("\t"),
+        ];
+
+        yield 'nested blocks with CRLF line endings' => [
+            "<?php\r\nif (\$foo) {\r\n    if (\$bar) {\r\n        foo();\r\n    }\r\n}\r\n",
+            "<?php\r\nif (\$foo) {\r\n if (\$bar) {\r\n       foo();\r\n  }\r\n }\r\n",
+            [],
+            new WhitespacesFixerConfig('    ', "\r\n"),
         ];
 
         yield 'multi-line ternary with closure in true branch' => [
