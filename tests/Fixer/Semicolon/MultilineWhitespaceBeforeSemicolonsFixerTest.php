@@ -1058,6 +1058,12 @@ Service
         ];
 
         yield [
+            "<?php\n".str_repeat("\$foo->bar()\n    ->baz()\n;\n", 15),
+            "<?php\n".str_repeat("\$foo->bar()\n    ->baz();\n", 15),
+            ['strategy' => MultilineWhitespaceBeforeSemicolonsFixer::STRATEGY_NEW_LINE_FOR_CHAINED_CALLS],
+        ];
+
+        yield [
             '<?php
 $object
     ->methodA()

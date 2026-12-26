@@ -121,7 +121,7 @@ final class MultilineWhitespaceBeforeSemicolonsFixer extends AbstractFixer imple
     {
         $lineEnding = $this->whitespacesConfig->getLineEnding();
 
-        for ($index = 0, $count = \count($tokens); $index < $count; ++$index) {
+        for ($index = 0; $index < $tokens->count(); ++$index) {
             if ($tokens[$index]->isGivenKind(\T_CONST)) {
                 $index = $tokens->getNextTokenOfKind($index, [';']);
 
