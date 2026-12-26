@@ -687,6 +687,7 @@ final class FixerFactoryTest extends TestCase
                 'method_argument_space',
             ],
             'no_multiple_statements_per_line' => [
+                'blank_line_between_statement_groups',
                 'braces_position',
                 'curly_braces_position',
             ],
