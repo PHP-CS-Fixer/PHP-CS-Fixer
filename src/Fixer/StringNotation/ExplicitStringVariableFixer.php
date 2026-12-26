@@ -86,7 +86,7 @@ final class ExplicitStringVariableFixer extends AbstractFixer
 
             $prevToken = $tokens[$index - 1];
 
-            if (!$this->isStringPartToken($prevToken)) {
+            if (!$this->isStringPartToken($prevToken) && !$prevToken->isGivenKind([CT::T_CURLY_CLOSE, CT::T_DOLLAR_CLOSE_CURLY_BRACES])) {
                 continue;
             }
 
