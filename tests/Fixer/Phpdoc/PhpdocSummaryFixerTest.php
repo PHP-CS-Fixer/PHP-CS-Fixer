@@ -170,6 +170,24 @@ final class PhpdocSummaryFixerTest extends AbstractFixerTestCase
                 EOF,
         ];
 
+        yield 'multiline without leading asterisk' => [<<<'EOF'
+            <?php
+                /**
+                 * Hello
+                there.
+                 */
+
+            EOF,
+            <<<'EOF'
+                <?php
+                    /**
+                     * Hello
+                    there
+                     */
+
+                EOF,
+        ];
+
         yield 'with list' => [<<<'EOF'
             <?php
                 /**

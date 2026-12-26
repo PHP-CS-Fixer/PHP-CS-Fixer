@@ -490,6 +490,24 @@ class Foo
             ],
         ];
 
+        yield 'It wont change a doc block to single line if it has a line without leading asterisk' => [
+            '<?php
+
+class Foo
+{
+    /**
+     * @var string
+Some text.
+     */
+    public $variable;
+}
+',
+            null,
+            [
+                'property' => 'single',
+            ],
+        ];
+
         yield 'It applies const configuration to namespace-level constants' => [
             '<?php
 
