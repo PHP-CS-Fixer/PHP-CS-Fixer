@@ -55,9 +55,7 @@ final class MagicConstantCasingFixer extends AbstractFixer
     {
         static $magicConstantTokenIds = null;
 
-        if (null === $magicConstantTokenIds) {
-            $magicConstantTokenIds = array_keys(self::MAGIC_CONSTANTS);
-        }
+        $magicConstantTokenIds ??= array_keys(self::MAGIC_CONSTANTS);
 
         return $tokens->isAnyTokenKindsFound($magicConstantTokenIds);
     }

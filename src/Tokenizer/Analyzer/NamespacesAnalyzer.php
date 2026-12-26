@@ -47,9 +47,7 @@ final class NamespacesAnalyzer
                 $scopeEndIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $declarationEndIndex);
             } else {
                 $scopeEndIndex = $tokens->getNextTokenOfKind($declarationEndIndex, [[\T_NAMESPACE]]);
-                if (null === $scopeEndIndex) {
-                    $scopeEndIndex = \count($tokens);
-                }
+                $scopeEndIndex ??= \count($tokens);
                 --$scopeEndIndex;
             }
 

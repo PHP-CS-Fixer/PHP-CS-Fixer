@@ -106,9 +106,7 @@ abstract class AbstractFixer implements FixerInterface
     {
         static $defaultWhitespacesFixerConfig = null;
 
-        if (null === $defaultWhitespacesFixerConfig) {
-            $defaultWhitespacesFixerConfig = new WhitespacesFixerConfig('    ', "\n");
-        }
+        $defaultWhitespacesFixerConfig ??= new WhitespacesFixerConfig('    ', "\n");
 
         return $defaultWhitespacesFixerConfig;
     }
