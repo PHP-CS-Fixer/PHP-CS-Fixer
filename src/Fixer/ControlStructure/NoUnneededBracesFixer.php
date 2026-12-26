@@ -125,8 +125,40 @@ final class NoUnneededBracesFixer extends AbstractFixer implements ConfigurableF
 
         $closeIndex = $tokens->findBlockEnd($blockType['type'], $openIndex);
 
+        if ($tokens[$openIndex]->isGivenKind(CT::T_GROUP_IMPORT_BRACE_OPEN)) {
+            $this->clearOverCompleteGroupImportBraces($tokens, $openIndex, $closeIndex);
+
+            return;
+        }
+
         $tokens->clearTokenAndMergeSurroundingWhitespace($closeIndex);
         $tokens->clearTokenAndMergeSurroundingWhitespace($openIndex);
+    }
+
+    private function clearOverCompleteGroupImportBraces(Tokens $tokens, int $openIndex, int $closeIndex): void
+    {
+        // whitespace is not allowed inside of a name
+        $tokens->removeLeadingWhitespace($openIndex);
+        $tokens->removeTrailingWhitespace($openIndex);
+        $tokens->removeLeadingWhitespace($closeIndex);
+
+        $tokens->clearAt($closeIndex);
+        $tokens->clearAt($openIndex);
+
+        $typeIndex = $tokens->getNextMeaningfulToken($openIndex);
+
+        if (!$tokens[$typeIndex]->isGivenKind([CT::T_FUNCTION_IMPORT, CT::T_CONST_IMPORT])) {
+            return;
+        }
+
+        // `use Foo\{function bar};` is the same as `use function Foo\bar;`
+        $typeToken = $tokens[$typeIndex];
+        $tokens->removeTrailingWhitespace($typeIndex);
+        $tokens->clearAt($typeIndex);
+        $tokens->insertAt(
+            $tokens->getPrevTokenOfKind($openIndex, [[\T_USE]]) + 1,
+            [new Token([\T_WHITESPACE, ' ']), $typeToken],
+        );
     }
 
     /**
@@ -154,7 +186,18 @@ final class NoUnneededBracesFixer extends AbstractFixer implements ConfigurableF
                 return false;
             }
 
-            return $tokens[$commaOrCloseBraceIndex]->isGivenKind(CT::T_GROUP_IMPORT_BRACE_CLOSE);
+            if (!$tokens[$commaOrCloseBraceIndex]->isGivenKind(CT::T_GROUP_IMPORT_BRACE_CLOSE)) {
+                return false;
+            }
+
+            $nextIndex = $tokens->getNextNonWhitespace($index);
+
+            if ($tokens[$nextIndex]->isGivenKind([CT::T_FUNCTION_IMPORT, CT::T_CONST_IMPORT])) {
+                $nextIndex = $tokens->getNextNonWhitespace($nextIndex);
+            }
+
+            // a comment is not allowed inside of a name
+            return !$tokens[$nextIndex]->isComment() && !$tokens[$tokens->getPrevNonWhitespace($index)]->isComment();
         }
 
         return $tokens[$tokens->getPrevMeaningfulToken($index)]->equalsAny(['{', '}', [\T_OPEN_TAG], ':', ';']);
