@@ -66,6 +66,89 @@ final class MultilineWhitespaceBeforeSemicolonsFixerTest extends AbstractFixerTe
                     ;',
         ];
 
+        yield 'comment between closing square bracket of array and semicolon' => [
+            '<?php
+                    $foo = [1, 2]; // test',
+            '<?php
+                    $foo = [1, 2] // test
+                    ;',
+        ];
+
+        yield 'comment between closing square bracket of index and semicolon' => [
+            '<?php
+                    $foo = $bar[\'baz\']; // test',
+            '<?php
+                    $foo = $bar[\'baz\'] // test
+                    ;',
+        ];
+
+        yield 'comment between closing curly brace and semicolon' => [
+            '<?php
+                    $foo = function () { return 1; }; // test',
+            '<?php
+                    $foo = function () { return 1; } // test
+                    ;',
+        ];
+
+        yield 'comment between closing double quote and semicolon' => [
+            '<?php
+                    $foo = "a $bar[0]"; // test',
+            '<?php
+                    $foo = "a $bar[0]" // test
+                    ;',
+        ];
+
+        yield 'comment between post-increment and semicolon' => [
+            '<?php
+                    $foo++; // test',
+            '<?php
+                    $foo++ // test
+                    ;',
+        ];
+
+        yield 'single-line comment before semicolon followed by code in the next line' => [
+            '<?php
+                    $foo = 1; // test
+                    bar();',
+            '<?php
+                    $foo = 1 // test
+                    ;
+                    bar();',
+        ];
+
+        yield 'single-line comment before semicolon followed by code in the same line' => [
+            '<?php
+                    $foo = 1;
+                    // test
+                    bar();',
+            '<?php
+                    $foo = 1
+                    // test
+                    ; bar();',
+        ];
+
+        yield 'single-line comment before semicolon followed by code without space' => [
+            "<?php \$foo = 1; // test\nbar();",
+            "<?php \$foo = 1 // test\n;bar();",
+        ];
+
+        yield 'single-line comment before semicolon followed by comment in the same line' => [
+            '<?php
+                    $foo = 1; // test
+                    // another',
+            '<?php
+                    $foo = 1 // test
+                    ; // another',
+        ];
+
+        yield 'single-line comment before semicolon followed by closing tag' => [
+            '<?php
+                    $foo = 1; // test ?>',
+            '<?php
+                    $foo = 1 // test
+                    ; ?>',
+        ];
+
         yield [
             '<?php echo(1); // test',
             "<?php echo(1) // test\n;",
