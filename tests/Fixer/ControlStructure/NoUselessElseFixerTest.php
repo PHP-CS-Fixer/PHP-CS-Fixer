@@ -669,6 +669,21 @@ else?><?php echo 5;',
             '<?php if ($foo) { bar() or baz(); exit; }   echo 1; ',
             '<?php if ($foo) { bar() or baz(); exit; } else { echo 1; }',
         ];
+
+        yield 'unconditional `exit` after an open tag' => [
+            '<?php if ($foo) { ?>foo<?php exit; }   echo 1; ',
+            '<?php if ($foo) { ?>foo<?php exit; } else { echo 1; }',
+        ];
+
+        yield 'unconditional `exit` after a block' => [
+            '<?php if ($foo) { if ($bar) { baz(); } exit; }   echo 1; ',
+            '<?php if ($foo) { if ($bar) { baz(); } exit; } else { echo 1; }',
+        ];
+
+        yield 'unconditional `exit` without braces' => [
+            '<?php if ($foo) exit;   echo 1; ',
+            '<?php if ($foo) exit; else { echo 1; }',
+        ];
     }
 
     /**
