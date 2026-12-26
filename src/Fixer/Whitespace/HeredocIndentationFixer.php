@@ -155,7 +155,7 @@ final class HeredocIndentationFixer extends AbstractFixer implements Configurabl
                 $content = Preg::replace('/(?<=\v)(?!'.$currentIndent.')\h+/', '', $content);
             }
 
-            $regexEnd = $last && '' === $currentIndent ? '(?!\v|$)' : '(?!\v)';
+            $regexEnd = '' === $currentIndent ? ($last ? '(?!\v|$)' : '(?!\v)') : '';
             $content = Preg::replace('/(?<=\v)'.$currentIndent.$regexEnd.'/', $indent, $content);
 
             $tokens[$index] = new Token([$tokens[$index]->getId(), $content]);
@@ -164,7 +164,9 @@ final class HeredocIndentationFixer extends AbstractFixer implements Configurabl
         ++$index;
 
         if (!$tokens[$index]->isGivenKind(\T_ENCAPSED_AND_WHITESPACE)) {
-            $tokens->insertAt($index, new Token([\T_ENCAPSED_AND_WHITESPACE, $indent]));
+            if ('' !== $indent) {
+                $tokens->insertAt($index, new Token([\T_ENCAPSED_AND_WHITESPACE, $indent]));
+            }
 
             return;
         }
@@ -175,6 +177,13 @@ final class HeredocIndentationFixer extends AbstractFixer implements Configurabl
             $content = $indent.substr($content, $currentIndentLength);
         } elseif ('' !== $currentIndent) {
             $content = Preg::replace('/^(?!'.$currentIndent.')\h+/', '', $content);
+        }
+
+        if ('' === $content) {
+            // the first line starts with a variable and it had only the removed indentation before it
+            $tokens->clearAt($index);
+
+            return;
         }
 
         $tokens[$index] = new Token([\T_ENCAPSED_AND_WHITESPACE, $content]);
