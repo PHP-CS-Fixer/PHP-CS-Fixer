@@ -28,6 +28,11 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\FixerDefinition\VersionSpecification;
 use PhpCsFixer\FixerDefinition\VersionSpecificCodeSample;
 use PhpCsFixer\Preg;
+use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceUseAnalysis;
+use PhpCsFixer\Tokenizer\Analyzer\AttributeAnalyzer;
+use PhpCsFixer\Tokenizer\Analyzer\FullyQualifiedNameAnalyzer;
+use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
@@ -61,6 +66,15 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
      * @internal
      */
     public const SNAKE_CASE = 'snake_case';
+
+    private const DEPENDS_ATTRIBUTES = [
+        'phpunit\framework\attributes\depends' => true,
+        'phpunit\framework\attributes\dependsexternal' => true,
+        'phpunit\framework\attributes\dependsexternalusingdeepclone' => true,
+        'phpunit\framework\attributes\dependsexternalusingshallowclone' => true,
+        'phpunit\framework\attributes\dependsusingdeepclone' => true,
+        'phpunit\framework\attributes\dependsusingshallowclone' => true,
+    ];
 
     public function getDefinition(): FixerDefinitionInterface
     {
@@ -173,6 +187,8 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
                 $tokens[$functionNameIndex] = new Token([\T_STRING, $newFunctionName]);
             }
 
+            $this->updateDependsAttributes($tokens, $index);
+
             $docBlockIndex = $this->getDocBlockIndex($tokens, $index);
 
             if ($tokens[$docBlockIndex]->isGivenKind(\T_DOC_COMMENT)) {
@@ -262,6 +278,41 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
         if ($docBlockNeedsUpdate) {
             $lines = implode('', $lines);
             $tokens[$docBlockIndex] = new Token([\T_DOC_COMMENT, $lines]);
+        }
+    }
+
+    private function updateDependsAttributes(Tokens $tokens, int $index): void
+    {
+        $attributeIndex = $tokens->getPrevTokenOfKind($index, ['{', [FCT::T_ATTRIBUTE]]);
+        if (!$tokens[$attributeIndex]->isGivenKind(FCT::T_ATTRIBUTE)) {
+            return;
+        }
+
+        $fullyQualifiedNameAnalyzer = new FullyQualifiedNameAnalyzer($tokens);
+
+        foreach (AttributeAnalyzer::collect($tokens, $attributeIndex) as $attributeAnalysis) {
+            foreach ($attributeAnalysis->getAttributes() as $attribute) {
+                $attributeName = strtolower($fullyQualifiedNameAnalyzer->getFullyQualifiedName($attribute['name'], $attribute['start'], NamespaceUseAnalysis::TYPE_CLASS));
+                if (!isset(self::DEPENDS_ATTRIBUTES[$attributeName])) {
+                    continue;
+                }
+
+                // the method name is the last argument of each of these attributes
+                $methodNameIndex = $tokens->getPrevMeaningfulToken($tokens->getPrevMeaningfulToken($attribute['end'] + 1));
+                if ($tokens[$methodNameIndex]->equals(',')) {
+                    $methodNameIndex = $tokens->getPrevMeaningfulToken($methodNameIndex);
+                }
+
+                if (
+                    !$tokens[$methodNameIndex]->isGivenKind(\T_CONSTANT_ENCAPSED_STRING)
+                    || !$tokens[$tokens->getPrevMeaningfulToken($methodNameIndex)]->equalsAny(['(', ',', [CT::T_NAMED_ARGUMENT_COLON]])
+                ) {
+                    continue;
+                }
+
+                $methodName = $tokens[$methodNameIndex]->getContent();
+                $tokens[$methodNameIndex] = new Token([\T_CONSTANT_ENCAPSED_STRING, $methodName[0].$this->updateMethodCasing(substr($methodName, 1, -1)).$methodName[0]]);
+            }
         }
     }
 }
