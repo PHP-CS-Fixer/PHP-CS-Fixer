@@ -508,19 +508,30 @@ Custom values:
 
     private function findElementEnd(Tokens $tokens, int $index): int
     {
-        $index = $tokens->getNextTokenOfKind($index, ['(', '{', ';', [CT::T_PROPERTY_HOOK_BRACE_OPEN]]);
+        // `{` ends a method or a trait import, in any other element it belongs to a closure used as a value
+        $endsWithBraces = $tokens[$index]->isGivenKind([\T_FUNCTION, CT::T_USE_TRAIT]);
 
-        if ($tokens[$index]->equals('(')) {
-            $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $index);
-            $index = $tokens->getNextTokenOfKind($index, ['{', ';']);
-        }
+        while (true) {
+            $index = $tokens->getNextMeaningfulToken($index);
 
-        if ($tokens[$index]->equals('{')) {
-            $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $index);
-        }
+            if ($tokens[$index]->equals(';')) {
+                break;
+            }
 
-        if ($tokens[$index]->isGivenKind(CT::T_PROPERTY_HOOK_BRACE_OPEN)) {
-            $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PROPERTY_HOOK, $index);
+            $blockType = Tokens::detectBlockType($tokens[$index]);
+
+            if (null === $blockType || !$blockType['isStart']) {
+                continue;
+            }
+
+            $isElementBody = $tokens[$index]->isGivenKind(CT::T_PROPERTY_HOOK_BRACE_OPEN)
+                || ($endsWithBraces && $tokens[$index]->equals('{'));
+
+            $index = $tokens->findBlockEnd($blockType['type'], $index);
+
+            if ($isElementBody) {
+                break;
+            }
         }
 
         for (++$index; $tokens[$index]->isWhitespace(" \t") || $tokens[$index]->isComment(); ++$index);
