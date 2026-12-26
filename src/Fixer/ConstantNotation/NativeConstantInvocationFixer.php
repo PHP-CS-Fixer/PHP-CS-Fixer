@@ -289,6 +289,12 @@ final class NativeConstantInvocationFixer extends AbstractFixer implements Confi
                     continue;
                 }
 
+                if ($prevIndex === $index - 1 && $tokens[$prevIndex - 1]->isKeyword()) {
+                    $tokens[$prevIndex] = new Token([\T_WHITESPACE, ' ']); // `return\FOO` is valid before PHP 8.0
+
+                    continue;
+                }
+
                 $tokens->clearTokenAndMergeSurroundingWhitespace($prevIndex);
 
                 continue;
