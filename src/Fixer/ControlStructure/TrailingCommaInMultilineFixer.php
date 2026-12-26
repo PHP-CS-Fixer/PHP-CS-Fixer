@@ -206,6 +206,7 @@ final class TrailingCommaInMultilineFixer extends AbstractFixer implements Confi
 
             if ($tokens[$prevIndex]->isGivenKind([\T_FN, \T_FUNCTION, CT::T_RETURN_REF])
                 || ($tokens[$prevIndex]->isGivenKind(\T_STRING) && $tokens[$prevPrevIndex]->isGivenKind([\T_FUNCTION, CT::T_RETURN_REF]))
+                || $this->isSetPropertyHook($tokens, $prevIndex)
             ) {
                 if ($fixParameters) {
                     $this->fixBlock($tokens, $index, true);
@@ -220,6 +221,44 @@ final class TrailingCommaInMultilineFixer extends AbstractFixer implements Confi
                 $this->fixBlock($tokens, $index);
             }
         }
+    }
+
+    private function isSetPropertyHook(Tokens $tokens, int $index): bool
+    {
+        if (!$tokens[$index]->equals([\T_STRING, 'set'], false)) {
+            return false;
+        }
+
+        $index = $tokens->getPrevMeaningfulToken($index);
+
+        while ($tokens[$index]->isGivenKind([\T_FINAL, CT::T_ATTRIBUTE_CLOSE])) {
+            if ($tokens[$index]->isGivenKind(CT::T_ATTRIBUTE_CLOSE)) {
+                $index = $tokens->findBlockStart(Tokens::BLOCK_TYPE_ATTRIBUTE, $index);
+            }
+
+            $index = $tokens->getPrevMeaningfulToken($index);
+        }
+
+        // skip calls like `get => set($value);`
+        if (!$tokens[$index]->equalsAny([';', '}', [CT::T_PROPERTY_HOOK_BRACE_OPEN]])) {
+            return false;
+        }
+
+        for (; $index > 0; --$index) {
+            $blockType = Tokens::detectBlockType($tokens[$index]);
+
+            if (null === $blockType) {
+                continue;
+            }
+
+            if ($blockType['isStart']) {
+                return Tokens::BLOCK_TYPE_PROPERTY_HOOK === $blockType['type'];
+            }
+
+            $index = $tokens->findBlockStart($blockType['type'], $index);
+        }
+
+        return false;
     }
 
     private function fixBlock(Tokens $tokens, int $startIndex, bool $isParameterList = false): void
