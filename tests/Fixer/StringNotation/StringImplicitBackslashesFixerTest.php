@@ -980,5 +980,38 @@ final class StringImplicitBackslashesFixerTest extends AbstractFixerTestCase
             '<?php $var = `ls a\\\b`;',
             '<?php $var = `ls a\b`;',
         ];
+
+        yield 'execution operator with escaped backticks' => [
+            <<<'EOD'
+                <?php
+                $a = `echo \`ls a\\b\``;
+                $b = `echo \`ls $c\` \`ls a\\b\``;
+                <<<HEREDOC
+                    a\\`b\\`
+                    HEREDOC;
+                EOD,
+            <<<'EOD'
+                <?php
+                $a = `echo \`ls a\b\``;
+                $b = `echo \`ls $c\` \`ls a\b\``;
+                <<<HEREDOC
+                    a\`b\`
+                    HEREDOC;
+                EOD,
+        ];
+
+        yield 'execution operator with escaped backticks and unescaping' => [
+            <<<'EOD'
+                <?php
+                $a = `echo \`ls a\b\``;
+                $b = `echo \\\`ls $c\\\``;
+                EOD,
+            <<<'EOD'
+                <?php
+                $a = `echo \`ls a\\b\``;
+                $b = `echo \\\`ls $c\\\``;
+                EOD,
+            ['heredoc' => 'unescape'],
+        ];
     }
 }
