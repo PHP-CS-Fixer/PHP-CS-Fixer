@@ -112,7 +112,14 @@ final class ArrayPushFixer extends AbstractFixer
                 continue; // trailing comma after the array
             }
 
-            $secondArgumentStop = $this->getSecondArgumentEnd($tokens, $secondArgumentStart, $closeBraceIndex);
+            $argumentsEndIndex = $closeBraceIndex;
+            $beforeCloseBraceIndex = $tokens->getPrevMeaningfulToken($closeBraceIndex);
+
+            if ($tokens[$beforeCloseBraceIndex]->equals(',')) {
+                $argumentsEndIndex = $beforeCloseBraceIndex; // trailing comma after the second argument
+            }
+
+            $secondArgumentStop = $this->getSecondArgumentEnd($tokens, $secondArgumentStart, $argumentsEndIndex);
 
             if (null === $secondArgumentStop) {
                 continue;
@@ -127,6 +134,11 @@ final class ArrayPushFixer extends AbstractFixer
             // candidate is valid, replace tokens
 
             $tokens->clearTokenAndMergeSurroundingWhitespace($closeBraceIndex);
+
+            if ($argumentsEndIndex !== $closeBraceIndex) {
+                $tokens->clearTokenAndMergeSurroundingWhitespace($argumentsEndIndex);
+            }
+
             $tokens->clearTokenAndMergeSurroundingWhitespace($firstArgumentStop);
             $tokens->insertAt(
                 $firstArgumentStop,
@@ -202,6 +214,10 @@ final class ArrayPushFixer extends AbstractFixer
                 $index = $tokens->findBlockEnd($blockType['type'], $index);
                 $index = $tokens->getNextMeaningfulToken($index);
                 $blockType = Tokens::detectBlockType($tokens[$index]);
+            }
+
+            if ($index === $endIndex) {
+                break;
             }
 
             if ($tokens[$index]->equals(',') || $tokens[$index]->isGivenKind([\T_YIELD, \T_YIELD_FROM, \T_LOGICAL_AND, \T_LOGICAL_OR, \T_LOGICAL_XOR])) {
