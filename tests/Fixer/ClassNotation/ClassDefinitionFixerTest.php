@@ -60,7 +60,12 @@ final class ClassDefinitionFixerTest extends AbstractFixerTestCase
     {
         yield 'invalid configuration key' => [
             ['a' => false],
-            '/^\[class_definition\] Invalid configuration: The option "a" does not exist\. Defined options are: "inline_constructor_arguments", "multi_line_extends_each_single_line", "single_item_single_line", "single_line", "space_before_parenthesis"\.$/',
+            '/^\[class_definition\] Invalid configuration: The option "a" does not exist\. Defined options are: "inline_constructor_arguments", "multi_line_extends_each_single_line", "multi_line_minimum_number_of_items", "single_item_single_line", "single_line", "space_before_parenthesis"\.$/',
+        ];
+
+        yield 'invalid minimum number of items' => [
+            ['multi_line_minimum_number_of_items' => 1],
+            '/^\[class_definition\] Invalid configuration: The option "multi_line_minimum_number_of_items" with value 1 is invalid\.$/',
         ];
 
         yield 'invalid configuration value' => [
@@ -433,6 +438,66 @@ A#
                 'single_item_single_line' => false,
                 'multi_line_extends_each_single_line' => true,
             ],
+        ];
+
+        yield 'implements list below minimum number of items stays single line' => [
+            "<?php class Foo implements A\n{}",
+            '<?php class Foo implements A {}',
+            ['multi_line_minimum_number_of_items' => 2],
+        ];
+
+        yield 'implements list reaching minimum number of items is split' => [
+            "<?php class Foo implements\n    A,\n    B\n{}",
+            '<?php class Foo implements A, B {}',
+            ['multi_line_minimum_number_of_items' => 2],
+        ];
+
+        yield 'implements list below higher minimum number of items stays single line' => [
+            "<?php class Foo implements A, B\n{}",
+            '<?php class Foo implements A,B {}',
+            ['multi_line_minimum_number_of_items' => 3],
+        ];
+
+        yield 'implements list above minimum number of items is split' => [
+            "<?php class Foo extends Bar implements\n    A,\n    \\B\\C,\n    D\n{}",
+            '<?php class Foo extends Bar implements A, \B\C,D {}',
+            ['multi_line_minimum_number_of_items' => 2],
+        ];
+
+        yield 'partly multi-line implements list is split' => [
+            "<?php class Foo implements\n    A,\n    B,\n C\n{}",
+            "<?php class Foo implements A, B,\n C {}",
+            ['multi_line_minimum_number_of_items' => 2],
+        ];
+
+        yield 'extends list of interface reaching minimum number of items is split' => [
+            "<?php interface Foo extends\n    A,\n    B\n{}",
+            '<?php interface Foo extends A, B {}',
+            ['multi_line_minimum_number_of_items' => 2],
+        ];
+
+        yield 'extends list of interface below minimum number of items stays single line' => [
+            "<?php interface Foo extends A, B\n{}",
+            '<?php interface Foo extends A,B {}',
+            ['multi_line_minimum_number_of_items' => 3],
+        ];
+
+        yield 'minimum number of items takes precedence over single line' => [
+            "<?php class Foo implements\nA,\n    B\n{}\ninterface Bar extends\n    A,\nB\n{}\nclass Baz implements C\n{}",
+            "<?php class Foo implements\nA, B {}\ninterface Bar extends A,\nB {}\nclass Baz implements\nC {}",
+            ['multi_line_minimum_number_of_items' => 2, 'single_line' => true],
+        ];
+
+        yield 'anonymous class with implements list reaching minimum number of items is split' => [
+            "<?php \$foo = new class implements\n    A,\n    B\n{};",
+            '<?php $foo = new class implements A, B {};',
+            ['multi_line_minimum_number_of_items' => 2],
+        ];
+
+        yield 'minimum number of items disabled keeps single line list' => [
+            "<?php class Foo implements A, B\n{}",
+            '<?php class Foo implements A,B {}',
+            ['multi_line_minimum_number_of_items' => null],
         ];
 
         yield from self::provideClassyCases('interface');
