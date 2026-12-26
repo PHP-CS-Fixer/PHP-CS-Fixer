@@ -77,6 +77,20 @@ final class ClassConstantTransformerTest extends AbstractTransformerTestCase
         ];
 
         yield [
+            '<?php echo X:: class;',
+            [
+                6 => CT::T_CLASS_CONSTANT,
+            ],
+        ];
+
+        yield [
+            '<?php echo X::/* comment */class;',
+            [
+                6 => CT::T_CLASS_CONSTANT,
+            ],
+        ];
+
+        yield [
             '<?php echo X::bar;',
         ];
 
