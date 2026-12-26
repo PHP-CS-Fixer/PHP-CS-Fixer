@@ -151,6 +151,50 @@ final class RunnerTest extends TestCase
     }
 
     /**
+     * @dataProvider provideParallelFixProcessesSingleRemainingChunkLocallyCases
+     */
+    #[DataProvider('provideParallelFixProcessesSingleRemainingChunkLocallyCases')]
+    public function testParallelFixProcessesSingleRemainingChunkLocally(bool $stopOnViolation, int $expectedChanges, bool $async = false): void
+    {
+        $path = __DIR__.'/../Fixtures/FixerTest/fix';
+        $files = new \ArrayIterator([
+            new \SplFileInfo($path.'/somefile.php'),
+            new \SplFileInfo(__DIR__.'/../Fixtures/empty.php'),
+            new \SplFileInfo($path.'/somefile2.php'),
+        ]);
+
+        $runner = new Runner(
+            $files,
+            [new Fixer\ClassNotation\ModifierKeywordsFixer()],
+            new NullDiffer(),
+            null,
+            new ErrorsManager(),
+            $async ? $this->createLinterDouble(true) : new Linter(),
+            true,
+            new NullCacheManager(),
+            null,
+            $stopOnViolation,
+            new ParallelConfig(2, 2),
+            new ArrayInput([]), // No worker command options should be read.
+        );
+
+        self::assertCount($expectedChanges, $runner->fix());
+        self::assertSame(0, $runner->getWorkersMemoryUsage());
+    }
+
+    /**
+     * @return iterable<string, array{bool, int, 2?: bool}>
+     */
+    public static function provideParallelFixProcessesSingleRemainingChunkLocallyCases(): iterable
+    {
+        yield 'whole chunk' => [false, 2];
+
+        yield 'asynchronous linter' => [false, 2, true];
+
+        yield 'stop on first violation' => [true, 1];
+    }
+
+    /**
      * @covers \PhpCsFixer\Runner\Runner::fix
      * @covers \PhpCsFixer\Runner\Runner::fixFile
      */
@@ -737,12 +781,19 @@ final class RunnerTest extends TestCase
         };
     }
 
-    private function createLinterDouble(): LinterInterface
+    private function createLinterDouble(bool $async = false): LinterInterface
     {
-        return new class implements LinterInterface {
+        return new class($async) implements LinterInterface {
+            private bool $async;
+
+            public function __construct(bool $async)
+            {
+                $this->async = $async;
+            }
+
             public function isAsync(): bool
             {
-                return false;
+                return $this->async;
             }
 
             public function lintFile(string $path): LintingResultInterface
