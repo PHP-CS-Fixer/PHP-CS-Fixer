@@ -312,6 +312,12 @@ final class NativeFunctionInvocationFixer extends AbstractFixer implements Confi
                     continue; // without the leading namespace separator, the call would resolve to another function
                 }
 
+                if ($prevIndex === $index - 1 && $tokens[$prevIndex - 1]->isKeyword()) {
+                    $tokens[$prevIndex] = new Token([\T_WHITESPACE, ' ']); // `return\foo()` is valid before PHP 8.0
+
+                    continue;
+                }
+
                 $tokens->clearTokenAndMergeSurroundingWhitespace($prevIndex);
 
                 continue;
