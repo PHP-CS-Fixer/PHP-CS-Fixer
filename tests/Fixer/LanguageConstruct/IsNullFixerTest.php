@@ -353,6 +353,62 @@ final class IsNullFixerTest extends AbstractFixerTestCase
             '<?php $a = is_null($b) & is_null($c) | is_null($d) ?: is_null($e);',
         ];
 
+        // edge cases: operators inside the argument which are evaluated after `===`
+        yield [
+            '<?php $a = null === ($b && $c);',
+            '<?php $a = is_null($b && $c);',
+        ];
+
+        yield [
+            '<?php $a = null !== ($b or $c);',
+            '<?php $a = !is_null($b or $c);',
+        ];
+
+        yield [
+            '<?php $a = null === ($b == $c);',
+            '<?php $a = is_null($b == $c);',
+        ];
+
+        yield [
+            '<?php $a = null === ($b <=> $c);',
+            '<?php $a = is_null($b <=> $c);',
+        ];
+
+        yield [
+            '<?php $a = null === ($b & $c) || null === ($b & 1) || null === ($b | $c) || null === ($b ^ $c);',
+            '<?php $a = is_null($b & $c) || is_null($b & 1) || is_null($b | $c) || is_null($b ^ $c);',
+        ];
+
+        yield [
+            '<?php $a = null === ($b ??= $c) && $d;',
+            '<?php $a = is_null($b ??= $c) && $d;',
+        ];
+
+        yield [
+            '<?php $a = null === (include $b) && $c;',
+            '<?php $a = is_null(include $b) && $c;',
+        ];
+
+        yield [
+            '<?php function foo() { return null === (yield $a) && $b; }',
+            '<?php function foo() { return is_null(yield $a) && $b; }',
+        ];
+
+        yield [
+            '<?php $a = null === (fn () => $b) && $c;',
+            '<?php $a = is_null(fn () => $b) && $c;',
+        ];
+
+        yield [
+            '<?php $a = null === foo($b && $c, $d ?: $e)[$f == $g] && null === ($b ? $c : $d)->foo;',
+            '<?php $a = is_null(foo($b && $c, $d ?: $e)[$f == $g]) && is_null(($b ? $c : $d)->foo);',
+        ];
+
+        yield [
+            '<?php $a = null === $b + $c || null === $b . $c || null === $b < $c || null === !$b;',
+            '<?php $a = is_null($b + $c) || is_null($b . $c) || is_null($b < $c) || is_null(!$b);',
+        ];
+
         // argument unpacking
         yield [
             '<?php $a = is_null(...$args);',
