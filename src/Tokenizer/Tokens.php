@@ -602,6 +602,25 @@ class Tokens extends \SplFixedArray
             $end = \count($this);
         }
 
+        \assert($start >= 0);
+
+        // Fast path for single token kind
+        if (!\is_array($possibleKind)) {
+            $remaining = $this->foundTokenKinds[$possibleKind] ?? 0;
+            $result = [];
+
+            for ($i = $start; $remaining > 0 && $i < $end; ++$i) {
+                $token = $this[$i];
+
+                if ($possibleKind === $token->getId()) {
+                    $result[$i] = $token;
+                    --$remaining;
+                }
+            }
+
+            return $result;
+        }
+
         $elements = array_fill_keys((array) $possibleKind, []);
         $remaining = 0;
         foreach ($elements as $kind => $dummy) {
@@ -618,7 +637,7 @@ class Tokens extends \SplFixedArray
             }
         }
 
-        return \is_array($possibleKind) ? $elements : $elements[$possibleKind];
+        return $elements;
     }
 
     public function generateCode(): string
