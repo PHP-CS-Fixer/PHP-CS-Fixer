@@ -1,0 +1,14 @@
+--TEST--
+Integration of fixers: group_import,import_group_depth.
+--RULESET--
+{
+    "group_import": true,
+    "import_group_depth": {"max_depth": 0}
+}
+--EXPECT--
+<?php
+
+namespace App;
+
+use Foo\Bar;
+use Foo\Baz;
