@@ -15,7 +15,8 @@ Warning
 This rule is CONFIGURABLE
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-You can configure this rule using the following option: ``elements``.
+You can configure this rule using the following options: ``elements``,
+``general_visibility_when_set_visibility_present``.
 
 Configuration
 -------------
@@ -28,6 +29,17 @@ The structural elements to fix.
 Allowed values: a subset of ``['const', 'method', 'property']``
 
 Default value: ``['const', 'method', 'property']``
+
+``general_visibility_when_set_visibility_present``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+How to handle the general visibility modifier of a property that also declares a
+set-visibility modifier: ``require`` to always declare it, ``omit`` to drop the
+redundant ``public``, ``ignore`` to leave it as it is.
+
+Allowed values: ``'ignore'``, ``'omit'`` and ``'require'``
+
+Default value: ``'require'``
 
 Examples
 --------
@@ -149,6 +161,22 @@ Example #3
 Example #4
 ~~~~~~~~~~
 
+With configuration: ``['general_visibility_when_set_visibility_present' => 'omit']``.
+
+.. code-block:: diff
+
+   --- Original
+   +++ New
+    <?php
+    class Sample
+    {
+   -    public private(set) $baz;
+   +    private(set) $baz;
+    }
+
+Example #5
+~~~~~~~~~~
+
 With configuration: ``['elements' => ['const']]``.
 
 .. code-block:: diff
@@ -167,14 +195,26 @@ Rule sets
 
 The rule is part of the following rule sets:
 
-- `@PER <./../../ruleSets/PER.rst>`_ *(deprecated)*
-- `@PER-CS <./../../ruleSets/PER-CS.rst>`_
+- `@PER <./../../ruleSets/PER.rst>`_ *(deprecated)* with config:
+
+  ``['general_visibility_when_set_visibility_present' => 'ignore']``
+
+- `@PER-CS <./../../ruleSets/PER-CS.rst>`_ with config:
+
+  ``['general_visibility_when_set_visibility_present' => 'ignore']``
+
 - `@PER-CS1.0 <./../../ruleSets/PER-CS1.0.rst>`_ *(deprecated)*
 - `@PER-CS1x0 <./../../ruleSets/PER-CS1x0.rst>`_
 - `@PER-CS2.0 <./../../ruleSets/PER-CS2.0.rst>`_ *(deprecated)*
 - `@PER-CS2x0 <./../../ruleSets/PER-CS2x0.rst>`_
-- `@PER-CS3.0 <./../../ruleSets/PER-CS3.0.rst>`_ *(deprecated)*
-- `@PER-CS3x0 <./../../ruleSets/PER-CS3x0.rst>`_
+- `@PER-CS3.0 <./../../ruleSets/PER-CS3.0.rst>`_ *(deprecated)* with config:
+
+  ``['general_visibility_when_set_visibility_present' => 'ignore']``
+
+- `@PER-CS3x0 <./../../ruleSets/PER-CS3x0.rst>`_ with config:
+
+  ``['general_visibility_when_set_visibility_present' => 'ignore']``
+
 - `@PHP7x1Migration <./../../ruleSets/PHP7x1Migration.rst>`_
 - `@PHP7x3Migration <./../../ruleSets/PHP7x3Migration.rst>`_
 - `@PHP7x4Migration <./../../ruleSets/PHP7x4Migration.rst>`_
@@ -182,8 +222,14 @@ The rule is part of the following rule sets:
 - `@PHP8x1Migration <./../../ruleSets/PHP8x1Migration.rst>`_
 - `@PHP8x2Migration <./../../ruleSets/PHP8x2Migration.rst>`_
 - `@PHP8x3Migration <./../../ruleSets/PHP8x3Migration.rst>`_
-- `@PHP8x4Migration <./../../ruleSets/PHP8x4Migration.rst>`_
-- `@PHP8x5Migration <./../../ruleSets/PHP8x5Migration.rst>`_
+- `@PHP8x4Migration <./../../ruleSets/PHP8x4Migration.rst>`_ with config:
+
+  ``['general_visibility_when_set_visibility_present' => 'ignore']``
+
+- `@PHP8x5Migration <./../../ruleSets/PHP8x5Migration.rst>`_ with config:
+
+  ``['general_visibility_when_set_visibility_present' => 'ignore']``
+
 - `@PHP71Migration <./../../ruleSets/PHP71Migration.rst>`_ *(deprecated)*
 - `@PHP73Migration <./../../ruleSets/PHP73Migration.rst>`_ *(deprecated)*
 - `@PHP74Migration <./../../ruleSets/PHP74Migration.rst>`_ *(deprecated)*
@@ -191,15 +237,26 @@ The rule is part of the following rule sets:
 - `@PHP81Migration <./../../ruleSets/PHP81Migration.rst>`_ *(deprecated)*
 - `@PHP82Migration <./../../ruleSets/PHP82Migration.rst>`_ *(deprecated)*
 - `@PHP83Migration <./../../ruleSets/PHP83Migration.rst>`_ *(deprecated)*
-- `@PHP84Migration <./../../ruleSets/PHP84Migration.rst>`_ *(deprecated)*
-- `@PHP85Migration <./../../ruleSets/PHP85Migration.rst>`_ *(deprecated)*
-- `@PhpCsFixer <./../../ruleSets/PhpCsFixer.rst>`_
+- `@PHP84Migration <./../../ruleSets/PHP84Migration.rst>`_ *(deprecated)* with config:
+
+  ``['general_visibility_when_set_visibility_present' => 'ignore']``
+
+- `@PHP85Migration <./../../ruleSets/PHP85Migration.rst>`_ *(deprecated)* with config:
+
+  ``['general_visibility_when_set_visibility_present' => 'ignore']``
+
+- `@PhpCsFixer <./../../ruleSets/PhpCsFixer.rst>`_ with config:
+
+  ``['general_visibility_when_set_visibility_present' => 'require']``
+
 - `@PSR2 <./../../ruleSets/PSR2.rst>`_ with config:
 
   ``['elements' => ['method', 'property']]``
 
 - `@PSR12 <./../../ruleSets/PSR12.rst>`_
-- `@Symfony <./../../ruleSets/Symfony.rst>`_
+- `@Symfony <./../../ruleSets/Symfony.rst>`_ with config:
+
+  ``['general_visibility_when_set_visibility_present' => 'require']``
 
 References
 ----------
