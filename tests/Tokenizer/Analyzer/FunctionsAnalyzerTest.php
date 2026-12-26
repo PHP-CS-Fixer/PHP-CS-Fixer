@@ -379,6 +379,21 @@ class Foo {}
             ',
             [],
         ];
+
+        yield [
+            '<?php #[\Foo(), \Bar(), \Baz()] class Foo {}',
+            [],
+        ];
+
+        yield [
+            '<?php #[Foo, Set()] class Foo {}',
+            [],
+        ];
+
+        yield [
+            '<?php #[Foo] function foo() { \bar(); set(); }',
+            [14, 19],
+        ];
     }
 
     /**
