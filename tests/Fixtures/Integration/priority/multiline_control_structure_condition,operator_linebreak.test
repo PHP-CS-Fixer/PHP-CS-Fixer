@@ -1,0 +1,16 @@
+--TEST--
+Integration of fixers: multiline_control_structure_condition,operator_linebreak.
+--RULESET--
+{"multiline_control_structure_condition": true, "operator_linebreak": {"position": "end"}}
+--EXPECT--
+<?php
+if (
+    $a &&
+    $b
+) {
+}
+
+--INPUT--
+<?php
+if ($a && $b) {
+}
