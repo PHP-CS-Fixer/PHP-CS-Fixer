@@ -62,38 +62,28 @@ final class PowToExponentiationFixer extends AbstractFunctionReferenceFixer
     {
         $candidates = $this->findPowCalls($tokens);
         $argumentsAnalyzer = new ArgumentsAnalyzer();
-        $numberOfTokensAdded = 0;
-        $previousCloseParenthesisIndex = \count($tokens);
 
-        foreach (array_reverse($candidates) as $candidate) {
-            // if in the previous iteration(s) tokens were added to the collection and this is done within the tokens
-            // indices of the current candidate than the index of the close ')' of the candidate has moved and so
-            // the index needs to be updated
-            if ($previousCloseParenthesisIndex < $candidate[2]) {
-                $previousCloseParenthesisIndex = $candidate[2];
-                $candidate[2] += $numberOfTokensAdded;
-            } else {
-                $previousCloseParenthesisIndex = $candidate[2];
-                $numberOfTokensAdded = 0;
-            }
+        foreach (array_reverse($candidates) as [$functionNameIndex, $openParenthesisIndex]) {
+            // fixing calls nested in this one may have moved its closing parenthesis
+            $closeParenthesisIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openParenthesisIndex);
 
-            $arguments = $argumentsAnalyzer->getArguments($tokens, $candidate[1], $candidate[2]);
+            $arguments = $argumentsAnalyzer->getArguments($tokens, $openParenthesisIndex, $closeParenthesisIndex);
 
             if (2 !== \count($arguments) || $argumentsAnalyzer->hasNamedArgument($tokens, $arguments)) {
                 continue;
             }
 
-            for ($i = $candidate[1]; $i < $candidate[2]; ++$i) {
+            for ($i = $openParenthesisIndex; $i < $closeParenthesisIndex; ++$i) {
                 if ($tokens[$i]->isGivenKind([\T_ELLIPSIS, CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER, CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS])) {
                     continue 2;
                 }
             }
 
-            $numberOfTokensAdded += $this->fixPowToExponentiation(
+            $this->fixPowToExponentiation(
                 $tokens,
-                $candidate[0], // functionNameIndex,
-                $candidate[1], // openParenthesisIndex,
-                $candidate[2], // closeParenthesisIndex,
+                $functionNameIndex,
+                $openParenthesisIndex,
+                $closeParenthesisIndex,
                 $arguments,
             );
         }
@@ -126,10 +116,8 @@ final class PowToExponentiationFixer extends AbstractFunctionReferenceFixer
 
     /**
      * @param array<int, int> $arguments
-     *
-     * @return int number of tokens added to the collection
      */
-    private function fixPowToExponentiation(Tokens $tokens, int $functionNameIndex, int $openParenthesisIndex, int $closeParenthesisIndex, array $arguments): int
+    private function fixPowToExponentiation(Tokens $tokens, int $functionNameIndex, int $openParenthesisIndex, int $closeParenthesisIndex, array $arguments): void
     {
         // find the argument separator ',' directly after the last token of the first argument;
         // replace it with T_POW '**'
@@ -150,8 +138,6 @@ final class PowToExponentiationFixer extends AbstractFunctionReferenceFixer
             $tokens->clearAt($previousIndex); // trailing ',' in function call (PHP 7.3)
         }
 
-        $added = 0;
-
         // check if the arguments need to be wrapped in parentheses
         foreach (array_reverse($arguments, true) as $argumentStartIndex => $argumentEndIndex) {
             $isBase = array_key_first($arguments) === $argumentStartIndex;
@@ -159,7 +145,6 @@ final class PowToExponentiationFixer extends AbstractFunctionReferenceFixer
             if ($this->isParenthesisNeeded($tokens, $argumentStartIndex, $argumentEndIndex, $isBase)) {
                 $tokens->insertAt($argumentEndIndex + 1, new Token(')'));
                 $tokens->insertAt($argumentStartIndex, new Token('('));
-                $added += 2;
             }
         }
 
@@ -175,8 +160,6 @@ final class PowToExponentiationFixer extends AbstractFunctionReferenceFixer
         if ($tokens[$prevMeaningfulTokenIndex]->isGivenKind(\T_NS_SEPARATOR)) {
             $tokens->clearAt($prevMeaningfulTokenIndex);
         }
-
-        return $added;
     }
 
     private function isParenthesisNeeded(Tokens $tokens, int $argumentStartIndex, int $argumentEndIndex, bool $isBase): bool

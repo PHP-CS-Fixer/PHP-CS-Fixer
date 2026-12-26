@@ -119,6 +119,31 @@ final class PowToExponentiationFixerTest extends AbstractFixerTestCase
         ];
 
         yield [
+            '<?php $x = ($a** 2)**( ($b + 1)** 2);',
+            '<?php $x = pow(pow($a, 2), pow($b + 1, 2));',
+        ];
+
+        yield [
+            '<?php $x = (($a + 1)** 2)**( ($b + 1)** 2);',
+            '<?php $x = pow(pow($a + 1, 2), pow($b + 1, 2));',
+        ];
+
+        yield [
+            '<?php $x = ($a** 2 + ($b + 1)** 2)** 3;',
+            '<?php $x = pow(pow($a, 2) + pow($b + 1, 2), 3);',
+        ];
+
+        yield [
+            '<?php $x = foo($a** 2)** bar(($b + 1)**( $c + 1), $d** 2);',
+            '<?php $x = pow(foo(pow($a, 2)), bar(pow($b + 1, $c + 1), pow($d, 2)));',
+        ];
+
+        yield [
+            '<?php $x = ($a** 2)**( ($b** 2)**( ($c + 1)** 2));',
+            '<?php $x = pow(pow($a, 2), pow(pow($b, 2), pow($c + 1, 2)));',
+        ];
+
+        yield [
             '<?php (1 + 2)**( 3 * 4);',
             '<?php pow(1 + 2, 3 * 4);',
         ];
