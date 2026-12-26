@@ -186,17 +186,21 @@ final class SingleImportPerStatementFixer extends AbstractFixer implements Confi
                 continue;
             }
 
+            if ($token->isGivenKind([CT::T_CONST_IMPORT, CT::T_FUNCTION_IMPORT])) {
+                $statement = ($token->isGivenKind(CT::T_CONST_IMPORT) ? ' const' : ' function').$statement;
+
+                if ($tokens[$i + 1]->isWhitespace()) {
+                    ++$i;
+                }
+
+                continue;
+            }
+
             if ($token->isWhitespace()) {
                 $j = $tokens->getNextMeaningfulToken($i);
 
                 if ($tokens[$j]->isGivenKind(\T_AS)) {
                     $statement .= ' as ';
-                    $i += 2;
-                } elseif ($tokens[$j]->isGivenKind(CT::T_FUNCTION_IMPORT)) {
-                    $statement = ' function'.$statement;
-                    $i += 2;
-                } elseif ($tokens[$j]->isGivenKind(CT::T_CONST_IMPORT)) {
-                    $statement = ' const'.$statement;
                     $i += 2;
                 }
 
