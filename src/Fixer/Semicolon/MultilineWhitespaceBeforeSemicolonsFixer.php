@@ -24,6 +24,7 @@ use PhpCsFixer\FixerConfiguration\FixerOptionBuilder;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Analyzer\WhitespacesAnalyzer;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
@@ -163,15 +164,18 @@ final class MultilineWhitespaceBeforeSemicolonsFixer extends AbstractFixer imple
                 if (str_starts_with($content, $lineEnding) && $tokens[$index - 2]->isComment()) {
                     // if there is comment between closing parenthesis and semicolon
 
-                    // unset whitespace and semicolon
-                    $tokens->clearAt($previousIndex);
+                    // unset whitespace on one side of the semicolon, keep the line break if there is code after the semicolon
+                    if (!$this->isFollowedByCodeInSameLine($index, $tokens)) {
+                        $tokens->clearAt($previousIndex);
+                    } elseif ($tokens[$index + 1]->isWhitespace()) {
+                        $tokens->clearAt($index + 1);
+                    }
+
+                    // unset semicolon
                     $tokens->clearAt($index);
 
-                    // find the significant token index before the semicolon
-                    $significantTokenIndex = $this->getPreviousSignificantTokenIndex($index, $tokens);
-
-                    // insert the semicolon
-                    $tokens->insertAt($significantTokenIndex + 1, [new Token(';')]);
+                    // insert the semicolon after the last meaningful token before it
+                    $tokens->insertAt($tokens->getPrevMeaningfulToken($index) + 1, [new Token(';')]);
                 } else {
                     // if there is whitespace between closing bracket and semicolon, just remove it
                     $tokens->clearAt($previousIndex);
@@ -199,25 +203,19 @@ final class MultilineWhitespaceBeforeSemicolonsFixer extends AbstractFixer imple
         return $index;
     }
 
-    /**
-     * Find the index for the previous significant token. Return the given index when there's no significant token.
-     */
-    private function getPreviousSignificantTokenIndex(int $index, Tokens $tokens): int
+    private function isFollowedByCodeInSameLine(int $index, Tokens $tokens): bool
     {
-        $stopTokens = [
-            \T_LNUMBER,
-            \T_DNUMBER,
-            \T_STRING,
-            \T_VARIABLE,
-            \T_CONSTANT_ENCAPSED_STRING,
-        ];
-        for ($index; $index > 0; --$index) {
-            if ($tokens[$index]->isGivenKind($stopTokens) || $tokens[$index]->equals(')')) {
-                return $index;
+        ++$index;
+
+        if (isset($tokens[$index]) && $tokens[$index]->isWhitespace()) {
+            if (Preg::match('/\R/', $tokens[$index]->getContent())) {
+                return false;
             }
+
+            ++$index;
         }
 
-        return $index;
+        return isset($tokens[$index]) && !$tokens[$index]->isGivenKind(\T_CLOSE_TAG);
     }
 
     /**
