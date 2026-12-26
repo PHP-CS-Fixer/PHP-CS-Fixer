@@ -88,5 +88,15 @@ final class PhpdocNoDuplicateTypesFixerTest extends AbstractFixerTestCase
             '<?php /** @var string|\Foo\Baz|\Foo\Bar|Foo\Baz */',
             '<?php /** @var string|\Foo\Baz|\Foo\Bar|\Foo\Baz|Foo\Baz */',
         ];
+
+        yield [
+            '<?php /** @method static string foo(int $value) description */',
+            '<?php /** @method static string|string foo(int|int $value) description */',
+        ];
+
+        yield [
+            '<?php /** @method static foo(int $value) description(int|int) */',
+            '<?php /** @method static foo(int|int $value) description(int|int) */',
+        ];
     }
 }
