@@ -20,6 +20,7 @@ use PhpCsFixer\Hasher;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\NamespacesAnalyzer;
+use PhpCsFixer\Tokenizer\Parser\NativeParser;
 
 /**
  * Collection of code tokens.
@@ -1175,21 +1176,7 @@ class Tokens extends \SplFixedArray
 
         $this->updateSizeToZero(); // clear memory
 
-        $prevErrorHandler = set_error_handler(static function ($type, $msg, $file, $line, $context = []) use (&$prevErrorHandler) {
-            // Ignore deprecations triggered by token_get_all for tokenized code.
-            // It is not the responsibility of PHP CS Fixer to care about deprecations within the code being tokenized.
-            if (\E_DEPRECATED === $type) {
-                return true;
-            }
-
-            return null !== $prevErrorHandler ? $prevErrorHandler($type, $msg, $file, $line, $context) : false;
-        });
-
-        try {
-            $tokens = token_get_all($code, \TOKEN_PARSE);
-        } finally {
-            restore_error_handler();
-        }
+        $tokens = NativeParser::parse($code);
 
         $this->updateSizeByIncreasingToNewSize(\count($tokens)); // pre-allocate collection size
 
