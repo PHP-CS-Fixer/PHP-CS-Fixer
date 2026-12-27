@@ -16,6 +16,7 @@ namespace PhpCsFixer\Tests\Console\Command;
 
 use PhpCsFixer\Console\Application;
 use PhpCsFixer\Console\Command\ListFilesCommand;
+use PhpCsFixer\Tests\Test\TestCaseUtils;
 use PhpCsFixer\Tests\TestCase;
 use PhpCsFixer\ToolInfo;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -72,9 +73,14 @@ final class ListFilesCommandTest extends TestCase
     #[RequiresOperatingSystem('Linux|Darwin')]
     public function testListFilesDoesNotCorruptListWithGetcwdInName(): void
     {
+        $tmpDir = TestCaseUtils::createTemporaryDirectory();
+
+        $originalCwd = (string) getcwd();
+
         try {
-            $tmpDir = __DIR__.'/../../Fixtures/ListFilesTest/using-getcwd';
-            $tmpFile = $tmpDir.'/'.ltrim((string) getcwd(), '/').'-out.php';
+            chdir($tmpDir);
+
+            $tmpFile = getcwd().'/'.ltrim((string) getcwd(), '/').'-out.php';
             self::$filesystem->dumpFile($tmpFile, '<?php function a() {  }');
 
             $tmpFile = realpath($tmpFile);
@@ -88,6 +94,7 @@ final class ListFilesCommandTest extends TestCase
             self::assertSame(0, $commandTester->getStatusCode());
             self::assertSame(escapeshellarg($expectedPath).\PHP_EOL, $commandTester->getDisplay());
         } finally {
+            chdir($originalCwd);
             self::$filesystem->remove($tmpDir);
         }
     }
