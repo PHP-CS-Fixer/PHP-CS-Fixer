@@ -75,12 +75,21 @@ final class ListFilesCommandTest extends TestCase
     {
         $tmpDir = TestCaseUtils::createTemporaryDirectory();
 
-        $originalCwd = (string) getcwd();
-
         try {
-            chdir($tmpDir);
+            $configFile = $tmpDir.'/.php-cs-fixer.php';
+            self::$filesystem->dumpFile(
+                $configFile,
+                <<<'PHP'
+                    <?php
 
-            $tmpFile = getcwd().'/'.ltrim((string) getcwd(), '/').'-out.php';
+                    return (new PhpCsFixer\Config())
+                        ->setFinder((new PhpCsFixer\Finder())->ignoreDotFiles(false)->in([__DIR__.'/using-getcwd']))
+                    ;
+
+                    PHP,
+            );
+
+            $tmpFile = $tmpDir.'/using-getcwd/'.ltrim((string) getcwd(), '/').'-out.php';
             self::$filesystem->dumpFile($tmpFile, '<?php function a() {  }');
 
             $tmpFile = realpath($tmpFile);
@@ -88,13 +97,12 @@ final class ListFilesCommandTest extends TestCase
             self::assertFileExists($tmpFile);
 
             $commandTester = $this->doTestExecute([
-                '--config' => __DIR__.'/../../Fixtures/ListFilesTest/.php-cs-fixer.using-getcwd.php',
+                '--config' => $configFile,
             ]);
             $expectedPath = str_replace('/', \DIRECTORY_SEPARATOR, './'.Path::makeRelative($tmpFile, (string) getcwd()));
             self::assertSame(0, $commandTester->getStatusCode());
             self::assertSame(escapeshellarg($expectedPath).\PHP_EOL, $commandTester->getDisplay());
         } finally {
-            chdir($originalCwd);
             self::$filesystem->remove($tmpDir);
         }
     }
