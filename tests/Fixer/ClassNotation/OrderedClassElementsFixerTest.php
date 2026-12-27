@@ -1727,6 +1727,50 @@ class TestClass
                 ['order' => ['use_trait'], 'sort_algorithm' => OrderedClassElementsFixer::SORT_ALPHA],
             ];
         }
+
+        yield [
+            <<<'PHP'
+                <?php class Foo
+                {
+                    const A = 1; // comment
+                 const B = 2;
+                    const C = 3; # comment
+                const D = 4;
+                    public function a() {}
+                    public function b() {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php class Foo
+                {
+                    const A = 1; // comment
+                    public function a() {} const B = 2;
+                    const C = 3; # comment
+                    public function b() {}const D = 4;
+                }
+                PHP,
+        ];
+
+        yield [
+            <<<'PHP'
+                <?php class Foo {
+                    const A = 1;
+                    public function a() {} // comment
+                }
+                class Bar {
+                    const A = 1;
+                    public function a() {} // comment
+                 }
+                PHP,
+            <<<'PHP'
+                <?php class Foo {
+                    public function a() {} // comment
+                    const A = 1;}
+                class Bar {
+                    public function a() {} // comment
+                    const A = 1; }
+                PHP,
+        ];
     }
 
     /**
