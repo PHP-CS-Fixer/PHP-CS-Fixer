@@ -123,7 +123,7 @@ final class MultilineWhitespaceBeforeSemicolonsFixer extends AbstractFixer imple
 
         for ($index = 0; $index < $tokens->count(); ++$index) {
             if ($tokens[$index]->isGivenKind(\T_CONST)) {
-                $index = $tokens->getNextTokenOfKind($index, [';']);
+                $index = $tokens->getNextTokenOfKind($index, [';', [\T_CLOSE_TAG]]);
 
                 continue;
             }
