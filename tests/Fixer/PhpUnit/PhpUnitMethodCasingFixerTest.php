@@ -514,6 +514,43 @@ final class PhpUnitMethodCasingFixerTest extends AbstractFixerTestCase
             }',
         ];
 
+        yield 'Depends attribute with the name of a method that is not renamed' => [
+            '<?php
+            use PHPUnit\Framework\Attributes\Depends;
+            use PHPUnit\Framework\Attributes\DependsExternal;
+            class MyTest extends \PHPUnit\Framework\TestCase {
+                public function test_my_app() {}
+                public function testMyApp() {}
+
+                #[Depends("testMyAppWorks")]
+                public function test_my_app_too() {}
+
+                #[Depends("test_my_app")]
+                #[DependsExternal(FooTest::class, "testMyApp")]
+                public function testMyAppToo() {}
+
+                #[Depends("test_my_app_too")]
+                public function testMyAppWorks() {}
+            }',
+            '<?php
+            use PHPUnit\Framework\Attributes\Depends;
+            use PHPUnit\Framework\Attributes\DependsExternal;
+            class MyTest extends \PHPUnit\Framework\TestCase {
+                public function test_my_app() {}
+                public function testMyApp() {}
+
+                #[Depends("test_my_app_works")]
+                public function test_my_app_too() {}
+
+                #[Depends("test_my_app")]
+                #[DependsExternal(FooTest::class, "test_my_app")]
+                public function testMyAppToo() {}
+
+                #[Depends("test_my_app_too")]
+                public function test_my_app_works() {}
+            }',
+        ];
+
         yield 'attributes without the name of a test method' => [
             '<?php
             use App\Depends;
