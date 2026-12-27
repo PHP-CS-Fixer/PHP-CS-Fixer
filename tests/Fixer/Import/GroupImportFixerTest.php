@@ -565,6 +565,65 @@ use const Foo\Y;
 ',
             ['group_types' => [GroupImportFixer::GROUP_FUNCTIONS, GroupImportFixer::GROUP_CONSTANTS]],
         ];
+
+        yield 'multiple namespaces with braces' => [
+            '<?php
+namespace X {
+use A\{B, D};
+}
+namespace Y {
+use A\C;
+}
+namespace {
+use A\{B, C};
+use function A\{f, g};
+}
+',
+            '<?php
+namespace X {
+use A\B;
+use A\D;
+}
+namespace Y {
+use A\C;
+}
+namespace {
+use A\B;
+use A\C;
+use function A\f;
+use function A\g;
+}
+',
+        ];
+
+        yield 'multiple namespaces without braces' => [
+            '<?php
+namespace X;
+use A\B;
+new B();
+namespace Y;
+use A\C;
+new C();
+',
+        ];
+
+        yield 'leading backslash' => [
+            '<?php
+use A\{B, C, D as E};
+use function F\{g, h as i};
+use \Foo;
+use \Bar;
+',
+            '<?php
+use \A\B;
+use A\C;
+use \A\D as E;
+use function \F\g;
+use function F\h as i;
+use \Foo;
+use \Bar;
+',
+        ];
     }
 
     /**
