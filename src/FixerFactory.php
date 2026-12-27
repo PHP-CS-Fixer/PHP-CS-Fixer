@@ -53,6 +53,13 @@ final class FixerFactory
      */
     private array $fixersByName = [];
 
+    /**
+     * Built-in fixers that are registered, but not instantiated yet.
+     *
+     * @var array<string, class-string<FixerInterface>>
+     */
+    private array $lazyFixers = [];
+
     public function __construct()
     {
         $this->nameValidator = new FixerNameValidator();
@@ -60,6 +67,8 @@ final class FixerFactory
 
     public function setWhitespacesConfig(WhitespacesFixerConfig $config): self
     {
+        $this->instantiateLazyFixers();
+
         foreach ($this->fixers as $fixer) {
             if ($fixer instanceof WhitespacesAwareFixerInterface) {
                 $fixer->setWhitespacesConfig($config);
@@ -74,9 +83,30 @@ final class FixerFactory
      */
     public function getFixers(): array
     {
+        $this->instantiateLazyFixers();
+
         $this->fixers = Utils::sortFixers($this->fixers);
 
         return $this->fixers;
+    }
+
+    /**
+     * Get fixer by its name. A built-in fixer is instantiated when it is first needed.
+     */
+    public function getFixer(string $name): FixerInterface
+    {
+        if (isset($this->lazyFixers[$name])) {
+            $class = $this->lazyFixers[$name];
+            unset($this->lazyFixers[$name]);
+
+            $this->registerFixer(new $class(), false);
+        }
+
+        if (!isset($this->fixersByName[$name])) {
+            throw new \UnexpectedValueException(\sprintf('Rule "%s" does not exist.', $name));
+        }
+
+        return $this->fixersByName[$name];
     }
 
     /**
@@ -87,7 +117,7 @@ final class FixerFactory
         static $builtInFixers = null;
 
         if (null === $builtInFixers) {
-            /** @var list<class-string<FixerInterface>> */
+            /** @var array<string, class-string<FixerInterface>> */
             $builtInFixers = [];
 
             $finder = SymfonyFinder::create()->files()
@@ -100,15 +130,19 @@ final class FixerFactory
             /** @var SplFileInfo $file */
             foreach ($finder as $file) {
                 $relativeNamespace = $file->getRelativePath();
+
+                /** @var class-string<FixerInterface> $fixerClass */
                 $fixerClass = 'PhpCsFixer\Fixer\\'.('' !== $relativeNamespace ? $relativeNamespace.'\\' : '').$file->getBasename('.php');
-                $builtInFixers[] = $fixerClass;
+                $builtInFixers[Utils::camelCaseToUnderscore($file->getBasename('Fixer.php'))] = $fixerClass;
             }
         }
 
-        foreach ($builtInFixers as $class) {
-            /** @var FixerInterface */
-            $fixer = new $class();
-            $this->registerFixer($fixer, false);
+        foreach ($builtInFixers as $name => $class) {
+            if ($this->hasRule($name)) {
+                throw new \UnexpectedValueException(\sprintf('Fixer named "%s" is already registered.', $name));
+            }
+
+            $this->lazyFixers[$name] = $class;
         }
 
         return $this;
@@ -135,7 +169,7 @@ final class FixerFactory
     {
         $name = $fixer->getName();
 
-        if (isset($this->fixersByName[$name])) {
+        if ($this->hasRule($name)) {
             throw new \UnexpectedValueException(\sprintf('Fixer named "%s" is already registered.', $name));
         }
 
@@ -162,11 +196,7 @@ final class FixerFactory
 
         $fixerNames = array_keys($ruleSet->getRules());
         foreach ($fixerNames as $name) {
-            if (!\array_key_exists($name, $this->fixersByName)) {
-                throw new \UnexpectedValueException(\sprintf('Rule "%s" does not exist.', $name));
-            }
-
-            $fixer = $this->fixersByName[$name];
+            $fixer = $this->getFixer($name);
             $config = $ruleSet->getRuleConfiguration($name);
 
             if (null !== $config) {
@@ -196,6 +226,7 @@ final class FixerFactory
 
         $this->fixers = $fixers;
         $this->fixersByName = $fixersByName;
+        $this->lazyFixers = [];
 
         return $this;
     }
@@ -205,7 +236,14 @@ final class FixerFactory
      */
     public function hasRule(string $name): bool
     {
-        return isset($this->fixersByName[$name]);
+        return isset($this->fixersByName[$name]) || isset($this->lazyFixers[$name]);
+    }
+
+    private function instantiateLazyFixers(): void
+    {
+        foreach (array_keys($this->lazyFixers) as $name) {
+            $this->getFixer($name);
+        }
     }
 
     /**

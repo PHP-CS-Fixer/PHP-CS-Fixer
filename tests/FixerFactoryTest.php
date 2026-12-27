@@ -101,6 +101,7 @@ final class FixerFactoryTest extends TestCase
     {
         $factory = new FixerFactory();
         $factory->registerBuiltInFixers();
+        $factory->getFixers(); // instantiates the fixers, so that their classes are declared
 
         $fixerClasses = array_filter(
             get_declared_classes(),
@@ -125,6 +126,91 @@ final class FixerFactoryTest extends TestCase
         sort($fixers);
 
         self::assertSame($fixerClasses, $fixers);
+    }
+
+    /**
+     * @covers \PhpCsFixer\FixerFactory::getFixer
+     * @covers \PhpCsFixer\FixerFactory::hasRule
+     * @covers \PhpCsFixer\FixerFactory::registerBuiltInFixers
+     */
+    public function testBuiltInFixersAreRegisteredByTheirNames(): void
+    {
+        $fixers = (new FixerFactory())->registerBuiltInFixers()->getFixers();
+        $factory = (new FixerFactory())->registerBuiltInFixers();
+
+        foreach ($fixers as $fixer) {
+            self::assertTrue($factory->hasRule($fixer->getName()));
+            self::assertSame(\get_class($fixer), \get_class($factory->getFixer($fixer->getName())));
+        }
+
+        self::assertCount(\count($fixers), $factory->getFixers());
+    }
+
+    /**
+     * @covers \PhpCsFixer\FixerFactory::getFixer
+     */
+    public function testGetFixerReturnsTheSameInstance(): void
+    {
+        $factory = (new FixerFactory())->registerBuiltInFixers();
+
+        $fixer = $factory->getFixer('strict_comparison');
+
+        self::assertSame($fixer, $factory->getFixer('strict_comparison'));
+        self::assertContains($fixer, $factory->getFixers());
+
+        $factory->useRuleSet(new RuleSet(['strict_comparison' => true]));
+
+        self::assertSame([$fixer], $factory->getFixers());
+    }
+
+    /**
+     * @covers \PhpCsFixer\FixerFactory::getFixer
+     */
+    public function testGetFixerWithNonExistingRule(): void
+    {
+        $this->expectException(\UnexpectedValueException::class);
+        $this->expectExceptionMessage('Rule "non_existing_rule" does not exist.');
+
+        (new FixerFactory())->registerBuiltInFixers()->getFixer('non_existing_rule');
+    }
+
+    /**
+     * @covers \PhpCsFixer\FixerFactory::registerBuiltInFixers
+     */
+    public function testRegisterBuiltInFixersTwice(): void
+    {
+        $this->expectException(\UnexpectedValueException::class);
+        $this->expectExceptionMessage('is already registered.');
+
+        (new FixerFactory())->registerBuiltInFixers()->registerBuiltInFixers();
+    }
+
+    /**
+     * @covers \PhpCsFixer\FixerFactory::registerFixer
+     */
+    public function testRegisterFixerWithNameOfBuiltInFixer(): void
+    {
+        $this->expectException(\UnexpectedValueException::class);
+        $this->expectExceptionMessage('Fixer named "strict_comparison" is already registered.');
+
+        (new FixerFactory())
+            ->registerBuiltInFixers()
+            ->registerFixer($this->createFixerDouble('strict_comparison'), false)
+        ;
+    }
+
+    /**
+     * @covers \PhpCsFixer\FixerFactory::useRuleSet
+     */
+    public function testUseRuleSetDropsOtherBuiltInFixers(): void
+    {
+        $factory = (new FixerFactory())
+            ->registerBuiltInFixers()
+            ->useRuleSet(new RuleSet(['strict_comparison' => true]))
+        ;
+
+        self::assertTrue($factory->hasRule('strict_comparison'));
+        self::assertFalse($factory->hasRule('strict_param'));
     }
 
     /**
