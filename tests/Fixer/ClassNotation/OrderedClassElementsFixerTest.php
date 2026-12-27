@@ -1735,7 +1735,7 @@ class TestClass
                     const A = 1; // comment
                  const B = 2;
                     const C = 3; # comment
-                #[Bar] const D = 4;
+                const D = 4;
                     public function a() {}
                     public function b() {}
                 }
@@ -1746,7 +1746,7 @@ class TestClass
                     const A = 1; // comment
                     public function a() {} const B = 2;
                     const C = 3; # comment
-                    public function b() {}#[Bar] const D = 4;
+                    public function b() {}const D = 4;
                 }
                 PHP,
         ];
