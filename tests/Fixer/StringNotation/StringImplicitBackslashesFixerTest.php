@@ -1013,5 +1013,44 @@ final class StringImplicitBackslashesFixerTest extends AbstractFixerTestCase
                 EOD,
             ['heredoc' => 'unescape'],
         ];
+
+        yield 'execution operator in interpolation' => [
+            <<<'EOD'
+                <?php
+                $a = "\\d {$b(`echo \`ls\` \\d`)} \\d \"";
+                $a = `\\d \` {$b(`echo \`ls\` \\d`)} \\d \``;
+                $a = <<<HEREDOC
+                    \\d \\` {$b(`echo \`ls\` \\d`)} \\d \\`
+                    HEREDOC;
+                EOD,
+            <<<'EOD'
+                <?php
+                $a = "\d {$b(`echo \`ls\` \d`)} \d \"";
+                $a = `\d \` {$b(`echo \`ls\` \d`)} \d \``;
+                $a = <<<HEREDOC
+                    \d \` {$b(`echo \`ls\` \d`)} \d \`
+                    HEREDOC;
+                EOD,
+        ];
+
+        yield 'string in interpolation, with options for each of them' => [
+            <<<'EOD'
+                <?php
+                $a = `\d {$b["\\d $c \\d"]} \d`;
+                $a = "\\d {$b["\\d $c \\d"]} {$b(`\d $c \d`)} \\d";
+                $a = "\\d {$b(<<<HEREDOC
+                    \d
+                    HEREDOC)} \\d";
+                EOD,
+            <<<'EOD'
+                <?php
+                $a = `\\d {$b["\d $c \d"]} \\d`;
+                $a = "\d {$b["\d $c \d"]} {$b(`\\d $c \\d`)} \d";
+                $a = "\d {$b(<<<HEREDOC
+                    \\d
+                    HEREDOC)} \d";
+                EOD,
+            ['double_quoted' => 'escape', 'heredoc' => 'unescape'],
+        ];
     }
 }
