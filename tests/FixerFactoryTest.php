@@ -18,6 +18,8 @@ use PhpCsFixer\ConfigurationException\InvalidFixerConfigurationException;
 use PhpCsFixer\Fixer\ConfigurableFixerInterface;
 use PhpCsFixer\Fixer\FixerInterface;
 use PhpCsFixer\Fixer\InternalFixerInterface;
+use PhpCsFixer\Fixer\Strict\StrictComparisonFixer;
+use PhpCsFixer\Fixer\Strict\StrictParamFixer;
 use PhpCsFixer\Fixer\WhitespacesAwareFixerInterface;
 use PhpCsFixer\FixerConfiguration\FixerConfigurationResolverInterface;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
@@ -28,6 +30,8 @@ use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\WhitespacesFixerConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 /**
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
@@ -101,7 +105,13 @@ final class FixerFactoryTest extends TestCase
     {
         $factory = new FixerFactory();
         $factory->registerBuiltInFixers();
-        $factory->getFixers(); // instantiates the fixers, so that their classes are declared
+
+        // Discover classes independently, even if registration skipped a file.
+        $files = glob(__DIR__.'/../src/Fixer/*/*Fixer.php');
+        self::assertIsArray($files);
+        foreach ($files as $file) {
+            require_once $file;
+        }
 
         $fixerClasses = array_filter(
             get_declared_classes(),
@@ -144,6 +154,38 @@ final class FixerFactoryTest extends TestCase
         }
 
         self::assertCount(\count($fixers), $factory->getFixers());
+    }
+
+    /**
+     * @runInSeparateProcess
+     *
+     * @preserveGlobalState disabled
+     */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testOnlySelectedFixersAreLoaded(): void
+    {
+        $factory = (new FixerFactory())->registerBuiltInFixers();
+
+        self::assertTrue($factory->hasRule('strict_comparison'));
+        self::assertFalse(class_exists(StrictComparisonFixer::class, false));
+
+        $factory->useRuleSet(new RuleSet(['strict_comparison' => true]));
+
+        self::assertSame([$factory->getFixer('strict_comparison')], $factory->getFixers());
+        self::assertTrue(class_exists(StrictComparisonFixer::class, false));
+        self::assertFalse(class_exists(StrictParamFixer::class, false));
+    }
+
+    public function testClonesShareBuiltInFixersButSeparateFactoriesDoNot(): void
+    {
+        $factory = (new FixerFactory())->registerBuiltInFixers();
+        $clone = clone $factory;
+        $other = (new FixerFactory())->registerBuiltInFixers();
+
+        $fixer = $factory->getFixer('array_syntax');
+        self::assertSame($fixer, $clone->getFixer('array_syntax'));
+        self::assertNotSame($fixer, $other->getFixer('array_syntax'));
     }
 
     /**

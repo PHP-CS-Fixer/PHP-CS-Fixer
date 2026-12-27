@@ -44,21 +44,14 @@ final class FixerFactory
     private FixerNameValidator $nameValidator;
 
     /**
-     * @var list<FixerInterface>
+     * @var list<(\Closure(): FixerInterface)|FixerInterface>
      */
     private array $fixers = [];
 
     /**
-     * @var array<string, FixerInterface>
+     * @var array<string, (\Closure(): FixerInterface)|FixerInterface>
      */
     private array $fixersByName = [];
-
-    /**
-     * Built-in fixers that are registered, but not instantiated yet.
-     *
-     * @var array<string, class-string<FixerInterface>>
-     */
-    private array $lazyFixers = [];
 
     public function __construct()
     {
@@ -67,9 +60,7 @@ final class FixerFactory
 
     public function setWhitespacesConfig(WhitespacesFixerConfig $config): self
     {
-        $this->instantiateLazyFixers();
-
-        foreach ($this->fixers as $fixer) {
+        foreach ($this->resolveFixers() as $fixer) {
             if ($fixer instanceof WhitespacesAwareFixerInterface) {
                 $fixer->setWhitespacesConfig($config);
             }
@@ -83,9 +74,7 @@ final class FixerFactory
      */
     public function getFixers(): array
     {
-        $this->instantiateLazyFixers();
-
-        $this->fixers = Utils::sortFixers($this->fixers);
+        $this->fixers = Utils::sortFixers($this->resolveFixers());
 
         return $this->fixers;
     }
@@ -95,18 +84,13 @@ final class FixerFactory
      */
     public function getFixer(string $name): FixerInterface
     {
-        if (isset($this->lazyFixers[$name])) {
-            $class = $this->lazyFixers[$name];
-            unset($this->lazyFixers[$name]);
-
-            $this->registerFixer(new $class(), false);
-        }
-
         if (!isset($this->fixersByName[$name])) {
             throw new \UnexpectedValueException(\sprintf('Rule "%s" does not exist.', $name));
         }
 
-        return $this->fixersByName[$name];
+        $fixer = $this->fixersByName[$name];
+
+        return $fixer instanceof \Closure ? $fixer() : $fixer;
     }
 
     /**
@@ -117,7 +101,7 @@ final class FixerFactory
         static $builtInFixers = null;
 
         if (null === $builtInFixers) {
-            /** @var array<string, class-string<FixerInterface>> */
+            /** @var list<array{string, class-string<FixerInterface>}> */
             $builtInFixers = [];
 
             $finder = SymfonyFinder::create()->files()
@@ -133,16 +117,17 @@ final class FixerFactory
 
                 /** @var class-string<FixerInterface> $fixerClass */
                 $fixerClass = 'PhpCsFixer\Fixer\\'.('' !== $relativeNamespace ? $relativeNamespace.'\\' : '').$file->getBasename('.php');
-                $builtInFixers[Utils::camelCaseToUnderscore($file->getBasename('Fixer.php'))] = $fixerClass;
+                $builtInFixers[] = [Utils::camelCaseToUnderscore($file->getBasename('Fixer.php')), $fixerClass];
             }
         }
 
-        foreach ($builtInFixers as $name => $class) {
-            if ($this->hasRule($name)) {
-                throw new \UnexpectedValueException(\sprintf('Fixer named "%s" is already registered.', $name));
-            }
+        foreach ($builtInFixers as [$name, $class]) {
+            // A shallow clone shares the same fixer even before the first lookup.
+            $this->register($name, static function () use ($class): FixerInterface {
+                static $fixer = null;
 
-            $this->lazyFixers[$name] = $class;
+                return $fixer ??= new $class();
+            }, false);
         }
 
         return $this;
@@ -167,18 +152,7 @@ final class FixerFactory
      */
     public function registerFixer(FixerInterface $fixer, bool $isCustom): self
     {
-        $name = $fixer->getName();
-
-        if ($this->hasRule($name)) {
-            throw new \UnexpectedValueException(\sprintf('Fixer named "%s" is already registered.', $name));
-        }
-
-        if (!$this->nameValidator->isValid($name, $isCustom)) {
-            throw new \UnexpectedValueException(\sprintf('Fixer named "%s" has invalid name.', $name));
-        }
-
-        $this->fixers[] = $fixer;
-        $this->fixersByName[$name] = $fixer;
+        $this->register($fixer->getName(), $fixer, $isCustom);
 
         return $this;
     }
@@ -196,7 +170,7 @@ final class FixerFactory
 
         $fixerNames = array_keys($ruleSet->getRules());
         foreach ($fixerNames as $name) {
-            $fixer = $this->getFixer($name);
+            $fixer = $this->getFixer((string) $name);
             $config = $ruleSet->getRuleConfiguration($name);
 
             if (null !== $config) {
@@ -226,7 +200,6 @@ final class FixerFactory
 
         $this->fixers = $fixers;
         $this->fixersByName = $fixersByName;
-        $this->lazyFixers = [];
 
         return $this;
     }
@@ -236,14 +209,32 @@ final class FixerFactory
      */
     public function hasRule(string $name): bool
     {
-        return isset($this->fixersByName[$name]) || isset($this->lazyFixers[$name]);
+        return isset($this->fixersByName[$name]);
     }
 
-    private function instantiateLazyFixers(): void
+    /**
+     * @param (\Closure(): FixerInterface)|FixerInterface $fixer
+     */
+    private function register(string $name, $fixer, bool $isCustom): void
     {
-        foreach (array_keys($this->lazyFixers) as $name) {
-            $this->getFixer($name);
+        if ($this->hasRule($name)) {
+            throw new \UnexpectedValueException(\sprintf('Fixer named "%s" is already registered.', $name));
         }
+
+        if (!$this->nameValidator->isValid($name, $isCustom)) {
+            throw new \UnexpectedValueException(\sprintf('Fixer named "%s" has invalid name.', $name));
+        }
+
+        $this->fixers[] = $fixer;
+        $this->fixersByName[$name] = $fixer;
+    }
+
+    /**
+     * @return list<FixerInterface>
+     */
+    private function resolveFixers(): array
+    {
+        return \array_map(static fn ($fixer): FixerInterface => $fixer instanceof \Closure ? $fixer() : $fixer, $this->fixers);
     }
 
     /**
