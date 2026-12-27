@@ -30,6 +30,9 @@ which will use the intersection of the paths from the config file and from the a
 
     php php-cs-fixer.phar fix --path-mode=intersection /path/to/dir
 
+Symbolic links to files are skipped, whether discovered in a directory or passed as explicit paths.
+Symbolic links to directories are resolved and can be used with either path mode.
+
 PHP CS Fixer executes in parallel by default, utilising more CPU cores. You can also fine-tune parallelisation with explicit values (e.g. if you want to disable it, or in environments where auto-detection does not work properly and suggests more cores than it should):
 
 .. code-block:: php

@@ -37,9 +37,11 @@ use PhpCsFixer\FixerConfiguration\FixerConfigurationResolverInterface;
 use PhpCsFixer\FixerConfiguration\FixerOptionBuilder;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\RuleSet\RuleSets;
+use PhpCsFixer\Runner\FileFilterIterator;
 use PhpCsFixer\Runner\Parallel\ParallelConfig;
 use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
 use PhpCsFixer\Tests\Fixtures\ExternalRuleSet\ExampleRuleSet;
+use PhpCsFixer\Tests\Test\TestCaseUtils;
 use PhpCsFixer\Tests\TestCase;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\ToolInfoInterface;
@@ -47,8 +49,10 @@ use PhpCsFixer\Utils;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * @author Katsuhiro Ogawa <ko.fivestar@gmail.com>
@@ -550,6 +554,67 @@ final class ConfigurationResolverTest extends TestCase
         );
 
         self::assertCount(1, $resolver->getFinder());
+    }
+
+    /**
+     * @param list<string> $paths
+     *
+     * @dataProvider provideResolveSymlinkPathsCases
+     *
+     * @requires OS Linux|Darwin
+     */
+    #[DataProvider('provideResolveSymlinkPathsCases')]
+    #[RequiresOperatingSystem('Linux|Darwin')]
+    public function testResolveSymlinkPaths(array $paths, string $pathMode, bool $relativePath, bool $expectFile): void
+    {
+        $directory = TestCaseUtils::createTemporaryDirectory();
+        $filesystem = new Filesystem();
+
+        try {
+            $filesystem->mkdir($directory.'/src');
+            file_put_contents($directory.'/src/target.php', "<?php echo 'test';\n");
+            self::assertTrue(symlink('target.php', $directory.'/src/link.php'));
+            self::assertTrue(symlink('src', $directory.'/linked-src'));
+
+            $config = (new Config())->setFinder(Finder::create()->in($directory.'/src'));
+            $resolver = $this->createConfigurationResolver([
+                'config' => ConfigurationResolver::IGNORE_CONFIG_FILE,
+                'path' => $relativePath ? $paths : \array_map(static fn (string $path): string => $directory.'/'.$path, $paths),
+                'path-mode' => $pathMode,
+            ], $config, $directory);
+
+            $files = new FileFilterIterator($resolver->getFinder(), null, new NullCacheManager());
+            $actual = \array_map(
+                static fn (\SplFileInfo $file): string => $file->getRealPath(),
+                iterator_to_array($files, false),
+            );
+
+            self::assertSame($expectFile ? [realpath($directory.'/src/target.php')] : [], $actual);
+        } finally {
+            $filesystem->remove($directory);
+        }
+    }
+
+    /**
+     * @return iterable<string, array{list<string>, string, bool, bool}>
+     */
+    public static function provideResolveSymlinkPathsCases(): iterable
+    {
+        foreach (['override', 'intersection'] as $pathMode) {
+            foreach ([false, true] as $relativePath) {
+                $prefix = $pathMode.' '.($relativePath ? 'relative' : 'absolute').' ';
+
+                yield $prefix.'file link' => [['src/link.php'], $pathMode, $relativePath, false];
+
+                yield $prefix.'directory link' => [['linked-src'], $pathMode, $relativePath, true];
+
+                yield $prefix.'directory link with trailing slash' => [['linked-src/'], $pathMode, $relativePath, true];
+
+                yield $prefix.'link before target' => [['src/link.php', 'src/target.php'], $pathMode, $relativePath, true];
+
+                yield $prefix.'target before link' => [['src/target.php', 'src/link.php'], $pathMode, $relativePath, true];
+            }
+        }
     }
 
     /**

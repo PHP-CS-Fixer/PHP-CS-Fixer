@@ -937,7 +937,8 @@ final class ConfigurationResolver
         $isIntersectionPathMode = self::PATH_MODE_INTERSECTION === $this->options['path-mode'];
 
         $paths = \array_map(
-            static fn (string $path): string => is_link($path) ? $path : realpath($path), // @phpstan-ignore return.type
+            // Preserve file links for filtering, but resolve directories for path intersections.
+            static fn (string $path): string => is_link($path) && is_file($path) ? $path : realpath($path), // @phpstan-ignore return.type
             $this->getPath(),
         );
 

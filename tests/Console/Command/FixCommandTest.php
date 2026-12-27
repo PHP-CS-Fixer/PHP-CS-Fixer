@@ -19,12 +19,16 @@ use PhpCsFixer\ConfigurationException\InvalidConfigurationException;
 use PhpCsFixer\Console\Application;
 use PhpCsFixer\Console\Command\FixCommand;
 use PhpCsFixer\Console\ConfigurationResolver;
+use PhpCsFixer\Tests\Test\TestCaseUtils;
 use PhpCsFixer\Tests\TestCase;
 use PhpCsFixer\ToolInfo;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * @internal
@@ -36,6 +40,53 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[CoversClass(FixCommand::class)]
 final class FixCommandTest extends TestCase
 {
+    /**
+     * @dataProvider provideFileSymlinkIsSkippedCases
+     *
+     * @requires OS Linux|Darwin
+     */
+    #[DataProvider('provideFileSymlinkIsSkippedCases')]
+    #[RequiresOperatingSystem('Linux|Darwin')]
+    public function testFileSymlinkIsSkipped(bool $explicitPath, bool $dryRun): void
+    {
+        $directory = TestCaseUtils::createTemporaryDirectory();
+        $filesystem = new Filesystem();
+        $content = "<?php ECHO 'test';\n";
+
+        try {
+            $filesystem->mkdir($directory.'/src');
+            file_put_contents($directory.'/target.php', $content);
+            self::assertTrue(symlink('../target.php', $directory.'/src/link.php'));
+
+            $commandTester = $this->doTestExecute([
+                'path' => [$directory.($explicitPath ? '/src/link.php' : '/src')],
+                '--dry-run' => $dryRun,
+                '--rules' => 'lowercase_keywords',
+                '--sequential' => true,
+            ]);
+
+            self::assertSame(Command::SUCCESS, $commandTester->getStatusCode());
+            self::assertStringContainsString('0 of 1 files', $commandTester->getDisplay());
+            self::assertSame($content, file_get_contents($directory.'/target.php'));
+        } finally {
+            $filesystem->remove($directory);
+        }
+    }
+
+    /**
+     * @return iterable<string, array{bool, bool}>
+     */
+    public static function provideFileSymlinkIsSkippedCases(): iterable
+    {
+        yield 'directory scan, dry run' => [false, true];
+
+        yield 'directory scan, fix' => [false, false];
+
+        yield 'explicit file, dry run' => [true, true];
+
+        yield 'explicit file, fix' => [true, false];
+    }
+
     public function testIntersectionPathMode(): void
     {
         $cmdTester = $this->doTestExecute([

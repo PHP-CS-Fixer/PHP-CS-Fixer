@@ -105,6 +105,9 @@ use Symfony\Component\Stopwatch\Stopwatch;
 
                 <info>$ php %command.full_name% --path-mode=intersection /path/to/dir_or_file</info>
 
+            Symbolic links to files are skipped, whether discovered in a directory or passed as explicit paths.
+            Symbolic links to directories are resolved and can be used with either path mode.
+
             The <comment>--format</comment> option for the output format. Supported formats are `@auto` (default one on v4+), `txt` (default one on v3), `json`, `xml`, `checkstyle`, `junit` and `gitlab`.
 
             * `@auto` aims to auto-select best reporter for given CI or local execution (resolution into best format is outside of BC promise and is future-ready)
