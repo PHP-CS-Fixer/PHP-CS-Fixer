@@ -24,6 +24,7 @@ use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Preg;
+use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -116,13 +117,21 @@ final class StringImplicitBackslashesFixer extends AbstractFixer implements Conf
         $heredocSyntaxReservedRegex = '(?:[efnrtv$\\\0-7]|x[0-9A-Fa-f]|u{|$)';
         $executionOperatorReservedRegex = '(?:[efnrtv$`\\\0-7]|x[0-9A-Fa-f]|u{|$)';
 
-        $doubleQuoteOpened = false;
-        $backtickOpened = false;
+        $opened = [];
         foreach ($tokens as $index => $token) {
-            if ($token->equalsAny(['"', 'b"', 'B"'])) {
-                $doubleQuoteOpened = !$doubleQuoteOpened;
-            } elseif ($token->equals('`')) {
-                $backtickOpened = !$backtickOpened;
+            if ($token->equalsAny(['"', 'b"', 'B"', '`'])) {
+                $delimiter = substr($token->getContent(), -1);
+
+                if ($delimiter === end($opened)) {
+                    array_pop($opened);
+                } else {
+                    $opened[] = $delimiter;
+                }
+            } elseif ($token->isGivenKind([\T_CURLY_OPEN, \T_DOLLAR_OPEN_CURLY_BRACES])) {
+                // code in an interpolation can contain strings and execution operators of its own
+                $opened[] = '{';
+            } elseif ($token->isGivenKind([CT::T_CURLY_CLOSE, CT::T_DOLLAR_CLOSE_CURLY_BRACES])) {
+                array_pop($opened);
             }
 
             if (!$token->isGivenKind([\T_ENCAPSED_AND_WHITESPACE, \T_CONSTANT_ENCAPSED_STRING])) {
@@ -142,7 +151,7 @@ final class StringImplicitBackslashesFixer extends AbstractFixer implements Conf
             $firstTwoCharacters = strtolower(substr($content, 0, 2));
             $isSingleQuotedString = $token->isGivenKind(\T_CONSTANT_ENCAPSED_STRING) && ('\'' === $content[0] || 'b\'' === $firstTwoCharacters);
             $isDoubleQuotedString = ($token->isGivenKind(\T_CONSTANT_ENCAPSED_STRING) && ('"' === $content[0] || 'b"' === $firstTwoCharacters))
-                || ($token->isGivenKind(\T_ENCAPSED_AND_WHITESPACE) && $doubleQuoteOpened);
+                || ($token->isGivenKind(\T_ENCAPSED_AND_WHITESPACE) && '"' === end($opened));
 
             if ($isSingleQuotedString
                 ? 'ignore' === $this->configuration['single_quoted']
@@ -163,7 +172,7 @@ final class StringImplicitBackslashesFixer extends AbstractFixer implements Conf
                 ? $singleQuotedReservedRegex
                 : ($isDoubleQuotedString
                     ? $doubleQuotedReservedRegex
-                    : ($backtickOpened
+                    : ('`' === end($opened)
                         ? $executionOperatorReservedRegex
                         : $heredocSyntaxReservedRegex));
 
