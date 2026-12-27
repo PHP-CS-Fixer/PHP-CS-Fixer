@@ -141,6 +141,11 @@ final class CommentToPhpdocFixer extends AbstractFixer implements ConfigurableFi
                 $commentIndices[] = $commentIndex;
             }
 
+            // PHP_CodeSniffer and Phan look for these annotations in the line before the code
+            if ([] !== $commentIndices && Preg::match('~^(?:#|//|/\*+)\s*(?:@codingStandardsIgnoreLine|@?phpcs:ignore|@phan-suppress-next(?:-next)?-line)\b~', $tokens[end($commentIndices)]->getContent())) {
+                array_pop($commentIndices);
+            }
+
             if ([] === $commentIndices) {
                 continue;
             }
