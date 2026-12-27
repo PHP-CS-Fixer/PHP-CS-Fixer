@@ -154,6 +154,11 @@ final class SimplifiedNullReturnFixerTest extends AbstractFixerTestCase
                     ;
                 ',
         ];
+
+        yield [
+            '<?php interface Foo { public function bar(): void; } return;',
+            '<?php interface Foo { public function bar(): void; } return null;',
+        ];
     }
 
     /**
@@ -197,6 +202,54 @@ final class SimplifiedNullReturnFixerTest extends AbstractFixerTestCase
             {
                 if (true) { return null; }
                 return [];
+            }',
+        ];
+
+        yield [
+            '<?php
+            function test(): null|callable
+            {
+                if (true) { return null; }
+                return static function (): void {};
+            }',
+        ];
+
+        yield [
+            '<?php
+            class Foo
+            {
+                public function test(): null|static
+                {
+                    if (true) { return null; }
+                    return $this;
+                }
+            }',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix82Cases
+     *
+     * @requires PHP >= 8.2.0
+     */
+    #[DataProvider('provideFix82Cases')]
+    #[RequiresPhp('>= 8.2.0')]
+    public function testFix82(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: non-empty-string, 1?: non-empty-string}>
+     */
+    public static function provideFix82Cases(): iterable
+    {
+        yield 'DNF return type' => [
+            '<?php
+            function test(): null|(Foo&Bar)
+            {
+                if (true) { return null; }
+                return new FooBar();
             }',
         ];
     }

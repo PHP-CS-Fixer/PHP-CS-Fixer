@@ -18,6 +18,7 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
 use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -150,18 +151,18 @@ final class SimplifiedNullReturnFixer extends AbstractFixer
             if (null === $functionIndex) {
                 return false;
             }
-            $openingCurlyBraceIndex = $tokens->getNextTokenOfKind($functionIndex, ['{']);
-            $closingCurlyBraceIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $openingCurlyBraceIndex);
+            $bodyStartIndex = $tokens->getNextTokenOfKind($functionIndex, ['{', ';']);
+            if (null === $bodyStartIndex || $tokens[$bodyStartIndex]->equals(';')) {
+                $closingCurlyBraceIndex = $functionIndex;
+
+                continue;
+            }
+            $closingCurlyBraceIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $bodyStartIndex);
         } while ($closingCurlyBraceIndex < $returnIndex);
 
-        $possibleVoidIndex = $tokens->getPrevMeaningfulToken($openingCurlyBraceIndex);
-        $isStrictReturnType = $tokens[$possibleVoidIndex]->isGivenKind([\T_STRING, CT::T_ARRAY_TYPEHINT])
-            && 'void' !== $tokens[$possibleVoidIndex]->getContent();
+        $returnType = (new FunctionsAnalyzer())->getFunctionReturnType($tokens, $functionIndex);
 
-        $nullableTypeIndex = $tokens->getNextTokenOfKind($functionIndex, [[CT::T_NULLABLE_TYPE]]);
-        $isNullableReturnType = null !== $nullableTypeIndex && $nullableTypeIndex < $openingCurlyBraceIndex;
-
-        return $isStrictReturnType || $isNullableReturnType;
+        return null !== $returnType && 'void' !== strtolower($returnType->getName());
     }
 
     /**
