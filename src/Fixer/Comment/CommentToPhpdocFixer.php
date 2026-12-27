@@ -130,7 +130,20 @@ final class CommentToPhpdocFixer extends AbstractFixer implements ConfigurableFi
                 continue;
             }
 
-            $commentIndices = $commentsAnalyzer->getCommentBlockIndices($tokens, $index);
+            $commentIndices = [];
+
+            foreach ($commentsAnalyzer->getCommentBlockIndices($tokens, $index) as $commentIndex) {
+                // PHPUnit looks for these annotations only in single line comments
+                if (Preg::match('~^//\h*@codeCoverageIgnore(?:Start|End)?\s*$~', $tokens[$commentIndex]->getContent())) {
+                    break;
+                }
+
+                $commentIndices[] = $commentIndex;
+            }
+
+            if ([] === $commentIndices) {
+                continue;
+            }
 
             if ($this->isCommentCandidate($tokens, $commentIndices)) {
                 $this->fixComment($tokens, $commentIndices);
