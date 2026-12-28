@@ -327,6 +327,77 @@ final class StaticPrivateMethodFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'method calling a parent method' => [
+            <<<'PHP'
+                <?php
+                class Foo extends Bar
+                {
+                    private function a() { parent::setArguments([]); }
+                    private function b() { return Parent :: getArguments(); }
+                }
+                PHP,
+        ];
+
+        yield 'method using a parent constant and property' => [
+            <<<'PHP'
+                <?php
+                class Foo extends Bar
+                {
+                    private static function a() { return parent::BAZ + parent::$baz; }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo extends Bar
+                {
+                    private function a() { return parent::BAZ + parent::$baz; }
+                }
+                PHP,
+        ];
+
+        yield 'method calling an instance method with self and static' => [
+            <<<'PHP'
+                <?php
+                abstract class Foo
+                {
+                    private function a() { return self::getTables(); }
+                    private function b() { return static::GETTABLES(); }
+                    private function c() { return self::getSize(); }
+                    private function d() { return array_map(static fn ($x) => self::getTables(), []); }
+
+                    protected function &getTables() { return $this->tables; }
+                    abstract protected function getSize();
+                }
+                PHP,
+        ];
+
+        yield 'method calling a static method with self and static' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private static function a() { return self::getTables(); }
+                    private static function b() { return static::getTables(); }
+                    private static function c() { return self::a(); }
+                    private static function d() { return self::d(); }
+
+                    protected static function getTables() { return []; }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private function a() { return self::getTables(); }
+                    private function b() { return static::getTables(); }
+                    private function c() { return self::a(); }
+                    private function d() { return self::d(); }
+
+                    protected static function getTables() { return []; }
+                }
+                PHP,
+        ];
+
         yield 'method containing static closure with debug_backtrace' => [
             <<<'PHP'
                 <?php
