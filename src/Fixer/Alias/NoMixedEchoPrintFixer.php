@@ -23,7 +23,6 @@ use PhpCsFixer\FixerConfiguration\FixerOptionBuilder;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
-use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -133,25 +132,16 @@ final class NoMixedEchoPrintFixer extends AbstractFixer implements ConfigurableF
 
     private function fixEchoToPrint(Tokens $tokens, int $index): void
     {
-        $nextTokenIndex = $tokens->getNextMeaningfulToken($index);
-        $endTokenIndex = $tokens->getNextTokenOfKind($index, [';', [\T_CLOSE_TAG]]);
-        $canBeConverted = true;
+        for ($i = $index + 1; !$tokens[$i]->equalsAny([';', [\T_CLOSE_TAG]]); ++$i) {
+            if ($tokens[$i]->equals(',')) {
+                return;
+            }
 
-        for ($i = $nextTokenIndex; $i < $endTokenIndex; ++$i) {
-            if ($tokens[$i]->equalsAny(['(', [CT::T_ARRAY_BRACKET_OPEN]])) {
-                $blockType = Tokens::detectBlockType($tokens[$i]);
+            $blockType = Tokens::detectBlockType($tokens[$i]);
+
+            if (null !== $blockType && $blockType['isStart']) {
                 $i = $tokens->findBlockEnd($blockType['type'], $i);
             }
-
-            if ($tokens[$i]->equals(',')) {
-                $canBeConverted = false;
-
-                break;
-            }
-        }
-
-        if (false === $canBeConverted) {
-            return;
         }
 
         $tokens[$index] = new Token([\T_PRINT, 'print']);
