@@ -77,6 +77,31 @@ final class StaticLambdaFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'do not fix a lambda that calls an instance method with the class name' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function a() { return fn ($x) => Foo::toRow($x); }
+                    public function b() { return static fn ($x) => Bar::toRow($x); }
+                    public function c() { return new class { public function d() { return fn ($x) => FOO::toRow($x); } }; }
+
+                    private function toRow($x) { return $this->rows[$x]; }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function a() { return fn ($x) => Foo::toRow($x); }
+                    public function b() { return fn ($x) => Bar::toRow($x); }
+                    public function c() { return new class { public function d() { return fn ($x) => FOO::toRow($x); } }; }
+
+                    private function toRow($x) { return $this->rows[$x]; }
+                }
+                PHP,
+        ];
+
         yield 'fix a lambda that calls a static method or uses a constant with self or static' => [
             <<<'PHP'
                 <?php

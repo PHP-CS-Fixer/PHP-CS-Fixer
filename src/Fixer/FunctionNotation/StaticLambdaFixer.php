@@ -162,7 +162,7 @@ final class StaticLambdaFixer extends AbstractFixer
     }
 
     /**
-     * Returns lowercased names of all methods in the file that are not static.
+     * Returns all methods in the file that are not static, lowercased, each as `self::name`, `static::name` and `class::name`.
      *
      * @return array<string, true>
      */
@@ -173,7 +173,11 @@ final class StaticLambdaFixer extends AbstractFixer
         foreach ($analyzer->getClassyElements() as $index => $element) {
             if ('method' === $element['type'] && !$analyzer->getMethodAttributes($index)['static']) {
                 $nameIndex = $tokens->getNextTokenOfKind($index, [[\T_STRING]]);
-                $methods[strtolower($tokens[$nameIndex]->getContent())] = true;
+                $classNameIndex = $tokens->getNextMeaningfulToken($element['classIndex']);
+
+                foreach (['self', 'static', $tokens[$classNameIndex]->getContent()] as $className) {
+                    $methods[strtolower($className.'::'.$tokens[$nameIndex]->getContent())] = true;
+                }
             }
         }
 
@@ -231,13 +235,12 @@ final class StaticLambdaFixer extends AbstractFixer
                 return true; // parent:: case
             }
 
-            if ($tokens[$i]->isGivenKind(\T_DOUBLE_COLON)
-                && $tokens[$tokens->getPrevMeaningfulToken($i)]->equalsAny([[\T_STRING, 'self'], [\T_STATIC, 'static']], false)
-            ) {
+            if ($tokens[$i]->isGivenKind(\T_DOUBLE_COLON)) {
+                $classNameIndex = $tokens->getPrevMeaningfulToken($i);
                 $nameIndex = $tokens->getNextMeaningfulToken($i);
 
                 if ($tokens[$nameIndex]->isGivenKind(\T_STRING)
-                    && isset($instanceMethods[strtolower($tokens[$nameIndex]->getContent())])
+                    && isset($instanceMethods[strtolower($tokens[$classNameIndex]->getContent().'::'.$tokens[$nameIndex]->getContent())])
                     && $tokens[$tokens->getNextMeaningfulToken($nameIndex)]->equals('(')
                 ) {
                     return true; // "self::foo()" case, where "foo" is not static
