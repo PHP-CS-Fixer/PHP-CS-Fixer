@@ -321,8 +321,14 @@ final class OrderedAttributesFixer extends AbstractFixer implements Configurable
     private function sortTokens(Tokens $tokens, int $startIndex, int $endIndex, array $elements, ?Token $delimiter = null): void
     {
         $replaceTokens = [];
+        $isAfterSingleLineComment = false;
 
         foreach ($elements as $pos => $element) {
+            if ($isAfterSingleLineComment && !Preg::match('/^\R/', $tokens[$element['start']]->getContent())) {
+                $replaceTokens[] = clone $tokens[$endIndex + 1];
+            }
+            $isAfterSingleLineComment = false;
+
             for ($i = $element['start']; $i <= $element['end']; ++$i) {
                 $replaceTokens[] = clone $tokens[$i];
             }
@@ -340,10 +346,7 @@ final class OrderedAttributesFixer extends AbstractFixer implements Configurable
             // attribute can end with one, and the line break after it is not part of the attribute.
             $lastMeaningfulIndex = $tokens->getPrevMeaningfulToken($element['end']);
             array_splice($replaceTokens, $lastMeaningfulIndex - $element['end'], 0, [clone $delimiter]);
-
-            if (!Preg::match('/^\R/', $tokens[$elements[$pos + 1]['start']]->getContent())) {
-                $replaceTokens[] = clone $tokens[$endIndex + 1];
-            }
+            $isAfterSingleLineComment = true;
         }
 
         $tokens->overrideRange($startIndex, $endIndex, $replaceTokens);
