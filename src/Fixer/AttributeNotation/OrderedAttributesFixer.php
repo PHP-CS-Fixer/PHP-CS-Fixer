@@ -26,6 +26,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\FixerDefinition\VersionSpecification;
 use PhpCsFixer\FixerDefinition\VersionSpecificCodeSample;
 use PhpCsFixer\Future;
+use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\AttributeAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceUseAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\AttributeAnalyzer;
@@ -325,8 +326,23 @@ final class OrderedAttributesFixer extends AbstractFixer implements Configurable
             for ($i = $element['start']; $i <= $element['end']; ++$i) {
                 $replaceTokens[] = clone $tokens[$i];
             }
-            if (null !== $delimiter && $pos !== \count($elements) - 1) {
+            if (null === $delimiter || $pos === \count($elements) - 1) {
+                continue;
+            }
+
+            if (!$tokens[$element['end']]->isGivenKind(\T_COMMENT) || str_starts_with($tokens[$element['end']]->getContent(), '/*')) {
                 $replaceTokens[] = clone $delimiter;
+
+                continue;
+            }
+
+            // The delimiter and the next attribute must not become part of the single-line comment. Only the last
+            // attribute can end with one, and the line break after it is not part of the attribute.
+            $lastMeaningfulIndex = $tokens->getPrevMeaningfulToken($element['end']);
+            array_splice($replaceTokens, $lastMeaningfulIndex - $element['end'], 0, [clone $delimiter]);
+
+            if (!Preg::match('/^\R/', $tokens[$elements[$pos + 1]['start']]->getContent())) {
+                $replaceTokens[] = clone $tokens[$endIndex + 1];
             }
         }
 
