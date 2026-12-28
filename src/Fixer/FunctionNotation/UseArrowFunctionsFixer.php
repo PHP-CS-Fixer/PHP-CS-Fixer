@@ -127,15 +127,16 @@ final class UseArrowFunctionsFixer extends AbstractFixer
 
             $braceOpen = $tokens[$next]->equals('{') ? $next : $tokens->getNextTokenOfKind($next, ['{']);
 
-            // Abort if there is a single-line comment before the brace, as it would comment out the arrow,
-            // or a comment inside of `use ()`, as it would be lost
+            // Abort if there is a single-line comment directly before `use ()`, as the line break after it is removed
+            // and the arrow would be commented out, or a comment inside of `use ()`, as it would be lost
 
             for ($i = $parametersEnd + 1; $i < $braceOpen; ++$i) {
                 if (
-                    $tokens[$i]->isComment()
+                    null !== $useStart
+                    && $tokens[$i]->isComment()
                     && (
-                        !str_starts_with($tokens[$i]->getContent(), '/*')
-                        || (null !== $useStart && $i > $useStart && $i < $useEnd)
+                        ($i === $useStart - 1 && !str_starts_with($tokens[$i]->getContent(), '/*'))
+                        || ($i > $useStart && $i < $useEnd)
                     )
                 ) {
                     continue 2;
