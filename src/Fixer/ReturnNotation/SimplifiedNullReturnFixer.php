@@ -173,6 +173,7 @@ final class SimplifiedNullReturnFixer extends AbstractFixer
      * - token is whitespace that is immediately before a comment
      * - token is whitespace that is immediately before the PHP close tag
      * - token is whitespace that is immediately after a comment and before a semicolon
+     * - token is whitespace that ends a single-line comment
      */
     private function shouldClearToken(Tokens $tokens, int $index): bool
     {
@@ -190,6 +191,7 @@ final class SimplifiedNullReturnFixer extends AbstractFixer
             $tokens[$index + 1]->isComment()
             || $tokens[$index + 1]->isGivenKind(\T_CLOSE_TAG)
             || ($tokens[$index - 1]->isComment() && $tokens[$index + 1]->equals(';'))
+            || ($tokens[$index - 1]->isGivenKind(\T_COMMENT) && !str_starts_with($tokens[$index - 1]->getContent(), '/*'))
         ) {
             return false;
         }

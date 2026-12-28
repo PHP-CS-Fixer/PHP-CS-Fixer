@@ -456,6 +456,145 @@ final class PhpUnitMethodCasingFixerTest extends AbstractFixerTestCase
             }',
         ];
 
+        yield 'Depends attribute' => [
+            '<?php
+            use PHPUnit\Framework\Attributes\Depends;
+            class MyTest extends \PHPUnit\Framework\TestCase {
+                public function testMyApp() {}
+
+                #[Depends("testMyApp")]
+                public function testMyAppToo() {}
+            }',
+            '<?php
+            use PHPUnit\Framework\Attributes\Depends;
+            class MyTest extends \PHPUnit\Framework\TestCase {
+                public function test_my_app() {}
+
+                #[Depends("test_my_app")]
+                public function test_my_app_too() {}
+            }',
+        ];
+
+        yield 'all attributes with the name of a test method, multiple forms' => [
+            '<?php
+            use PHPUnit\Framework\Attributes as PHPUnit;
+            use PHPUnit\Framework\Attributes\DependsUsingDeepClone;
+            class MyTest extends \PHPUnit\Framework\TestCase {
+                public function testMyApp() {}
+
+                #[PHPUnit\DependsExternal(Foo_Bar_Test::class, "testMyApp")]
+                #[\PHPUnit\Framework\Attributes\DependsExternalUsingDeepClone(Foo_Bar_Test::class, "testMyApp")]
+                #[PHPUnit\DependsExternalUsingShallowClone(Foo_Bar_Test::class, "testMyApp", )]
+                public function testMyAppToo() {}
+
+                #[
+                    PHPUnit\Test,
+                    DependsUsingDeepClone("testMyApp"),
+                    PHPUnit\DependsUsingShallowClone(methodName: "testMyAppToo"),
+                ]
+                public function myAppWorks() {}
+            }',
+            '<?php
+            use PHPUnit\Framework\Attributes as PHPUnit;
+            use PHPUnit\Framework\Attributes\DependsUsingDeepClone;
+            class MyTest extends \PHPUnit\Framework\TestCase {
+                public function test_my_app() {}
+
+                #[PHPUnit\DependsExternal(Foo_Bar_Test::class, "test_my_app")]
+                #[\PHPUnit\Framework\Attributes\DependsExternalUsingDeepClone(Foo_Bar_Test::class, "test_my_app")]
+                #[PHPUnit\DependsExternalUsingShallowClone(Foo_Bar_Test::class, "test_my_app", )]
+                public function test_my_app_too() {}
+
+                #[
+                    PHPUnit\Test,
+                    DependsUsingDeepClone("test_my_app"),
+                    PHPUnit\DependsUsingShallowClone(methodName: "test_my_app_too"),
+                ]
+                public function my_app_works() {}
+            }',
+        ];
+
+        yield 'Depends attribute with the name of a method that is not renamed' => [
+            '<?php
+            use PHPUnit\Framework\Attributes\Depends;
+            use PHPUnit\Framework\Attributes\DependsExternal;
+            class MyTest extends \PHPUnit\Framework\TestCase {
+                public function test_my_app() {}
+                public function testMyApp() {}
+
+                #[Depends("testMyAppWorks")]
+                public function test_my_app_too() {}
+
+                #[Depends("test_my_app")]
+                #[DependsExternal(FooTest::class, "testMyApp")]
+                public function testMyAppToo() {}
+
+                #[Depends("test_my_app_too")]
+                public function testMyAppWorks() {}
+            }',
+            '<?php
+            use PHPUnit\Framework\Attributes\Depends;
+            use PHPUnit\Framework\Attributes\DependsExternal;
+            class MyTest extends \PHPUnit\Framework\TestCase {
+                public function test_my_app() {}
+                public function testMyApp() {}
+
+                #[Depends("test_my_app_works")]
+                public function test_my_app_too() {}
+
+                #[Depends("test_my_app")]
+                #[DependsExternal(FooTest::class, "test_my_app")]
+                public function testMyAppToo() {}
+
+                #[Depends("test_my_app_too")]
+                public function test_my_app_works() {}
+            }',
+        ];
+
+        yield 'Depends attribute with the name of a method from a trait or a parent class' => [
+            '<?php
+            use PHPUnit\Framework\Attributes\Depends;
+            use PHPUnit\Framework\Attributes\DependsUsingDeepClone;
+            trait MyTests {
+                public function test_my_app() {}
+            }
+            class MyTest extends MyTestCase {
+                use MyTests;
+
+                #[Depends("test_my_app")]
+                #[DependsUsingDeepClone("test_of_the_parent")]
+                public function testMyAppToo() {}
+            }',
+            '<?php
+            use PHPUnit\Framework\Attributes\Depends;
+            use PHPUnit\Framework\Attributes\DependsUsingDeepClone;
+            trait MyTests {
+                public function test_my_app() {}
+            }
+            class MyTest extends MyTestCase {
+                use MyTests;
+
+                #[Depends("test_my_app")]
+                #[DependsUsingDeepClone("test_of_the_parent")]
+                public function test_my_app_too() {}
+            }',
+        ];
+
+        yield 'attributes without the name of a test method' => [
+            '<?php
+            use App\Depends;
+            use PHPUnit\Framework\Attributes\DependsOnClass;
+            use PHPUnit\Framework\Attributes\Group;
+            class MyTest extends \PHPUnit\Framework\TestCase {
+                #[Depends("my_app")]
+                #[DependsOnClass(FooTest::class)]
+                #[Group("my_app")]
+                #[\PHPUnit\Framework\Attributes\Depends(self::MY_APP)]
+                #[\PHPUnit\Framework\Attributes\Depends("test" . "_my_app")]
+                public function testMyApp() {}
+            }',
+        ];
+
         yield 'test attribute with trailing comma' => [
             '<?php
             use PHPUnit\Framework\Attributes\Test;
