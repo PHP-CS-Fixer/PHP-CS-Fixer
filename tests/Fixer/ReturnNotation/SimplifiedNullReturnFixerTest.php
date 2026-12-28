@@ -155,7 +155,7 @@ final class SimplifiedNullReturnFixerTest extends AbstractFixerTestCase
                 ',
         ];
 
-        yield 'single-line comment before null' => [
+        yield [
             '<?php
                     return // hello
                         ;
@@ -166,7 +166,7 @@ final class SimplifiedNullReturnFixerTest extends AbstractFixerTestCase
                 ',
         ];
 
-        yield 'single-line comment before null in parentheses' => [
+        yield [
             '<?php
                     return # hello
                         ;
