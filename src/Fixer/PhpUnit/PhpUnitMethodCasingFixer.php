@@ -331,11 +331,15 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
 
                 $quote = $tokens[$methodNameIndex]->getContent()[0];
                 $methodName = substr($tokens[$methodNameIndex]->getContent(), 1, -1);
-                if (self::DEPENDS_ATTRIBUTES[$attributeName] && \in_array($methodName, $functionNames, true)) {
+                $newMethodName = $this->updateMethodCasing($methodName);
+                if (
+                    self::DEPENDS_ATTRIBUTES[$attributeName]
+                    && (\in_array($methodName, $functionNames, true) || !\in_array($newMethodName, $functionNames, true))
+                ) {
                     continue;
                 }
 
-                $tokens[$methodNameIndex] = new Token([\T_CONSTANT_ENCAPSED_STRING, $quote.$this->updateMethodCasing($methodName).$quote]);
+                $tokens[$methodNameIndex] = new Token([\T_CONSTANT_ENCAPSED_STRING, $quote.$newMethodName.$quote]);
             }
         }
     }

@@ -551,6 +551,35 @@ final class PhpUnitMethodCasingFixerTest extends AbstractFixerTestCase
             }',
         ];
 
+        yield 'Depends attribute with the name of a method from a trait or a parent class' => [
+            '<?php
+            use PHPUnit\Framework\Attributes\Depends;
+            use PHPUnit\Framework\Attributes\DependsUsingDeepClone;
+            trait MyTests {
+                public function test_my_app() {}
+            }
+            class MyTest extends MyTestCase {
+                use MyTests;
+
+                #[Depends("test_my_app")]
+                #[DependsUsingDeepClone("test_of_the_parent")]
+                public function testMyAppToo() {}
+            }',
+            '<?php
+            use PHPUnit\Framework\Attributes\Depends;
+            use PHPUnit\Framework\Attributes\DependsUsingDeepClone;
+            trait MyTests {
+                public function test_my_app() {}
+            }
+            class MyTest extends MyTestCase {
+                use MyTests;
+
+                #[Depends("test_my_app")]
+                #[DependsUsingDeepClone("test_of_the_parent")]
+                public function test_my_app_too() {}
+            }',
+        ];
+
         yield 'attributes without the name of a test method' => [
             '<?php
             use App\Depends;
