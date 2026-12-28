@@ -371,6 +371,58 @@ final class StaticPrivateMethodFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'method calling an instance method with the class name' => [
+            <<<'PHP'
+                <?php
+                class Foo extends Bar
+                {
+                    private function a() { return parent::create(); }
+                    private function b() { return Foo::a(); }
+                    private function c() { return FOO::getTables(); }
+                    private static function d() { return Foo::getSize(); }
+                    private static function e() { return Baz::getTables(); }
+
+                    protected function getTables() { return $this->tables; }
+                    protected static function getSize() { return 1; }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo extends Bar
+                {
+                    private function a() { return parent::create(); }
+                    private function b() { return Foo::a(); }
+                    private function c() { return FOO::getTables(); }
+                    private function d() { return Foo::getSize(); }
+                    private function e() { return Baz::getTables(); }
+
+                    protected function getTables() { return $this->tables; }
+                    protected static function getSize() { return 1; }
+                }
+                PHP,
+        ];
+
+        yield 'method in an anonymous class calling an instance method' => [
+            <<<'PHP'
+                <?php
+                new class {
+                    private function a() { return self::getTables(); }
+                    private static function b() { return Foo::getTables(); }
+
+                    public function getTables() { return $this->tables; }
+                };
+                PHP,
+            <<<'PHP'
+                <?php
+                new class {
+                    private function a() { return self::getTables(); }
+                    private function b() { return Foo::getTables(); }
+
+                    public function getTables() { return $this->tables; }
+                };
+                PHP,
+        ];
+
         yield 'method calling a static method with self and static' => [
             <<<'PHP'
                 <?php
