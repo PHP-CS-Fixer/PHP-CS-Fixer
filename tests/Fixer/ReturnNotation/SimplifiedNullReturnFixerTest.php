@@ -156,6 +156,28 @@ final class SimplifiedNullReturnFixerTest extends AbstractFixerTestCase
         ];
 
         yield [
+            '<?php
+                    return // hello
+                        ;
+                ',
+            '<?php
+                    return // hello
+                        null;
+                ',
+        ];
+
+        yield [
+            '<?php
+                    return # hello
+                        ;
+                ',
+            '<?php
+                    return # hello
+                        (null);
+                ',
+        ];
+
+        yield [
             '<?php interface Foo { public function bar(): void; } return;',
             '<?php interface Foo { public function bar(): void; } return null;',
         ];
