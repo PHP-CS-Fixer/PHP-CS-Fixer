@@ -25,8 +25,6 @@ use PhpCsFixer\Tokenizer\Token;
  */
 final class NativeParser
 {
-    private function __construct() {}
-
     /**
      * @return list<_PhpTokenPrototype>
      */

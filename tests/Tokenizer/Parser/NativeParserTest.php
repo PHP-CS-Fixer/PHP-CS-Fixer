@@ -50,7 +50,7 @@ final class NativeParserTest extends TestCase
         set_error_handler(static function (int $type, string $message) use (&$messages): bool {
             $messages[] = [$type, $message];
 
-            return false;
+            return \E_NOTICE === $type;
         });
 
         try {
@@ -65,7 +65,8 @@ final class NativeParserTest extends TestCase
                 self::assertNotNull($handler);
                 self::assertTrue($handler(\E_DEPRECATED, 'deprecated syntax', __FILE__, __LINE__));
                 self::assertFalse($handler(\E_WARNING, 'other warning', __FILE__, __LINE__));
-                self::assertSame([[\E_WARNING, 'other warning']], $messages);
+                self::assertTrue($handler(\E_NOTICE, 'handled notice', __FILE__, __LINE__));
+                self::assertSame([[\E_WARNING, 'other warning'], [\E_NOTICE, 'handled notice']], $messages);
             } finally {
                 restore_error_handler();
             }
