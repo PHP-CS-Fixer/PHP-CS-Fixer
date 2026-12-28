@@ -624,6 +624,20 @@ use \Foo;
 use \Bar;
 ',
         ];
+
+        yield 'class without namespace imported twice' => [
+            '<?php
+use Foo;
+use Foo as Bar;
+',
+        ];
+
+        yield 'class without namespace imported twice, once with a leading backslash' => [
+            '<?php
+use Foo;
+use \Foo as Bar;
+',
+        ];
     }
 
     /**

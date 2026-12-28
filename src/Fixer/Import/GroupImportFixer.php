@@ -164,7 +164,10 @@ final class GroupImportFixer extends AbstractFixer implements ConfigurableFixerI
      */
     private function getSameNamespacesByType(Tokens $tokens, NamespaceAnalysis $namespace): array
     {
-        $useDeclarations = (new NamespaceUsesAnalyzer())->getDeclarationsInNamespace($tokens, $namespace);
+        $useDeclarations = array_filter(
+            (new NamespaceUsesAnalyzer())->getDeclarationsInNamespace($tokens, $namespace),
+            static fn (NamespaceUseAnalysis $useDeclaration): bool => str_contains(ltrim($useDeclaration->getFullName(), '\\'), '\\'),
+        );
 
         if (0 === \count($useDeclarations)) {
             return [];
