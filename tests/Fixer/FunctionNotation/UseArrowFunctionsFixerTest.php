@@ -159,6 +159,40 @@ final class UseArrowFunctionsFixerTest extends AbstractFixerTestCase
                 EXPECTED,
         ];
 
+        yield 'single-line comment before the brace' => [
+            <<<'PHP'
+                <?php
+                    foo(function ($a) // comment
+                    {
+                        return $a;
+                    });
+                PHP,
+        ];
+
+        yield 'single-line comment before use' => [
+            <<<'PHP'
+                <?php
+                    foo(function ($a) # comment
+                        use ($b) {
+                        return $a + $b;
+                    });
+                PHP,
+        ];
+
+        yield 'comment inside of use' => [
+            <<<'PHP'
+                <?php
+                    foo(function ($a) use ($b /* comment */) {
+                        return $a + $b;
+                    });
+                PHP,
+        ];
+
+        yield 'multi-line comment before the brace' => [
+            '<?php foo(fn ($a) /* comment */ => $a);',
+            '<?php foo(function ($a) /* comment */ { return $a; });',
+        ];
+
         yield [
             <<<'PHP'
                 <?php
