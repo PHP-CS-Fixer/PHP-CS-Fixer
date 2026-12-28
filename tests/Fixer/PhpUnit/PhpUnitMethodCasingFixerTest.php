@@ -799,8 +799,8 @@ final class PhpUnitMethodCasingFixerTest extends AbstractFixerTestCase
 
                 /**
                  * @depends test_my_app
-                 * @depends clone test_from_a_trait
-                 * @depends test_from_a_parent_class
+                 * @depends clone testFromATrait
+                 * @depends testFromAParentClass
                  * @depends clone testMyAppAgain
                  */
                 public function testMyAppToo() {}

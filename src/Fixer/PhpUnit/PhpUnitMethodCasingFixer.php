@@ -286,7 +286,7 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
             $newLineContent = Preg::replaceCallback('/(@depends\s+(?:!?(?:clone|shallowClone)\s+)?)(.+)(\b)/', fn (array $matches): string => \sprintf(
                 '%s%s%s',
                 $matches[1],
-                str_contains($matches[2], '::') || $this->isRenamed($matches[2], $functionNames) ? $this->updateMethodCasing($matches[2]) : $matches[2],
+                str_contains($matches[2], '::') || !\in_array($matches[2], $functionNames, true) ? $this->updateMethodCasing($matches[2]) : $matches[2],
                 $matches[3],
             ), $lineContent);
 
@@ -336,20 +336,16 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
 
                 $quote = $tokens[$methodNameIndex]->getContent()[0];
                 $methodName = substr($tokens[$methodNameIndex]->getContent(), 1, -1);
-                if (self::DEPENDS_ATTRIBUTES[$attributeName] && !$this->isRenamed($methodName, $functionNames)) {
+                $newMethodName = $this->updateMethodCasing($methodName);
+                if (
+                    self::DEPENDS_ATTRIBUTES[$attributeName]
+                    && (\in_array($methodName, $functionNames, true) || !\in_array($newMethodName, $functionNames, true))
+                ) {
                     continue;
                 }
 
-                $tokens[$methodNameIndex] = new Token([\T_CONSTANT_ENCAPSED_STRING, $quote.$this->updateMethodCasing($methodName).$quote]);
+                $tokens[$methodNameIndex] = new Token([\T_CONSTANT_ENCAPSED_STRING, $quote.$newMethodName.$quote]);
             }
         }
-    }
-
-    /**
-     * @param list<string> $functionNames
-     */
-    private function isRenamed(string $methodName, array $functionNames): bool
-    {
-        return !\in_array($methodName, $functionNames, true) && \in_array($this->updateMethodCasing($methodName), $functionNames, true);
     }
 }
