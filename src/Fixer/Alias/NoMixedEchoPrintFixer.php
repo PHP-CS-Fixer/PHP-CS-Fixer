@@ -85,7 +85,7 @@ final class NoMixedEchoPrintFixer extends AbstractFixer implements ConfigurableF
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         foreach ($tokens as $index => $token) {
-            if ($token->isGivenKind($this->candidateTokenType)) {
+            if ($token->isGivenKind($this->candidateTokenType) && !$this->isFollowedByLogicalOperator($tokens, $index)) {
                 if (\T_PRINT === $this->candidateTokenType) {
                     $this->fixPrintToEcho($tokens, $index);
                 } else {
@@ -103,6 +103,32 @@ final class NoMixedEchoPrintFixer extends AbstractFixer implements ConfigurableF
                 ->setDefault('echo')
                 ->getOption(),
         ]);
+    }
+
+    /**
+     * `print $a and $b;` prints `$a`, but `echo $a and $b;` prints the result of `$a and $b`.
+     */
+    private function isFollowedByLogicalOperator(Tokens $tokens, int $index): bool
+    {
+        for (++$index; !$tokens[$index]->equalsAny([';', [\T_CLOSE_TAG]]); ++$index) {
+            if ($tokens[$index]->isGivenKind([\T_LOGICAL_AND, \T_LOGICAL_OR, \T_LOGICAL_XOR])) {
+                return true;
+            }
+
+            $blockType = Tokens::detectBlockType($tokens[$index]);
+
+            if (null === $blockType) {
+                continue;
+            }
+
+            if (!$blockType['isStart']) {
+                return false;
+            }
+
+            $index = $tokens->findBlockEnd($blockType['type'], $index);
+        }
+
+        return false;
     }
 
     private function fixEchoToPrint(Tokens $tokens, int $index): void

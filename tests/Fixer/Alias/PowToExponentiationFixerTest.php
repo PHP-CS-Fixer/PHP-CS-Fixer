@@ -174,8 +174,48 @@ final class PowToExponentiationFixerTest extends AbstractFixerTestCase
         ];
 
         yield [
-            '<?php (int)"2"**(float)"3.0";',
+            '<?php ((int)"2")**(float)"3.0";',
             '<?php pow((int)"2",(float)"3.0");',
+        ];
+
+        yield [
+            '<?php $a = ((float) $b)** (int) $c;',
+            '<?php $a = pow((float) $b, (int) $c);',
+        ];
+
+        yield [
+            '<?php $a = (/* foo */ +(int) $b)** 2;',
+            '<?php $a = pow(/* foo */ +(int) $b, 2);',
+        ];
+
+        yield [
+            '<?php $a = (@$b)** 2 + (~$c)** 2 + (!$d)** 2 + (clone $e)** 2 + ("$f")** 2;',
+            '<?php $a = pow(@$b, 2) + pow(~$c, 2) + pow(!$d, 2) + pow(clone $e, 2) + pow("$f", 2);',
+        ];
+
+        yield [
+            '<?php $a = foo((int) $b)** ((int) $c) + ((int) $d)** 2;',
+            '<?php $a = pow(foo((int) $b), ((int) $c)) + pow(((int) $d), 2);',
+        ];
+
+        yield [
+            '<?php $a = (2** 3) ** 4;',
+            '<?php $a = pow(2, 3) ** 4;',
+        ];
+
+        yield [
+            '<?php $a = 2 ** 3** 4;',
+            '<?php $a = 2 ** pow(3, 4);',
+        ];
+
+        yield [
+            '<?php $a = (($b** 2) /* foo */ ** 3)** $c;',
+            '<?php $a = pow(\pow($b, 2) /* foo */ ** 3, $c);',
+        ];
+
+        yield [
+            '<?php $a = -$b** 2 . (int) $c** 2;',
+            '<?php $a = -pow($b, 2) . (int) pow($c, 2);',
         ];
 
         yield [

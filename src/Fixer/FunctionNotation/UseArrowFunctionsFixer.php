@@ -18,6 +18,7 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
 use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
@@ -162,10 +163,9 @@ final class UseArrowFunctionsFixer extends AbstractFixer
                 continue;
             }
 
-            // Abort if closure has `use()` clause and return statement includes external files.
-            // Converting such closures to arrow functions changes behaviour as the used variables
-            // are no longer exposed to the included file.
-            if (null !== $useStart && $this->containsIncludeOrRequire($tokens, $return, $semicolon)) {
+            // Abort if closure has `use()` clause and return statement accesses variables by name, e.g. with
+            // `compact()` or in an included file. Arrow function captures only the variables it finds in its code.
+            if (null !== $useStart && $this->containsDynamicVariableAccess($tokens, $return, $semicolon)) {
                 continue;
             }
 
@@ -316,13 +316,12 @@ final class UseArrowFunctionsFixer extends AbstractFixer
         return null !== $prevIndex && $tokens[$prevIndex]->isGivenKind(FCT::T_PIPE);
     }
 
-    /**
-     * Check if the return statement contains include/include_once/require/require_once.
-     */
-    private function containsIncludeOrRequire(Tokens $tokens, int $start, int $end): bool
+    private function containsDynamicVariableAccess(Tokens $tokens, int $start, int $end): bool
     {
+        $functionsAnalyzer = new FunctionsAnalyzer();
+
         for ($i = $start; $i < $end; ++$i) {
-            if ($tokens[$i]->isGivenKind([\T_INCLUDE, \T_INCLUDE_ONCE, \T_REQUIRE, \T_REQUIRE_ONCE])) {
+            if ($functionsAnalyzer->isDynamicVariableAccess($tokens, $i)) {
                 return true;
             }
         }
