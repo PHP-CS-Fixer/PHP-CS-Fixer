@@ -147,7 +147,7 @@ final class MethodArgumentSpaceFixer extends AbstractFixer implements Configurab
     /**
      * {@inheritdoc}
      *
-     * Must run before ArrayIndentationFixer, NoTrailingCommaInSinglelineFixer, StatementIndentationFixer.
+     * Must run before ArrayIndentationFixer, BracesFixer, NoTrailingCommaInSinglelineFixer, StatementIndentationFixer.
      * Must run after CombineNestedDirnameFixer, FunctionDeclarationFixer, ImplodeCallFixer, LambdaNotUsedImportFixer, NoMultilineWhitespaceAroundDoubleArrowFixer, NoUselessSprintfFixer, PowToExponentiationFixer, StrictParamFixer.
      */
     public function getPriority(): int
@@ -161,8 +161,7 @@ final class MethodArgumentSpaceFixer extends AbstractFixer implements Configurab
 
         $expectedTokens = [\T_LIST, \T_FUNCTION, CT::T_USE_LAMBDA, \T_FN, \T_CLASS];
 
-        $tokenCount = $tokens->count();
-        for ($index = 1; $index < $tokenCount; ++$index) {
+        for ($index = 1; $index < $tokens->count(); ++$index) {
             $token = $tokens[$index];
 
             if (!$token->equals('(')) {

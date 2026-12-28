@@ -16,7 +16,6 @@ namespace PhpCsFixer\Tokenizer\Analyzer;
 
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\AttributeAnalysis;
-use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceUseAnalysis;
 use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Tokens;
@@ -30,21 +29,6 @@ use PhpCsFixer\Tokenizer\Tokens;
  */
 final class AttributeAnalyzer
 {
-    private const TOKEN_KINDS_NOT_ALLOWED_IN_ATTRIBUTE = [
-        ';',
-        '{',
-        [\T_ATTRIBUTE],
-        [\T_FUNCTION],
-        [\T_OPEN_TAG],
-        [\T_OPEN_TAG_WITH_ECHO],
-        [\T_PRIVATE],
-        [\T_PROTECTED],
-        [\T_PUBLIC],
-        [\T_RETURN],
-        [\T_VARIABLE],
-        [CT::T_ATTRIBUTE_CLOSE],
-    ];
-
     /**
      * Check if given index is an attribute declaration.
      */
@@ -57,22 +41,16 @@ final class AttributeAnalyzer
             return false;
         }
 
-        $attributeStartIndex = $tokens->getPrevTokenOfKind($index, self::TOKEN_KINDS_NOT_ALLOWED_IN_ATTRIBUTE);
-        if (!$tokens[$attributeStartIndex]->isGivenKind(\T_ATTRIBUTE)) {
-            return false;
-        }
+        // in the group there can be only a namespace and other attributes before the name
+        do {
+            $index = $tokens->getPrevMeaningfulToken($index);
 
-        // now, between attribute start and the attribute candidate index cannot be more "(" than ")"
-        $count = 0;
-        for ($i = $attributeStartIndex + 1; $i < $index; ++$i) {
-            if ($tokens[$i]->equals('(')) {
-                ++$count;
-            } elseif ($tokens[$i]->equals(')')) {
-                --$count;
+            if ($tokens[$index]->equals(')')) {
+                $index = $tokens->getPrevMeaningfulToken($tokens->findBlockStart(Tokens::BLOCK_TYPE_PARENTHESIS, $index));
             }
-        }
+        } while ($tokens[$index]->equals(',') || $tokens[$index]->isGivenKind([\T_STRING, \T_NS_SEPARATOR, CT::T_NAMESPACE_OPERATOR]));
 
-        return 0 === $count;
+        return $tokens[$index]->isGivenKind(\T_ATTRIBUTE);
     }
 
     /**
@@ -129,39 +107,6 @@ final class AttributeAnalyzer
             $closingIndex,
             self::collectAttributes($tokens, $index, $closingIndex),
         );
-    }
-
-    public static function determineAttributeFullyQualifiedName(Tokens $tokens, string $name, int $index): string
-    {
-        if ('\\' === $name[0]) {
-            return $name;
-        }
-
-        if (!$tokens[$index]->isGivenKind([\T_STRING, \T_NS_SEPARATOR])) {
-            $index = $tokens->getNextTokenOfKind($index, [[\T_STRING], [\T_NS_SEPARATOR]]);
-        }
-
-        [$namespaceAnalysis, $namespaceUseAnalyses] = NamespacesAnalyzer::collectNamespaceAnalysis($tokens, $index);
-        $namespace = $namespaceAnalysis->getFullName();
-
-        if (str_starts_with(strtolower($name), 'namespace\\')) {
-            return $namespace.substr($name, \strlen('namespace'));
-        }
-
-        $firstTokenOfName = $tokens[$index]->getContent();
-        $namespaceUseAnalysis = $namespaceUseAnalyses[$firstTokenOfName] ?? false;
-
-        if ($namespaceUseAnalysis instanceof NamespaceUseAnalysis) {
-            $namespace = $namespaceUseAnalysis->getFullName();
-
-            if ($name === $firstTokenOfName) {
-                return $namespace;
-            }
-
-            $name = substr((string) strstr($name, '\\'), 1);
-        }
-
-        return $namespace.'\\'.$name;
     }
 
     /**

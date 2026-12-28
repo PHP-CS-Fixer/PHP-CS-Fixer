@@ -18,6 +18,7 @@ use PhpCsFixer\Fixer\Operator\UnaryOperatorSpacesFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -61,6 +62,21 @@ final class UnaryOperatorSpacesFixerTest extends AbstractFixerTestCase
         yield [
             '<?php $a++;',
             '<?php $a ++;',
+        ];
+
+        yield [
+            '<?php $b = - -$a; $c = - --$a; $d = - -1; $e = -$a;',
+            '<?php $b = - -$a; $c = - --$a; $d = - -1; $e = - $a;',
+        ];
+
+        yield [
+            '<?php $b = + +$a; $c = + ++$a; $d = + +1; $e = +$a;',
+            '<?php $b = + +$a; $c = + ++$a; $d = + +1; $e = + $a;',
+        ];
+
+        yield [
+            '<?php $b = -+$a; $c = +-$a; $d = -++$a;',
+            '<?php $b = - +$a; $c = + -$a; $d = - ++$a;',
         ];
 
         yield [
@@ -169,6 +185,34 @@ final class UnaryOperatorSpacesFixerTest extends AbstractFixerTestCase
 
         yield [
             '<?php static fn(Token $t): bool => 8 === ($t->flags & 8);',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected): void
+    {
+        $this->fixer->configure([]);
+        $this->doTest($expected);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'newline after variadic placeholder' => [
+            '<?php
+                $f = foo(
+                    1,
+                    ...
+                );
+            ',
         ];
     }
 }

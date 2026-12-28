@@ -73,6 +73,11 @@ final class NoUselessPrintfFixerTest extends AbstractFixerTestCase
             '<?php \printf("bar");',
         ];
 
+        yield 'comment' => [
+            '<?php print /* foo */ "bar";',
+            '<?php printf(/* foo */ "bar");',
+        ];
+
         yield 'variable' => [
             '<?php printf($bar);',
         ];

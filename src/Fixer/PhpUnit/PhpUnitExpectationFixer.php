@@ -223,13 +223,18 @@ final class PhpUnitExpectationFixer extends AbstractPhpUnitFixer implements Conf
 
             $openIndex = $tokens->getNextTokenOfKind($index, ['(']);
             $closeIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openIndex);
+            $arguments = $argumentsAnalyzer->getArguments($tokens, $openIndex, $closeIndex);
+
+            if ($argumentsAnalyzer->hasPartialFunctionApplicationPlaceholder($tokens, $arguments)) {
+                continue;
+            }
+
             $commaIndex = $tokens->getPrevMeaningfulToken($closeIndex);
             if ($tokens[$commaIndex]->equals(',')) {
                 $tokens->removeTrailingWhitespace($commaIndex);
                 $tokens->clearAt($commaIndex);
             }
 
-            $arguments = $argumentsAnalyzer->getArguments($tokens, $openIndex, $closeIndex);
             $argumentsCnt = \count($arguments);
 
             $argumentsReplacements = ['expectException', $newExpectedExceptionName, 'expectExceptionCode'];

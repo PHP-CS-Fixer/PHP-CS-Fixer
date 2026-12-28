@@ -292,6 +292,70 @@ final class HeredocIndentationFixerTest extends AbstractFixerTestCase
                 INPUT,
             ['indentation' => 'same_as_start'],
         ];
+
+        yield [
+            <<<'EXPECTED'
+                <?php
+                foo(<<<EOD
+                $abc
+                    def
+                EOD
+                );
+                EXPECTED,
+            <<<'INPUT'
+                <?php
+                foo(<<<EOD
+                    $abc
+                        def
+                    EOD
+                );
+                INPUT,
+            ['indentation' => 'same_as_start'],
+        ];
+
+        yield [
+            <<<'EXPECTED'
+                <?php
+                foo(<<<EOD
+                {$abc}
+                {$def}
+                EOD
+                );
+                EXPECTED,
+            null,
+            ['indentation' => 'same_as_start'],
+        ];
+
+        yield [
+            <<<'EXPECTED'
+                <?php
+                    foo(<<<EOD
+                    $abc
+                    $def
+                    EOD
+                    );
+                EXPECTED,
+            <<<'INPUT'
+                <?php
+                    foo(<<<EOD
+                $abc
+                $def
+                EOD
+                    );
+                INPUT,
+            ['indentation' => 'same_as_start'],
+        ];
+
+        yield [
+            "<?php\n    foo(<<<EOD\n        abc\n        \n        def\n        EOD\n    );",
+            "<?php\n    foo(<<<EOD\n            abc\n            \n            def\n            EOD\n    );",
+        ];
+
+        yield [
+            "<?php\n    foo(<<<EOD\n    abc\n    \n    def\n    EOD\n    );",
+            "<?php\n    foo(<<<EOD\n        abc\n        \n        def\n        EOD\n    );",
+            ['indentation' => 'same_as_start'],
+        ];
     }
 
     public function testWithWhitespacesConfig(): void

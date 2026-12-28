@@ -143,7 +143,7 @@ final class DuplicatedTestsTest extends TestCase
 
             $methodsForDuplicateCheck = array_filter(
                 $class->getMethods(\ReflectionMethod::IS_PUBLIC),
-                static fn (\ReflectionMethod $method) => str_starts_with($method->getName(), 'test')
+                static fn (\ReflectionMethod $method): bool => str_starts_with($method->getName(), 'test')
                 && $method->getDeclaringClass()->getName() === $className
                 /*
                  * Why 4?
@@ -156,7 +156,7 @@ final class DuplicatedTestsTest extends TestCase
 
             usort(
                 $methodsForDuplicateCheck,
-                static fn (\ReflectionMethod $method1, \ReflectionMethod $method2) => $method1->getName() <=> $method2->getName(),
+                static fn (\ReflectionMethod $method1, \ReflectionMethod $method2): int => $method1->getName() <=> $method2->getName(),
             );
 
             $methodsForDuplicateCheckCache[$className] = $methodsForDuplicateCheck;

@@ -51,6 +51,25 @@ final class StringLengthToEmptyFixerTest extends AbstractFixerTestCase
             '<?php $a = 0 === strlen($b);',
         ];
 
+        yield 'trailing comma' => [
+            '<?php $empty = $s === \'\';',
+            '<?php $empty = strlen($s,) === 0;',
+        ];
+
+        yield 'trailing comma before a comment in a yoda comparison' => [
+            '<?php $empty = \'\' === $s /* keep */;',
+            '<?php $empty = 0 === \strlen($s, /* keep */);',
+        ];
+
+        yield 'keep assignment parentheses and the nested trailing comma' => [
+            '<?php $ok = ($s = trim($input,)) !== \'\';',
+            '<?php $ok = strlen($s = trim($input,),) > 0;',
+        ];
+
+        yield 'keep trailing comma when the comparison is not simplified' => [
+            '<?php $ok = strlen($s,) === 2;',
+        ];
+
         yield 'casing' => [
             '<?php $a1 = \'\' === $b ?>',
             '<?php $a1 = 0 === \STRlen($b) ?>',
@@ -292,6 +311,35 @@ $l = 0 === Foo::strlen($b);
                 $a02 = 0 === strlen($b) instanceof stdClass;
                 $a02n = strlen($b) === 0 instanceof stdClass;',
         ];
+
+        yield ['<?php $x = strlen(...$args) === 0;'];
+
+        yield [
+            '<?php $x = foo(...$args) === \'\';',
+            '<?php $x = strlen(foo(...$args)) === 0;',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix80Cases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testFix80(string $expected): void
+    {
+        $this->doTest($expected);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideFix80Cases(): iterable
+    {
+        yield 'named argument' => [
+            '<?php $x = strlen(string: $input) === 0;',
+        ];
     }
 
     /**
@@ -311,6 +359,15 @@ $l = 0 === Foo::strlen($b);
      */
     public static function provideFix86Cases(): iterable
     {
+        yield 'named argument containing a nested placeholder' => [
+            '<?php $x = strlen(string: resolve(trim(?))) === 0;',
+        ];
+
+        yield 'placeholder in a nested call' => [
+            '<?php $x = resolve(trim(?)) === \'\';',
+            '<?php $x = strlen(resolve(trim(?))) === 0;',
+        ];
+
         yield 'partial function application placeholder' => [
             '<?php $f = strlen(?) === 0;',
         ];

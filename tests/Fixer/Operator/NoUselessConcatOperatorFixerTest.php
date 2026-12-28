@@ -211,6 +211,44 @@ $text2 = "intro:   "."   "." #a
 .'y';",
         ];
 
+        foreach ([
+            'property name' => ['$a->b', '_{$c}'],
+            'property name after nullsafe operator' => ['$a?->b', '1$c.'],
+            'object operator and property name' => ['$a->', 'b$c.'],
+            'object operator, last part and property name' => ['$a-', '>b$c.'],
+            'question mark and nullsafe operator' => ['$a?', '->b$c.'],
+            'dollar and variable name' => ['a\\\$', 'b'],
+            'dollar and brace' => ['$', '{$b}'],
+            'brace and variable' => ['{', '$b}'],
+            'octal escape sequence' => ['\0', '1'],
+            'octal escape sequence with two digits' => ['\\\\\12', '3$b.'],
+            'hexadecimal escape sequence' => ['$b.\x4', 'F'],
+            'start of hexadecimal escape sequence' => ['\X', '41'],
+            'start of Unicode escape sequence' => ['\u', '{41}'],
+        ] as $label => [$first, $second]) {
+            yield 'do not merge when the value would change - '.$label => [
+                \sprintf('<?php echo "%s" . "%s";', $first, $second),
+            ];
+        }
+
+        foreach ([
+            'property and other characters' => ['$a->b', '-$c.'],
+            'property and brackets' => ['$a->b', '[0]$c.'],
+            'escaped dollar' => ['\$a->b', 'c'],
+            'escaped dollar at the end' => ['a\$', 'b'],
+            'dollar and number' => ['$', '100'],
+            'escaped variable in braces' => ['{', '\$b}'],
+            'escaped backslash' => ['\\\0', '1'],
+            'octal escape sequence with three digits' => ['\123', '4'],
+            'octal escape sequence and other digit' => ['\0', '8'],
+            'hexadecimal escape sequence with two digits' => ['\x41', '1'],
+        ] as $label => [$first, $second]) {
+            yield 'merge when the value would not change - '.$label => [
+                \sprintf('<?php echo "%s%s";', $first, $second),
+                \sprintf('<?php echo "%s" . "%s";', $first, $second),
+            ];
+        }
+
         yield 'linebreak without indent inside' => [
             '<?php
 $text3 = "intro:"."
