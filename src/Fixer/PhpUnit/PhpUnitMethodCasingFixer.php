@@ -191,12 +191,6 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
             if ($newFunctionName !== $functionName) {
                 $tokens[$functionNameIndex] = new Token([\T_STRING, $newFunctionName]);
             }
-
-            $docBlockIndex = $this->getDocBlockIndex($tokens, $index);
-
-            if ($tokens[$docBlockIndex]->isGivenKind(\T_DOC_COMMENT)) {
-                $this->updateDocBlock($tokens, $docBlockIndex);
-            }
         }
         unset($index);
 
@@ -207,8 +201,16 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
         }
 
         foreach (array_keys($functionNameIndices) as $index) {
-            if ($this->isTestMethod($tokens, $index)) {
-                $this->updateDependsAttributes($tokens, $index, $functionNames);
+            if (!$this->isTestMethod($tokens, $index)) {
+                continue;
+            }
+
+            $this->updateDependsAttributes($tokens, $index, $functionNames);
+
+            $docBlockIndex = $this->getDocBlockIndex($tokens, $index);
+
+            if ($tokens[$docBlockIndex]->isGivenKind(\T_DOC_COMMENT)) {
+                $this->updateDocBlock($tokens, $docBlockIndex, $functionNames);
             }
         }
     }
@@ -266,7 +268,10 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
         return $tokens[$index]->isGivenKind(\T_FUNCTION) && !$tokensAnalyzer->isLambda($index);
     }
 
-    private function updateDocBlock(Tokens $tokens, int $docBlockIndex): void
+    /**
+     * @param list<string> $functionNames
+     */
+    private function updateDocBlock(Tokens $tokens, int $docBlockIndex, array $functionNames): void
     {
         $doc = new DocBlock($tokens[$docBlockIndex]->getContent());
         $lines = $doc->getLines();
@@ -278,10 +283,10 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
                 continue;
             }
 
-            $newLineContent = Preg::replaceCallback('/(@depends\s+)(.+)(\b)/', fn (array $matches): string => \sprintf(
+            $newLineContent = Preg::replaceCallback('/(@depends\s+(?:!?(?:clone|shallowClone)\s+)?)(.+)(\b)/', fn (array $matches): string => \sprintf(
                 '%s%s%s',
                 $matches[1],
-                $this->updateMethodCasing($matches[2]),
+                str_contains($matches[2], '::') || $this->isRenamed($matches[2], $functionNames) ? $this->updateMethodCasing($matches[2]) : $matches[2],
                 $matches[3],
             ), $lineContent);
 
@@ -331,16 +336,20 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
 
                 $quote = $tokens[$methodNameIndex]->getContent()[0];
                 $methodName = substr($tokens[$methodNameIndex]->getContent(), 1, -1);
-                $newMethodName = $this->updateMethodCasing($methodName);
-                if (
-                    self::DEPENDS_ATTRIBUTES[$attributeName]
-                    && (\in_array($methodName, $functionNames, true) || !\in_array($newMethodName, $functionNames, true))
-                ) {
+                if (self::DEPENDS_ATTRIBUTES[$attributeName] && !$this->isRenamed($methodName, $functionNames)) {
                     continue;
                 }
 
-                $tokens[$methodNameIndex] = new Token([\T_CONSTANT_ENCAPSED_STRING, $quote.$newMethodName.$quote]);
+                $tokens[$methodNameIndex] = new Token([\T_CONSTANT_ENCAPSED_STRING, $quote.$this->updateMethodCasing($methodName).$quote]);
             }
         }
+    }
+
+    /**
+     * @param list<string> $functionNames
+     */
+    private function isRenamed(string $methodName, array $functionNames): bool
+    {
+        return !\in_array($methodName, $functionNames, true) && \in_array($this->updateMethodCasing($methodName), $functionNames, true);
     }
 }

@@ -780,6 +780,69 @@ final class PhpUnitMethodCasingFixerTest extends AbstractFixerTestCase
                 }',
         ];
 
+        yield '@depends annotation with the name of a method that is not renamed' => [
+            '<?php
+            trait MyTests {
+                public function test_from_a_trait() {}
+            }
+            class MyTest extends MyTestCase {
+                use MyTests;
+
+                public function test_my_app() {}
+                public function testMyApp() {}
+
+                /**
+                 * @depends testMyAppToo
+                 */
+                public function test_my_app_works() {}
+                public function testMyAppWorks() {}
+
+                /**
+                 * @depends test_my_app
+                 * @depends clone test_from_a_trait
+                 * @depends test_from_a_parent_class
+                 * @depends clone testMyAppAgain
+                 */
+                public function testMyAppToo() {}
+
+                /**
+                 * @depends !shallowClone test_my_app
+                 * @depends FooBarTest::testMyApp
+                 */
+                public function testMyAppAgain() {}
+            }',
+            '<?php
+            trait MyTests {
+                public function test_from_a_trait() {}
+            }
+            class MyTest extends MyTestCase {
+                use MyTests;
+
+                public function test_my_app() {}
+                public function testMyApp() {}
+
+                /**
+                 * @depends test_my_app_too
+                 */
+                public function test_my_app_works() {}
+                public function testMyAppWorks() {}
+
+                /**
+                 * @depends test_my_app
+                 * @depends clone test_from_a_trait
+                 * @depends test_from_a_parent_class
+                 * @depends clone test_my_app_again
+                 */
+                public function test_my_app_too() {}
+
+                /**
+                 * @depends !shallowClone test_my_app
+                 * @depends FooBarTest::test_my_app
+                 */
+                public function test_my_app_again() {}
+            }',
+        ];
+
         yield '@depends and @test annotation' => [
             '<?php class MyTest extends \PhpUnit\FrameWork\TestCase {
                     /**
