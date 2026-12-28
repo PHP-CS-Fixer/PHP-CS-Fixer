@@ -261,6 +261,44 @@ use Sonata\\Exporter\\Writer\\EXCEPTION;
         ];
 
         yield ['<?php echo error ?><?php echo error;'];
+
+        yield [
+            '<?php
+                $a = LOCALE . "foo";
+                $a = $b === ERROR;
+                $a = $b === ERROR ? LOCALE : EXCEPTION;
+                $a = [ERROR => 1, "foo" => LOCALE . "bar"];
+                foo(LOCALE, $a || ERROR, \ERROR | WARNING);
+                if (!DATETIME && $a) {}
+                echo LOCALE, "foo";
+                class Foo extends Exception { const BAR = ERROR . "bar"; private $baz = ERROR + 1; }
+                return LOCALE . "foo";
+            ',
+            '<?php
+                $a = LOCALE . "foo";
+                $a = $b === ERROR;
+                $a = $b === ERROR ? LOCALE : EXCEPTION;
+                $a = [ERROR => 1, "foo" => LOCALE . "bar"];
+                foo(LOCALE, $a || ERROR, \ERROR | WARNING);
+                if (!DATETIME && $a) {}
+                echo LOCALE, "foo";
+                class Foo extends EXCEPTION { const BAR = ERROR . "bar"; private $baz = ERROR + 1; }
+                return LOCALE . "foo";
+            ',
+        ];
+
+        yield [
+            '<?php namespace Foo; $a = \LOCALE . "foo";',
+        ];
+
+        yield [
+            '<?php goto error; foo(); error: bar();',
+        ];
+
+        yield [
+            '<?php function foo(DateTime $a = null, ?DateTime $b = null): ?DateTime {}',
+            '<?php function foo(datetime $a = null, ?DATETIME $b = null): ?Datetime {}',
+        ];
     }
 
     /**
@@ -282,6 +320,15 @@ use Sonata\\Exporter\\Writer\\EXCEPTION;
     {
         yield [
             '<?php if ($var?->exception instanceof Exception) {};',
+        ];
+
+        yield [
+            '<?php foo(a: ERROR, b: \LOCALE);',
+        ];
+
+        yield [
+            '<?php class Foo { private DateTime|Exception $a; function foo(DateTime|Exception $b): Closure|Exception {} }',
+            '<?php class Foo { private datetime|EXCEPTION $a; function foo(datetime|EXCEPTION $b): closure|EXCEPTION {} }',
         ];
     }
 

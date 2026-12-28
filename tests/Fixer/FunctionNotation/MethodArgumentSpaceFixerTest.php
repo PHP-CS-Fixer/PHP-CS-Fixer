@@ -155,6 +155,16 @@ $fn = fn(
                 'on_multiline' => 'ensure_fully_multiline',
             ],
         ];
+
+        yield [
+            '<?php '.str_repeat('foo($a, $b, $c); ', 10),
+            '<?php '.str_repeat('foo($a,$b,$c); ', 10),
+        ];
+
+        yield [
+            "<?php\n".str_repeat("foo(\n    \$a,\n    \$b\n);\n", 10),
+            "<?php\n".str_repeat("foo(\$a,\n    \$b);\n", 10),
+        ];
     }
 
     /**
