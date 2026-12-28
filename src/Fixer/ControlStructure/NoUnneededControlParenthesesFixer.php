@@ -339,6 +339,12 @@ final class NoUnneededControlParenthesesFixer extends AbstractFixer implements C
                 continue;
             }
 
+            // do a check for negative case: `print (X and Y)`, `yield (X or Y)`
+
+            if ($this->isLanguageConstructArgumentWithLowPrecedenceOperator($tokens, $beforeOpenIndex, $openIndex, $closeIndex)) {
+                continue;
+            }
+
             // check for the simple useless wrapped cases
 
             if ($this->isUselessWrapped($tokens, $beforeOpenIndex, $afterCloseIndex)) {
@@ -589,6 +595,16 @@ final class NoUnneededControlParenthesesFixer extends AbstractFixer implements C
         return $this->isWrappedSequenceElement($tokens, $beforeOpenIndex, $afterCloseIndex);
     }
 
+    // `print|yield|yield from (X)` where X has an operator of lower precedence than the construct itself
+    private function isLanguageConstructArgumentWithLowPrecedenceOperator(Tokens $tokens, int $beforeOpenIndex, int $openIndex, int $closeIndex): bool
+    {
+        if (!$tokens[$beforeOpenIndex]->isGivenKind([\T_PRINT, \T_YIELD, \T_YIELD_FROM])) {
+            return false;
+        }
+
+        return $this->containsTokenOutsideBlocks($tokens, $openIndex, $closeIndex, [[\T_LOGICAL_AND], [\T_LOGICAL_OR], [\T_LOGICAL_XOR]]);
+    }
+
     // any of `<?php|<?|<?=|;|throw|return|... (X) ;|T_CLOSE`
     private function isSingleStatement(Tokens $tokens, int $beforeOpenIndex, int $afterCloseIndex): bool
     {
@@ -619,6 +635,14 @@ final class NoUnneededControlParenthesesFixer extends AbstractFixer implements C
             return false;
         }
 
+        return !$this->containsTokenOutsideBlocks($tokens, $openIndex, $closeIndex, self::ASSIGNED_VALUE_KEEP_TYPES);
+    }
+
+    /**
+     * @param non-empty-list<_PhpTokenPrototypePartial> $types
+     */
+    private function containsTokenOutsideBlocks(Tokens $tokens, int $openIndex, int $closeIndex, array $types): bool
+    {
         for ($index = $tokens->getNextMeaningfulToken($openIndex); $index < $closeIndex; $index = $tokens->getNextMeaningfulToken($index)) {
             $block = Tokens::detectBlockType($tokens[$index]);
 
@@ -628,12 +652,12 @@ final class NoUnneededControlParenthesesFixer extends AbstractFixer implements C
                 continue;
             }
 
-            if ($tokens[$index]->equalsAny(self::ASSIGNED_VALUE_KEEP_TYPES)) {
-                return false;
+            if ($tokens[$index]->equalsAny($types)) {
+                return true;
             }
         }
 
-        return true;
+        return false;
     }
 
     private function isWrappedSequenceElement(Tokens $tokens, int $startIndex, int $endIndex): bool
