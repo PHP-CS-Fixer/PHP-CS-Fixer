@@ -97,6 +97,7 @@ final class NewWithParenthesesFixer extends AbstractFixer implements Configurabl
         [CT::T_CLASS_INSTANTIATION_PARENTHESIS_CLOSE],
         [FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG],
         [FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG],
+        [FCT::T_PIPE],
     ];
 
     public function getDefinition(): FixerDefinitionInterface
