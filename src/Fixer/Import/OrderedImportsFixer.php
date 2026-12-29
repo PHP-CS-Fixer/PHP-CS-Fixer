@@ -448,6 +448,7 @@ final class OrderedImportsFixer extends AbstractFixer implements ConfigurableFix
                         $separator = ', ';
                         $lastIndent = '';
                         $hasGroupTrailingComma = false;
+                        $hasSingleLineComment = false;
 
                         for ($k1 = $k + 1; $k1 < $namespaceTokensCount; ++$k1) {
                             $comment = '';
@@ -460,6 +461,7 @@ final class OrderedImportsFixer extends AbstractFixer implements ConfigurableFix
 
                                 if ($namespaceTokens[$k2]->isComment()) {
                                     $comment .= $namespaceTokens[$k2]->getContent();
+                                    $hasSingleLineComment = $hasSingleLineComment || !str_starts_with($namespaceTokens[$k2]->getContent(), '/*');
 
                                     continue;
                                 }
@@ -499,7 +501,8 @@ final class OrderedImportsFixer extends AbstractFixer implements ConfigurableFix
                         sort($parts);
 
                         // check if the order needs to be updated, otherwise don't touch as we might change valid CS (to other valid CS).
-                        if ($sortedParts === $parts) {
+                        // single-line comments can't be moved, as the code after them would become a part of the comment
+                        if ($hasSingleLineComment || $sortedParts === $parts) {
                             $namespace = Tokens::fromArray($namespaceTokens)->generateCode();
                         } else {
                             $namespace .= $firstIndent.implode($separator, $parts).($hasGroupTrailingComma ? ',' : '').$lastIndent.'}';

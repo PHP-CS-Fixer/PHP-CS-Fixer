@@ -1013,6 +1013,47 @@ use Foo\{
 };',
         ];
 
+        yield 'with single-line comments in grouped imports' => [
+            <<<'PHP'
+                <?php
+                use A\A;
+                use B\{
+                    B2, // 2
+                    B1, # 1
+                };
+                use C\{
+                    // 2
+                    C2,
+                    // 1
+                    C1
+                };
+                use D\{
+                    D2,
+                    D1,
+                    // D0,
+                };
+                PHP,
+            <<<'PHP'
+                <?php
+                use D\{
+                    D2,
+                    D1,
+                    // D0,
+                };
+                use C\{
+                    // 2
+                    C2,
+                    // 1
+                    C1
+                };
+                use B\{
+                    B2, // 2
+                    B1, # 1
+                };
+                use A\A;
+                PHP,
+        ];
+
         yield 'with trailing comma in multi-line grouped import with comments' => [
             '<?php
 use Foo\{
