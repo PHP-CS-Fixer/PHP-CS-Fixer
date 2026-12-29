@@ -570,6 +570,34 @@ class Foo {
  }',
         ];
 
+        yield 'multiline group import' => [
+            '<?php
+use Vendor\Package\{
+    First,
+    Second as Alias,
+    Third,
+};',
+            '<?php
+use Vendor\Package\{
+ First,
+       Second as Alias,
+   Third,
+};',
+        ];
+
+        yield 'multiline destructuring assignment' => [
+            '<?php
+[
+    $foo,
+    $bar,
+] = $values;',
+            '<?php
+[
+  $foo,
+       $bar,
+   ] = $values;',
+        ];
+
         yield 'chained method call with argument' => [
             '<?php
 $foo
@@ -652,6 +680,39 @@ switch ($foo) {
   case 3:
    default:
     echo "baz";
+}',
+        ];
+
+        yield 'nested alternative-syntax switch inside switch case' => [
+            '<?php
+switch ($outer) {
+    case 1:
+        switch ($inner):
+            case 1:
+                first();
+                break;
+            default:
+                second();
+        endswitch;
+        third();
+        break;
+    default:
+        fourth();
+}',
+            '<?php
+switch ($outer) {
+ case 1:
+   switch ($inner):
+     case 1:
+       first();
+     break;
+      default:
+          second();
+    endswitch;
+    third();
+  break;
+ default:
+    fourth();
 }',
         ];
 
@@ -836,6 +897,41 @@ switch (true) {
     <?php endif; ?>
 <?php endif; ?>
 ',
+        ];
+
+        yield 'alternative syntax with nested `if` with braces' => [
+            <<<'PHP'
+                <?php
+                if ($a):
+                    if ($b) {
+                        b();
+                    } elseif ($c) {
+                        c();
+                    } else {
+                        d();
+                    }
+                    e();
+                endif;
+                PHP,
+        ];
+
+        yield 'alternative syntax with nested `if` with alternative syntax' => [
+            <<<'PHP'
+                <?php
+                if ($a):
+                    if ($b):
+                        b();
+                    else:
+                        c();
+                    endif;
+                    d();
+                else:
+                    if ($b):
+                        b();
+                    endif;
+                    e();
+                endif;
+                PHP,
         ];
 
         yield 'comment right after open tag inside block' => [
@@ -1705,6 +1801,23 @@ if ($foo) {
 ',
         ];
 
+        yield 'braced block in brace-less if followed by statement starting with unary plus' => [
+            '<?php
+if ($a)
+    if ($b) {
+        foo();
+    }
++$baz;
+',
+            '<?php
+if ($a)
+    if ($b) {
+        foo();
+    }
+    +$baz;
+',
+        ];
+
         yield 'braced block in brace-less if followed by statement starting with unary operator' => [
             '<?php
 if ($a)
@@ -1974,6 +2087,52 @@ class Foo
                     }
                 }
                 PHP,
+        ];
+
+        yield 'nullsafe operator after anonymous class' => [
+            '<?php
+$value = new class {
+}
+    ?->foo();
+$next = true;
+',
+            '<?php
+    $value = new class {
+    }
+        ?->foo();
+        $next = true;
+',
+        ];
+
+        yield 'anonymous class expressions followed by object, static, and instanceof operators' => [
+            '<?php
+$result = new class {
+    public function foo(): int {
+        return 1;
+    }
+}
+    ->foo();
+$class = new class {
+}
+    ::class;
+$isObject = new class {
+}
+    instanceof stdClass;
+',
+            '<?php
+    $result = new class {
+        public function foo(): int {
+            return 1;
+        }
+    }
+        ->foo();
+    $class = new class {
+    }
+        ::class;
+    $isObject = new class {
+    }
+        instanceof stdClass;
+',
         ];
     }
 }
