@@ -1015,6 +1015,14 @@ final class NoPhp4ConstructorFixerTest extends AbstractFixerTestCase
                 ?>
                 EOF,
         ];
+
+        yield ['<?php class Foo { function Foo(): void {} }'];
+
+        yield ['<?php class Foo { public function foo($a): ?int { return 1; } }'];
+
+        yield ['<?php class Foo { public function foo(Bar $a, $b = 1): self {} }'];
+
+        yield ['<?php class Foo { function __construct() {} function Foo(): int { return 1; } }'];
     }
 
     /**
