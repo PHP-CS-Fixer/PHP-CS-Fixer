@@ -1054,6 +1054,36 @@ use Foo\{
                 PHP,
         ];
 
+        yield 'with single-line comment behind last name in grouped import' => [
+            <<<'PHP'
+                <?php
+                use Foo\{
+                    A,
+                    B,
+                    C // comment
+                };
+                PHP,
+            <<<'PHP'
+                <?php
+                use Foo\{
+                    B,
+                    A,
+                    C // comment
+                };
+                PHP,
+        ];
+
+        yield 'with single-line comment behind last name in grouped import, when name would not be the last one' => [
+            <<<'PHP'
+                <?php
+                use Foo\{
+                    B,
+                    C,
+                    A // comment
+                };
+                PHP,
+        ];
+
         yield 'with trailing comma in multi-line grouped import with comments' => [
             '<?php
 use Foo\{
