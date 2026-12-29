@@ -125,8 +125,11 @@ final class HeredocIndentationFixer extends AbstractFixer implements Configurabl
     private function findStart(Tokens $tokens, int $end): int
     {
         $nested = 0;
+        $index = $end;
 
-        for ($index = $end - 1; $index >= 0; --$index) {
+        while (true) {
+            --$index;
+
             if ($tokens[$index]->isGivenKind(\T_END_HEREDOC)) {
                 ++$nested;
             } elseif ($tokens[$index]->isGivenKind(\T_START_HEREDOC)) {
@@ -137,8 +140,6 @@ final class HeredocIndentationFixer extends AbstractFixer implements Configurabl
                 --$nested;
             }
         }
-
-        throw new \LogicException('Heredoc without a start.');
     }
 
     private function fixIndentation(Tokens $tokens, int $start, int $end): void
