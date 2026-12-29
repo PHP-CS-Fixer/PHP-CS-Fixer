@@ -815,6 +815,153 @@ final class ImportGroupDepthFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'grouped imports in semicolon-style namespaces are both fixed' => [
+            <<<'PHP'
+                <?php
+                namespace First;
+                use Foo\A\B\C;
+                use Foo\Bar;
+
+                namespace Second;
+                use Bar\D\E\F;
+                use Bar\Baz;
+
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace First;
+                use Foo\{A\B\C, Bar};
+
+                namespace Second;
+                use Bar\{D\E\F, Baz};
+
+                PHP,
+        ];
+
+        yield 'global and named bracketed namespaces are both fixed' => [
+            <<<'PHP'
+                <?php
+                namespace {
+                    use Foo\A\B\C;
+                    use Foo\Bar;
+                }
+
+                namespace Example {
+                    use Bar\D\E\F;
+                    use Bar\Baz;
+                }
+
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace {
+                    use Foo\{A\B\C, Bar};
+                }
+
+                namespace Example {
+                    use Bar\{D\E\F, Baz};
+                }
+
+                PHP,
+        ];
+
+        yield 'three namespaces with only some groups needing fixes' => [
+            <<<'PHP'
+                <?php
+                namespace First {
+                    use Foo\A\B\C;
+                    use Foo\Bar;
+                }
+
+                namespace Second {
+                    use Bar\{Baz, Qux};
+                }
+
+                namespace Third {
+                    use Baz\D\E\F;
+                    use Baz\G;
+                }
+
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace First {
+                    use Foo\{A\B\C, Bar};
+                }
+
+                namespace Second {
+                    use Bar\{Baz, Qux};
+                }
+
+                namespace Third {
+                    use Baz\{D\E\F, G};
+                }
+
+                PHP,
+        ];
+
+        yield 'different indentation levels in separate namespaces are preserved' => [
+            <<<'PHP'
+                <?php
+                namespace First {
+                    use Foo\A\B\C;
+                    use Foo\Bar;
+                }
+
+                namespace Second {
+                        use Bar\D\E\F;
+                        use Bar\Baz;
+                }
+
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace First {
+                    use Foo\{A\B\C, Bar};
+                }
+
+                namespace Second {
+                        use Bar\{D\E\F, Baz};
+                }
+
+                PHP,
+        ];
+
+        yield 'namespace without imports between namespaces with grouped imports is ignored' => [
+            <<<'PHP'
+                <?php
+                namespace First {
+                    use Foo\A\B\C;
+                    use Foo\Bar;
+                }
+
+                namespace Empty {
+                    class Example {}
+                }
+
+                namespace Last {
+                    use Bar\D\E\F;
+                    use Bar\Baz;
+                }
+
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace First {
+                    use Foo\{A\B\C, Bar};
+                }
+
+                namespace Empty {
+                    class Example {}
+                }
+
+                namespace Last {
+                    use Bar\{D\E\F, Baz};
+                }
+
+                PHP,
+        ];
+
         yield 'a multiline group with a trailing comma is fixed' => [
             <<<'PHP'
                 <?php
