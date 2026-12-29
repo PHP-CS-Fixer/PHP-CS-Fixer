@@ -1786,21 +1786,6 @@ $foo = new class {
 ',
         ];
 
-        yield 'nullsafe operator after anonymous class' => [
-            '<?php
-$value = new class {
-}
-    ?->foo();
-$next = true;
-',
-            '<?php
-    $value = new class {
-    }
-        ?->foo();
-        $next = true;
-',
-        ];
-
         yield 'block followed by statement starting with unary operator' => [
             '<?php
 if ($foo) {
@@ -1828,37 +1813,6 @@ if ($foo) {
     bar();
 }
     +$baz;
-',
-        ];
-
-        yield 'anonymous class expressions followed by object, static, and instanceof operators' => [
-            '<?php
-$result = new class {
-    public function foo(): int {
-        return 1;
-    }
-}
-    ->foo();
-$class = new class {
-}
-    ::class;
-$isObject = new class {
-}
-    instanceof stdClass;
-',
-            '<?php
-    $result = new class {
-        public function foo(): int {
-            return 1;
-        }
-    }
-        ->foo();
-    $class = new class {
-    }
-        ::class;
-    $isObject = new class {
-    }
-        instanceof stdClass;
 ',
         ];
 
@@ -2131,6 +2085,52 @@ class Foo
                     }
                 }
                 PHP,
+        ];
+
+        yield 'nullsafe operator after anonymous class' => [
+            '<?php
+$value = new class {
+}
+    ?->foo();
+$next = true;
+',
+            '<?php
+    $value = new class {
+    }
+        ?->foo();
+        $next = true;
+',
+        ];
+
+        yield 'anonymous class expressions followed by object, static, and instanceof operators' => [
+            '<?php
+$result = new class {
+    public function foo(): int {
+        return 1;
+    }
+}
+    ->foo();
+$class = new class {
+}
+    ::class;
+$isObject = new class {
+}
+    instanceof stdClass;
+',
+            '<?php
+    $result = new class {
+        public function foo(): int {
+            return 1;
+        }
+    }
+        ->foo();
+    $class = new class {
+    }
+        ::class;
+    $isObject = new class {
+    }
+        instanceof stdClass;
+',
         ];
     }
 }
