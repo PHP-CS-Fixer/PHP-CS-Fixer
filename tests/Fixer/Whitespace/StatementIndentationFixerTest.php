@@ -1801,17 +1801,19 @@ if ($foo) {
 ',
         ];
 
-        yield 'block followed by statement starting with unary plus' => [
+        yield 'braced block in brace-less if followed by statement starting with unary plus' => [
             '<?php
-if ($foo) {
-    bar();
-}
+if ($a)
+    if ($b) {
+        foo();
+    }
 +$baz;
 ',
             '<?php
-if ($foo) {
-    bar();
-}
+if ($a)
+    if ($b) {
+        foo();
+    }
     +$baz;
 ',
         ];
