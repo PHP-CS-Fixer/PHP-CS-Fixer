@@ -202,5 +202,40 @@ final class ControlStructureBracesFixerTest extends AbstractFixerTestCase
             '<?php if ($a) { echo 1; } ?>',
             '<?php if ($a) echo 1 ?>',
         ];
+
+        yield 'if with echo having comment, closing tag and no semicolon' => [
+            '<?php if ($a) { echo 1; } // foo ?>',
+            '<?php if ($a) echo 1 // foo ?>',
+        ];
+
+        yield 'if with lambda function having closing tag and no semicolon' => [
+            '<?php if ($a) { $f = function () { return 1; }; } ?>',
+            '<?php if ($a) $f = function () { return 1; } ?>',
+        ];
+
+        yield 'if, elseif and else having closing tag and no semicolon' => [
+            <<<'PHP'
+                <?php if ($a) { echo 1 ?>
+                <?php } elseif ($b) { foreach ($c as $d) { echo $d ?>
+                <?php } } else { echo 3; } ?>
+                <?php if ($e) { echo 4; } ?>
+                PHP,
+            <<<'PHP'
+                <?php if ($a) echo 1 ?>
+                <?php elseif ($b) foreach ($c as $d) echo $d ?>
+                <?php else echo 3 ?>
+                <?php if ($e) echo 4 ?>
+                PHP,
+        ];
+
+        yield 'foreach with if, elseif and else in alternative syntax inside' => [
+            '<?php foreach ($a as $b) { if ($b): foo(); elseif ($c): bar(); else: baz(); endif; } qux();',
+            '<?php foreach ($a as $b) if ($b): foo(); elseif ($c): bar(); else: baz(); endif; qux();',
+        ];
+
+        yield 'if with do-while inside, followed by while' => [
+            '<?php if ($a) { do { foo(); } while ($b); } while ($c) { bar(); }',
+            '<?php if ($a) do foo(); while ($b); while ($c) bar();',
+        ];
     }
 }
