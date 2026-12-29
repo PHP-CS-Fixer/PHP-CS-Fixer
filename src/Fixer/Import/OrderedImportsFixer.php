@@ -448,10 +448,13 @@ final class OrderedImportsFixer extends AbstractFixer implements ConfigurableFix
                         $separator = ', ';
                         $lastIndent = '';
                         $hasGroupTrailingComma = false;
+                        $canBeSorted = true;
+                        $partsWithSingleLineComment = [];
 
                         for ($k1 = $k + 1; $k1 < $namespaceTokensCount; ++$k1) {
                             $comment = '';
                             $namespacePart = '';
+                            $hasSingleLineComment = false;
                             for ($k2 = $k1;; ++$k2) {
                                 \assert(isset($namespaceTokens[$k2]));
                                 if ($namespaceTokens[$k2]->equalsAny([',', [CT::T_GROUP_IMPORT_BRACE_CLOSE]])) {
@@ -459,6 +462,14 @@ final class OrderedImportsFixer extends AbstractFixer implements ConfigurableFix
                                 }
 
                                 if ($namespaceTokens[$k2]->isComment()) {
+                                    $isSingleLineComment = !str_starts_with($namespaceTokens[$k2]->getContent(), '/*');
+
+                                    // comments are placed behind the name, and nothing can be placed behind a single-line comment
+                                    if ($hasSingleLineComment || ($isSingleLineComment && '' === trim($namespacePart))) {
+                                        $canBeSorted = false;
+                                    }
+
+                                    $hasSingleLineComment = $hasSingleLineComment || $isSingleLineComment;
                                     $comment .= $namespaceTokens[$k2]->getContent();
 
                                     continue;
@@ -492,14 +503,23 @@ final class OrderedImportsFixer extends AbstractFixer implements ConfigurableFix
 
                             $parts[] = $namespacePart;
 
+                            if ($hasSingleLineComment) {
+                                $partsWithSingleLineComment[] = $namespacePart;
+                            }
+
                             $k1 = $k2;
                         }
 
                         $sortedParts = $parts;
                         sort($parts);
 
+                        // a single-line comment can only be behind the last name, as the code after it would become a part of the comment
+                        if ([] !== $partsWithSingleLineComment && ($hasGroupTrailingComma || [end($parts)] !== $partsWithSingleLineComment)) {
+                            $canBeSorted = false;
+                        }
+
                         // check if the order needs to be updated, otherwise don't touch as we might change valid CS (to other valid CS).
-                        if ($sortedParts === $parts) {
+                        if (!$canBeSorted || $sortedParts === $parts) {
                             $namespace = Tokens::fromArray($namespaceTokens)->generateCode();
                         } else {
                             $namespace .= $firstIndent.implode($separator, $parts).($hasGroupTrailingComma ? ',' : '').$lastIndent.'}';
