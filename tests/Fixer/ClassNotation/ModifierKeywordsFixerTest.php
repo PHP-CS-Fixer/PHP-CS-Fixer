@@ -964,7 +964,7 @@ var_dump(Foo::CAT->test());',
                 {
                     public function __construct(
                         public string $name { final set(?string $value) => trim($value ?? ''); },
-                        final public int $size { final set => $this->limit($value); },
+                        public private(set) int $size { final set => $this->limit($value); },
                         protected bool $big { final get { return $this->size > 9; } },
                     ) {}
                 }
@@ -975,7 +975,7 @@ var_dump(Foo::CAT->test());',
                 {
                     public function __construct(
                         public string $name { final set(?string $value) => trim($value ?? ''); },
-                        public final int $size { final set => $this->limit($value); },
+                        private(set) public int $size { final set => $this->limit($value); },
                         protected bool $big { final get { return $this->size > 9; } },
                     ) {}
                 }
