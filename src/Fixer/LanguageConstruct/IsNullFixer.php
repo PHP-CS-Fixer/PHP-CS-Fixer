@@ -18,8 +18,10 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Tokenizer\Analyzer\ArgumentsAnalyzer;
 use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -70,6 +72,7 @@ final class IsNullFixer extends AbstractFixer
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         $functionsAnalyzer = new FunctionsAnalyzer();
+        $argumentsAnalyzer = new ArgumentsAnalyzer();
         $currIndex = 0;
 
         while (true) {
@@ -103,12 +106,12 @@ final class IsNullFixer extends AbstractFixer
                 continue;
             }
 
-            // a partial function application placeholder is not a value that can be compared to `null`, so leave such call as is
-            if ($tokens[$next]->isGivenKind(CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER)) {
+            $referenceEnd = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $currIndex);
+            $arguments = $argumentsAnalyzer->getArguments($tokens, $currIndex, $referenceEnd);
+
+            if ($argumentsAnalyzer->hasPartialFunctionApplicationPlaceholder($tokens, $arguments)) {
                 continue;
             }
-
-            $referenceEnd = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $matches[1]);
 
             // `is_null()` takes a single parameter, so only the first token inside the parentheses can carry a name
             $possibleNamedArgumentColonIndex = $tokens->getNextMeaningfulToken($next);
@@ -116,11 +119,6 @@ final class IsNullFixer extends AbstractFixer
             if (null !== $possibleNamedArgumentColonIndex && $tokens[$possibleNamedArgumentColonIndex]->isGivenKind(CT::T_NAMED_ARGUMENT_COLON)) {
                 // a name other than the one `is_null()` declares does not resolve to its parameter, so leave such call as is
                 if (!$tokens[$next]->equals([CT::T_NAMED_ARGUMENT_NAME, self::PARAMETER_NAME], true)) {
-                    continue;
-                }
-
-                // named argument is valid, but value of it is partial function application placeholder, so leave such call as is
-                if ($tokens[$tokens->getNextMeaningfulToken($possibleNamedArgumentColonIndex)]->isGivenKind(CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER)) {
                     continue;
                 }
 
@@ -162,11 +160,9 @@ final class IsNullFixer extends AbstractFixer
                 }
             }
 
-            // edge cases: is_null() followed/preceded by ==, ===, !=, !==, <>, (int-or-other-casting)
-            $parentLeftToken = $tokens[$tokens->getPrevMeaningfulToken($isNullIndex)];
-            $parentRightToken = $tokens[$tokens->getNextMeaningfulToken($referenceEnd)];
-            $parentOperations = [\T_IS_EQUAL, \T_IS_NOT_EQUAL, \T_IS_IDENTICAL, \T_IS_NOT_IDENTICAL];
-            $wrapIntoParentheses = $parentLeftToken->isCast() || $parentLeftToken->isGivenKind($parentOperations) || $parentRightToken->isGivenKind($parentOperations);
+            // edge cases: is_null() followed/preceded by an operator which would take a part of the comparison as its operand
+            $wrapIntoParentheses = $this->isOfSameOrHigherPrecedence($tokens[$tokens->getPrevMeaningfulToken($isNullIndex)])
+                || $this->isOfSameOrHigherPrecedence($tokens[$tokens->getNextMeaningfulToken($referenceEnd)]);
 
             // possible trailing comma removed
             $prevIndex = $tokens->getPrevMeaningfulToken($referenceEnd);
@@ -204,5 +200,40 @@ final class IsNullFixer extends AbstractFixer
             // nested is_null calls support
             $currIndex = $isNullIndex;
         }
+    }
+
+    /**
+     * Checks whether the given token is an operator of the same or a higher precedence than `===`.
+     */
+    private function isOfSameOrHigherPrecedence(Token $token): bool
+    {
+        return $token->isCast()
+            || $token->isGivenKind([
+                \T_INSTANCEOF,          // instanceof
+                \T_IS_EQUAL,            // ==
+                \T_IS_GREATER_OR_EQUAL, // >=
+                \T_IS_IDENTICAL,        // ===
+                \T_IS_NOT_EQUAL,        // !=
+                \T_IS_NOT_IDENTICAL,    // !==
+                \T_IS_SMALLER_OR_EQUAL, // <=
+                \T_POW,                 // **
+                \T_SL,                  // <<
+                \T_SPACESHIP,           // <=>
+                \T_SR,                  // >>
+                FCT::T_PIPE,            // |>
+            ])
+            || $token->equalsAny([
+                '!',
+                '%',
+                '*',
+                '+',
+                '-',
+                '.',
+                '/',
+                '<',
+                '>',
+                '@',
+                '~',
+            ]);
     }
 }

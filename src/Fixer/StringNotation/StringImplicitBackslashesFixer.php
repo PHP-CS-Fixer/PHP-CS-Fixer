@@ -102,7 +102,7 @@ final class StringImplicitBackslashesFixer extends AbstractFixer implements Conf
      * {@inheritdoc}
      *
      * Must run before HeredocToNowdocFixer, SingleQuoteFixer.
-     * Must run after MultilineStringToHeredocFixer.
+     * Must run after ExplicitStringVariableFixer, MultilineStringToHeredocFixer, SimpleToComplexStringVariableFixer.
      */
     public function getPriority(): int
     {
@@ -114,11 +114,15 @@ final class StringImplicitBackslashesFixer extends AbstractFixer implements Conf
         $singleQuotedReservedRegex = '[\'\\\]';
         $doubleQuotedReservedRegex = '(?:[efnrtv$"\\\0-7]|x[0-9A-Fa-f]|u{|$)';
         $heredocSyntaxReservedRegex = '(?:[efnrtv$\\\0-7]|x[0-9A-Fa-f]|u{|$)';
+        $executionOperatorReservedRegex = '(?:[efnrtv$`\\\0-7]|x[0-9A-Fa-f]|u{|$)';
 
         $doubleQuoteOpened = false;
+        $backtickOpened = false;
         foreach ($tokens as $index => $token) {
             if ($token->equalsAny(['"', 'b"', 'B"'])) {
                 $doubleQuoteOpened = !$doubleQuoteOpened;
+            } elseif ($token->equals('`')) {
+                $backtickOpened = !$backtickOpened;
             }
 
             if (!$token->isGivenKind([\T_ENCAPSED_AND_WHITESPACE, \T_CONSTANT_ENCAPSED_STRING])) {
@@ -159,9 +163,17 @@ final class StringImplicitBackslashesFixer extends AbstractFixer implements Conf
                 ? $singleQuotedReservedRegex
                 : ($isDoubleQuotedString
                     ? $doubleQuotedReservedRegex
-                    : $heredocSyntaxReservedRegex);
+                    : ($backtickOpened
+                        ? $executionOperatorReservedRegex
+                        : $heredocSyntaxReservedRegex));
 
             if ($escapeBackslashes) {
+                if (!$isSingleQuotedString) {
+                    // with an escaped backslash, `{$` would start an interpolation
+                    $isBeforeVariable = $tokens[$index + 1]->isGivenKind([\T_VARIABLE, \T_DOLLAR_OPEN_CURLY_BRACES]);
+                    $reservedRegex = '(?:'.$reservedRegex.'|{\$'.($isBeforeVariable ? '|{\z' : '').')';
+                }
+
                 $regex = '/(?<!\\\)\\\((?:\\\\\\\)*)(?!'.$reservedRegex.')/';
                 $newContent = Preg::replace($regex, '\\\\\\\$1', $content);
             } else {

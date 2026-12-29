@@ -95,6 +95,44 @@ final class EmptyLoopConditionFixerTest extends AbstractFixerTestCase
             '<?php do{do{do{do{do{do{do{}while(true);}while(true);}while(true);}while(true);}while(true);}while(true);}while(true);',
         ];
 
+        // alternative syntax cases
+
+        yield 'alternative syntax from `for` to `while`' => [
+            '<?php
+                while (true): for($i = 0; $i < 9; ++$i): foo(); endfor; endwhile;
+                while (true):while (true): break 2; endwhile; endwhile;
+            ',
+            '<?php
+                for(;;): for($i = 0; $i < 9; ++$i): foo(); endfor; endfor;
+                for(;;):for(;;): break 2; endfor; endfor;
+            ',
+        ];
+
+        yield 'alternative syntax from `while` to `for`' => [
+            '<?php
+                for(;;): while(foo()): bar(); endwhile; endfor;
+                for(;;):for(;;): break 2; endfor; endfor;
+            ',
+            '<?php
+                while(true): while(foo()): bar(); endwhile; endwhile;
+                while(true):while(true): break 2; endwhile; endwhile;
+            ',
+            ['style' => 'for'],
+        ];
+
+        // closing tag cases
+
+        yield 'closing tag after `do while` to `while`' => [
+            '<?php while (true) { break; }?> foo',
+            '<?php do { break; }while(true)?> foo',
+        ];
+
+        yield 'closing tag after `do while` to `for`' => [
+            '<?php for(;;) { break; }?> foo',
+            '<?php do { break; }while(true)?> foo',
+            ['style' => 'for'],
+        ];
+
         // comment cases
 
         yield 'comment inside empty `for` condition' => [
@@ -136,6 +174,18 @@ true
         ];
 
         // do not fix cases
+
+        yield '`do while` without braces' => [
+            '<?php do foo(); while (true);',
+            null,
+            ['style' => 'for'],
+        ];
+
+        yield '`do while` without braces and with a closing tag' => [
+            '<?php do if (foo()) { break; } while (true) ?>',
+            null,
+            ['style' => 'for'],
+        ];
 
         yield 'not empty `while` condition' => [
             '<?php while(true === foo()){ if(foo()) {break;}}',

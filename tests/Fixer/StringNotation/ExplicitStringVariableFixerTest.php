@@ -305,6 +305,16 @@ EOF;
         ];
 
         yield [
+            '<?php $a = "{$a[$i]}{$b[$i]}{$c[0]}{$d[$j]}{$e}";',
+            '<?php $a = "$a[$i]$b[$i]$c[0]$d[$j]$e";',
+        ];
+
+        yield [
+            '<?php $a = "{$a[$i]}${b}{$c[$i]}{$d}{$e}${f}";',
+            '<?php $a = "$a[$i]${b}$c[$i]{$d}$e${f}";',
+        ];
+
+        yield [
             '<?php $a = `echo $foo`;',
         ];
 

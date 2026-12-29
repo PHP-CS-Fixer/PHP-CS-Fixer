@@ -916,6 +916,37 @@ final class StringImplicitBackslashesFixerTest extends AbstractFixerTestCase
             ['heredoc' => 'unescape'],
         ];
 
+        yield 'implicit backslash before brace followed by variable' => [
+            <<<'EOD_'
+                <?php
+                "\{$v}";
+                "\{${v}}";
+                "\\\{$v}";
+                "\\{v} \{$v[0]}";
+                "\\{v}";
+                "$v\\{";
+                <<<EOD
+                \{$v}
+                \{${v}}
+                \\{v}
+                EOD;
+                EOD_,
+            <<<'EOD_'
+                <?php
+                "\{$v}";
+                "\{${v}}";
+                "\\\{$v}";
+                "\{v} \{$v[0]}";
+                "\{v}";
+                "$v\{";
+                <<<EOD
+                \{$v}
+                \{${v}}
+                \{v}
+                EOD;
+                EOD_,
+        ];
+
         yield 'ignored mixed implicit backslashes in single quoted string' => [
             <<<'EOD'
                 <?php
@@ -948,6 +979,39 @@ final class StringImplicitBackslashesFixerTest extends AbstractFixerTestCase
         yield 'execution operator' => [
             '<?php $var = `ls a\\\b`;',
             '<?php $var = `ls a\b`;',
+        ];
+
+        yield 'execution operator with escaped backticks' => [
+            <<<'EOD'
+                <?php
+                $a = `echo \`ls a\\b\``;
+                $b = `echo \`ls $c\` \`ls a\\b\``;
+                <<<HEREDOC
+                    a\\`b\\`
+                    HEREDOC;
+                EOD,
+            <<<'EOD'
+                <?php
+                $a = `echo \`ls a\b\``;
+                $b = `echo \`ls $c\` \`ls a\b\``;
+                <<<HEREDOC
+                    a\`b\`
+                    HEREDOC;
+                EOD,
+        ];
+
+        yield 'execution operator with escaped backticks and unescaping' => [
+            <<<'EOD'
+                <?php
+                $a = `echo \`ls a\b\``;
+                $b = `echo \\\`ls $c\\\``;
+                EOD,
+            <<<'EOD'
+                <?php
+                $a = `echo \`ls a\\b\``;
+                $b = `echo \\\`ls $c\\\``;
+                EOD,
+            ['heredoc' => 'unescape'],
         ];
     }
 }

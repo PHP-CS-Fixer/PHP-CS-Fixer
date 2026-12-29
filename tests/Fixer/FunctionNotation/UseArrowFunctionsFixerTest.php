@@ -159,6 +159,45 @@ final class UseArrowFunctionsFixerTest extends AbstractFixerTestCase
                 EXPECTED,
         ];
 
+        yield 'single-line comment before the brace' => [
+            <<<'PHP'
+                <?php
+                    foo(fn ($a) // comment
+                    => $a);
+                PHP,
+            <<<'PHP'
+                <?php
+                    foo(function ($a) // comment
+                    {
+                        return $a;
+                    });
+                PHP,
+        ];
+
+        yield 'single-line comment before use' => [
+            <<<'PHP'
+                <?php
+                    foo(function ($a) # comment
+                        use ($b) {
+                        return $a + $b;
+                    });
+                PHP,
+        ];
+
+        yield 'comment inside of use' => [
+            <<<'PHP'
+                <?php
+                    foo(function ($a) use ($b /* comment */) {
+                        return $a + $b;
+                    });
+                PHP,
+        ];
+
+        yield 'multi-line comment before the brace' => [
+            '<?php foo(fn ($a) /* comment */ => $a);',
+            '<?php foo(function ($a) /* comment */ { return $a; });',
+        ];
+
         yield [
             <<<'PHP'
                 <?php
@@ -295,6 +334,48 @@ $load = fn ($path) => $data[$path];',
 $load = function ($path) use ($data) {
     return $data[$path];
 };',
+        ];
+
+        yield 'do not convert when closure with use() calls compact()' => [
+            '<?php
+Route::get("/", function () use ($user) {
+    return view("profile", compact("user"));
+});',
+        ];
+
+        yield 'do not convert when closure with use() calls get_defined_vars()' => [
+            '<?php $f = function () use ($user) { return \GET_DEFINED_VARS(); };',
+        ];
+
+        yield 'do not convert when closure with use() evaluates code' => [
+            '<?php $f = function ($code) use ($user) { return eval($code); };',
+        ];
+
+        yield 'do not convert when closure with use() accesses variable variable' => [
+            '<?php $f = function ($name) use ($user) { return $$name; };',
+        ];
+
+        yield 'do not convert when closure with use() accesses variable by expression' => [
+            '<?php $f = function ($name) use ($user) { return ${"us".$name}; };',
+        ];
+
+        yield 'do not convert when closure with use() accesses variable variable in string' => [
+            '<?php $f = function ($name) use ($user) { return "Hello ${$name}"; };',
+        ];
+
+        yield 'convert when closure with use() accesses static property by name' => [
+            '<?php $f = fn () => User::$$name.User::${$name};',
+            '<?php $f = function () use ($name) { return User::$$name.User::${$name}; };',
+        ];
+
+        yield 'convert when closure without use() calls compact()' => [
+            '<?php $f = fn ($user) => compact("user");',
+            '<?php $f = function ($user) { return compact("user"); };',
+        ];
+
+        yield 'convert when closure with use() calls method or namespaced function named compact()' => [
+            '<?php $f = fn () => $user->compact("user") + Foo\compact("user");',
+            '<?php $f = function () use ($user) { return $user->compact("user") + Foo\compact("user"); };',
         ];
 
         yield 'convert in class with properties without default value' => [

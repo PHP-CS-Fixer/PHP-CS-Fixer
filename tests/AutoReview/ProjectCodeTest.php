@@ -232,7 +232,7 @@ final class ProjectCodeTest extends TestCase
         }
 
         $tokensContent = $tokens->generateCode();
-        $propertyNames = \array_map(static fn (\ReflectionProperty $item) => $item->getName(), $rcProperties);
+        $propertyNames = \array_map(static fn (\ReflectionProperty $item): string => $item->getName(), $rcProperties);
 
         $overrideFound = Preg::match(
             '/(?:self::\$|static::\$|\$this->)(?:'.implode('|', $propertyNames).')(?:\[[^=]*\])?\s*(?:=|(?:\?\?=))/',
@@ -796,7 +796,7 @@ final class ProjectCodeTest extends TestCase
     {
         $tokens = $this->createTokensForClass($testClassName);
         $tokensAnalyzer = new TokensAnalyzer($tokens);
-        $dataProviderElements = array_filter($tokensAnalyzer->getClassyElements(), static function (array $v, int $k) use ($tokens, $dataProviderName) {
+        $dataProviderElements = array_filter($tokensAnalyzer->getClassyElements(), static function (array $v, int $k) use ($tokens, $dataProviderName): bool {
             $nextToken = $tokens[$tokens->getNextMeaningfulToken($k)];
 
             // element is data provider method
@@ -1147,7 +1147,7 @@ final class ProjectCodeTest extends TestCase
     {
         $tokens = $this->createTokensForClass($className);
         $tokensAnalyzer = new TokensAnalyzer($tokens);
-        $methodElements = array_filter($tokensAnalyzer->getClassyElements(), static function (array $v, int $k) use ($tokens, $methodName) {
+        $methodElements = array_filter($tokensAnalyzer->getClassyElements(), static function (array $v, int $k) use ($tokens, $methodName): bool {
             $nextToken = $tokens[$tokens->getNextMeaningfulToken($k)];
 
             // element is data provider method

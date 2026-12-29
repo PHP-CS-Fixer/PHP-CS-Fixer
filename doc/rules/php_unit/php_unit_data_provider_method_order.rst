@@ -2,7 +2,7 @@
 Rule ``php_unit_data_provider_method_order``
 ============================================
 
-Data provider method must be placed after/before the last/first test where used.
+Data provider methods must be grouped with the tests that use them.
 
 Warning
 -------
@@ -18,7 +18,10 @@ Configuration
 ``placement``
 ~~~~~~~~~~~~~
 
-Where to place the data provider relative to the test where used.
+When the tests use only one data provider, ``after`` keeps it in place if it
+immediately follows the first test that uses it. Otherwise, the provider moves
+after the last test that uses it. With ``before``, the provider goes before the
+first test that uses it.
 
 Allowed values: ``'after'`` and ``'before'``
 
@@ -39,10 +42,10 @@ Example #1
     <?php
     class FooTest extends TestCase {
    -    public function dataProvider() {}
-        /**
-         * @dataProvider dataProvider
-         */
+        /** @dataProvider dataProvider */
         public function testSomething($expected, $actual) {}
+        /** @dataProvider dataProvider */
+        public function testSomethingElse($expected, $actual) {}
    +    public function dataProvider() {}
     }
 
@@ -58,11 +61,11 @@ With configuration: ``['placement' => 'before']``.
     <?php
     class FooTest extends TestCase {
    +    public function dataProvider() {}
-        /**
-         * @dataProvider dataProvider
-         */
+        /** @dataProvider dataProvider */
         public function testSomething($expected, $actual) {}
    -    public function dataProvider() {}
+        /** @dataProvider dataProvider */
+        public function testSomethingElse($expected, $actual) {}
     }
 
 Rule sets

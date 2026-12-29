@@ -311,7 +311,7 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
                 // $allowed are allowed values
                 $allowed = \array_map(
                     static fn ($value): string => $value instanceof AllowedValueSubset
-                        ? \sprintf('list<%s>', implode('|', \array_map(static fn ($val) => "'".$val."'", $value->getAllowedValues())))
+                        ? \sprintf('list<%s>', implode('|', \array_map(static fn ($val): string => "'".$val."'", $value->getAllowedValues())))
                         : Utils::toString($value),
                     $allowed,
                 );
@@ -329,7 +329,7 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
             if ('array' === $allowed) {
                 $default = $option->getDefault();
                 $getTypes = static fn ($values): array => array_unique(\array_map(
-                    static fn ($val) => \gettype($val),
+                    static fn ($val): string => \gettype($val),
                     $values,
                 ));
                 $defaultKeyTypes = $getTypes(array_keys($default));

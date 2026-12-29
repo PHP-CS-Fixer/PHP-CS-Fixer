@@ -186,7 +186,7 @@ final class FinalInternalClassFixer extends AbstractFixer implements Configurabl
                 ->setAllowedValues($annotationsAsserts)
                 ->setDefault(
                     \array_map(
-                        static fn (string $string) => '@'.$string,
+                        static fn (string $string): string => '@'.$string,
                         self::DEFAULTS['include'],
                     ),
                 )
@@ -198,7 +198,7 @@ final class FinalInternalClassFixer extends AbstractFixer implements Configurabl
                 ->setAllowedValues($annotationsAsserts)
                 ->setDefault(
                     \array_map(
-                        static fn (string $string) => '@'.$string,
+                        static fn (string $string): string => '@'.$string,
                         self::DEFAULTS['exclude'],
                     ),
                 )

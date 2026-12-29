@@ -16,6 +16,7 @@ namespace PhpCsFixer\Tests\Tokenizer\Transformer;
 
 use PhpCsFixer\Tests\Test\AbstractTransformerTestCase;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\Transformer\ReturnRefTransformer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -34,6 +35,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(ReturnRefTransformer::class)]
 final class ReturnRefTransformerTest extends AbstractTransformerTestCase
 {
+    public function testIsNotCandidateWithoutAmpersand(): void
+    {
+        self::assertFalse($this->transformer->isCandidate(Tokens::fromCode('<?php function foo() {}')));
+    }
+
     /**
      * @param _TransformerTestExpectedKindsUnderIndex $expectedTokens
      *

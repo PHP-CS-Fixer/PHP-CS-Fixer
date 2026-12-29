@@ -24,7 +24,9 @@ use PhpCsFixer\FixerConfiguration\FixerOptionBuilder;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Tokenizer\Analyzer\ArgumentsAnalyzer;
 use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
+use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -202,6 +204,22 @@ final class PhpUnitConstructFixer extends AbstractPhpUnitFixer implements Config
 
         // return if first method argument is an expression, not value
         if (!$tokens[$sequenceIndices[3]]->equals(',')) {
+            return $sequenceIndices[3];
+        }
+
+        $argumentsAnalyzer = new ArgumentsAnalyzer();
+        $closeIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $sequenceIndices[1]);
+        $arguments = $argumentsAnalyzer->getArguments($tokens, $sequenceIndices[1], $closeIndex);
+
+        if ($argumentsAnalyzer->hasPartialFunctionApplicationPlaceholder($tokens, $arguments)) {
+            return $sequenceIndices[3];
+        }
+
+        // Boolean assertions rename $actual to $condition. Null assertions keep $actual.
+        if (
+            !$firstParameterToken->equals([\T_STRING, 'null'], false)
+            && $tokens[$tokens->getNextMeaningfulToken($sequenceIndices[3])]->isGivenKind([CT::T_NAMED_ARGUMENT_NAME, \T_ELLIPSIS])
+        ) {
             return $sequenceIndices[3];
         }
 

@@ -24,6 +24,7 @@ use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Analyzer\NamespaceUsesAnalyzer;
+use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
@@ -208,7 +209,7 @@ final class NativeConstantInvocationFixer extends AbstractFixer implements Confi
     {
         $constantChecker = static function (array $value): bool {
             foreach ($value as $constantName) {
-                if (trim($constantName) !== $constantName) {
+                if ('' === $constantName || trim($constantName) !== $constantName) {
                     throw new InvalidOptionsException(\sprintf(
                         'Each element must be a non-empty, trimmed string, got "%s" instead.',
                         get_debug_type($constantName),
@@ -284,7 +285,7 @@ final class NativeConstantInvocationFixer extends AbstractFixer implements Confi
 
                 $prevPrevIndex = $tokens->getPrevMeaningfulToken($prevIndex);
 
-                if ($tokens[$prevPrevIndex]->isGivenKind(\T_STRING)) {
+                if ($tokens[$prevPrevIndex]->isGivenKind([\T_STRING, CT::T_NAMESPACE_OPERATOR])) {
                     continue;
                 }
 

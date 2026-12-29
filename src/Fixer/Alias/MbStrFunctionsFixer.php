@@ -81,7 +81,7 @@ final class MbStrFunctionsFixer extends AbstractFixer implements ConfigurableFix
         'strtolower' => ['alternativeName' => 'mb_strtolower', 'argumentCount' => [1]],
         'strtoupper' => ['alternativeName' => 'mb_strtoupper', 'argumentCount' => [1]],
         'substr' => ['alternativeName' => 'mb_substr', 'argumentCount' => [2, 3]],
-        'substr_count' => ['alternativeName' => 'mb_substr_count', 'argumentCount' => [2, 3, 4]],
+        'substr_count' => ['alternativeName' => 'mb_substr_count', 'argumentCount' => [2]],
         'trim' => ['alternativeName' => 'mb_trim', 'argumentCount' => [1, 2]],
     ];
 
@@ -195,10 +195,20 @@ final class MbStrFunctionsFixer extends AbstractFixer implements ConfigurableFix
             if ($functionsAnalyzer->isGlobalFunctionCall($tokens, $index)) {
                 $openParenthesis = $tokens->getNextMeaningfulToken($index);
                 $closeParenthesis = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openParenthesis);
-                $numberOfArguments = $argumentsAnalyzer->countArguments($tokens, $openParenthesis, $closeParenthesis);
-                if (!\in_array($numberOfArguments, $this->functions[$lowercasedContent]['argumentCount'], true)) {
+                $arguments = $argumentsAnalyzer->getArguments($tokens, $openParenthesis, $closeParenthesis);
+                if (!\in_array(\count($arguments), $this->functions[$lowercasedContent]['argumentCount'], true)) {
                     continue;
                 }
+
+                if ('substr_count' === $lowercasedContent) {
+                    // Unpacking or a variadic placeholder can supply an offset or length.
+                    foreach (array_keys($arguments) as $start) {
+                        if ($tokens[$tokens->getNextMeaningfulToken($start - 1)]->isGivenKind([\T_ELLIPSIS, CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS])) {
+                            continue 2;
+                        }
+                    }
+                }
+
                 $tokens[$index] = new Token([\T_STRING, $this->functions[$lowercasedContent]['alternativeName']]);
 
                 continue;
