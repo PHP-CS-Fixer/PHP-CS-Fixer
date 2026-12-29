@@ -1790,7 +1790,7 @@ $foo = new class {
             '<?php
 $value = new class {
 }
-        ?->foo();
+    ?->foo();
 $next = true;
 ',
             '<?php
@@ -1838,13 +1838,13 @@ $result = new class {
         return 1;
     }
 }
-        ->foo();
+    ->foo();
 $class = new class {
 }
-        ::class;
+    ::class;
 $isObject = new class {
 }
-        instanceof stdClass;
+    instanceof stdClass;
 ',
             '<?php
     $result = new class {
