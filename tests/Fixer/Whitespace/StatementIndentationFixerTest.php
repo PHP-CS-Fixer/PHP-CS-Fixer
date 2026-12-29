@@ -570,6 +570,34 @@ class Foo {
  }',
         ];
 
+        yield 'multiline group import' => [
+            '<?php
+use Vendor\Package\{
+    First,
+    Second as Alias,
+    Third,
+};',
+            '<?php
+use Vendor\Package\{
+ First,
+       Second as Alias,
+   Third,
+};',
+        ];
+
+        yield 'multiline destructuring assignment' => [
+            '<?php
+[
+    $foo,
+    $bar,
+] = $values;',
+            '<?php
+[
+  $foo,
+       $bar,
+   ] = $values;',
+        ];
+
         yield 'chained method call with argument' => [
             '<?php
 $foo
@@ -652,6 +680,39 @@ switch ($foo) {
   case 3:
    default:
     echo "baz";
+}',
+        ];
+
+        yield 'nested alternative-syntax switch inside switch case' => [
+            '<?php
+switch ($outer) {
+    case 1:
+        switch ($inner):
+            case 1:
+                first();
+                break;
+            default:
+                second();
+        endswitch;
+        third();
+        break;
+    default:
+        fourth();
+}',
+            '<?php
+switch ($outer) {
+ case 1:
+   switch ($inner):
+     case 1:
+       first();
+     break;
+      default:
+          second();
+    endswitch;
+    third();
+  break;
+ default:
+    fourth();
 }',
         ];
 
@@ -1725,6 +1786,21 @@ $foo = new class {
 ',
         ];
 
+        yield 'nullsafe operator after anonymous class' => [
+            '<?php
+$value = new class {
+}
+        ?->foo();
+$next = true;
+',
+            '<?php
+    $value = new class {
+    }
+        ?->foo();
+        $next = true;
+',
+        ];
+
         yield 'block followed by statement starting with unary operator' => [
             '<?php
 if ($foo) {
@@ -1737,6 +1813,52 @@ if ($foo) {
     bar();
 }
     -$baz;
+',
+        ];
+
+        yield 'block followed by statement starting with unary plus' => [
+            '<?php
+if ($foo) {
+    bar();
+}
++$baz;
+',
+            '<?php
+if ($foo) {
+    bar();
+}
+    +$baz;
+',
+        ];
+
+        yield 'anonymous class expressions followed by object, static, and instanceof operators' => [
+            '<?php
+$result = new class {
+    public function foo(): int {
+        return 1;
+    }
+}
+        ->foo();
+$class = new class {
+}
+        ::class;
+$isObject = new class {
+}
+        instanceof stdClass;
+',
+            '<?php
+    $result = new class {
+        public function foo(): int {
+            return 1;
+        }
+    }
+        ->foo();
+    $class = new class {
+    }
+        ::class;
+    $isObject = new class {
+    }
+        instanceof stdClass;
 ',
         ];
 
