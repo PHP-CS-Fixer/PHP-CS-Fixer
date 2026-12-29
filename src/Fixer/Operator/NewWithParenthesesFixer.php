@@ -95,6 +95,12 @@ final class NewWithParenthesesFixer extends AbstractFixer implements Configurabl
         [CT::T_ARRAY_BRACKET_CLOSE],
         [CT::T_CLASS_INSTANTIATION_PARENTHESIS_OPEN],
         [CT::T_CLASS_INSTANTIATION_PARENTHESIS_CLOSE],
+        [CT::T_DOLLAR_CLOSE_CURLY_BRACES],
+        [CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_CLOSE],
+        [CT::T_DYNAMIC_PROP_BRACE_OPEN],
+        [CT::T_DYNAMIC_PROP_BRACE_CLOSE],
+        [CT::T_DYNAMIC_VAR_BRACE_OPEN],
+        [CT::T_DYNAMIC_VAR_BRACE_CLOSE],
         [FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG],
         [FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG],
         [FCT::T_PIPE],
@@ -160,6 +166,12 @@ final class NewWithParenthesesFixer extends AbstractFixer implements Configurabl
             }
 
             $nextIndex = $tokens->getNextTokenOfKind($index, self::NEXT_TOKEN_KINDS);
+
+            // dynamic name is part of the class reference - need to look behind it
+            while ($tokens[$nextIndex]->isGivenKind([CT::T_DYNAMIC_PROP_BRACE_OPEN, CT::T_DYNAMIC_VAR_BRACE_OPEN])) {
+                $nextIndex = $tokens->findBlockEnd(Tokens::detectBlockType($tokens[$nextIndex])['type'], $nextIndex);
+                $nextIndex = $tokens->getNextTokenOfKind($nextIndex, self::NEXT_TOKEN_KINDS);
+            }
 
             // new anonymous class definition
             if ($tokens[$nextIndex]->isGivenKind(\T_CLASS)) {
