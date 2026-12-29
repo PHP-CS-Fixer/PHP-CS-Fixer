@@ -247,9 +247,13 @@ final class ControlStructureBracesFixer extends AbstractFixer
         if (null !== $openTagIndex && $tokens[$openTagIndex]->isGivenKind(\T_OPEN_TAG)) {
             $continuationIndex = $tokens->getNextMeaningfulToken($openTagIndex);
 
-            // closing tag is a semicolon, it must not be between the closing brace and `else`
-            if (null !== $continuationIndex && $tokens[$continuationIndex]->isGivenKind([\T_ELSE, \T_ELSEIF])) {
-                $tokens->insertSlices([$openTagIndex + 1 => [
+            // closing tag is a semicolon, it must not be between the closing brace and `else`, unless `else` belongs to an outer `if` with alternative syntax
+            if (
+                null !== $continuationIndex
+                && $tokens[$continuationIndex]->isGivenKind([\T_ELSE, \T_ELSEIF])
+                && !$tokens[$tokens->getNextMeaningfulToken($this->findParenthesisEnd($tokens, $continuationIndex))]->equals(':')
+            ) {
+                $tokens->insertSlices([$continuationIndex => [
                     new Token('}'),
                     new Token([\T_WHITESPACE, ' ']),
                 ]]);

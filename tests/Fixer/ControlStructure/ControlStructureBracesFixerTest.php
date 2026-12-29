@@ -228,6 +228,46 @@ final class ControlStructureBracesFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'if and else having closing tag and no semicolon, with else being indented' => [
+            <<<'PHP'
+                <?php if ($a) { echo 1 ?>
+                <?php
+                    } else { echo 2; }
+                PHP,
+            <<<'PHP'
+                <?php if ($a) echo 1 ?>
+                <?php
+                    else echo 2;
+                PHP,
+        ];
+
+        yield 'if in alternative syntax with foreach having closing tag and no semicolon before elseif and else' => [
+            <<<'PHP'
+                <?php
+                if ($a):
+                    foreach ($b as $c) { echo 1; } ?>
+                <?php
+                elseif ($d):
+                    foreach ($b as $c) { echo 2; } ?>
+                <?php
+                else:
+                    echo 3;
+                endif;
+                PHP,
+            <<<'PHP'
+                <?php
+                if ($a):
+                    foreach ($b as $c) echo 1 ?>
+                <?php
+                elseif ($d):
+                    foreach ($b as $c) echo 2 ?>
+                <?php
+                else:
+                    echo 3;
+                endif;
+                PHP,
+        ];
+
         yield 'foreach with if, elseif and else in alternative syntax inside' => [
             '<?php foreach ($a as $b) { if ($b): foo(); elseif ($c): bar(); else: baz(); endif; } qux();',
             '<?php foreach ($a as $b) if ($b): foo(); elseif ($c): bar(); else: baz(); endif; qux();',
