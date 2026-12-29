@@ -957,6 +957,31 @@ var_dump(Foo::CAT->test());',
                 PHP,
         ];
 
+        yield 'promoted properties with final hooks' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function __construct(
+                        public string $name { final set(?string $value) => trim($value ?? ''); },
+                        final public int $size { final set => $this->limit($value); },
+                        protected bool $big { final get { return $this->size > 9; } },
+                    ) {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function __construct(
+                        public string $name { final set(?string $value) => trim($value ?? ''); },
+                        public final int $size { final set => $this->limit($value); },
+                        protected bool $big { final get { return $this->size > 9; } },
+                    ) {}
+                }
+                PHP,
+        ];
+
         yield 'asymmetric visibility with only set-visibility' => [
             <<<'PHP'
                 <?php class Foo
