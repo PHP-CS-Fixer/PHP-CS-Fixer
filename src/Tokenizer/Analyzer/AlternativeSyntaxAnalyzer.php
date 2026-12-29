@@ -83,20 +83,28 @@ final class AlternativeSyntaxAnalyzer
 
         $endTokenKinds = self::ALTERNATIVE_SYNTAX_BLOCK_EDGES[$startTokenKind];
 
-        $findKinds = [[$startTokenKind]];
+        // block of `elseif` or `else` can contain only a whole nested `if`
+        $findKinds = [[\in_array($startTokenKind, [\T_ELSEIF, \T_ELSE], true) ? \T_IF : $startTokenKind]];
         foreach ($endTokenKinds as $endTokenKind) {
             $findKinds[] = [$endTokenKind];
         }
 
         while (true) {
             $index = $tokens->getNextTokenOfKind($index, $findKinds);
+            $isStartOfBlock = $this->isStartOfAlternativeSyntaxBlock($tokens, $index);
 
             if ($tokens[$index]->isGivenKind($endTokenKinds)) {
+                if (!$isStartOfBlock && $tokens[$index]->isGivenKind([\T_ELSEIF, \T_ELSE])) {
+                    continue; // belongs to a nested `if` without alternative syntax
+                }
+
                 return $index;
             }
 
-            if ($this->isStartOfAlternativeSyntaxBlock($tokens, $index)) {
-                $index = $this->findAlternativeSyntaxBlockEnd($tokens, $index);
+            if ($isStartOfBlock) {
+                do {
+                    $index = $this->findAlternativeSyntaxBlockEnd($tokens, $index);
+                } while ($tokens[$index]->isGivenKind([\T_ELSEIF, \T_ELSE]));
             }
         }
     }
