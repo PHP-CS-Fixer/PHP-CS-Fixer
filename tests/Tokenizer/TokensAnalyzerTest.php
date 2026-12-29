@@ -874,6 +874,29 @@ enum Foo: string
                 PHP,
         ];
 
+        yield 'promoted property with final hook' => [
+            [
+                9 => [
+                    'classIndex' => 1,
+                    'type' => 'method',
+                ],
+                18 => [
+                    'classIndex' => 1,
+                    'type' => 'promoted_property',
+                ],
+            ],
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function __construct(
+                        public string $a { final set(?string $b) => trim($b ?? ''); },
+                        ?string $c,
+                    ) {}
+                }
+                PHP,
+        ];
+
         yield 'T_?_SET' => [
             [
                 9 => [
