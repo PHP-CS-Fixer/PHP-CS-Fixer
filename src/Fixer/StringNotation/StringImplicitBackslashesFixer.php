@@ -112,9 +112,9 @@ final class StringImplicitBackslashesFixer extends AbstractFixer implements Conf
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         $singleQuotedReservedRegex = '[\'\\\]';
-        $doubleQuotedReservedRegex = '(?:[efnrtv$"\\\0-7]|x[0-9A-Fa-f]|u{|$)';
-        $heredocSyntaxReservedRegex = '(?:[efnrtv$\\\0-7]|x[0-9A-Fa-f]|u{|$)';
-        $executionOperatorReservedRegex = '(?:[efnrtv$`\\\0-7]|x[0-9A-Fa-f]|u{|$)';
+        $doubleQuotedReservedRegex = '(?:[efnrtv$"\\\0-7]|[xX][0-9A-Fa-f]|u{|$)';
+        $heredocSyntaxReservedRegex = '(?:[efnrtv$\\\0-7]|[xX][0-9A-Fa-f]|u{|$)';
+        $executionOperatorReservedRegex = '(?:[efnrtv$`\\\0-7]|[xX][0-9A-Fa-f]|u{|$)';
 
         $doubleQuoteOpened = false;
         $backtickOpened = false;

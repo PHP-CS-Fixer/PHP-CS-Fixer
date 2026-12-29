@@ -947,6 +947,47 @@ final class StringImplicitBackslashesFixerTest extends AbstractFixerTestCase
                 EOD_,
         ];
 
+        yield 'uppercase hexadecimal escape sequences' => [
+            <<<'EOD'
+                <?php
+                $a = "\X41 \Xa \\Xyz \\X";
+                $b = "\X41 $c \\Xyz";
+                $d = `\X41 \\Xyz`;
+                $e = <<<HEREDOC
+                    \X41 \\Xyz
+                    HEREDOC;
+                EOD,
+            <<<'EOD'
+                <?php
+                $a = "\X41 \Xa \Xyz \X";
+                $b = "\X41 $c \Xyz";
+                $d = `\X41 \Xyz`;
+                $e = <<<HEREDOC
+                    \X41 \Xyz
+                    HEREDOC;
+                EOD,
+        ];
+
+        yield 'uppercase hexadecimal escape sequences and unescaping' => [
+            <<<'EOD'
+                <?php
+                $a = "\\X41 \Xyz";
+                $b = `\\X41 \Xyz`;
+                $c = <<<HEREDOC
+                    \\X41 \Xyz
+                    HEREDOC;
+                EOD,
+            <<<'EOD'
+                <?php
+                $a = "\\X41 \\Xyz";
+                $b = `\\X41 \\Xyz`;
+                $c = <<<HEREDOC
+                    \\X41 \\Xyz
+                    HEREDOC;
+                EOD,
+            ['double_quoted' => 'unescape', 'heredoc' => 'unescape'],
+        ];
+
         yield 'ignored mixed implicit backslashes in single quoted string' => [
             <<<'EOD'
                 <?php
