@@ -838,6 +838,41 @@ switch (true) {
 ',
         ];
 
+        yield 'alternative syntax with nested `if` with braces' => [
+            <<<'PHP'
+                <?php
+                if ($a):
+                    if ($b) {
+                        b();
+                    } elseif ($c) {
+                        c();
+                    } else {
+                        d();
+                    }
+                    e();
+                endif;
+                PHP,
+        ];
+
+        yield 'alternative syntax with nested `if` with alternative syntax' => [
+            <<<'PHP'
+                <?php
+                if ($a):
+                    if ($b):
+                        b();
+                    else:
+                        c();
+                    endif;
+                    d();
+                else:
+                    if ($b):
+                        b();
+                    endif;
+                    e();
+                endif;
+                PHP,
+        ];
+
         yield 'comment right after open tag inside block' => [
             '<?php if ($a) { ?>
 <?php
