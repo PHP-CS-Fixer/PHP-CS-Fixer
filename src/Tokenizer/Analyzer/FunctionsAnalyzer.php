@@ -47,6 +47,47 @@ final class FunctionsAnalyzer
         return $this->isGlobalFunctionCallOrUsage($tokens, $index, false);
     }
 
+    public static function isSetPropertyHook(Tokens $tokens, int $index): bool
+    {
+        if (!$tokens[$index]->equals([\T_STRING, 'set'], false) || !$tokens->isTokenKindFound(CT::T_PROPERTY_HOOK_BRACE_OPEN)) {
+            return false;
+        }
+
+        $index = $tokens->getPrevMeaningfulToken($index);
+        if ($tokens[$index]->isGivenKind(\T_FINAL)) {
+            $index = $tokens->getPrevMeaningfulToken($index);
+        }
+
+        while ($tokens[$index]->isGivenKind(CT::T_ATTRIBUTE_CLOSE)) {
+            $index = $tokens->getPrevMeaningfulToken($tokens->findBlockStart(Tokens::BLOCK_TYPE_ATTRIBUTE, $index));
+        }
+
+        // A hook starts the property block or follows another hook, unlike "get => set(...)".
+        if (!$tokens[$index]->equalsAny([[CT::T_PROPERTY_HOOK_BRACE_OPEN], ';', '}'])) {
+            return false;
+        }
+
+        // Only a single get hook can precede set. Skip nested blocks and stop at a second statement.
+        for ($i = $index; $i > 0; --$i) {
+            if ($i !== $index && $tokens[$i]->equals(';')) {
+                break;
+            }
+
+            $block = Tokens::detectBlockType($tokens[$i]);
+            if (null === $block) {
+                continue;
+            }
+
+            if ($block['isStart']) {
+                return Tokens::BLOCK_TYPE_PROPERTY_HOOK === $block['type'];
+            }
+
+            $i = $tokens->findBlockStart($block['type'], $i);
+        }
+
+        return false;
+    }
+
     /**
      * Checks whether the name of the function at the given index, called without leading namespace separator,
      * resolves to a function declared in the same namespace or imported with `use function` from another namespace.
@@ -252,17 +293,8 @@ final class FunctionsAnalyzer
             return true;
         }
 
-        $functionName = strtolower($tokens[$index]->getContent());
-
-        if ('set' === $functionName) {
-            if (!$tokens[$prevIndex]->equalsAny([[CT::T_PROPERTY_HOOK_BRACE_OPEN], ';', '}'])) {
-                return true;
-            }
-            $closeParenthesisIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openParenthesisIndex);
-            $afterCloseParenthesisIndex = $tokens->getNextMeaningfulToken($closeParenthesisIndex);
-            if ($tokens[$afterCloseParenthesisIndex]->equalsAny(['{', [\T_DOUBLE_ARROW]])) {
-                return false;
-            }
+        if (self::isSetPropertyHook($tokens, $index)) {
+            return false;
         }
 
         if ($this->isNamespacedFunctionInScope($tokens, $index)) {
