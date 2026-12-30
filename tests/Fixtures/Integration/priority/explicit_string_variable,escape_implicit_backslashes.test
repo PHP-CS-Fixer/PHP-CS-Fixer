@@ -1,0 +1,11 @@
+--TEST--
+Integration of fixers: explicit_string_variable,escape_implicit_backslashes.
+--RULESET--
+{"explicit_string_variable": true, "escape_implicit_backslashes": {"double_quoted": true}}
+--EXPECT--
+<?php
+$a = "\\section\\{{$b}}";
+
+--INPUT--
+<?php
+$a = "\section\{$b}";

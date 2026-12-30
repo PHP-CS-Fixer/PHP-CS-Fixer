@@ -5,9 +5,9 @@ Integration of fixers: no_useless_printf,no_mixed_echo_print.
 --EXPECT--
 <?php
 
-echo $bar;
+echo 'bar';
 
 --INPUT--
 <?php
 
-printf($bar);
+printf('bar');

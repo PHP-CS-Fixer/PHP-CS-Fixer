@@ -74,10 +74,10 @@ final class ImportProcessorTest extends TestCase
 
     /**
      * @param array{
-     *      const?: array<int|string, non-empty-string>,
-     *      class?: array<int|string, non-empty-string>,
-     *      function?: array<int|string, non-empty-string>
-     *  } $imports
+     *     const?: array<int|string, non-empty-string>,
+     *     class?: array<int|string, non-empty-string>,
+     *     function?: array<int|string, non-empty-string>
+     * } $imports
      *
      * @dataProvider provideInsertImportsCases
      */

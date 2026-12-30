@@ -160,6 +160,97 @@ final class PhpUnitNoExpectationAnnotationFixerTest extends AbstractFixerTestCas
     }',
         ];
 
+        yield 'form feed after the exception class' => [
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit_Framework_TestCase
+                {
+                    /** */
+                    public function testSomething()
+                    {
+                        $this->setExpectedException(\FooException::class);
+
+                        foo();
+                    }
+                }
+                PHP,
+            <<<PHP
+                <?php
+                final class MyTest extends \\PHPUnit_Framework_TestCase
+                {
+                    /** @expectedException FooException\f */
+                    public function testSomething()
+                    {
+                        foo();
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'form feed belongs to the message but not the numeric code' => [
+            <<<PHP
+                <?php
+                final class MyTest extends \\PHPUnit_Framework_TestCase
+                {
+                    /**
+                     */
+                    public function testSomething()
+                    {
+                        \$this->setExpectedException(\\FooException::class, 'message\f', 123);
+
+                        foo();
+                    }
+                }
+                PHP,
+            <<<PHP
+                <?php
+                final class MyTest extends \\PHPUnit_Framework_TestCase
+                {
+                    /**
+                     * @expectedException FooException
+                     * @expectedExceptionMessage message\f
+                     * @expectedExceptionCode 123\f
+                     */
+                    public function testSomething()
+                    {
+                        foo();
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'form feed after a class name and a constant exception code' => [
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit_Framework_TestCase
+                {
+                    /**
+                     */
+                    public function testSomething()
+                    {
+                        $this->setExpectedException('FooException', null, ErrorCode::FAILURE);
+
+                        foo();
+                    }
+                }
+                PHP,
+            <<<PHP
+                <?php
+                final class MyTest extends \\PHPUnit_Framework_TestCase
+                {
+                    /**
+                     * @expectedException FooException\f
+                     * @expectedExceptionCode ErrorCode::FAILURE\f
+                     */
+                    public function testSomething()
+                    {
+                        foo();
+                    }
+                }
+                PHP,
+            ['use_class_const' => false],
+        ];
+
         yield 'expecting exception with code' => [
             '<?php
     final class MyTest extends \PHPUnit_Framework_TestCase

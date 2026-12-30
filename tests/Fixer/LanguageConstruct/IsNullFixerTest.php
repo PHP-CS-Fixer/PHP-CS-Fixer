@@ -114,13 +114,13 @@ final class IsNullFixerTest extends AbstractFixerTestCase
 
         yield ['<?php $x = null !== json_decode($x);', '<?php $x = ! \is_null( json_decode($x) );'];
 
-        yield ['<?php $x = null === json_decode($x).".dist";', '<?php $x = is_null(json_decode($x)).".dist";'];
+        yield ['<?php $x = (null === json_decode($x)).".dist";', '<?php $x = is_null(json_decode($x)).".dist";'];
 
-        yield ['<?php $x = null !== json_decode($x).".dist";', '<?php $x = !is_null(json_decode($x)).".dist";'];
+        yield ['<?php $x = (null !== json_decode($x)).".dist";', '<?php $x = !is_null(json_decode($x)).".dist";'];
 
-        yield ['<?php $x = null === json_decode($x).".dist";', '<?php $x = \is_null(json_decode($x)).".dist";'];
+        yield ['<?php $x = (null === json_decode($x)).".dist";', '<?php $x = \is_null(json_decode($x)).".dist";'];
 
-        yield ['<?php $x = null !== json_decode($x).".dist";', '<?php $x = !\is_null(json_decode($x)).".dist";'];
+        yield ['<?php $x = (null !== json_decode($x)).".dist";', '<?php $x = !\is_null(json_decode($x)).".dist";'];
 
         yield [$multiLinePatternFixed, $multiLinePatternToFix];
 
@@ -302,6 +302,57 @@ final class IsNullFixerTest extends AbstractFixerTestCase
             '<?php $a === (int) is_null($x) + (int) !is_null($y);',
         ];
 
+        // edge cases: operators which are evaluated before `===`
+        yield [
+            '<?php $a = "foo".(null === $b)."bar";',
+            '<?php $a = "foo".is_null($b)."bar";',
+        ];
+
+        yield [
+            '<?php $a = (null === $b) + (null !== $c) - 1;',
+            '<?php $a = is_null($b) + !is_null($c) - 1;',
+        ];
+
+        yield [
+            '<?php $a = 2 * (null === $b) % 3;',
+            '<?php $a = 2 * is_null($b) % 3;',
+        ];
+
+        yield [
+            '<?php $a = (null === $b) <=> (null === $c);',
+            '<?php $a = is_null($b) <=> is_null($c);',
+        ];
+
+        yield [
+            '<?php $a = (null === $b) < (null === ($c ?: $d));',
+            '<?php $a = is_null($b) < is_null($c ?: $d);',
+        ];
+
+        yield [
+            '<?php $a = 1 << (null === $b) | (null === $c) << 1;',
+            '<?php $a = 1 << is_null($b) | is_null($c) << 1;',
+        ];
+
+        yield [
+            '<?php $a = @(null === $b);',
+            '<?php $a = @is_null($b);',
+        ];
+
+        yield [
+            '<?php $a = !(null !== $b);',
+            '<?php $a = !!is_null($b);',
+        ];
+
+        yield [
+            '<?php $a = -(null === $b);',
+            '<?php $a = -\is_null($b);',
+        ];
+
+        yield [
+            '<?php $a = null === $b & null === $c | null === $d ?: null === $e;',
+            '<?php $a = is_null($b) & is_null($c) | is_null($d) ?: is_null($e);',
+        ];
+
         // argument unpacking
         yield [
             '<?php $a = is_null(...$args);',
@@ -415,6 +466,19 @@ final class IsNullFixerTest extends AbstractFixerTestCase
      */
     public static function provideFix86Cases(): iterable
     {
+        yield 'variadic placeholder after a named value' => [
+            '<?php $f = is_null(value: $value, ... /* rest */,);',
+        ];
+
+        yield 'variadic placeholder in a nested call' => [
+            '<?php $x = null === foo(1, ...);',
+            '<?php $x = is_null(foo(1, ...));',
+        ];
+
+        yield 'variadic placeholder after a value' => [
+            '<?php $f = is_null(42, ...);',
+        ];
+
         yield 'partial function application placeholder' => [
             '<?php $f = is_null(?);',
         ];

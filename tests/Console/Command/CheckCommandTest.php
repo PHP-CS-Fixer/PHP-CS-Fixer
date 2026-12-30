@@ -86,6 +86,7 @@ final class CheckCommandTest extends TestCase
                     '--rules' => 'no_trailing_comma_in_singleline',
                     '--diff' => true,
                     '--show-progress' => 'none',
+                    '--allow-unsupported-php-version' => 'yes',
                 ],
                 [
                     'interactive' => false,

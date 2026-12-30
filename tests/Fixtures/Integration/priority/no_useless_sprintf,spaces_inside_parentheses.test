@@ -5,9 +5,9 @@ Integration of fixers: no_useless_sprintf,spaces_inside_parentheses.
 --EXPECT--
 <?php
 
-$a =  $foo ;
+$a =  'foo' ;
 
 --INPUT--
 <?php
 
-$a = sprintf( $foo );
+$a = sprintf( 'foo' );

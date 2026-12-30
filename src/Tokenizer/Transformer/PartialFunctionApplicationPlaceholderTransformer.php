@@ -20,7 +20,7 @@ use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
 /**
- * Transforms the `?` placeholder of a partial function application into CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER.
+ * Distinguishes the `?` and `...` placeholders of a partial function application.
  *
  * @internal
  *
@@ -30,7 +30,7 @@ final class PartialFunctionApplicationPlaceholderTransformer extends AbstractTra
 {
     public function getPriority(): int
     {
-        // needs to run before NullableTypeTransformer
+        // needs to run after FirstClassCallableTransformer and before NullableTypeTransformer
         return -10;
     }
 
@@ -41,18 +41,20 @@ final class PartialFunctionApplicationPlaceholderTransformer extends AbstractTra
 
     public function isCandidate(Tokens $tokens): bool
     {
-        return $tokens->isTokenKindFound('?');
+        return $tokens->isAnyTokenKindsFound(['?', \T_ELLIPSIS]);
     }
 
     public function process(Tokens $tokens): void
     {
         foreach ($tokens as $index => $token) {
-            if (
-                $token->equals('?')
-                && $tokens[$tokens->getNextMeaningfulToken($index)]->equalsAny([',', ')'])
-            ) {
-                $tokens[$index] = new Token([CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER, '?']);
+            if (!$token->equalsAny(['?', [\T_ELLIPSIS]]) || !$tokens[$tokens->getNextMeaningfulToken($index)]->equalsAny([',', ')'])) {
+                continue;
             }
+
+            $tokens[$index] = new Token([
+                $token->equals('?') ? CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER : CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS,
+                $token->getContent(),
+            ]);
         }
     }
 
@@ -60,6 +62,7 @@ final class PartialFunctionApplicationPlaceholderTransformer extends AbstractTra
     {
         return [
             CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER,
+            CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS,
         ];
     }
 }

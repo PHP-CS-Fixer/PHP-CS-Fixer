@@ -189,6 +189,10 @@ final class DocBlockTest extends TestCase
             "/**\n\t *@foo\n\t */",
         ];
 
+        yield 'It leaves delimiter lines with annotations unchanged in a multi line doc block' => [
+            "/** @param string \$first\n * @param string \$second */",
+        ];
+
         yield 'It Converts a single line to multi line with no indentation' => [
             '/** Hello */',
             "/**\n * Hello\n */",

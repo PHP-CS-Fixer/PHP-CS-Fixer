@@ -155,6 +155,16 @@ $fn = fn(
                 'on_multiline' => 'ensure_fully_multiline',
             ],
         ];
+
+        yield [
+            '<?php '.str_repeat('foo($a, $b, $c); ', 10),
+            '<?php '.str_repeat('foo($a,$b,$c); ', 10),
+        ];
+
+        yield [
+            "<?php\n".str_repeat("foo(\n    \$a,\n    \$b\n);\n", 10),
+            "<?php\n".str_repeat("foo(\$a,\n    \$b);\n", 10),
+        ];
     }
 
     /**
@@ -1414,6 +1424,62 @@ f(1,2,
                         'b',
                         'c',
                     ]
+                );
+                INPUT,
+            ['on_multiline' => 'ensure_single_line_for_single_argument'],
+        ];
+
+        yield 'ensure_single_line_for_single_argument: removes trailing comma when collapsing single argument' => [
+            <<<'EXPECTED'
+                <?php
+                foo($a);
+                EXPECTED,
+            <<<'INPUT'
+                <?php
+                foo(
+                    $a,
+                );
+                INPUT,
+            ['on_multiline' => 'ensure_single_line_for_single_argument'],
+        ];
+
+        yield 'ensure_single_line_for_single_argument: removes trailing comma when collapsing around nested multiline call as single argument' => [
+            <<<'EXPECTED'
+                <?php
+                foo(bar(
+                    $a,
+                    $b,
+                ));
+                EXPECTED,
+            <<<'INPUT'
+                <?php
+                foo(
+                    bar(
+                        $a,
+                        $b,
+                    ),
+                );
+                INPUT,
+            ['on_multiline' => 'ensure_single_line_for_single_argument'],
+        ];
+
+        yield 'ensure_single_line_for_single_argument: removes trailing comma when collapsing around nested multiline array as single argument' => [
+            <<<'EXPECTED'
+                <?php
+                foo([
+                        'a',
+                        'b',
+                        'c',
+                    ]);
+                EXPECTED,
+            <<<'INPUT'
+                <?php
+                foo(
+                    [
+                        'a',
+                        'b',
+                        'c',
+                    ],
                 );
                 INPUT,
             ['on_multiline' => 'ensure_single_line_for_single_argument'],

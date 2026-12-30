@@ -94,10 +94,18 @@ final class Process
         $this->onData = $onData;
         $this->onError = $onError;
 
-        $this->process = new ReactProcess($this->command, null, null, [
+        $descriptors = [
             1 => $this->stdOut,
             2 => $this->stdErr,
-        ]);
+        ];
+
+        // Nothing is written to this pipe, the worker watches it to know when the runner is gone.
+        // Process pipes are not supported on Windows.
+        if ('\\' !== \DIRECTORY_SEPARATOR) {
+            $descriptors[0] = ['pipe', 'r'];
+        }
+
+        $this->process = new ReactProcess($this->command, null, null, $descriptors);
         $this->process->start($this->loop);
         $this->process->on('exit', function ($exitCode, $termSignal = null) use ($onExit): void {
             $this->cancelTimer();
@@ -161,7 +169,10 @@ final class Process
             $pipe->close();
         }
 
+        // Worker that is not connected yet can't be told that there is nothing to do
         if (null === $this->in) {
+            $this->process->terminate();
+
             return;
         }
 
