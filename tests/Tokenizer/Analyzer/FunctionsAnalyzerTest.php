@@ -300,6 +300,11 @@ A();
                 PHP,
             [14, 27, 43, 45, 50, 56, 69, 76],
         ];
+
+        yield 'imported function named set' => [
+            '<?php namespace Foo; use function Bar\set; $x = set(1);',
+            [],
+        ];
     }
 
     /**
@@ -448,6 +453,29 @@ class(){};
      */
     public static function provideIsGlobalFunctionCallPhp84Cases(): iterable
     {
+        yield 'calls to set in a file containing a property hook' => [
+            '<?php $x = 1; set(); set(); class A { public string $name { get => ""; } }',
+            [8, 13],
+        ];
+
+        yield 'abstract and attributed set hooks are not function calls' => [
+            <<<'PHP'
+                <?php
+                interface User
+                {
+                    public string $name { get; set(string $value); }
+                }
+                class Profile
+                {
+                    public string $name {
+                        get { return $this->name; }
+                        #[A] final SET(string $value) => $value;
+                    }
+                }
+                PHP,
+            [],
+        ];
+
         yield 'property hooks' => [
             <<<'PHP'
                 <?php
