@@ -483,6 +483,39 @@ final class BracesPositionFixerTest extends AbstractFixerTestCase
                 }',
         ];
 
+        yield 'with comment after opening brace and body (default)' => [
+            '<?php
+                function foo() // foo
+                {
+                    bar();
+                }',
+            '<?php
+                function foo() { // foo
+                    bar();
+                }',
+        ];
+
+        yield 'with comments after opening brace, blank line and body (default)' => [
+            '<?php
+                class Foo /* foo */ // bar
+                {
+
+                    public $a;
+                    public function foo() # foo
+                    {
+                        // bar
+                    }
+                }',
+            '<?php
+                class Foo { /* foo */ // bar
+
+                    public $a;
+                    public function foo() { # foo
+                        // bar
+                    }
+                }',
+        ];
+
         yield 'with comment after opening brace (same line)' => [
             '<?php
                 function foo() { // foo

@@ -462,6 +462,7 @@ final class YodaStyleFixer extends AbstractFixer implements ConfigurableFixerInt
                 \T_CASE,         // case
                 \T_DOUBLE_ARROW, // =>
                 \T_ECHO,         // echo
+                \T_ELLIPSIS,     // ...
                 \T_GOTO,         // goto
                 \T_LOGICAL_AND,  // and
                 \T_LOGICAL_OR,   // or

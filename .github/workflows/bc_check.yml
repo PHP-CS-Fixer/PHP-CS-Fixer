@@ -33,4 +33,4 @@ jobs:
           extensions: bcmath, intl
 
       - name: Check for BC breaks
-        run: vendor/bin/roave-backward-compatibility-check --format=markdown --from=$(git tag -l "v3.*" --sort=-v:refname | head -n 1)
+        run: vendor/bin/roave-backward-compatibility-check --from=$(git tag -l "v3.*" --sort=-v:refname | head -n 1)

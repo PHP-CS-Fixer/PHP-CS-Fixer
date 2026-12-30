@@ -427,6 +427,12 @@ try {
             ',
             ['strict' => true],
         ];
+
+        yield 'strict option, name relative to the current namespace' => [
+            '<?php namespace Foo; echo namespace\BAR, namespace\M_PI, BAR, \M_PI;',
+            '<?php namespace Foo; echo namespace\BAR, namespace\M_PI, \BAR, M_PI;',
+            ['strict' => true],
+        ];
     }
 
     /**

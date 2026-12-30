@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace PhpCsFixer\DocBlock;
 
 use PhpCsFixer\Preg;
+use PhpCsFixer\TrimCharacters;
 
 /**
  * This represents a line of a docblock.
@@ -61,7 +62,7 @@ final class Line implements \Stringable
      */
     public function containsUsefulContent(): bool
     {
-        return Preg::match('/\*\s*\S+/', $this->content) && '' !== trim(str_replace(['/', '*'], ' ', $this->content));
+        return Preg::match('/\*\s*\S+/', $this->content) && '' !== trim(str_replace(['/', '*'], ' ', $this->content), TrimCharacters::PRE_8_6_DEFAULT);
     }
 
     /**
@@ -79,7 +80,7 @@ final class Line implements \Stringable
      */
     public function isTheStart(): bool
     {
-        return str_starts_with(ltrim($this->content), '/**');
+        return str_starts_with(ltrim($this->content, TrimCharacters::PRE_8_6_DEFAULT), '/**');
     }
 
     /**
