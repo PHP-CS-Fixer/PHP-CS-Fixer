@@ -149,6 +149,7 @@ jobs:
             job-description: Fixer
             run-fixer: 'yes'
             allow-to-fail: 'yes' # currently not compatible
+            PHP_CS_FIXER_IGNORE_ENV: 1
 
           - operating-system: ubuntu-26.04
             php-version: nightly
