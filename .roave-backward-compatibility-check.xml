@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<roave-bc-check
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="vendor/roave/backward-compatibility-check/Resources/schema.xsd"
+>
+    <errorsToHide>
+        <error>#^\[BC\] Value of constant PhpCsFixer\\ConfigInterface::PHP_VERSION_SYNTAX_SUPPORTED changed.*$#</error>
+    </errorsToHide>
+</roave-bc-check>
