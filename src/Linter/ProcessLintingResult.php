@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Linter;
 
+use PhpCsFixer\TrimCharacters;
 use Symfony\Component\Process\Process;
 
 /**
@@ -48,7 +49,7 @@ final class ProcessLintingResult implements LintingResultInterface
     private function getProcessErrorMessage(): string
     {
         $errorOutput = $this->process->getErrorOutput();
-        $output = strtok(ltrim('' !== $errorOutput ? $errorOutput : $this->process->getOutput()), "\n");
+        $output = strtok(ltrim('' !== $errorOutput ? $errorOutput : $this->process->getOutput(), TrimCharacters::PRE_8_6_DEFAULT), "\n");
 
         if (false === $output) {
             return 'Fatal error: Unable to lint file.';

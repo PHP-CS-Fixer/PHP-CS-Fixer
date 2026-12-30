@@ -26,6 +26,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 use PhpCsFixer\Utils;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 
@@ -238,7 +239,7 @@ final class NativeFunctionInvocationFixer extends AbstractFixer implements Confi
                 ->setAllowedTypes(['string[]'])
                 ->setAllowedValues([static function (array $value): bool {
                     foreach ($value as $functionName) {
-                        if ('' === trim($functionName) || trim($functionName) !== $functionName) {
+                        if ('' === $functionName || trim($functionName, TrimCharacters::PRE_8_6_DEFAULT) !== $functionName) {
                             throw new InvalidOptionsException(\sprintf(
                                 'Each element must be a non-empty, trimmed string, got "%s" instead.',
                                 get_debug_type($functionName),
@@ -254,7 +255,7 @@ final class NativeFunctionInvocationFixer extends AbstractFixer implements Confi
                 ->setAllowedTypes(['string[]'])
                 ->setAllowedValues([static function (array $value): bool {
                     foreach ($value as $functionName) {
-                        if ('' === trim($functionName) || trim($functionName) !== $functionName) {
+                        if ('' === $functionName || trim($functionName, TrimCharacters::PRE_8_6_DEFAULT) !== $functionName) {
                             throw new InvalidOptionsException(\sprintf(
                                 'Each element must be a non-empty, trimmed string, got "%s" instead.',
                                 get_debug_type($functionName),

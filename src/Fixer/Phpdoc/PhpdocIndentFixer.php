@@ -21,6 +21,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 use PhpCsFixer\Utils;
 
 /**
@@ -133,7 +134,7 @@ final class PhpdocIndentFixer extends AbstractFixer
      */
     private function fixDocBlock(string $content, string $indent): string
     {
-        return ltrim(Preg::replace('/^\h*\*/m', $indent.' *', $content));
+        return ltrim(Preg::replace('/^\h*\*/m', $indent.' *', $content), TrimCharacters::PRE_8_6_DEFAULT);
     }
 
     /**
