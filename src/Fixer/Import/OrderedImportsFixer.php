@@ -466,7 +466,7 @@ final class OrderedImportsFixer extends AbstractFixer implements ConfigurableFix
                                     $isSingleLineComment = !str_starts_with($namespaceTokens[$k2]->getContent(), '/*');
 
                                     // comments are placed behind the name, and nothing can be placed behind a single-line comment
-                                    if ($hasSingleLineComment || ($isSingleLineComment && '' === trim($namespacePart))) {
+                                    if ($hasSingleLineComment || ($isSingleLineComment && '' === trim($namespacePart, TrimCharacters::PRE_8_6_DEFAULT))) {
                                         $canBeSorted = false;
                                     }
 
