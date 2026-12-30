@@ -4,6 +4,15 @@ Rule ``lambda_not_used_import``
 
 Lambda must not import variables it doesn't use.
 
+Warning
+-------
+
+This rule is RISKY
+~~~~~~~~~~~~~~~~~~
+
+Risky because removing the last captured variable from a static closure can
+cause PHP 8.6 and later to reuse the same closure object.
+
 Examples
 --------
 
@@ -23,8 +32,8 @@ Rule sets
 
 The rule is part of the following rule sets:
 
-- `@PhpCsFixer <./../../ruleSets/PhpCsFixer.rst>`_
-- `@Symfony <./../../ruleSets/Symfony.rst>`_
+- `@PhpCsFixer:risky <./../../ruleSets/PhpCsFixerRisky.rst>`_
+- `@Symfony:risky <./../../ruleSets/SymfonyRisky.rst>`_
 
 References
 ----------

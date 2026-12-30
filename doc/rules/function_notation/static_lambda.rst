@@ -10,7 +10,9 @@ Warning
 This rule is RISKY
 ~~~~~~~~~~~~~~~~~~
 
-Risky when using ``->bindTo`` on lambdas without referencing to ``$this``.
+Risky when using ``->bindTo`` on lambdas without referencing ``$this``. Making a
+closure without captured variables static can cause PHP 8.6 and later to reuse
+the same closure object.
 
 Examples
 --------
