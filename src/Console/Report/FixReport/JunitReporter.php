@@ -16,6 +16,7 @@ namespace PhpCsFixer\Console\Report\FixReport;
 
 use PhpCsFixer\Console\Application;
 use PhpCsFixer\Preg;
+use PhpCsFixer\TrimCharacters;
 use Symfony\Component\Console\Formatter\OutputFormatter;
 
 /**
@@ -146,7 +147,7 @@ final class JunitReporter implements ReporterInterface
             $failureContent .= "\nDiff:\n---------------\n\n".$fixResult['diff'];
         }
 
-        $failure->appendChild($dom->createCDATASection(trim($failureContent)));
+        $failure->appendChild($dom->createCDATASection(trim($failureContent, TrimCharacters::PRE_8_6_DEFAULT)));
 
         return $testcase;
     }
