@@ -357,4 +357,43 @@ DateTime:: # a
             ',
         );
     }
+
+    /**
+     * @dataProvider provideNotFixMemberAccessCases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideNotFixMemberAccessCases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testNotFixMemberAccess(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideNotFixMemberAccessCases(): iterable
+    {
+        yield 'class constant' => ['<?php echo Foo::BAR::class;'];
+
+        yield 'class constant as an argument' => ['<?php var_dump(enum_exists(Foo::Bar::class));'];
+
+        yield 'self constant' => ['<?php echo self::BAR::class;'];
+
+        yield 'static constant' => ['<?php echo static::BAR::class;'];
+
+        yield 'namespaced class constant' => ['<?php echo \Foo\Bar::BAZ::class;'];
+
+        yield 'property' => ['<?php echo $foo->bar::class;'];
+
+        yield 'nullsafe property' => ['<?php echo $foo?->bar::class;'];
+
+        yield 'property chain' => ['<?php echo $this->a->b::class;'];
+
+        yield 'class name after a constant' => [
+            "<?php echo Foo::BAR::class; echo 'Thing';",
+            '<?php echo Foo::BAR::class; echo Thing::class;',
+        ];
+    }
 }

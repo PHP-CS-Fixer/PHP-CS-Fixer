@@ -112,13 +112,17 @@ final class StringImplicitBackslashesFixer extends AbstractFixer implements Conf
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         $singleQuotedReservedRegex = '[\'\\\]';
-        $doubleQuotedReservedRegex = '(?:[efnrtv$"\\\0-7]|x[0-9A-Fa-f]|u{|$)';
-        $heredocSyntaxReservedRegex = '(?:[efnrtv$\\\0-7]|x[0-9A-Fa-f]|u{|$)';
+        $doubleQuotedReservedRegex = '(?:[efnrtv$"\\\0-7]|[xX][0-9A-Fa-f]|u{|$)';
+        $heredocSyntaxReservedRegex = '(?:[efnrtv$\\\0-7]|[xX][0-9A-Fa-f]|u{|$)';
+        $executionOperatorReservedRegex = '(?:[efnrtv$`\\\0-7]|[xX][0-9A-Fa-f]|u{|$)';
 
         $doubleQuoteOpened = false;
+        $backtickOpened = false;
         foreach ($tokens as $index => $token) {
             if ($token->equalsAny(['"', 'b"', 'B"'])) {
                 $doubleQuoteOpened = !$doubleQuoteOpened;
+            } elseif ($token->equals('`')) {
+                $backtickOpened = !$backtickOpened;
             }
 
             if (!$token->isGivenKind([\T_ENCAPSED_AND_WHITESPACE, \T_CONSTANT_ENCAPSED_STRING])) {
@@ -159,7 +163,9 @@ final class StringImplicitBackslashesFixer extends AbstractFixer implements Conf
                 ? $singleQuotedReservedRegex
                 : ($isDoubleQuotedString
                     ? $doubleQuotedReservedRegex
-                    : $heredocSyntaxReservedRegex);
+                    : ($backtickOpened
+                        ? $executionOperatorReservedRegex
+                        : $heredocSyntaxReservedRegex));
 
             if ($escapeBackslashes) {
                 if (!$isSingleQuotedString) {

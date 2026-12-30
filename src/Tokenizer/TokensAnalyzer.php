@@ -850,16 +850,25 @@ final class TokensAnalyzer
                 if ('__construct' === $this->tokens[$functionNameIndex]->getContent()) {
                     $openParenthesis = $this->tokens->getNextMeaningfulToken($functionNameIndex);
                     $closeParenthesis = $this->tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openParenthesis);
-                    foreach ($this->tokens->findGivenKind([CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PUBLIC, CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PROTECTED, CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PRIVATE, FCT::T_PRIVATE_SET, FCT::T_PROTECTED_SET, FCT::T_PUBLIC_SET, FCT::T_READONLY, \T_FINAL], $openParenthesis, $closeParenthesis) as $kindElements) {
-                        foreach (array_keys($kindElements) as $promotedPropertyModifierIndex) {
-                            /** @var int $promotedPropertyVariableIndex */
-                            $promotedPropertyVariableIndex = $this->tokens->getNextTokenOfKind($promotedPropertyModifierIndex, [[\T_VARIABLE]]);
-                            $elements[$promotedPropertyVariableIndex] = [
-                                'classIndex' => $classIndex,
-                                'token' => $this->tokens[$promotedPropertyVariableIndex],
-                                'type' => 'promoted_property',
-                            ];
+                    for ($parameterIndex = $openParenthesis + 1; $parameterIndex < $closeParenthesis; ++$parameterIndex) {
+                        if ($this->tokens[$parameterIndex]->isGivenKind(CT::T_PROPERTY_HOOK_BRACE_OPEN)) {
+                            // modifiers in here are the ones of the hooks
+                            $parameterIndex = $this->tokens->findBlockEnd(Tokens::BLOCK_TYPE_PROPERTY_HOOK, $parameterIndex);
+
+                            continue;
                         }
+
+                        if (!$this->tokens[$parameterIndex]->isGivenKind([CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PUBLIC, CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PROTECTED, CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PRIVATE, FCT::T_PRIVATE_SET, FCT::T_PROTECTED_SET, FCT::T_PUBLIC_SET, FCT::T_READONLY, \T_FINAL])) {
+                            continue;
+                        }
+
+                        /** @var int $parameterIndex */
+                        $parameterIndex = $this->tokens->getNextTokenOfKind($parameterIndex, [[\T_VARIABLE]]);
+                        $elements[$parameterIndex] = [
+                            'classIndex' => $classIndex,
+                            'token' => $this->tokens[$parameterIndex],
+                            'type' => 'promoted_property',
+                        ];
                     }
                 }
             } elseif ($token->isGivenKind(\T_CONST)) {

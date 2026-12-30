@@ -1015,6 +1015,8 @@ final class NoPhp4ConstructorFixerTest extends AbstractFixerTestCase
                 ?>
                 EOF,
         ];
+
+        yield ['<?php class Foo { function __construct() {} function Foo(): int { return 1; } }'];
     }
 
     /**
@@ -1030,7 +1032,7 @@ final class NoPhp4ConstructorFixerTest extends AbstractFixerTestCase
     }
 
     /**
-     * @return iterable<int, array{string, string}>
+     * @return iterable<int, array{0: string, 1?: string}>
      */
     public static function provideFix80Cases(): iterable
     {
@@ -1148,5 +1150,11 @@ class Foo
 }
 ',
         ];
+
+        yield ['<?php class Foo { function Foo(): void {} }'];
+
+        yield ['<?php class Foo { public function foo($a): ?int { return 1; } }'];
+
+        yield ['<?php class Foo { public function foo(Bar $a, $b = 1): self {} }'];
     }
 }

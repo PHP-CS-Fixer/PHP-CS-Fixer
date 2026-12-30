@@ -20,6 +20,7 @@ use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
@@ -168,6 +169,11 @@ final class ClassKeywordRemoveFixer extends AbstractFixer implements DeprecatedF
             }
 
             $classBeginIndex = $prev;
+        }
+
+        // `Foo::BAR::class` and `$foo->bar::class` have a constant or a property in front of `::class`, not a class name
+        if ($tokens[$prev]->isGivenKind([\T_DOUBLE_COLON, \T_OBJECT_OPERATOR, FCT::T_NULLSAFE_OBJECT_OPERATOR])) {
+            return;
         }
 
         $classString = $tokens->generatePartialCode(

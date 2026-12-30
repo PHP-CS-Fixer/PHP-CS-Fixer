@@ -241,6 +241,40 @@ namespace Foo {
                 };
                 PHP,
         ];
+
+        yield 'imports with single class in braces and whitespace around it' => [
+            <<<'PHP'
+                <?php
+                use Foo1\Bar1;
+                use Foo2\Bar2\Baz2 as Qux2;
+                use Foo3\Bar3;
+                use function Foo4\bar4;
+                use const Foo5\BAR5;
+                use function Foo6\bar6;
+                use function Foo7\Bar7\bar7 as baz7;
+                use const Foo8\BAR8;
+                PHP,
+            <<<'PHP'
+                <?php
+                use Foo1\{ Bar1 };
+                use Foo2\{ Bar2\Baz2 as Qux2 };
+                use Foo3\ {Bar3};
+                use function Foo4\{ bar4 };
+                use const Foo5\{	BAR5  };
+                use Foo6\{function bar6};
+                use Foo7\{ function Bar7\bar7 as baz7 };
+                use Foo8\{const  BAR8};
+                PHP,
+        ];
+
+        yield 'imports with single class in braces and comment that would be inside of the name' => [
+            <<<'PHP'
+                <?php
+                use Foo1\{/* comment */ Bar1};
+                use Foo2\ /* comment */ {Bar2};
+                use Foo3\{function /* comment */ bar3};
+                PHP,
+        ];
     }
 
     /**
