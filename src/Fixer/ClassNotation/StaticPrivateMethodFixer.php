@@ -39,6 +39,14 @@ final class StaticPrivateMethodFixer extends AbstractFixer
         '__wakeup' => true,
     ];
 
+    private const CODE_LOADING_KINDS = [
+        \T_EVAL,
+        \T_INCLUDE,
+        \T_INCLUDE_ONCE,
+        \T_REQUIRE,
+        \T_REQUIRE_ONCE,
+    ];
+
     public function getDefinition(): FixerDefinitionInterface
     {
         return new FixerDefinition(
@@ -201,6 +209,10 @@ final class StaticPrivateMethodFixer extends AbstractFixer
 
             if ($tokens[$index]->equals([\T_STRING, 'debug_backtrace'])) {
                 return true;
+            }
+
+            if ($tokens[$index]->isGivenKind(self::CODE_LOADING_KINDS)) {
+                return true; // the loaded code can use "$this"
             }
 
             if ($tokens[$index]->isGivenKind(\T_DOUBLE_COLON) && $this->isInstanceMethodCall($tokens, $className, $index, $instanceMethods)) {

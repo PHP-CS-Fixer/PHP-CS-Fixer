@@ -480,6 +480,34 @@ final class StaticPrivateMethodFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'method including a file' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private function render($template, array $context) {
+                        extract($context);
+                        ob_start();
+                        include $template;
+                        return ob_get_clean();
+                    }
+                    private function a() { include_once 'a.php'; }
+                    private function b() { return require 'b.php'; }
+                    private function c() { require_once 'c.php'; }
+                }
+                PHP,
+        ];
+
+        yield 'method evaluating code' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private function bar($code) { return eval($code); }
+                }
+                PHP,
+        ];
+
         yield 'debug_backtrace' => [
             <<<'PHP'
                 <?php
