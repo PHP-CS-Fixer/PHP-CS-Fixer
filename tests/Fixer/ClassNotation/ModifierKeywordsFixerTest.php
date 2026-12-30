@@ -1159,6 +1159,25 @@ var_dump(Foo::CAT->test());',
                 }
                 PHP,
         ];
+
+        yield 'closures returning by reference' => [
+            <<<'PHP'
+                <?php class Foo
+                {
+                    public Closure $a = static function &($x) { return $x; };
+                    public const Closure B = static function &() {};
+                    public function &c(Closure $d = static function &() {}) {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php class Foo
+                {
+                    public Closure $a = static function &($x) { return $x; };
+                    const Closure B = static function &() {};
+                    function &c(Closure $d = static function &() {}) {}
+                }
+                PHP,
+        ];
     }
 
     /**

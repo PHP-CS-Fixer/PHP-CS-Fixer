@@ -1020,6 +1020,22 @@ enum Foo: string
                 }
                 PHP,
         ];
+
+        yield 'closures returning by reference' => [
+            [
+                11 => ['classIndex' => 1, 'type' => 'property'],
+                36 => ['classIndex' => 1, 'type' => 'const'],
+                58 => ['classIndex' => 1, 'type' => 'method'],
+            ],
+            <<<'PHP'
+                <?php class Foo
+                {
+                    public Closure $a = static function &($x) { return $x; };
+                    public const Closure B = static function &() {};
+                    public function &c(Closure $d = static function &() {}) {}
+                }
+                PHP,
+        ];
     }
 
     /**
