@@ -286,6 +286,16 @@ final class ComposerJsonReaderTest extends TestCase
             '{}',
         ];
 
+        yield 'form feeds around a PHP constraint' => [
+            '8.2',
+            '{"require": {"php": "\f^8.2\f"}}',
+        ];
+
+        yield 'only whitespace in a PHP constraint' => [
+            null,
+            '{"require": {"php": " \f "}}',
+        ];
+
         yield 'standard usage' => [
             '8.4',
             '{
@@ -423,13 +433,6 @@ final class ComposerJsonReaderTest extends TestCase
     }
 }',
         ];
-    }
-
-    public function testLeadingFormFeedInPhpConstraint(): void
-    {
-        $reader = self::createReader('{"require": {"php": "\f^8.2"}}');
-
-        self::assertSame(\PHP_VERSION_ID >= 8_06_00 ? '8.2' : null, $reader->getPhp());
     }
 
     private static function createReader(string $inputJson): ComposerJsonReader

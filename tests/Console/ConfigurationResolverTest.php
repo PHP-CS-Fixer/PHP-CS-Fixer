@@ -1182,6 +1182,20 @@ final class ConfigurationResolverTest extends TestCase
         );
     }
 
+    public function testFormFeedsAroundRules(): void
+    {
+        $resolver = $this->createConfigurationResolver(['rules' => "\fstatement_indentation,\f-strict_comparison\f"]);
+
+        self::assertSameRules(['statement_indentation' => true], $resolver->getRules());
+    }
+
+    public function testFormFeedsAroundJsonRules(): void
+    {
+        $resolver = $this->createConfigurationResolver(['rules' => "\f{\"statement_indentation\":true}\f"]);
+
+        self::assertSameRules(['statement_indentation' => true], $resolver->getRules());
+    }
+
     /**
      * @param list<string> $rules
      *
