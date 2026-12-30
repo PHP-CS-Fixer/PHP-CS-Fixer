@@ -103,6 +103,10 @@ final class NoUselessConcatOperatorFixerTest extends AbstractFixerTestCase
             '<?php echo "a" . "b {$f(function () { return "k{$x["j{$i}"]}"; })} c";',
         ];
 
+        yield 'do not fix when an interpolated operand is a binary string' => [
+            '<?php echo b"b {$x} c" . "d {$x}";',
+        ];
+
         yield 'preserve comments and line breaks in both operands' => [
             <<<'PHP'
                 <?php echo "{$formatter->format(clone /* copy */ $value)} {$formatter->format(// original
