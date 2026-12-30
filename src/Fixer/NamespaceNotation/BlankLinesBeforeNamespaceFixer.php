@@ -27,6 +27,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 use Symfony\Component\OptionsResolver\Options;
 
 /**
@@ -191,7 +192,7 @@ final class BlankLinesBeforeNamespaceFixer extends AbstractFixer implements Whit
 
             // Remove new lines in opening token
             if ($newlineInOpening) {
-                $tokens[$openingTokenIndex] = new Token([\T_OPEN_TAG, rtrim($openingToken->getContent()).' ']);
+                $tokens[$openingTokenIndex] = new Token([\T_OPEN_TAG, rtrim($openingToken->getContent(), TrimCharacters::PRE_8_6_DEFAULT).' ']);
             }
 
             return;
@@ -209,7 +210,7 @@ final class BlankLinesBeforeNamespaceFixer extends AbstractFixer implements Whit
 
         if (null !== $openingToken) {
             // Use the configured line ending for the PHP opening tag
-            $content = rtrim($openingToken->getContent());
+            $content = rtrim($openingToken->getContent(), TrimCharacters::PRE_8_6_DEFAULT);
             $newContent = $content.$lineEnding;
             $tokens[$openingTokenIndex] = new Token([\T_OPEN_TAG, $newContent]);
             --$newlinesForWhitespaceToken;

@@ -56,6 +56,7 @@ use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 use PhpCsFixer\Utils;
 
 /**
@@ -150,7 +151,7 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
             static function ($annotation): string {
                 $parts = explode(' ', $annotation->getContent());
 
-                return trim(array_pop($parts));
+                return trim(array_pop($parts), TrimCharacters::PRE_8_6_DEFAULT);
             },
             $doc->getAnnotationsOfType(['covers']),
         );

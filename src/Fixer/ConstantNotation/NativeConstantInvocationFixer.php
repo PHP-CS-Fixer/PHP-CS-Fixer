@@ -28,6 +28,7 @@ use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
+use PhpCsFixer\TrimCharacters;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 
 /**
@@ -209,7 +210,7 @@ final class NativeConstantInvocationFixer extends AbstractFixer implements Confi
     {
         $constantChecker = static function (array $value): bool {
             foreach ($value as $constantName) {
-                if ('' === $constantName || trim($constantName) !== $constantName) {
+                if ('' === $constantName || trim($constantName, TrimCharacters::PRE_8_6_DEFAULT) !== $constantName) {
                     throw new InvalidOptionsException(\sprintf(
                         'Each element must be a non-empty, trimmed string, got "%s" instead.',
                         get_debug_type($constantName),

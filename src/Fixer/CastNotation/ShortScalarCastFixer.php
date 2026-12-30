@@ -20,6 +20,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 
 /**
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
@@ -50,7 +51,7 @@ final class ShortScalarCastFixer extends AbstractFixer
                 continue;
             }
 
-            $castFrom = trim(substr($tokens[$index]->getContent(), 1, -1));
+            $castFrom = trim(substr($tokens[$index]->getContent(), 1, -1), TrimCharacters::PRE_8_6_DEFAULT);
             $castFromLowered = strtolower($castFrom);
 
             $castTo = [
