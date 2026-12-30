@@ -28,6 +28,7 @@ use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
+use PhpCsFixer\TrimCharacters;
 use PhpCsFixer\Utils;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 
@@ -950,7 +951,7 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
                             || self::ALIGN_SINGLE_SPACE_MINIMAL_BY_SCOPE === $alignStrategy
                         ) {
                             if (!Preg::match('/^\h+$/', $before)) { // if indent; do not move, leave to other fixer
-                                $before = rtrim($before).' ';
+                                $before = rtrim($before, TrimCharacters::PRE_8_6_DEFAULT).' ';
                             }
                         }
 
