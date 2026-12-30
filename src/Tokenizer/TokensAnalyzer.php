@@ -838,10 +838,10 @@ final class TokensAnalyzer
             }
 
             if ($token->isGivenKind(\T_FUNCTION)) {
-                $functionNameIndex = $this->tokens->getNextMeaningfulToken($index);
-                if ($this->tokens[$functionNameIndex]->equals('(')) {
+                if ($this->isLambda($index)) {
                     continue;
                 }
+                $functionNameIndex = $this->tokens->getNextMeaningfulToken($index);
                 $elements[$index] = [
                     'classIndex' => $classIndex,
                     'token' => $token,
