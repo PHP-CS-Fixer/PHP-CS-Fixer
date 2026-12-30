@@ -181,5 +181,29 @@ final class PhpdocTrimConsecutiveBlankLineSeparationFixerTest extends AbstractFi
                      * @dataProvider provideFix56Cases
                      */',
         ];
+
+        yield 'lines without leading asterisk' => [
+            '<?php
+                    /**
+                     * Summary.
+                     *
+                     * @OA\Get(
+                     *     description="
+First line.
+Second line."
+                     * )
+                     */',
+            '<?php
+                    /**
+                     * Summary.
+                     *
+                     *
+                     * @OA\Get(
+                     *     description="
+First line.
+Second line."
+                     * )
+                     */',
+        ];
     }
 }

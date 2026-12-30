@@ -170,6 +170,51 @@ final class PhpdocSummaryFixerTest extends AbstractFixerTestCase
                 EOF,
         ];
 
+        yield 'multiline without leading asterisk' => [<<<'EOF'
+            <?php
+                /**
+                 * Hello
+                there.
+                 */
+
+            EOF,
+            <<<'EOF'
+                <?php
+                    /**
+                     * Hello
+                    there
+                     */
+
+                EOF,
+        ];
+
+        yield 'tag without leading asterisk' => [<<<'EOF'
+            <?php
+                /**
+                @var string
+                 */
+
+            EOF,
+        ];
+
+        yield 'tag without leading asterisk after the summary' => [<<<'EOF'
+            <?php
+                /**
+                 * Hello.
+                @var string
+                 */
+
+            EOF,
+            <<<'EOF'
+                <?php
+                    /**
+                     * Hello
+                    @var string
+                     */
+
+                EOF,
+        ];
+
         yield 'with list' => [<<<'EOF'
             <?php
                 /**

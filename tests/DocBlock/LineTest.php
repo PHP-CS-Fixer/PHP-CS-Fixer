@@ -210,6 +210,13 @@ final class LineTest extends TestCase
         }
     }
 
+    public function testUsefulWithoutLeadingAsterisk(): void
+    {
+        $line = new Line("Some text.\n");
+
+        self::assertTrue($line->containsUsefulContent());
+    }
+
     public function testSetContent(): void
     {
         $line = new Line("     * @param \$foo Hi!\n");

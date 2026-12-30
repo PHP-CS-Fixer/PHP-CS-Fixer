@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\DocBlock;
 
+use PhpCsFixer\Preg;
+
 /**
  * This class represents a short description (aka summary) of a docblock.
  *
@@ -46,12 +48,12 @@ final class ShortDescription
         foreach ($this->doc->getLines() as $index => $line) {
             // we went past a description, then hit a tag or blank line, so
             // the last line of the description must be the one before this one
-            if ($reachedContent && ($line->containsATag() || !$line->containsUsefulContent())) {
+            if ($reachedContent && (self::startsWithATag($line) || !$line->containsUsefulContent())) {
                 return $index - 1;
             }
 
             // no short description was found
-            if ($line->containsATag()) {
+            if (self::startsWithATag($line)) {
                 return null;
             }
 
@@ -63,5 +65,13 @@ final class ShortDescription
         }
 
         return null;
+    }
+
+    /**
+     * A line without a leading asterisk can start with a tag too.
+     */
+    private static function startsWithATag(Line $line): bool
+    {
+        return $line->containsATag() || Preg::match('/^\h*@/', $line->getContent());
     }
 }
