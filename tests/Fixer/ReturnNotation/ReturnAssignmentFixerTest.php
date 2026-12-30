@@ -1614,6 +1614,102 @@ function foo() {
         yield 'low-precedence operator after a ternary with an arrow function' => [
             '<?php function foo() { $a = $b ? fn() => 1 : bar() or die(); return $a; }',
         ];
+
+        yield 'closure in the assigned expression captures the variable by reference' => [
+            <<<'PHP'
+                <?php
+                function foo()
+                {
+                    $promise = new Promise(function () use (&$promise) {
+                        $promise->resolve('waited');
+                    });
+
+                    return $promise;
+                }
+                PHP,
+        ];
+
+        yield 'recursive closure' => [
+            <<<'PHP'
+                <?php
+                function foo()
+                {
+                    $walk = static function (array $nodes) use ($callback, & $walk): void {
+                        array_map($walk, $nodes);
+                    };
+
+                    return $walk;
+                }
+                PHP,
+        ];
+
+        yield 'closure before the assignment captures the variable by reference' => [
+            <<<'PHP'
+                <?php
+                function foo()
+                {
+                    register_shutdown_function(function () use (&$result) {
+                        bar($result);
+                    });
+
+                    $result = baz();
+
+                    return $result;
+                }
+                PHP,
+        ];
+
+        yield 'closure captures the variable by value and another one by reference' => [
+            <<<'PHP'
+                <?php
+                function foo()
+                {
+                    $b = null;
+                    return new Bar(function () use ($a, &$b) {});
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                function foo()
+                {
+                    $b = null;
+                    $a = new Bar(function () use ($a, &$b) {});
+
+                    return $a;
+                }
+                PHP,
+        ];
+
+        yield 'closure captures a variable of another closure by reference' => [
+            <<<'PHP'
+                <?php
+                function foo()
+                {
+                    bar(function () {
+                        $a = new Baz(function () use (&$a) {});
+
+                        return $a;
+                    });
+
+                    return bar();
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                function foo()
+                {
+                    bar(function () {
+                        $a = new Baz(function () use (&$a) {});
+
+                        return $a;
+                    });
+
+                    $a = bar();
+
+                    return $a;
+                }
+                PHP,
+        ];
     }
 
     /**
