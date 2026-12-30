@@ -598,6 +598,45 @@ use Vendor\Package\{
    ] = $values;',
         ];
 
+        yield 'multiline nested destructuring assignment' => [
+            '<?php
+
+[
+    $a,
+    [$b],
+    $c,
+] = foo();',
+        ];
+
+        yield 'correct indentation in a multiline nested destructuring assignment' => [
+            '<?php
+
+[
+    $a,
+    [$b],
+    $c,
+] = foo();',
+            '<?php
+
+[
+  $a,
+      [$b],
+$c,
+  ] = foo();',
+        ];
+
+        yield 'multiline destructuring assignment with two levels of nesting' => [
+            '<?php
+[
+    $a,
+    [
+        [$b],
+        $c,
+    ],
+    $d,
+] = foo();',
+        ];
+
         yield 'chained method call with argument' => [
             '<?php
 $foo
@@ -825,6 +864,16 @@ $foo = fn(
 foreach ($array as [
     "foo" => $foo,
     "bar" => $bar,
+]) {
+}',
+        ];
+
+        yield 'multiline nested list in foreach' => [
+            '<?php
+foreach ($rows as [
+    $a,
+    [$b],
+    $c,
 ]) {
 }',
         ];
