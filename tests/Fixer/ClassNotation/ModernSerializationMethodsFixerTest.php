@@ -100,6 +100,44 @@ final class ModernSerializationMethodsFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'empty __wakeup relies on automatic property restoration' => [
+            <<<'PHP'
+                <?php class Message {
+                    public string $text = '';
+
+                    public function __wakeup(): void {}
+                }
+                PHP,
+        ];
+
+        yield '__wakeup validates a restored property' => [
+            <<<'PHP'
+                <?php class Envelope {
+                    public object $message;
+
+                    public function __wakeup(): void {
+                        if (!isset($this->message)) {
+                            throw new \BadMethodCallException();
+                        }
+                    }
+                }
+                PHP,
+        ];
+
+        yield '__sleep lists the properties to restore before __wakeup' => [
+            <<<'PHP'
+                <?php class Message {
+                    public string $text = '';
+
+                    public function __sleep(): array {
+                        return ['text'];
+                    }
+
+                    public function __wakeup(): void {}
+                }
+                PHP,
+        ];
+
         yield 'do not touch constants' => [
             <<<'PHP'
                 <?php class Foo {
