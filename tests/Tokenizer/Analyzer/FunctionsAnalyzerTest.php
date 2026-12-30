@@ -453,6 +453,11 @@ class(){};
      */
     public static function provideIsGlobalFunctionCallPhp84Cases(): iterable
     {
+        yield 'call to set in a get hook expression' => [
+            '<?php class A { public string $name { get => set($this->name); } }',
+            [19],
+        ];
+
         yield 'calls to set in a file containing a property hook' => [
             '<?php $x = 1; set(); set(); class A { public string $name { get => ""; } }',
             [8, 13],
