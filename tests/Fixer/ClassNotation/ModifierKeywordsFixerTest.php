@@ -644,6 +644,27 @@ AB# <- this is the name
             '<?php class Foo { public static ?array $foo; }',
             '<?php class Foo { static public ?array $foo; }',
         ];
+
+        yield 'types relative to the current namespace' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public namespace\Bar $a;
+                    protected ?namespace\Bar $b = null;
+                    private static namespace\Baz\Qux $c;
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    var namespace\Bar $a;
+                    protected ?namespace\Bar $b = null;
+                    static private namespace\Baz\Qux $c;
+                }
+                PHP,
+        ];
     }
 
     /**
@@ -705,6 +726,27 @@ AB# <- this is the name
                     public function __construct(
                         private &$bar,
                     ) {}
+                }
+                PHP,
+        ];
+
+        yield 'promoted property and union type relative to the current namespace' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public namespace\Bar|null $a;
+
+                    public function __construct(private namespace\Bar $b) {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    var namespace\Bar|null $a;
+
+                    function __construct(private namespace\Bar $b) {}
                 }
                 PHP,
         ];
