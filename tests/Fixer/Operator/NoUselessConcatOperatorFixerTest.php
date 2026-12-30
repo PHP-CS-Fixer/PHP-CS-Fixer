@@ -88,6 +88,21 @@ final class NoUselessConcatOperatorFixerTest extends AbstractFixerTestCase
             '<?php echo "{$formatter->format($value instanceof Foo)}" . "!";',
         ];
 
+        yield 'preserve nested interpolation in the right operand' => [
+            '<?php echo "ab {$x["k{$i}"]} c";',
+            '<?php echo "a" . "b {$x["k{$i}"]} c";',
+        ];
+
+        yield 'preserve nested interpolation in the left operand' => [
+            '<?php echo "b {$x["k{$i}"]["foo"]} ca";',
+            '<?php echo "b {$x["k{$i}"]["foo"]} c" . "a";',
+        ];
+
+        yield 'preserve multiple levels of interpolation inside a closure' => [
+            '<?php echo "ab {$f(function () { return "k{$x["j{$i}"]}"; })} c";',
+            '<?php echo "a" . "b {$f(function () { return "k{$x["j{$i}"]}"; })} c";',
+        ];
+
         yield 'preserve comments and line breaks in both operands' => [
             <<<'PHP'
                 <?php echo "{$formatter->format(clone /* copy */ $value)} {$formatter->format(// original
