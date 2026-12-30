@@ -98,7 +98,7 @@ final class ComposerJsonReader
         }
 
         /** @var non-empty-list<string> $arr */
-        $arr = Preg::split('/\s*\|\|?\s*/', trim($version));
+        $arr = Preg::split('/\s*\|\|?\s*/', trim($version, TrimCharacters::PRE_8_6_DEFAULT));
 
         $arr = \array_map(static function ($v) {
             $v = ltrim($v, 'v^~>= ');
