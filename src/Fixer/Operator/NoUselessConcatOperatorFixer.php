@@ -278,30 +278,14 @@ final class NoUselessConcatOperatorFixer extends AbstractFixer implements Config
         // build up the new content
         $newContent = '';
 
-        foreach ([$firstOperand, $secondOperand] as $operant) {
-            $operandContent = '';
-
-            for ($i = $operant['start']; $i <= $operant['end'];) {
-                $operandContent .= $tokens[$i]->getContent();
-                $i = $tokens->getNextMeaningfulToken($i);
-            }
-
-            $newContent .= substr($operandContent, 1, -1);
+        foreach ([$firstOperand, $secondOperand] as $operand) {
+            $newContent .= substr($tokens->generatePartialCode($operand['start'], $operand['end']), 1, -1);
         }
 
         // remove tokens making up the concat statement
 
-        for ($i = $secondOperand['end']; $i >= $secondOperand['start'];) {
-            $tokens->clearTokenAndMergeSurroundingWhitespace($i);
-            $i = $tokens->getPrevMeaningfulToken($i);
-        }
-
+        $tokens->clearRange($secondOperand['start'], $secondOperand['end']);
         $this->clearConcatAndAround($tokens, $concatOperatorIndex);
-
-        for ($i = $firstOperand['end']; $i > $firstOperand['start'];) {
-            $tokens->clearTokenAndMergeSurroundingWhitespace($i);
-            $i = $tokens->getPrevMeaningfulToken($i);
-        }
 
         // insert new tokens based on the new content
 
@@ -314,7 +298,7 @@ final class NoUselessConcatOperatorFixer extends AbstractFixer implements Config
             $insertTokens[] = $newTokens[$i];
         }
 
-        $tokens->overrideRange($firstOperand['start'], $firstOperand['start'], $insertTokens);
+        $tokens->overrideRange($firstOperand['start'], $firstOperand['end'], $insertTokens);
     }
 
     private function clearConcatAndAround(Tokens $tokens, int $concatOperatorIndex): void
