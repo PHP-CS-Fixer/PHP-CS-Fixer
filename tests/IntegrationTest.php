@@ -42,15 +42,62 @@ use Symfony\Component\Process\Process;
 final class IntegrationTest extends AbstractIntegrationTestCase
 {
     /**
+     * @param array<string, true> $rules
+     *
      * @requires PHP >= 8.0.0
      *
      * @dataProvider provideClosureIdentityCases
      */
     #[RequiresPhp('>= 8.0.0')]
     #[DataProvider('provideClosureIdentityCases')]
-    public function testClosureIdentity(string $rule, string $closure): void
+    public function testClosureIdentity(array $rules, string $code, string $expected): void
     {
-        $code = \sprintf(<<<'PHP'
+        $run = static fn (string $source): string => (new Process([\PHP_BINARY]))->setInput($source)->mustRun()->getOutput();
+        self::assertSame($expected, $run($code));
+
+        $file = new \SplFileInfo('handlers.php');
+        $tokens = Tokens::fromCode($code);
+        $fixers = self::createFixerFactory()->useRuleSet(new RuleSet($rules))->getFixers();
+        foreach ($fixers as $fixer) {
+            $fixer->fix($file, $tokens);
+            if ($tokens->isChanged()) {
+                $tokens->clearEmptyTokens();
+                $tokens->clearChanged();
+            }
+        }
+
+        self::assertSame($expected, $run($tokens->generateCode()));
+    }
+
+    /**
+     * @return iterable<string, array{array<string, true>, string, string}>
+     */
+    public static function provideClosureIdentityCases(): iterable
+    {
+        yield 'static_lambda preserves arrow function identity' => [
+            ['static_lambda' => true],
+            <<<'PHP'
+                <?php
+                function makeHandler(): Closure { return fn () => 1; }
+                echo json_encode(makeHandler() === makeHandler());
+                PHP,
+            'false',
+        ];
+
+        yield 'static_lambda preserves distinct SplObjectStorage keys' => [
+            ['static_lambda' => true],
+            <<<'PHP'
+                <?php
+                function makeHandler(): Closure { return function () { return 1; }; }
+                $handlers = new SplObjectStorage();
+                $handlers[makeHandler()] = 'first';
+                $handlers[makeHandler()] = 'second';
+                echo count($handlers);
+                PHP,
+            '2',
+        ];
+
+        $weakMap = <<<'PHP'
             <?php
             function makeHandler(int $id): Closure
             {
@@ -63,39 +110,61 @@ final class IntegrationTest extends AbstractIntegrationTestCase
             $labels[$first] = 'first';
             $labels[$second] = 'second';
             echo count($labels), ' ', $labels[$first];
-            PHP, $closure);
+            PHP;
 
-        $run = static fn (string $source): string => (new Process([\PHP_BINARY]))->setInput($source)->mustRun()->getOutput();
-        self::assertSame('2 first', $run($code));
+        yield 'static_lambda preserves arrow functions as WeakMap keys' => [
+            ['static_lambda' => true],
+            \sprintf($weakMap, 'fn () => 1'),
+            '2 first',
+        ];
 
-        $file = new \SplFileInfo('handlers.php');
-        $tokens = Tokens::fromCode($code);
-        $fixers = self::createFixerFactory()->useRuleSet(new RuleSet([$rule => true]))->getFixers();
-        foreach ($fixers as $fixer) {
-            $fixer->fix($file, $tokens);
-            if ($tokens->isChanged()) {
-                $tokens->clearEmptyTokens();
-                $tokens->clearChanged();
-            }
-        }
+        yield 'use_arrow_functions preserves identity when dropping a capture' => [
+            ['use_arrow_functions' => true],
+            <<<'PHP'
+                <?php
+                function makeHandler(int $id): Closure { return static function () use ($id) { return 1; }; }
+                echo json_encode(makeHandler(1) === makeHandler(2));
+                PHP,
+            'false',
+        ];
 
-        self::assertSame('2 first', $run($tokens->generateCode()));
-    }
+        $withCapture = \sprintf($weakMap, 'static function () use ($id) { return 1; }');
 
-    /**
-     * @return iterable<string, array{string, string}>
-     */
-    public static function provideClosureIdentityCases(): iterable
-    {
-        $withCapture = 'static function () use ($id) { return 1; }';
+        yield 'lambda_not_used_import preserves distinct WeakMap keys' => [
+            ['lambda_not_used_import' => true],
+            $withCapture,
+            '2 first',
+        ];
 
-        yield '@Symfony' => ['@Symfony', $withCapture];
+        yield 'lambda_not_used_import and static_lambda together preserve identity' => [
+            ['lambda_not_used_import' => true, 'static_lambda' => true],
+            <<<'PHP'
+                <?php
+                function makeHandler(int $id): Closure { return function () use ($id) { return 1; }; }
+                echo json_encode(makeHandler(1) === makeHandler(2));
+                PHP,
+            'false',
+        ];
 
-        yield 'lambda_not_used_import' => ['lambda_not_used_import', $withCapture];
+        yield 'static_lambda preserves identity within the same instance' => [
+            ['static_lambda' => true],
+            <<<'PHP'
+                <?php
+                class Factory
+                {
+                    public function makeHandler(): Closure { return fn () => 1; }
+                }
+                $factory = new Factory();
+                echo json_encode($factory->makeHandler() === $factory->makeHandler());
+                PHP,
+            'false',
+        ];
 
-        yield 'use_arrow_functions' => ['use_arrow_functions', $withCapture];
-
-        yield 'static_lambda' => ['static_lambda', 'function () { return 1; }'];
+        yield '@Symfony preserves distinct WeakMap keys without risky rules' => [
+            ['@Symfony' => true],
+            $withCapture,
+            '2 first',
+        ];
     }
 
     protected static function getFixturesDir(): string
