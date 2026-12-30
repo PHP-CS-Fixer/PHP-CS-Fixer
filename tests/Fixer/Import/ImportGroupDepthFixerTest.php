@@ -791,12 +791,12 @@ final class ImportGroupDepthFixerTest extends AbstractFixerTestCase
         yield 'grouped imports in separate namespaces are both fixed' => [
             <<<'PHP'
                 <?php
-                namespace First {
+                namespace FirstNamespace {
                     use Foo\A\B\C;
                     use Foo\Bar;
                 }
 
-                namespace Second {
+                namespace SecondNamespace {
                     use Bar\D\E\F;
                     use Bar\Baz;
                 }
@@ -804,11 +804,11 @@ final class ImportGroupDepthFixerTest extends AbstractFixerTestCase
                 PHP,
             <<<'PHP'
                 <?php
-                namespace First {
+                namespace FirstNamespace {
                     use Foo\{A\B\C, Bar};
                 }
 
-                namespace Second {
+                namespace SecondNamespace {
                     use Bar\{D\E\F, Baz};
                 }
 
@@ -818,21 +818,21 @@ final class ImportGroupDepthFixerTest extends AbstractFixerTestCase
         yield 'grouped imports in semicolon-style namespaces are both fixed' => [
             <<<'PHP'
                 <?php
-                namespace First;
+                namespace FirstNamespace;
                 use Foo\A\B\C;
                 use Foo\Bar;
 
-                namespace Second;
+                namespace SecondNamespace;
                 use Bar\D\E\F;
                 use Bar\Baz;
 
                 PHP,
             <<<'PHP'
                 <?php
-                namespace First;
+                namespace FirstNamespace;
                 use Foo\{A\B\C, Bar};
 
-                namespace Second;
+                namespace SecondNamespace;
                 use Bar\{D\E\F, Baz};
 
                 PHP,
@@ -846,7 +846,7 @@ final class ImportGroupDepthFixerTest extends AbstractFixerTestCase
                     use Foo\Bar;
                 }
 
-                namespace Example {
+                namespace ExampleNamespace {
                     use Bar\D\E\F;
                     use Bar\Baz;
                 }
@@ -858,7 +858,7 @@ final class ImportGroupDepthFixerTest extends AbstractFixerTestCase
                     use Foo\{A\B\C, Bar};
                 }
 
-                namespace Example {
+                namespace ExampleNamespace {
                     use Bar\{D\E\F, Baz};
                 }
 
@@ -868,16 +868,16 @@ final class ImportGroupDepthFixerTest extends AbstractFixerTestCase
         yield 'three namespaces with only some groups needing fixes' => [
             <<<'PHP'
                 <?php
-                namespace First {
+                namespace FirstNamespace {
                     use Foo\A\B\C;
                     use Foo\Bar;
                 }
 
-                namespace Second {
+                namespace SecondNamespace {
                     use Bar\{Baz, Qux};
                 }
 
-                namespace Third {
+                namespace ThirdNamespace {
                     use Baz\D\E\F;
                     use Baz\G;
                 }
@@ -885,15 +885,15 @@ final class ImportGroupDepthFixerTest extends AbstractFixerTestCase
                 PHP,
             <<<'PHP'
                 <?php
-                namespace First {
+                namespace FirstNamespace {
                     use Foo\{A\B\C, Bar};
                 }
 
-                namespace Second {
+                namespace SecondNamespace {
                     use Bar\{Baz, Qux};
                 }
 
-                namespace Third {
+                namespace ThirdNamespace {
                     use Baz\{D\E\F, G};
                 }
 
@@ -903,12 +903,12 @@ final class ImportGroupDepthFixerTest extends AbstractFixerTestCase
         yield 'different indentation levels in separate namespaces are preserved' => [
             <<<'PHP'
                 <?php
-                namespace First {
+                namespace FirstNamespace {
                     use Foo\A\B\C;
                     use Foo\Bar;
                 }
 
-                namespace Second {
+                namespace SecondNamespace {
                         use Bar\D\E\F;
                         use Bar\Baz;
                 }
@@ -916,11 +916,11 @@ final class ImportGroupDepthFixerTest extends AbstractFixerTestCase
                 PHP,
             <<<'PHP'
                 <?php
-                namespace First {
+                namespace FirstNamespace {
                     use Foo\{A\B\C, Bar};
                 }
 
-                namespace Second {
+                namespace SecondNamespace {
                         use Bar\{D\E\F, Baz};
                 }
 
@@ -930,16 +930,16 @@ final class ImportGroupDepthFixerTest extends AbstractFixerTestCase
         yield 'namespace without imports between namespaces with grouped imports is ignored' => [
             <<<'PHP'
                 <?php
-                namespace First {
+                namespace FirstNamespace {
                     use Foo\A\B\C;
                     use Foo\Bar;
                 }
 
-                namespace Empty {
+                namespace EmptyNamespace {
                     class Example {}
                 }
 
-                namespace Last {
+                namespace LastNamespace {
                     use Bar\D\E\F;
                     use Bar\Baz;
                 }
@@ -947,15 +947,15 @@ final class ImportGroupDepthFixerTest extends AbstractFixerTestCase
                 PHP,
             <<<'PHP'
                 <?php
-                namespace First {
+                namespace FirstNamespace {
                     use Foo\{A\B\C, Bar};
                 }
 
-                namespace Empty {
+                namespace EmptyNamespace {
                     class Example {}
                 }
 
-                namespace Last {
+                namespace LastNamespace {
                     use Bar\{D\E\F, Baz};
                 }
 
