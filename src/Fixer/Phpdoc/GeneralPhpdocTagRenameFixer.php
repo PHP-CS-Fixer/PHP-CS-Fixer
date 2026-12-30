@@ -131,8 +131,8 @@ final class GeneralPhpdocTagRenameFixer extends AbstractFixer implements Configu
                             ));
                         }
 
-                        $from = trim($from, TrimCharacters::PRE_8_6_DEFAULT);
-                        $to = trim($to, TrimCharacters::PRE_8_6_DEFAULT);
+                        $from = trim($from, TrimCharacters::PRESERVE_FORM_FEED);
+                        $to = trim($to, TrimCharacters::DEFAULT);
 
                         if (false === $options['case_sensitive']) {
                             $lowercaseFrom = strtolower($from);

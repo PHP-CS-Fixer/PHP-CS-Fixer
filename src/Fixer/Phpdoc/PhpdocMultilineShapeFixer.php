@@ -461,7 +461,7 @@ final class PhpdocMultilineShapeFixer extends AbstractFixer implements Configura
         $items[] = substr($content, $itemStart);
 
         return array_values(array_filter(
-            \array_map(static fn (string $item): string => trim($item, TrimCharacters::RUNTIME_DEFAULT), $items),
+            \array_map(static fn (string $item): string => trim($item, TrimCharacters::DEFAULT), $items),
             static fn (string $item): bool => '' !== $item,
         ));
     }

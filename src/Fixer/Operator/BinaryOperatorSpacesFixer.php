@@ -951,7 +951,7 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
                             || self::ALIGN_SINGLE_SPACE_MINIMAL_BY_SCOPE === $alignStrategy
                         ) {
                             if (!Preg::match('/^\h+$/', $before)) { // if indent; do not move, leave to other fixer
-                                $before = rtrim($before, TrimCharacters::PRE_8_6_DEFAULT).' ';
+                                $before = rtrim($before, TrimCharacters::DEFAULT).' ';
                             }
                         }
 
