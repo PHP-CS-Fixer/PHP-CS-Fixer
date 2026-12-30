@@ -864,6 +864,27 @@ echo Foo::A, Foo::B;
             "<?php\r\n\tclass Foo {\r\n\t\tconst AAA=0;\r\n\t\tconst BBB=1;\r\n\t}",
             "<?php\r\n\tclass Foo {\r\n\t\tconst AAA=0, BBB=1;\r\n\t}",
         ];
+
+        yield 'types relative to the current namespace' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private namespace\Bar $a;
+                    private namespace\Bar $b;
+                    protected static ?namespace\Baz\Qux $c = null;
+                    protected static ?namespace\Baz\Qux $d = null;
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private namespace\Bar $a, $b;
+                    protected static ?namespace\Baz\Qux $c = null, $d = null;
+                }
+                PHP,
+        ];
     }
 
     /**
