@@ -957,6 +957,31 @@ var_dump(Foo::CAT->test());',
                 PHP,
         ];
 
+        yield 'promoted properties with final hooks' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function __construct(
+                        public string $name { final set(?string $value) => trim($value ?? ''); },
+                        public private(set) int $size { final set => $this->limit($value); },
+                        protected bool $big { final get { return $this->size > 9; } },
+                    ) {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function __construct(
+                        public string $name { final set(?string $value) => trim($value ?? ''); },
+                        private(set) public int $size { final set => $this->limit($value); },
+                        protected bool $big { final get { return $this->size > 9; } },
+                    ) {}
+                }
+                PHP,
+        ];
+
         yield 'asymmetric visibility with only set-visibility' => [
             <<<'PHP'
                 <?php class Foo
@@ -1131,6 +1156,25 @@ var_dump(Foo::CAT->test());',
                 <?php class SomeClass
                 {
                     public function foo(callable $callback = static function(): void{}): array {}
+                }
+                PHP,
+        ];
+
+        yield 'closures returning by reference' => [
+            <<<'PHP'
+                <?php class Foo
+                {
+                    public Closure $a = static function &($x) { return $x; };
+                    public const Closure B = static function &() {};
+                    public function &c(Closure $d = static function &() {}) {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php class Foo
+                {
+                    public Closure $a = static function &($x) { return $x; };
+                    const Closure B = static function &() {};
+                    function &c(Closure $d = static function &() {}) {}
                 }
                 PHP,
         ];

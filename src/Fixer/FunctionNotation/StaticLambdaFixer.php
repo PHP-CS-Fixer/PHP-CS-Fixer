@@ -76,6 +76,7 @@ final class StaticLambdaFixer extends AbstractFixer
     {
         $analyzer = new TokensAnalyzer($tokens);
         $expectedFunctionKinds = [\T_FUNCTION, \T_FN];
+        $instanceMethods = $this->getInstanceMethods($tokens, $analyzer);
 
         for ($index = $tokens->count() - 4; $index > 0; --$index) {
             if (!$tokens[$index]->isGivenKind($expectedFunctionKinds) || !$analyzer->isLambda($index)) {
@@ -101,7 +102,7 @@ final class StaticLambdaFixer extends AbstractFixer
                 $lambdaEndIndex = $analyzer->getLastTokenIndexOfArrowFunction($index);
             }
 
-            if ($this->hasPossibleReferenceToThis($tokens, $lambdaOpenIndex, $lambdaEndIndex)) {
+            if ($this->hasPossibleReferenceToThis($tokens, $lambdaOpenIndex, $lambdaEndIndex, $instanceMethods)) {
                 continue;
             }
 
@@ -161,9 +162,34 @@ final class StaticLambdaFixer extends AbstractFixer
     }
 
     /**
-     * Returns 'true' if there is a possible reference to '$this' within the given tokens index range.
+     * Returns all methods in the file that are not static, lowercased, each as `self::name`, `static::name` and `class::name`.
+     *
+     * @return array<string, true>
      */
-    private function hasPossibleReferenceToThis(Tokens $tokens, int $startIndex, int $endIndex): bool
+    private function getInstanceMethods(Tokens $tokens, TokensAnalyzer $analyzer): array
+    {
+        $methods = [];
+
+        foreach ($analyzer->getClassyElements() as $index => $element) {
+            if ('method' === $element['type'] && !$analyzer->getMethodAttributes($index)['static']) {
+                $nameIndex = $tokens->getNextTokenOfKind($index, [[\T_STRING]]);
+                $classNameIndex = $tokens->getNextMeaningfulToken($element['classIndex']);
+
+                foreach (['self', 'static', $tokens[$classNameIndex]->getContent()] as $className) {
+                    $methods[strtolower($className.'::'.$tokens[$nameIndex]->getContent())] = true;
+                }
+            }
+        }
+
+        return $methods;
+    }
+
+    /**
+     * Returns 'true' if there is a possible reference to '$this' within the given tokens index range.
+     *
+     * @param array<string, true> $instanceMethods
+     */
+    private function hasPossibleReferenceToThis(Tokens $tokens, int $startIndex, int $endIndex, array $instanceMethods): bool
     {
         for ($i = $startIndex; $i <= $endIndex; ++$i) {
             if ($tokens[$i]->isGivenKind(\T_VARIABLE) && '$this' === strtolower($tokens[$i]->getContent())) {
@@ -188,6 +214,7 @@ final class StaticLambdaFixer extends AbstractFixer
                     $tokens,
                     $i,
                     $openBraceIndex,
+                    $instanceMethods,
                 )) {
                     return true;
                 }
@@ -206,6 +233,18 @@ final class StaticLambdaFixer extends AbstractFixer
 
             if ($tokens[$i]->equals([\T_STRING, 'parent'], false)) {
                 return true; // parent:: case
+            }
+
+            if ($tokens[$i]->isGivenKind(\T_DOUBLE_COLON)) {
+                $classNameIndex = $tokens->getPrevMeaningfulToken($i);
+                $nameIndex = $tokens->getNextMeaningfulToken($i);
+
+                if ($tokens[$nameIndex]->isGivenKind(\T_STRING)
+                    && isset($instanceMethods[strtolower($tokens[$classNameIndex]->getContent().'::'.$tokens[$nameIndex]->getContent())])
+                    && $tokens[$tokens->getNextMeaningfulToken($nameIndex)]->equals('(')
+                ) {
+                    return true; // "self::foo()" case, where "foo" is not static
+                }
             }
         }
 

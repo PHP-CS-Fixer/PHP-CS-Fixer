@@ -116,9 +116,29 @@ final class HeredocIndentationFixer extends AbstractFixer implements Configurabl
             }
 
             $end = $index;
-            $index = $tokens->getPrevTokenOfKind($index, [[\T_START_HEREDOC]]);
+            $index = $this->findStart($tokens, $index);
 
             $this->fixIndentation($tokens, $index, $end);
+        }
+    }
+
+    private function findStart(Tokens $tokens, int $end): int
+    {
+        $nested = 0;
+        $index = $end;
+
+        while (true) {
+            --$index;
+
+            if ($tokens[$index]->isGivenKind(\T_END_HEREDOC)) {
+                ++$nested;
+            } elseif ($tokens[$index]->isGivenKind(\T_START_HEREDOC)) {
+                if (0 === $nested) {
+                    return $index;
+                }
+
+                --$nested;
+            }
         }
     }
 
@@ -144,8 +164,23 @@ final class HeredocIndentationFixer extends AbstractFixer implements Configurabl
 
         $index = $end - 1;
 
+        $nested = 0;
+
         for ($last = true; $index > $start; --$index, $last = false) {
-            if (!$tokens[$index]->isGivenKind([\T_ENCAPSED_AND_WHITESPACE, \T_WHITESPACE])) {
+            // the body of a heredoc inside of an interpolation is not a part of this heredoc, it keeps its own indentation
+            if ($tokens[$index]->isGivenKind(\T_END_HEREDOC)) {
+                ++$nested;
+
+                continue;
+            }
+
+            if ($tokens[$index]->isGivenKind(\T_START_HEREDOC)) {
+                --$nested;
+
+                continue;
+            }
+
+            if ($nested > 0 || !$tokens[$index]->isGivenKind([\T_ENCAPSED_AND_WHITESPACE, \T_WHITESPACE])) {
                 continue;
             }
 
