@@ -1,0 +1,159 @@
+name: Performance
+
+on:
+  pull_request:
+
+defaults:
+  run:
+    shell: bash -euo pipefail {0}
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    env:
+      php-version: '8.5'
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - HYPERFINE_PARAM__REPORT_ID: sequential_nocache
+            HYPERFINE_PARAM__REPORT_DESC: Sequential without cache
+            HYPERFINE_PARAM__SEQUENTIAL_FLAGS: --sequential
+            HYPERFINE_PARAM__CACHE_SETUP_COMMAND: ':'
+            HYPERFINE_PARAM__CACHE_FLAGS: '--using-cache=no'
+            HYPERFINE_PARAM__RUNS: 1
+
+          - HYPERFINE_PARAM__REPORT_ID: parallel_nocache
+            HYPERFINE_PARAM__REPORT_DESC: Parallel without cache
+            HYPERFINE_PARAM__SEQUENTIAL_FLAGS: ''
+            HYPERFINE_PARAM__CACHE_SETUP_COMMAND: ':'
+            HYPERFINE_PARAM__CACHE_FLAGS: '--using-cache=no'
+            HYPERFINE_PARAM__RUNS: 1
+
+          - HYPERFINE_PARAM__REPORT_ID: sequential_cached
+            HYPERFINE_PARAM__REPORT_DESC: Sequential with cache
+            HYPERFINE_PARAM__SEQUENTIAL_FLAGS: --sequential
+            HYPERFINE_PARAM__CACHE_SETUP_COMMAND: php ./php-cs-fixer check --using-cache=yes && test -s .php-cs-fixer.cache
+            HYPERFINE_PARAM__CACHE_FLAGS: --using-cache=yes
+            HYPERFINE_PARAM__RUNS: 1
+
+          - HYPERFINE_PARAM__REPORT_ID: parallel_cached
+            HYPERFINE_PARAM__REPORT_DESC: Parallel with cache
+            HYPERFINE_PARAM__SEQUENTIAL_FLAGS: ''
+            HYPERFINE_PARAM__CACHE_SETUP_COMMAND: php ./php-cs-fixer check --using-cache=yes && test -s .php-cs-fixer.cache
+            HYPERFINE_PARAM__CACHE_FLAGS: --using-cache=yes
+            HYPERFINE_PARAM__RUNS: 1
+
+    name: ${{ matrix.HYPERFINE_PARAM__REPORT_DESC }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Resolve refs & prepare bench dir
+        id: refs
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          CANDIDATE_REF: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git fetch origin "${BASE_REF}:${BASE_REF}" --force
+          echo "BASE_REF=${BASE_REF}" >> "$GITHUB_OUTPUT"
+          echo "CANDIDATE_REF=${CANDIDATE_REF}" >> "$GITHUB_OUTPUT"
+
+          rm -rf /tmp/php-cs-fixer_bench
+          mkdir -p /tmp/php-cs-fixer_bench
+
+      - name: Setup PHP with Composer deps
+        uses: ./.github/composite-actions/setup-php-with-composer-deps
+        with:
+          os: ${{ runner.os }}
+          php: ${{ env.php-version }}
+          extensions: mbstring, tokenizer, xml
+
+      - name: Install hyperfine
+        run: wget https://github.com/sharkdp/hyperfine/releases/download/v2.0.0/hyperfine_2.0.0_amd64.deb && sudo dpkg -i hyperfine_2.0.0_amd64.deb
+
+      - name: Run hyperfine benchmark
+        env:
+          BASE_REF: ${{ steps.refs.outputs.BASE_REF }}
+          CANDIDATE_REF: ${{ steps.refs.outputs.CANDIDATE_REF }}
+          HYPERFINE_PARAM__REPORT_ID: ${{ matrix.HYPERFINE_PARAM__REPORT_ID }}
+          HYPERFINE_PARAM__REPORT_DESC: ${{ matrix.HYPERFINE_PARAM__REPORT_DESC }}
+          HYPERFINE_PARAM__SEQUENTIAL_FLAGS: ${{ matrix.HYPERFINE_PARAM__SEQUENTIAL_FLAGS }}
+          HYPERFINE_PARAM__CACHE_SETUP_COMMAND: ${{ matrix.HYPERFINE_PARAM__CACHE_SETUP_COMMAND }}
+          HYPERFINE_PARAM__CACHE_FLAGS: ${{ matrix.HYPERFINE_PARAM__CACHE_FLAGS }}
+          HYPERFINE_PARAM__RUNS: ${{ matrix.HYPERFINE_PARAM__RUNS }}
+          PHP_CS_FIXER_ENFORCE_CACHE: 1 # to unblocked cache mechanism itself for self-fixing, and then controlled explicitly via `--using-cache=?`
+        run: |
+          hyperfine \
+            --show-output \
+            --warmup 1 \
+            --runs ${HYPERFINE_PARAM__RUNS} \
+            --export-json "/tmp/php-cs-fixer_bench/hyperfine_${HYPERFINE_PARAM__REPORT_ID}.json" \
+            --parameter-list ref "${BASE_REF},${CANDIDATE_REF}" \
+            --setup "git switch --detach {ref} --force && composer update --no-interaction --no-progress --no-scripts --prefer-dist && rm -f .php-cs-fixer.cache && ${HYPERFINE_PARAM__CACHE_SETUP_COMMAND}" \
+            "php ./php-cs-fixer check ${HYPERFINE_PARAM__SEQUENTIAL_FLAGS} ${HYPERFINE_PARAM__CACHE_FLAGS}"
+
+      - name: Evaluate threshold & write job summary
+        env:
+          BASE_REF: ${{ steps.refs.outputs.BASE_REF }}
+          CANDIDATE_REF: ${{ steps.refs.outputs.CANDIDATE_REF }}
+          HYPERFINE_PARAM__REPORT_ID: ${{ matrix.HYPERFINE_PARAM__REPORT_ID }}
+          HYPERFINE_PARAM__REPORT_DESC: ${{ matrix.HYPERFINE_PARAM__REPORT_DESC }}
+        run: |
+          php -r '
+            [$reportId, $baseRef, $candidateRef] = [$argv[1], getenv("BASE_REF"), getenv("CANDIDATE_REF")];
+            var_dump("<<<", [$reportId, $baseRef, $candidateRef]);
+            $sanitize = fn(string $ref): string => str_replace("/", "_", $ref);
+
+            $report = json_decode(file_get_contents("/tmp/php-cs-fixer_bench/hyperfine_{$reportId}.json"), true);
+            $results = array_combine(
+                array_map(fn($r) => $sanitize($r["parameters"]["ref"]["value"]), $report["results"]),
+                array_map(fn($r) => $r["summary"]["time_wall_clock"]["mean"], $report["results"]),
+            );
+
+            $baseKey = $sanitize($baseRef);
+            $candidateKey = $sanitize($candidateRef);
+            $diff = (($results[$candidateKey] - $results[$baseKey]) / $results[$baseKey]) * 100;
+            $fail = $diff > 10;
+            $diffDescription = sprintf("%+.1f%%", $diff);
+            $report = json_encode(["state" => $fail ? "failure" : "success", "diffDescription" => $diffDescription]);
+
+            var_dump(">>>", $report);
+            file_put_contents(
+                sprintf("/tmp/php-cs-fixer_bench/report_%s.json", $reportId),
+                $report
+            );
+          ' -- "${HYPERFINE_PARAM__REPORT_ID}"
+
+          REPORT_PATH="/tmp/php-cs-fixer_bench/report_${HYPERFINE_PARAM__REPORT_ID}.json"
+          STATE="$(jq -r .state "${REPORT_PATH}")"
+          DESC="$(jq -r .diffDescription "${REPORT_PATH}")"
+          FILES_COUNT="$(./php-cs-fixer list-files | grep -c .)"
+
+          {
+            echo "## Benchmark compares: ${HYPERFINE_PARAM__REPORT_DESC}"
+            echo ""
+            echo "Result: **${DESC}**"
+            echo ""
+            echo "Benchmarked on: PHP CS Fixer"
+            echo "(runtime: PHP ${{ env.php-version }})"
+            echo ""
+            echo "## Compared"
+            echo "- Base: \`${BASE_REF}\`"
+            echo "- Candidate: \`${CANDIDATE_REF}\`"
+            echo "- Files count: ${FILES_COUNT}"
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+          if [ "${STATE}" = "failure" ]; then
+            echo "::error title=Benchmark regression::${HYPERFINE_PARAM__REPORT_ID}: ${DESC} (threshold: +10%)"
+            exit 1
+          fi
+
+          echo "::notice title=Benchmark result::${HYPERFINE_PARAM__REPORT_ID}: ${DESC}"
