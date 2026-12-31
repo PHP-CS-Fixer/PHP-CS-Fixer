@@ -100,9 +100,12 @@ final class UnaryOperatorSpacesFixer extends AbstractFixer implements Configurab
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         $tokensAnalyzer = new TokensAnalyzer($tokens);
+        $operators = true === $this->configuration['only_dec_inc']
+            ? ['++', '--']
+            : ['++', '--', '!', '~', '@', '...', '+', '-', '&'];
 
         for ($index = $tokens->count() - 1; $index >= 0; --$index) {
-            if (true === $this->configuration['only_dec_inc'] && !$tokens[$index]->isGivenKind([\T_DEC, \T_INC])) {
+            if (!\in_array($tokens[$index]->getContent(), $operators, true)) {
                 continue;
             }
 

@@ -105,6 +105,11 @@ final class UnaryOperatorSpacesFixerTest extends AbstractFixerTestCase
         ];
 
         yield [
+            '<?php $a = @foo() + -$b;',
+            '<?php $a = @ foo() + - $b;',
+        ];
+
+        yield [
             '<?php $a = ~$b;',
             '<?php $a = ~ $b;',
         ];
