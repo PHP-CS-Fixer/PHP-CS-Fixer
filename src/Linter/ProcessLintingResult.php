@@ -49,7 +49,7 @@ final class ProcessLintingResult implements LintingResultInterface
     private function getProcessErrorMessage(): string
     {
         $errorOutput = $this->process->getErrorOutput();
-        $output = strtok(ltrim('' !== $errorOutput ? $errorOutput : $this->process->getOutput(), TrimCharacters::PRE_8_6_DEFAULT), "\n");
+        $output = strtok(ltrim('' !== $errorOutput ? $errorOutput : $this->process->getOutput(), TrimCharacters::DEFAULT), "\n");
 
         if (false === $output) {
             return 'Fatal error: Unable to lint file.';

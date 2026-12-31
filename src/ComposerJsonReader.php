@@ -93,12 +93,13 @@ final class ComposerJsonReader
 
     private static function getMinSemVer(?string $version): ?string
     {
-        if ('' === $version || null === $version) {
+        $version = trim($version ?? '', TrimCharacters::DEFAULT);
+        if ('' === $version) {
             return null;
         }
 
         /** @var non-empty-list<string> $arr */
-        $arr = Preg::split('/\s*\|\|?\s*/', trim($version, TrimCharacters::PRE_8_6_DEFAULT));
+        $arr = Preg::split('/\s*\|\|?\s*/', $version);
 
         $arr = \array_map(static function ($v) {
             $v = ltrim($v, 'v^~>= ');
