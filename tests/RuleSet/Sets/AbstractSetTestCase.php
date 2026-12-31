@@ -88,7 +88,7 @@ abstract class AbstractSetTestCase extends TestCase
 
     protected static function assertSanityString(string $string): void
     {
-        self::assertSame(trim($string, TrimCharacters::PRE_8_6_DEFAULT), $string);
+        self::assertSame(trim($string, TrimCharacters::DEFAULT), $string);
         self::assertNotSame('', $string);
     }
 

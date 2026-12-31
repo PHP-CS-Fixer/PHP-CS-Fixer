@@ -50,7 +50,7 @@ final class WhitespacyCommentTransformer extends AbstractTransformer
             }
 
             $content = $token->getContent();
-            $trimmedContent = rtrim($content, TrimCharacters::PRE_8_6_DEFAULT);
+            $trimmedContent = rtrim($content, TrimCharacters::PRESERVE_FORM_FEED);
 
             // nothing trimmed, nothing to do
             if ($content === $trimmedContent) {

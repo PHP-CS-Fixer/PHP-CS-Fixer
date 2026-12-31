@@ -383,7 +383,7 @@ final class OrderedImportsFixer extends AbstractFixer implements ConfigurableFix
 
     private function prepareNamespace(string $namespace): string
     {
-        return trim(Preg::replace('%/\*(.*)\*/%s', '', $namespace), TrimCharacters::PRE_8_6_DEFAULT);
+        return trim(Preg::replace('%/\*(.*)\*/%s', '', $namespace), TrimCharacters::DEFAULT);
     }
 
     /**
@@ -466,7 +466,7 @@ final class OrderedImportsFixer extends AbstractFixer implements ConfigurableFix
                                     $isSingleLineComment = !str_starts_with($namespaceTokens[$k2]->getContent(), '/*');
 
                                     // comments are placed behind the name, and nothing can be placed behind a single-line comment
-                                    if ($hasSingleLineComment || ($isSingleLineComment && '' === trim($namespacePart, TrimCharacters::PRE_8_6_DEFAULT))) {
+                                    if ($hasSingleLineComment || ($isSingleLineComment && '' === trim($namespacePart, TrimCharacters::DEFAULT))) {
                                         $canBeSorted = false;
                                     }
 
@@ -490,14 +490,14 @@ final class OrderedImportsFixer extends AbstractFixer implements ConfigurableFix
                                 $namespacePart .= $namespaceTokens[$k2]->getContent();
                             }
 
-                            $namespacePart = trim($namespacePart, TrimCharacters::PRE_8_6_DEFAULT);
+                            $namespacePart = trim($namespacePart, TrimCharacters::DEFAULT);
                             if ('' === $namespacePart) {
                                 $hasGroupTrailingComma = true;
 
                                 continue;
                             }
 
-                            $comment = trim($comment, TrimCharacters::PRE_8_6_DEFAULT);
+                            $comment = trim($comment, TrimCharacters::PRESERVE_FORM_FEED);
                             if ('' !== $comment) {
                                 $namespacePart .= ' '.$comment;
                             }

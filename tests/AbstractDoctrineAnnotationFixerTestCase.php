@@ -139,7 +139,7 @@ $foo = bar();', $comment, false);
 
     private static function with(string $php, string $comment, bool $indent): string
     {
-        $comment = trim($comment, TrimCharacters::PRE_8_6_DEFAULT);
+        $comment = trim($comment, TrimCharacters::DEFAULT);
 
         if ($indent) {
             $comment = str_replace("\n", "\n    ", $comment);
