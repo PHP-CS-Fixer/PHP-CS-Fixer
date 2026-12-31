@@ -53,6 +53,16 @@ final class PhpdocSummaryFixerTest extends AbstractFixerTestCase
             "<?php\n/**\n * Ready?\f\n */",
         ];
 
+        yield 'form feed after a colon introducing a list' => [
+            <<<PHP
+                <?php
+                /**
+                 * List:\f
+                 * item
+                 */
+                PHP,
+        ];
+
         yield 'keep a form feed when adding a period' => [
             "<?php\n/**\n * Ready\f.\n */",
             "<?php\n/**\n * Ready\f\n */",
