@@ -380,17 +380,17 @@ final class PhpdocToPropertyTypeFixerTest extends AbstractFixerTestCase
         yield 'multiple properties, one with `null` as default value' => [
             '<?php class Foo {
                     /**
-                     * @var array $foo
-                     * @var array $bar
+                     * @var string $foo
+                     * @var string $bar
                      */
-                    public ?array $foo = [], $bar = null;
+                    public ?string $foo = "a", $bar = null;
                 }',
             '<?php class Foo {
                     /**
-                     * @var array $foo
-                     * @var array $bar
+                     * @var string $foo
+                     * @var string $bar
                      */
-                    public $foo = [], $bar = null;
+                    public $foo = "a", $bar = null;
                 }',
         ];
 
@@ -815,6 +815,11 @@ final class PhpdocToPropertyTypeFixerTest extends AbstractFixerTestCase
         yield 'mixed with `null` as default value' => [
             '<?php class Foo { /** @var mixed */ private mixed $foo = null; }',
             '<?php class Foo { /** @var mixed */ private $foo = null; }',
+        ];
+
+        yield 'mixed in another case with `null` as default value' => [
+            '<?php class Foo { /** @var Mixed */ private Mixed $foo = null; }',
+            '<?php class Foo { /** @var Mixed */ private $foo = null; }',
         ];
 
         yield 'union types including nullable' => [
