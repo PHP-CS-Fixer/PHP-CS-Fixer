@@ -126,6 +126,23 @@ final class UseArrowFunctionsFixer extends AbstractFixer
             // Abort if there is more than whitespace between them (like comments)
 
             $braceOpen = $tokens[$next]->equals('{') ? $next : $tokens->getNextTokenOfKind($next, ['{']);
+
+            // Abort if there is a single-line comment directly before `use ()`, as the line break after it is removed
+            // and the arrow would be commented out, or a comment inside of `use ()`, as it would be lost
+
+            for ($i = $parametersEnd + 1; $i < $braceOpen; ++$i) {
+                if (
+                    null !== $useStart
+                    && $tokens[$i]->isComment()
+                    && (
+                        ($i === $useStart - 1 && !str_starts_with($tokens[$i]->getContent(), '/*'))
+                        || ($i > $useStart && $i < $useEnd)
+                    )
+                ) {
+                    continue 2;
+                }
+            }
+
             $return = $braceOpen + 1;
 
             if ($tokens[$return]->isGivenKind(\T_WHITESPACE)) {

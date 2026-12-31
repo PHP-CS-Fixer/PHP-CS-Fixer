@@ -17,6 +17,7 @@ namespace PhpCsFixer\Tokenizer\Transformer;
 use PhpCsFixer\Tokenizer\AbstractTransformer;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 
 /**
  * Move trailing whitespaces from comments and docs into following T_WHITESPACE token.
@@ -49,7 +50,7 @@ final class WhitespacyCommentTransformer extends AbstractTransformer
             }
 
             $content = $token->getContent();
-            $trimmedContent = rtrim($content);
+            $trimmedContent = rtrim($content, TrimCharacters::PRE_8_6_DEFAULT);
 
             // nothing trimmed, nothing to do
             if ($content === $trimmedContent) {
