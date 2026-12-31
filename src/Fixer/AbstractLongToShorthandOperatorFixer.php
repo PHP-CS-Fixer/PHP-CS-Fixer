@@ -47,11 +47,6 @@ abstract class AbstractLongToShorthandOperatorFixer extends AbstractShortOperato
         '^' => [\T_XOR_EQUAL, '^='],
     ];
 
-    /**
-     * @var non-empty-list<string>
-     */
-    private array $operatorTypes;
-
     private TokensAnalyzer $tokensAnalyzer;
 
     /**
@@ -71,7 +66,6 @@ abstract class AbstractLongToShorthandOperatorFixer extends AbstractShortOperato
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
-        $this->operatorTypes = array_keys(self::OPERATORS);
         $this->tokensAnalyzer = new TokensAnalyzer($tokens);
 
         parent::applyFix($file, $tokens);
@@ -79,7 +73,8 @@ abstract class AbstractLongToShorthandOperatorFixer extends AbstractShortOperato
 
     protected function isOperatorTokenCandidate(Tokens $tokens, int $index): bool
     {
-        if (!$tokens[$index]->equalsAny($this->operatorTypes)) {
+        $token = $tokens[$index];
+        if (!isset(self::OPERATORS[$token->getContent()]) || ($token->isArray() && !$token->equals('&'))) {
             return false;
         }
 
