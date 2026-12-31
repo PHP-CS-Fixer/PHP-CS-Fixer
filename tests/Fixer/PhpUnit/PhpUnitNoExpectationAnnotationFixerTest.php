@@ -54,6 +54,33 @@ final class PhpUnitNoExpectationAnnotationFixerTest extends AbstractFixerTestCas
      */
     public static function provideFixCases(): iterable
     {
+        yield 'form feed in the expected exception message' => [
+            "<?php
+final class MyTest extends \\PHPUnit_Framework_TestCase
+{
+    /**
+     */
+    public function testFnc()
+    {
+        \$this->setExpectedException(\\FooException::class, 'message\f');
+
+        aaa();
+    }
+}",
+            "<?php
+final class MyTest extends \\PHPUnit_Framework_TestCase
+{
+    /**
+     * @expectedException FooException
+     * @expectedExceptionMessage message\f
+     */
+    public function testFnc()
+    {
+        aaa();
+    }
+}",
+        ];
+
         yield 'empty exception message' => [
             '<?php
     final class MyTest extends \PHPUnit_Framework_TestCase

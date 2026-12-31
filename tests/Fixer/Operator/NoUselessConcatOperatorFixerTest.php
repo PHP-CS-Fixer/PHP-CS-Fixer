@@ -18,6 +18,7 @@ use PhpCsFixer\Fixer\Operator\NoUselessConcatOperatorFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -77,6 +78,46 @@ final class NoUselessConcatOperatorFixerTest extends AbstractFixerTestCase
                 \sprintf($templateInput, $case[0], $case[1]),
             ];
         }
+
+        yield 'preserve whitespace after new in the right operand' => [
+            '<?php echo "Value: {$formatter->format(new Foo())}";',
+            '<?php echo "Value: " . "{$formatter->format(new Foo())}";',
+        ];
+
+        yield 'preserve whitespace around instanceof in the left operand' => [
+            '<?php echo "{$formatter->format($value instanceof Foo)}!";',
+            '<?php echo "{$formatter->format($value instanceof Foo)}" . "!";',
+        ];
+
+        yield 'preserve nested interpolation in the right operand' => [
+            '<?php echo "ab {$x["k{$i}"]} c";',
+            '<?php echo "a" . "b {$x["k{$i}"]} c";',
+        ];
+
+        yield 'preserve nested interpolation in the left operand' => [
+            '<?php echo "b {$x["k{$i}"]["foo"]} ca";',
+            '<?php echo "b {$x["k{$i}"]["foo"]} c" . "a";',
+        ];
+
+        yield 'preserve multiple levels of interpolation inside a closure' => [
+            '<?php echo "ab {$f(function () { return "k{$x["j{$i}"]}"; })} c";',
+            '<?php echo "a" . "b {$f(function () { return "k{$x["j{$i}"]}"; })} c";',
+        ];
+
+        yield 'do not fix when an interpolated operand is a binary string' => [
+            '<?php echo b"b {$x} c" . "d {$x}";',
+        ];
+
+        yield 'preserve comments and line breaks in both operands' => [
+            <<<'PHP'
+                <?php echo "{$formatter->format(clone /* copy */ $value)} {$formatter->format(// original
+                    $value)}";
+                PHP,
+            <<<'PHP'
+                <?php echo "{$formatter->format(clone /* copy */ $value)}" . " {$formatter->format(// original
+                    $value)}";
+                PHP,
+        ];
 
         yield 'encapsed followed by simple double quoted 1' => [
             '<?php echo "Hello, {$fruit}s.";',
@@ -249,6 +290,49 @@ $text2 = "intro:   "."   "." #a
             ];
         }
 
+        foreach ([
+            'addition before' => '$c + \'a\' . \'b\'',
+            'subtraction before' => '$c - \'a\' . \'b\'',
+            'multiplication before' => "2 * '1' . '0'",
+            'division before' => "10 / '1' . '0'",
+            'modulo before' => "7 % '1' . '0'",
+            'power before' => "2 ** '1' . '0'",
+            'left shift before' => "1 << '1' . '0'",
+            'right shift before' => "64 >> '1' . '0'",
+            'logical not before' => "!'a' . 'b'",
+            'unary minus before' => "-'1' . '2'",
+            'unary plus before' => "+'1' . '2'",
+            'bitwise not before' => "~'1' . '2'",
+            'error suppression before' => "@'a' . 'b'",
+            'int cast before' => "(int) '1' . '2'",
+            'bool cast before' => "(bool) 'a' . 'b'",
+            'addition after' => "'a' . '1' + 2",
+            'subtraction after' => "'a' . '1' - 2",
+            'multiplication after' => "'a' . '1' * 2",
+            'division after' => "'a' . '1' / 2",
+            'modulo after' => "'a' . '1' % 2",
+            'power after' => "'a' . '1' ** 2",
+            'left shift after' => "'a' . '1' << 2",
+            'right shift after' => "'a' . '1' >> 2",
+            'offset after' => "'a' . 'b'[0]",
+            'static access after' => "'a' . 'B'::C",
+            'object access after' => "'a' . 'b'->c",
+            'call after' => "'a' . 'b'()",
+            'instanceof after' => "'a' . 'b' instanceof C",
+        ] as $label => $code) {
+            yield 'do not merge an operand of a tighter operator - '.$label => [\sprintf('<?php $d = %s;', $code)];
+        }
+
+        yield 'merge the operands that are not bound by another operator' => [
+            '<?php $d = $c + \'a\' . \'bc\';',
+            '<?php $d = $c + \'a\' . \'b\' . \'c\';',
+        ];
+
+        yield 'merge before an operator with a lower precedence than concatenation' => [
+            '<?php $d = \'ab\' ?? $c;',
+            '<?php $d = \'a\' . \'b\' ?? $c;',
+        ];
+
         yield 'linebreak without indent inside' => [
             '<?php
 $text3 = "intro:"."
@@ -283,5 +367,27 @@ line 2 indent" ?>',
         yield [$expectedWithJuggling, $inputWithJuggling, ['juggle_simple_strings' => true]];
 
         yield [$inputWithJuggling, null, ['juggle_simple_strings' => false]];
+    }
+
+    /**
+     * @dataProvider provideFix80Cases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testFix80(string $expected): void
+    {
+        $this->doTest($expected);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideFix80Cases(): iterable
+    {
+        yield 'do not merge an operand of a tighter operator - static access on an interpolated string' => [
+            '<?php $d = "a" . "{$b}"::C;',
+        ];
     }
 }

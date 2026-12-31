@@ -1483,6 +1483,48 @@ Bar3:
                 EOF,
         ];
 
+        yield 'unused comma-separated imports in the last line of the statement' => [
+            <<<'EOF'
+                <?php
+                use Foo\A;
+                use function Foo\fn_a, Foo\fn_b;
+                use const Foo\ConstA;
+
+                new A(ConstA);
+                fn_a(fn_b());
+                EOF,
+            <<<'EOF'
+                <?php
+                use Foo\A,
+                    Foo\B;
+                use function Foo\fn_a, Foo\fn_b,
+                    Foo\fn_c, Foo\fn_d;
+                use const Foo\ConstA,
+                    Foo\ConstB,
+                    Foo\ConstC;
+
+                new A(ConstA);
+                fn_a(fn_b());
+                EOF,
+        ];
+
+        yield 'unused comma-separated import in the last line of the statement, with comment in the line before' => [
+            <<<'EOF'
+                <?php
+                use Foo\A// a
+                    ;
+
+                new A();
+                EOF,
+            <<<'EOF'
+                <?php
+                use Foo\A, // a
+                    Foo\B;
+
+                new A();
+                EOF,
+        ];
+
         yield 'only unused comma-separated imports in single line' => [
             '<?php ',
             '<?php use A, B, C;',
