@@ -27,4 +27,6 @@ final class TrimCharacters
     public const PRESERVE_FORM_FEED = " \t\n\r\0\v";
 
     public const DEFAULT = self::PRESERVE_FORM_FEED."\f";
+
+    private function __construct() {}
 }
