@@ -130,7 +130,7 @@ jobs:
             HYPERFINE_PARAM__CACHE_FLAGS: --using-cache=yes
             HYPERFINE_PARAM__RUNS: 1
 
-    name: ${{ matrix.HYPERFINE_PARAM__REPORT_DESC }}
+    name: Compare / ${{ matrix.HYPERFINE_PARAM__REPORT_DESC }}
 
     steps:
       - name: Checkout repository
@@ -232,3 +232,31 @@ jobs:
           fi
 
           echo "::notice title=Benchmark result::${HYPERFINE_PARAM__REPORT_ID}: ${DESC}"
+
+  dig-in:
+    needs: resolve
+    if: needs.resolve.outputs.should_run == 'true'
+    runs-on: ubuntu-latest
+    env:
+      php-version: '8.5'
+
+    name: PHPBench
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Add PHPBench
+        run: |
+          composer require --dev --no-update phpbench/phpbench:^1.7
+
+      - name: Setup PHP with Composer deps
+        uses: ./.github/composite-actions/setup-php-with-composer-deps
+        with:
+          os: ${{ runner.os }}
+          php: ${{ env.php-version }}
+          extensions: mbstring, tokenizer, xml
+
+      - name: Run benchmark tests
+        run: |
+          ./vendor/bin/phpbench run --report="aggregate-preview"
