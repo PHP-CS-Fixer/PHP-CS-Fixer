@@ -102,15 +102,13 @@ final class ImportGroupDepthFixer extends AbstractFixer implements ConfigurableF
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         $useDeclarations = (new NamespaceUsesAnalyzer())->getDeclarationsFromTokens($tokens, true);
-        $declarationCount = \count($useDeclarations);
         $lineEnding = $this->whitespacesConfig->getLineEnding();
         $maxDepth = $this->configuration['max_depth'];
 
         /** @var array<int, list<Token>> $slices */
         $slices = [];
 
-        for ($declarationIndex = 0; $declarationIndex < $declarationCount;) {
-            \assert(isset($useDeclarations[$declarationIndex]));
+        for ($declarationIndex = 0; isset($useDeclarations[$declarationIndex]);) {
             $useDeclaration = $useDeclarations[$declarationIndex];
 
             if (!$useDeclaration->isInMulti()) {
@@ -144,16 +142,57 @@ final class ImportGroupDepthFixer extends AbstractFixer implements ConfigurableF
                 $prefix[] = $tokens[$index];
             }
 
-            while ([] !== $prefix && $prefix[array_key_last($prefix)]->isWhitespace()) {
-                array_pop($prefix);
+            while ([] !== $prefix && $prefix[\array_key_last($prefix)]->isWhitespace()) {
+                \array_pop($prefix);
+            }
+
+            /** @var list<Token> $prefixComments */
+            $prefixComments = [];
+            $separatorIndex = \count($prefix) - 1;
+
+            while ($separatorIndex >= 0 && !$prefix[$separatorIndex]->isGivenKind(\T_NS_SEPARATOR)) {
+                --$separatorIndex;
+            }
+
+            if ($separatorIndex > 0) {
+                $triviaStartIndex = $separatorIndex;
+
+                while (
+                    $triviaStartIndex > 0
+                    && ($prefix[$triviaStartIndex - 1]->isWhitespace() || $prefix[$triviaStartIndex - 1]->isComment())
+                ) {
+                    --$triviaStartIndex;
+                }
+
+                $hasPrefixComment = false;
+
+                for ($index = $triviaStartIndex; $index < $separatorIndex; ++$index) {
+                    if ($prefix[$index]->isComment()) {
+                        $prefixComments[] = $prefix[$index];
+                        $hasPrefixComment = true;
+                    } elseif ($hasPrefixComment && $prefix[$index]->isWhitespace()) {
+                        $prefixComments[] = $prefix[$index];
+                    }
+                }
+
+                while ([] !== $prefixComments && $prefixComments[\array_key_last($prefixComments)]->isWhitespace()) {
+                    \array_pop($prefixComments);
+                }
+
+                if ($triviaStartIndex < $separatorIndex) {
+                    \array_splice($prefix, $triviaStartIndex, $separatorIndex - $triviaStartIndex);
+                }
             }
 
             /** @var list<array{depth: int, start: int, end: int}> $entries */
             $entries = [];
             $needsFix = false;
 
-            for ($importIndex = $firstImportIndex; $importIndex <= $lastImportIndex; ++$importIndex) {
-                \assert(isset($useDeclarations[$importIndex]));
+            for (
+                $importIndex = $firstImportIndex;
+                $importIndex <= $lastImportIndex && isset($useDeclarations[$importIndex]);
+                ++$importIndex
+            ) {
                 $import = $useDeclarations[$importIndex];
                 $chunkStartIndex = $import->getChunkStartIndex();
                 $chunkEndIndex = $import->getChunkEndIndex();
@@ -178,7 +217,7 @@ final class ImportGroupDepthFixer extends AbstractFixer implements ConfigurableF
                 continue;
             }
 
-            $hasComments = $this->hasComments($tokens, $openIndex + 1, $endIndex - 1);
+            $hasComments = [] !== $prefixComments || $this->hasComments($tokens, $openIndex + 1, $endIndex - 1);
             $indent = WhitespacesAnalyzer::detectIndent($tokens, $startIndex);
             $replacementTokens = $this->createReplacement(
                 $tokens,
@@ -186,6 +225,7 @@ final class ImportGroupDepthFixer extends AbstractFixer implements ConfigurableF
                 $entries,
                 $maxDepth,
                 $hasComments,
+                $prefixComments,
                 $openIndex,
                 $endIndex,
                 $lineEnding,
@@ -228,6 +268,7 @@ final class ImportGroupDepthFixer extends AbstractFixer implements ConfigurableF
     /**
      * @param list<array{depth: int, start: int, end: int}> $entries
      * @param list<Token>                                   $prefix
+     * @param list<Token>                                   $prefixComments
      *
      * @return list<Token>
      */
@@ -237,6 +278,7 @@ final class ImportGroupDepthFixer extends AbstractFixer implements ConfigurableF
         array $entries,
         int $maxDepth,
         bool $hasComments,
+        array $prefixComments,
         int $openIndex,
         int $endIndex,
         string $lineEnding,
@@ -248,7 +290,7 @@ final class ImportGroupDepthFixer extends AbstractFixer implements ConfigurableF
             // Keep comments in source order; avoid rebuilding a commented group around them.
             $previousChunkEndIndex = $openIndex;
 
-            foreach ($entries as $entry) {
+            foreach ($entries as $entryIndex => $entry) {
                 for ($index = $previousChunkEndIndex + 1; $index < $entry['start']; ++$index) {
                     if (!$tokens[$index]->isComment()) {
                         continue;
@@ -274,6 +316,33 @@ final class ImportGroupDepthFixer extends AbstractFixer implements ConfigurableF
                 }
 
                 $replacement[] = new Token(';');
+
+                if (0 === $entryIndex && [] !== $prefixComments) {
+                    $replacement[] = new Token([\T_WHITESPACE, ' ']);
+
+                    foreach ($prefixComments as $comment) {
+                        $replacement[] = $comment;
+                    }
+
+                    $hasLineComment = false;
+
+                    foreach ($prefixComments as $comment) {
+                        if ($comment->isGivenKind(\T_COMMENT)) {
+                            $hasLineComment = true;
+
+                            break;
+                        }
+                    }
+
+                    if (
+                        $hasLineComment
+                        && 1 === \count($entries)
+                        && !$this->nextTokenStartsWithNewline($tokens, $endIndex)
+                    ) {
+                        $replacement[] = new Token([\T_WHITESPACE, $lineEnding.$indent]);
+                    }
+                }
+
                 $previousChunkEndIndex = $entry['end'];
             }
 

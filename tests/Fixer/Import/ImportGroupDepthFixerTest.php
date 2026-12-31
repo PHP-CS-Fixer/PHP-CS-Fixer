@@ -1159,6 +1159,70 @@ final class ImportGroupDepthFixerTest extends AbstractFixerTestCase
             "<?php\nuse Foo\\{\n\tDeep\\Nested\\ClassA,\n\n\t\tBar,\n};\n",
         ];
 
+        yield 'whitespace before the namespace separator of a group is removed when splitting' => [
+            <<<'PHP'
+                <?php
+                use Foo\Bar\Deep\Nested\A;
+                use Foo\Bar\B;
+                use Foo\Baz\Deep\Nested\C;
+                use Foo\Qux\Deep\Nested\D;
+
+                PHP,
+            <<<'PHP'
+                <?php
+                use Foo\Bar     \{Deep\Nested\A, B};
+                use Foo\Baz	\ {Deep\Nested\C};
+                use Foo\Qux
+                \{
+                    Deep\Nested\D
+                };
+
+                PHP,
+        ];
+
+        yield 'comment before the namespace separator of a group is preserved' => [
+            <<<'PHP'
+                <?php
+                use Foo\Bar\Deep\Nested\A; /* comment */
+                use Foo\Bar\B;
+
+                PHP,
+            <<<'PHP'
+                <?php
+                use Foo\Bar /* comment */ \{Deep\Nested\A, B};
+
+                PHP,
+        ];
+
+        yield 'line comment before the namespace separator is preserved' => [
+            <<<'PHP'
+                <?php
+                use Foo\Bar\Deep\Nested\A; // comment
+                use Foo\Bar\B;
+
+                PHP,
+            <<<'PHP'
+                <?php
+                use Foo\Bar // comment
+                    \{Deep\Nested\A, B};
+
+                PHP,
+        ];
+
+        yield 'fully qualified group with whitespace before the namespace separator is split' => [
+            <<<'PHP'
+                <?php
+                use \Foo\Bar\Deep\Nested\A;
+                use \Foo\Bar\B;
+
+                PHP,
+            <<<'PHP'
+                <?php
+                use \Foo\Bar \{Deep\Nested\A, B};
+
+                PHP,
+        ];
+
         yield 'spacing between use and the namespace prefix is preserved' => [
             <<<'PHP'
                 <?php
