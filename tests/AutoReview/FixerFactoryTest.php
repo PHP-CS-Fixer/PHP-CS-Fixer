@@ -849,6 +849,11 @@ final class FixerFactoryTest extends TestCase
                 'no_empty_phpdoc',
                 'php_unit_expectation',
             ],
+            'php_unit_scenario_annotation' => [
+                'php_unit_attributes',
+                'php_unit_method_casing',
+                'php_unit_test_annotation',
+            ],
             'php_unit_size_class' => [
                 'php_unit_attributes',
                 'phpdoc_separation',
