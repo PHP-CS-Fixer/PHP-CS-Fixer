@@ -189,7 +189,7 @@ jobs:
           PHP_CS_FIXER_ENFORCE_CACHE: 1 # to unblocked cache mechanism itself for self-fixing, and then controlled explicitly via `--using-cache=?`
         run: |
           hyperfine \
-            --show-output \
+            # --show-output \ # use for debug, if command fails
             --warmup 1 \
             --runs ${HYPERFINE_PARAM__RUNS} \
             --export-json "/tmp/php-cs-fixer_bench/hyperfine_${HYPERFINE_PARAM__REPORT_ID}.json" \
