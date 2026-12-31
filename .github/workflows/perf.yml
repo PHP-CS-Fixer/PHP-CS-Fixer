@@ -23,7 +23,7 @@ permissions:
   contents: read
 
 jobs:
-  resolve:
+  setup:
     runs-on: ubuntu-latest
     outputs:
       should_run: ${{ steps.refs.outputs.should_run }}
@@ -92,8 +92,8 @@ jobs:
           } >> "${GITHUB_OUTPUT}"
 
   benchmark:
-    needs: resolve
-    if: needs.resolve.outputs.should_run == 'true'
+    needs: setup
+    if: needs.setup.outputs.should_run == 'true'
     runs-on: ubuntu-latest
     env:
       php-version: '8.5'
@@ -154,8 +154,8 @@ jobs:
 
       - name: Run hyperfine benchmark
         env:
-          BASE_REF: ${{ needs.resolve.outputs.BASE_REF }}
-          CANDIDATE_REF: ${{ needs.resolve.outputs.CANDIDATE_REF }}
+          BASE_REF: ${{ needs.setup.outputs.BASE_REF }}
+          CANDIDATE_REF: ${{ needs.setup.outputs.CANDIDATE_REF }}
           HYPERFINE_PARAM__REPORT_ID: ${{ matrix.HYPERFINE_PARAM__REPORT_ID }}
           HYPERFINE_PARAM__REPORT_DESC: ${{ matrix.HYPERFINE_PARAM__REPORT_DESC }}
           HYPERFINE_PARAM__SEQUENTIAL_FLAGS: ${{ matrix.HYPERFINE_PARAM__SEQUENTIAL_FLAGS }}
@@ -175,8 +175,8 @@ jobs:
 
       - name: Evaluate threshold & write job summary
         env:
-          BASE_REF: ${{ needs.resolve.outputs.BASE_REF }}
-          CANDIDATE_REF: ${{ needs.resolve.outputs.CANDIDATE_REF }}
+          BASE_REF: ${{ needs.setup.outputs.BASE_REF }}
+          CANDIDATE_REF: ${{ needs.setup.outputs.CANDIDATE_REF }}
           HYPERFINE_PARAM__REPORT_ID: ${{ matrix.HYPERFINE_PARAM__REPORT_ID }}
           HYPERFINE_PARAM__REPORT_DESC: ${{ matrix.HYPERFINE_PARAM__REPORT_DESC }}
         run: |
@@ -233,8 +233,8 @@ jobs:
           echo "::notice title=Benchmark result::${HYPERFINE_PARAM__REPORT_ID}: ${DESC}"
 
   dig-in:
-    needs: resolve
-    if: needs.resolve.outputs.should_run == 'true'
+    needs: setup
+    if: needs.setup.outputs.should_run == 'true'
     runs-on: ubuntu-latest
     env:
       php-version: '8.5'
