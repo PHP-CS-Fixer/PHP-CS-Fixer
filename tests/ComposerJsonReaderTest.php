@@ -43,17 +43,7 @@ final class ComposerJsonReaderTest extends TestCase
     #[DataProvider('provideGetPhpUnitCases')]
     public function testGetPhpUnit(?string $expected, string $inputJson): void
     {
-        self::assertJson($inputJson);
-
-        $instance = new ComposerJsonReader();
-
-        \Closure::bind(
-            static fn ($instance) => $instance->processJson($inputJson),
-            null,
-            \get_class($instance),
-        )($instance);
-
-        self::assertSame($expected, $instance->getPhpUnit());
+        self::assertSame($expected, self::createReader($inputJson)->getPhpUnit());
     }
 
     /**
@@ -283,17 +273,7 @@ final class ComposerJsonReaderTest extends TestCase
     #[DataProvider('provideGetPhpCases')]
     public function testGetPhp(?string $expected, string $inputJson): void
     {
-        self::assertJson($inputJson);
-
-        $instance = new ComposerJsonReader();
-
-        \Closure::bind(
-            static fn ($instance) => $instance->processJson($inputJson),
-            null,
-            \get_class($instance),
-        )($instance);
-
-        self::assertSame($expected, $instance->getPhp());
+        self::assertSame($expected, self::createReader($inputJson)->getPhp());
     }
 
     /**
@@ -304,6 +284,16 @@ final class ComposerJsonReaderTest extends TestCase
         yield 'all missing' => [
             null,
             '{}',
+        ];
+
+        yield 'form feeds around a PHP constraint' => [
+            '8.2',
+            '{"require": {"php": "\f^8.2\f"}}',
+        ];
+
+        yield 'only whitespace in a PHP constraint' => [
+            null,
+            '{"require": {"php": " \f "}}',
         ];
 
         yield 'standard usage' => [
@@ -443,5 +433,20 @@ final class ComposerJsonReaderTest extends TestCase
     }
 }',
         ];
+    }
+
+    private static function createReader(string $inputJson): ComposerJsonReader
+    {
+        self::assertJson($inputJson);
+
+        $instance = new ComposerJsonReader();
+
+        \Closure::bind(
+            static fn ($instance) => $instance->processJson($inputJson),
+            null,
+            \get_class($instance),
+        )($instance);
+
+        return $instance;
     }
 }

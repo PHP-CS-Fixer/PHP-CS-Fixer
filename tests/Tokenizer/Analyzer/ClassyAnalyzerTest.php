@@ -102,6 +102,16 @@ final class ClassyAnalyzerTest extends TestCase
             [3 => false, 9 => true, 12 => false, 14 => true, 18 => true, 21 => true, 25 => true, 32 => true],
         ];
 
+        yield [
+            '<?php interface Foo extends A, B\C, \D, E {}',
+            [3 => false, 7 => true, 10 => false, 12 => true, 16 => true, 19 => true],
+        ];
+
+        yield [
+            '<?php class Foo { use A, B, C { A::bar insteadof B, \C; } }',
+            [3 => false, 9 => true, 12 => true, 15 => true, 19 => true, 25 => true, 29 => true],
+        ];
+
         yield 'with reference' => [
             '<?php function foo(Foo $foo, Bar &$bar, \Baz ...$baz, Foo\Bar $fooBar) {}',
             [3 => false, 5 => true, 10 => true, 17 => true, 23 => false, 25 => true],

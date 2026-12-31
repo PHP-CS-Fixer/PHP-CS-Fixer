@@ -34,7 +34,7 @@ final class ParallelisationException extends \RuntimeException
 
     public static function forUnexpectedWorkerExit(?int $exitCode, ?int $termSignal, string $output): self
     {
-        $output = trim($output, TrimCharacters::PRE_8_6_DEFAULT);
+        $output = trim($output, TrimCharacters::DEFAULT);
         if (\strlen($output) > 1_000) {
             $output = substr($output, 0, 1_000).'...';
         }

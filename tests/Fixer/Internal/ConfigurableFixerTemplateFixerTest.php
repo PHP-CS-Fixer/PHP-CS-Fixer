@@ -41,16 +41,32 @@ final class ConfigurableFixerTemplateFixerTest extends AbstractFixerTestCase
      * @dataProvider provideFixCases
      */
     #[DataProvider('provideFixCases')]
-    public function testFix(): void
+    public function testFix(string $expected, string $input): void
     {
-        self::markTestIncomplete('Tests not implemented for this class, run the rule on codebase and check if PHPStan accepts the changes.');
+        $this->doTest($expected, $input, new \SplFileInfo('SingleLineAfterImportsFixerTest.php'));
     }
 
     /**
-     * @return iterable<int, array{}>
+     * @return iterable<string, array{string, string}>
      */
     public static function provideFixCases(): iterable
     {
-        yield []; // no tests implemented
+        yield 'use the covered class name without the line ending' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @covers \PhpCsFixer\Fixer\Import\SingleLineAfterImportsFixer
+                 * @extends AbstractFixerTestCase<\PhpCsFixer\Fixer\Import\SingleLineAfterImportsFixer>
+                 */
+                final class SingleLineAfterImportsFixerTest extends AbstractFixerTestCase {}
+                PHP,
+            <<<'PHP'
+                <?php
+                /**
+                 * @covers \PhpCsFixer\Fixer\Import\SingleLineAfterImportsFixer
+                 */
+                final class SingleLineAfterImportsFixerTest extends AbstractFixerTestCase {}
+                PHP,
+        ];
     }
 }

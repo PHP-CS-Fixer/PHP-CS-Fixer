@@ -253,7 +253,7 @@ final class FixerDocumentGenerator
                     RST;
             }
 
-            $doc = trim($doc, TrimCharacters::PRE_8_6_DEFAULT);
+            $doc = trim($doc, TrimCharacters::DEFAULT);
         }
 
         $reflectionObject = new \ReflectionObject($fixer);
