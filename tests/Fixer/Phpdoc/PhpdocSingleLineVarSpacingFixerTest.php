@@ -41,10 +41,15 @@ final class PhpdocSingleLineVarSpacingFixerTest extends AbstractFixerTestCase
     }
 
     /**
-     * @return iterable<int, array{0: string, 1?: string}>
+     * @return iterable<int|string, array{0: string, 1?: string}>
      */
     public static function provideFixCases(): iterable
     {
+        yield 'preserve a form feed at the end of the description' => [
+            "<?php /** @var int \$page Page number\f */",
+            "<?php /** @var   int \$page Page number\f   */",
+        ];
+
         yield [
             '<?php
                     class A {
