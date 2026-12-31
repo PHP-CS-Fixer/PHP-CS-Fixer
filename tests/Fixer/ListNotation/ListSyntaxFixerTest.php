@@ -112,6 +112,12 @@ class Test
             '<?php [$iHaveList => [$x, $y] = getList()];',
             ['syntax' => 'long'],
         ];
+
+        yield 'nested with keys' => [
+            '<?php list("a" => list("b" => $b)) = $array;',
+            '<?php ["a" => ["b" => $b]] = $array;',
+            ['syntax' => 'long'],
+        ];
     }
 
     /**

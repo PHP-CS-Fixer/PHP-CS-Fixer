@@ -455,6 +455,40 @@ class Test
                 27 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
             ],
         ];
+
+        yield 'nested with keys' => [
+            '<?php ["a" => ["b" => $b, "c" => [$c]]] = $array;',
+            [
+                1 => CT::T_DESTRUCTURING_BRACKET_OPEN,
+                6 => CT::T_DESTRUCTURING_BRACKET_OPEN,
+                18 => CT::T_DESTRUCTURING_BRACKET_OPEN,
+                20 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
+                21 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
+                22 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
+            ],
+        ];
+
+        yield 'nested with keys in foreach' => [
+            '<?php foreach ($array as ["a" => ["b" => $b]]) {}',
+            [
+                8 => CT::T_DESTRUCTURING_BRACKET_OPEN,
+                13 => CT::T_DESTRUCTURING_BRACKET_OPEN,
+                19 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
+                20 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
+            ],
+        ];
+
+        yield 'arrays in a key' => [
+            '<?php [foo(1, ["a" => [2]]) => $b] = $array;',
+            [
+                1 => CT::T_DESTRUCTURING_BRACKET_OPEN,
+                7 => CT::T_ARRAY_BRACKET_OPEN,
+                12 => CT::T_ARRAY_BRACKET_OPEN,
+                14 => CT::T_ARRAY_BRACKET_CLOSE,
+                15 => CT::T_ARRAY_BRACKET_CLOSE,
+                21 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
+            ],
+        ];
     }
 
     /**

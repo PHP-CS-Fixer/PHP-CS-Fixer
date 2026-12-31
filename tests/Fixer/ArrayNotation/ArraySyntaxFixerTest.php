@@ -295,6 +295,12 @@ final class ArraySyntaxFixerTest extends AbstractFixerTestCase
             '<?php $a  =  array (  );',
             ['syntax' => 'short'],
         ];
+
+        yield 'nested destructuring with keys' => [
+            '<?php ["a" => ["b" => $b]] = array("a" => array("b" => 1));',
+            '<?php ["a" => ["b" => $b]] = ["a" => ["b" => 1]];',
+            ['syntax' => 'long'],
+        ];
     }
 
     /**
