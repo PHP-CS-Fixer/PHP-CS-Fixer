@@ -144,7 +144,7 @@ final class PhpdocTagNoNamedArgumentsFixer extends AbstractFixer implements Conf
 
             $content = $tokens[$docBlockIndex]->getContent();
 
-            $newContent = Preg::replace('/@no-named-arguments.*\R/', rtrim('@no-named-arguments '.$this->configuration['description'], TrimCharacters::DEFAULT).$this->whitespacesConfig->getLineEnding(), $content);
+            $newContent = Preg::replace('/@no-named-arguments.*\R/', rtrim('@no-named-arguments '.$this->configuration['description'], TrimCharacters::PRESERVE_FORM_FEED).$this->whitespacesConfig->getLineEnding(), $content);
 
             if ($newContent !== $content) {
                 $tokens[$docBlockIndex] = new Token([\T_DOC_COMMENT, $newContent]);

@@ -62,7 +62,7 @@ final class Line implements \Stringable
      */
     public function containsUsefulContent(): bool
     {
-        return Preg::match('/\*\s*\S+/', $this->content) && '' !== trim(str_replace(['/', '*'], ' ', $this->content), TrimCharacters::DEFAULT);
+        return Preg::match('/\*\s*\S+/', $this->content) && '' !== trim(str_replace(['/', '*'], ' ', $this->content), TrimCharacters::PRESERVE_FORM_FEED);
     }
 
     /**
@@ -80,7 +80,7 @@ final class Line implements \Stringable
      */
     public function isTheStart(): bool
     {
-        return str_starts_with(ltrim($this->content, TrimCharacters::DEFAULT), '/**');
+        return str_starts_with(ltrim($this->content, TrimCharacters::PRESERVE_FORM_FEED), '/**');
     }
 
     /**
