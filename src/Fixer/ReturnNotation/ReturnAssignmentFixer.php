@@ -190,6 +190,7 @@ final class ReturnAssignmentFixer extends AbstractFixer implements ConfigurableF
     {
         $inserted = 0;
         $candidates = [];
+        $capturedByReference = [];
         $isRisky = false;
 
         if ($tokens[$tokens->getNextMeaningfulToken($functionIndex)]->isGivenKind(CT::T_RETURN_REF)) {
@@ -219,6 +220,8 @@ final class ReturnAssignmentFixer extends AbstractFixer implements ConfigurableF
 
                     continue;
                 }
+
+                $capturedByReference += $this->getVariablesCapturedByReference($tokens, $index, $nestedFunctionOpenIndex);
 
                 $nestedFunctionCloseIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $nestedFunctionOpenIndex);
 
@@ -308,6 +311,10 @@ final class ReturnAssignmentFixer extends AbstractFixer implements ConfigurableF
                 continue; // example: "return 1;"
             }
 
+            if (isset($capturedByReference[$tokens[$returnVarIndex]->getContent()])) {
+                continue; // example: "$a = new A(function () use (&$a) {}); return $a;"
+            }
+
             $endReturnVarIndex = $tokens->getNextMeaningfulToken($returnVarIndex);
             if (!$tokens[$endReturnVarIndex]->equalsAny([';', [\T_CLOSE_TAG]])) {
                 continue; // example: "return $a + 1;"
@@ -388,6 +395,22 @@ final class ReturnAssignmentFixer extends AbstractFixer implements ConfigurableF
         }
 
         return $inserted;
+    }
+
+    /**
+     * @return array<string, true>
+     */
+    private function getVariablesCapturedByReference(Tokens $tokens, int $functionIndex, int $functionOpenIndex): array
+    {
+        $variables = [];
+
+        for ($index = $tokens->getNextTokenOfKind($functionIndex, ['{', [CT::T_USE_LAMBDA]]); $index < $functionOpenIndex; ++$index) {
+            if ($tokens[$index]->equals('&')) {
+                $variables[$tokens[$tokens->getNextMeaningfulToken($index)]->getContent()] = true;
+            }
+        }
+
+        return $variables;
     }
 
     /**
