@@ -42,7 +42,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
-          PR_BASE_SHA: ${{ github.base_ref }}
+          BASE_REF: ${{ github.base_ref }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           INPUT_BASE_REF: ${{ inputs.base_ref }}
           INPUT_CANDIDATE_REF: ${{ inputs.candidate_ref }}
@@ -54,7 +54,7 @@ jobs:
             run=true
           elif [ "${EVENT_NAME}" = "pull_request" ]; then
             # PR: base branch tip vs PR head.
-            base="${PR_BASE_SHA}"
+            base="${BASE_REF}"
             candidate="${PR_HEAD_SHA}"
             run=true
           elif [ "${REF_TYPE}" = "tag" ]; then
