@@ -43,6 +43,10 @@ final class TokenizerLinter implements LinterInterface
 
         try {
             // Parse the file afresh and cache the tokens for the runner.
+            // Note:
+            // - This is side-effect hack to pre-populate the cache for Tokens, as we call `lintFile()` in pre-fixing phase, just before building Tokens collection.
+            // - In current codebase, the `lintSource` is clled only in post-fixing phase and does not need to pre-populate the cache.
+
             Tokens::clearCache(Hasher::calculate($source));
             Tokens::fromCode($source);
 
