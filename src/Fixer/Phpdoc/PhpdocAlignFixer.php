@@ -437,7 +437,7 @@ final class PhpdocAlignFixer extends AbstractFixer implements ConfigurableFixerI
             }
 
             if (isset($matches['hint'])) {
-                $matches['hint'] = trim($matches['hint'], TrimCharacters::PRE_8_6_DEFAULT);
+                $matches['hint'] = trim($matches['hint'], TrimCharacters::DEFAULT);
             }
 
             $matches['static'] ??= '';

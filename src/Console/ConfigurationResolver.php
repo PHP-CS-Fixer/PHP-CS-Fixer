@@ -396,7 +396,7 @@ final class ConfigurationResolver
             } else {
                 $this->path = \array_map(
                     static function (string $rawPath) use ($cwd, $filesystem): string {
-                        $path = trim($rawPath, TrimCharacters::PRE_8_6_DEFAULT);
+                        $path = trim($rawPath, TrimCharacters::PRESERVE_FORM_FEED);
 
                         if ('' === $path) {
                             throw new InvalidConfigurationException("Invalid path: \"{$rawPath}\".");
@@ -753,7 +753,7 @@ final class ConfigurationResolver
             return $this->getConfig()->getRules();
         }
 
-        $rules = trim($this->options['rules'], TrimCharacters::PRE_8_6_DEFAULT);
+        $rules = trim($this->options['rules'], TrimCharacters::DEFAULT);
         if ('' === $rules) {
             throw new InvalidConfigurationException('Empty rules value is not allowed.');
         }
@@ -769,7 +769,7 @@ final class ConfigurationResolver
         $rules = [];
 
         foreach (explode(',', $this->options['rules']) as $rule) {
-            $rule = trim($rule, TrimCharacters::PRE_8_6_DEFAULT);
+            $rule = trim($rule, TrimCharacters::DEFAULT);
 
             if ('' === $rule) {
                 throw new InvalidConfigurationException('Empty rule name is not allowed.');

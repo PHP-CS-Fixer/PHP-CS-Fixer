@@ -53,6 +53,12 @@ final class GeneralPhpdocTagRenameFixerTest extends AbstractFixerTestCase
     public static function provideFixCases(): iterable
     {
         yield [
+            '<?php /** @foo example */',
+            null,
+            ['replacements' => ["foo\f" => 'bar']],
+        ];
+
+        yield [
             '<?php
     /**
      * @inheritdocs
