@@ -269,6 +269,7 @@ final class SingleImportPerStatementFixer extends AbstractFixer implements Confi
             if (
                 isset($tokens[$endIndex + 1])
                 && !Preg::match('/^\h*\R/', $tokens[$endIndex + 1]->getContent())
+                && [] !== $statements
                 && Preg::match('~;\h*(?://|#)\V*$~', $statements[\count($statements) - 1])
             ) {
                 $tokens->ensureWhitespaceAtIndex($endIndex + 1, 0, $ending); // do not comment out the code after the import
