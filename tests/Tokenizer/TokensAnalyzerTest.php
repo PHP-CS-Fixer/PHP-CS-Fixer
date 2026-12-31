@@ -874,6 +874,29 @@ enum Foo: string
                 PHP,
         ];
 
+        yield 'promoted property with final hook' => [
+            [
+                9 => [
+                    'classIndex' => 1,
+                    'type' => 'method',
+                ],
+                18 => [
+                    'classIndex' => 1,
+                    'type' => 'promoted_property',
+                ],
+            ],
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function __construct(
+                        public string $a { final set(?string $b) => trim($b ?? ''); },
+                        ?string $c,
+                    ) {}
+                }
+                PHP,
+        ];
+
         yield 'T_?_SET' => [
             [
                 9 => [
@@ -994,6 +1017,22 @@ enum Foo: string
                     #[WithRegularAttribute(static function (): void {})]
                     #[WithNamedAttribute(foo: static function (): void {})]
                     function yes() {}
+                }
+                PHP,
+        ];
+
+        yield 'closures returning by reference' => [
+            [
+                11 => ['classIndex' => 1, 'type' => 'property'],
+                36 => ['classIndex' => 1, 'type' => 'const'],
+                58 => ['classIndex' => 1, 'type' => 'method'],
+            ],
+            <<<'PHP'
+                <?php class Foo
+                {
+                    public Closure $a = static function &($x) { return $x; };
+                    public const Closure B = static function &() {};
+                    public function &c(Closure $d = static function &() {}) {}
                 }
                 PHP,
         ];
@@ -2733,7 +2772,6 @@ class TestClass {
         $cases[] = [\sprintf($template, 'protected'), 10, $attributes];
 
         $attributes = $defaultAttributes;
-        $attributes['visibility'] = null;
         $attributes['static'] = true;
         $cases[] = [\sprintf($template, 'static'), 10, $attributes];
 
@@ -2744,7 +2782,6 @@ class TestClass {
         $cases[] = [\sprintf($template, 'final public static'), 14, $attributes];
 
         $attributes = $defaultAttributes;
-        $attributes['visibility'] = null;
         $attributes['abstract'] = true;
         $cases[] = [\sprintf($template, 'abstract'), 10, $attributes];
 

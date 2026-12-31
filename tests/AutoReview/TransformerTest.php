@@ -67,11 +67,13 @@ final class TransformerTest extends TestCase
         \assert(\array_key_exists('brace', $transformers));
         \assert(\array_key_exists('brace_class_instantiation', $transformers));
         \assert(\array_key_exists('disjunctive_normal_form_type_parenthesis', $transformers));
+        \assert(\array_key_exists('first_class_callable', $transformers));
         \assert(\array_key_exists('import', $transformers));
         \assert(\array_key_exists('name_qualified', $transformers));
         \assert(\array_key_exists('named_argument', $transformers));
         \assert(\array_key_exists('namespace_operator', $transformers));
         \assert(\array_key_exists('nullable_type', $transformers));
+        \assert(\array_key_exists('partial_function_application_placeholder', $transformers));
         \assert(\array_key_exists('return_ref', $transformers));
         \assert(\array_key_exists('square_brace', $transformers));
         \assert(\array_key_exists('type_alternation', $transformers));
@@ -89,7 +91,11 @@ final class TransformerTest extends TestCase
 
         yield [$transformers['brace'], $transformers['use']];
 
+        yield [$transformers['first_class_callable'], $transformers['partial_function_application_placeholder']];
+
         yield [$transformers['name_qualified'], $transformers['namespace_operator']];
+
+        yield [$transformers['partial_function_application_placeholder'], $transformers['nullable_type']];
 
         yield [$transformers['return_ref'], $transformers['import']];
 

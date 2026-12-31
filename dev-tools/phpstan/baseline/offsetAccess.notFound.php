@@ -22,7 +22,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../../../src/Fixer/ClassNotation/NoUnneededFinalMethodFixer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Offset int might not exist on array<int, PhpCsFixer\\Tokenizer\\Tokens>.',
+    'rawMessage' => 'Offset mixed might not exist on array<int, PhpCsFixer\\Tokenizer\\Tokens>.',
     'count' => 1,
     'path' => __DIR__ . '/../../../src/Fixer/ClassNotation/OrderedTraitsFixer.php',
 ];
@@ -47,11 +47,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../../../src/Fixer/Internal/ConfigurableFixerTemplateFixer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Offset int might not exist on list<non-empty-string>.',
-    'count' => 4,
-    'path' => __DIR__ . '/../../../src/Fixer/PhpUnit/PhpUnitTestAnnotationFixer.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Offset int<8, max> might not exist on list<string>.',
     'count' => 1,
     'path' => __DIR__ . '/../../../src/Fixer/PhpUnit/PhpUnitTestAnnotationFixer.php',
@@ -72,11 +67,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../../../src/Fixer/Phpdoc/PhpdocAnnotationWithoutDotFixer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Offset int<0, max> might not exist on non-empty-list<PhpCsFixer\\Tokenizer\\Token|null>.',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../src/Fixer/Strict/StrictParamFixer.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Offset \'string_implicit_backslashes\' might not exist on non-empty-array<string, PhpCsFixer\\Fixer\\FixerInterface>.',
     'count' => 1,
     'path' => __DIR__ . '/../../../src/Fixer/StringNotation/EscapeImplicitBackslashesFixer.php',
@@ -92,7 +82,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../../../src/Fixer/Whitespace/ArrayIndentationFixer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Offset \'new_indent\' might not exist on array{type: \'statement\', skip: bool, end_index: int|null, end_index_inclusive: bool, initial_indent: string, new_indent?: string, is_indented_block: bool}.',
+    'rawMessage' => 'Offset \'new_indent\' might not exist on array{type: \'statement\', skip: bool, end_index: int, end_index_inclusive: bool, initial_indent: string, new_indent?: string, is_indented_block: bool}.',
     'count' => 1,
     'path' => __DIR__ . '/../../../src/Fixer/Whitespace/StatementIndentationFixer.php',
 ];
@@ -102,12 +92,12 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../../../src/Fixer/Whitespace/StatementIndentationFixer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Offset int might not exist on list<array{type: \'block\'|\'block_signature\'|\'statement\', skip: bool, end_index: int|null, end_index_inclusive: bool, initial_indent: string, new_indent?: string, is_indented_block: bool}>.',
+    'rawMessage' => 'Offset int might not exist on list<array{type: \'block\', skip: bool, end_index: int|null, end_index_inclusive: bool, initial_indent: string, is_indented_block: true}|array{type: \'block\'|\'block_signature\'|\'statement\', skip: bool, end_index: int, end_index_inclusive: bool, initial_indent: string, new_indent?: string, is_indented_block: bool}>.',
     'count' => 2,
     'path' => __DIR__ . '/../../../src/Fixer/Whitespace/StatementIndentationFixer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Offset int<-1, max> might not exist on list<array{type: \'block\'|\'block_signature\'|\'statement\', skip: bool, end_index: int|null, end_index_inclusive: bool, initial_indent: string, new_indent?: string, is_indented_block: bool}>.',
+    'rawMessage' => 'Offset int<-1, max> might not exist on list<array{type: \'block\', skip: bool, end_index: int|null, end_index_inclusive: bool, initial_indent: string, is_indented_block: true}|array{type: \'block\'|\'block_signature\'|\'statement\', skip: bool, end_index: int, end_index_inclusive: bool, initial_indent: string, new_indent?: string, is_indented_block: bool}>.',
     'count' => 2,
     'path' => __DIR__ . '/../../../src/Fixer/Whitespace/StatementIndentationFixer.php',
 ];

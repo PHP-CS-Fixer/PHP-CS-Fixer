@@ -61,6 +61,10 @@ final class FullyQualifiedNameAnalyzer
 
         $namespaceAnalysis = $this->getNamespaceAnalysis($indexInNamespace);
 
+        if (str_starts_with(strtolower($name), 'namespace\\')) {
+            return $namespaceAnalysis->getFullName().substr($name, \strlen('namespace'));
+        }
+
         $this->namespaceUseAnalyses[$namespaceAnalysis->getStartIndex()] ??= (new NamespaceUsesAnalyzer())->getDeclarationsInNamespace($this->tokens, $namespaceAnalysis);
         \assert(isset($this->namespaceUseAnalyses[$namespaceAnalysis->getStartIndex()]));
 

@@ -119,6 +119,31 @@ final class PowToExponentiationFixerTest extends AbstractFixerTestCase
         ];
 
         yield [
+            '<?php $x = ($a** 2)**( ($b + 1)** 2);',
+            '<?php $x = pow(pow($a, 2), pow($b + 1, 2));',
+        ];
+
+        yield [
+            '<?php $x = (($a + 1)** 2)**( ($b + 1)** 2);',
+            '<?php $x = pow(pow($a + 1, 2), pow($b + 1, 2));',
+        ];
+
+        yield [
+            '<?php $x = ($a** 2 + ($b + 1)** 2)** 3;',
+            '<?php $x = pow(pow($a, 2) + pow($b + 1, 2), 3);',
+        ];
+
+        yield [
+            '<?php $x = foo($a** 2)** bar(($b + 1)**( $c + 1), $d** 2);',
+            '<?php $x = pow(foo(pow($a, 2)), bar(pow($b + 1, $c + 1), pow($d, 2)));',
+        ];
+
+        yield [
+            '<?php $x = ($a** 2)**( ($b** 2)**( ($c + 1)** 2));',
+            '<?php $x = pow(pow($a, 2), pow(pow($b, 2), pow($c + 1, 2)));',
+        ];
+
+        yield [
             '<?php (1 + 2)**( 3 * 4);',
             '<?php pow(1 + 2, 3 * 4);',
         ];
@@ -174,8 +199,48 @@ final class PowToExponentiationFixerTest extends AbstractFixerTestCase
         ];
 
         yield [
-            '<?php (int)"2"**(float)"3.0";',
+            '<?php ((int)"2")**(float)"3.0";',
             '<?php pow((int)"2",(float)"3.0");',
+        ];
+
+        yield [
+            '<?php $a = ((float) $b)** (int) $c;',
+            '<?php $a = pow((float) $b, (int) $c);',
+        ];
+
+        yield [
+            '<?php $a = (/* foo */ +(int) $b)** 2;',
+            '<?php $a = pow(/* foo */ +(int) $b, 2);',
+        ];
+
+        yield [
+            '<?php $a = (@$b)** 2 + (~$c)** 2 + (!$d)** 2 + (clone $e)** 2 + ("$f")** 2;',
+            '<?php $a = pow(@$b, 2) + pow(~$c, 2) + pow(!$d, 2) + pow(clone $e, 2) + pow("$f", 2);',
+        ];
+
+        yield [
+            '<?php $a = foo((int) $b)** ((int) $c) + ((int) $d)** 2;',
+            '<?php $a = pow(foo((int) $b), ((int) $c)) + pow(((int) $d), 2);',
+        ];
+
+        yield [
+            '<?php $a = (2** 3) ** 4;',
+            '<?php $a = pow(2, 3) ** 4;',
+        ];
+
+        yield [
+            '<?php $a = 2 ** 3** 4;',
+            '<?php $a = 2 ** pow(3, 4);',
+        ];
+
+        yield [
+            '<?php $a = (($b** 2) /* foo */ ** 3)** $c;',
+            '<?php $a = pow(\pow($b, 2) /* foo */ ** 3, $c);',
+        ];
+
+        yield [
+            '<?php $a = -$b** 2 . (int) $c** 2;',
+            '<?php $a = -pow($b, 2) . (int) pow($c, 2);',
         ];
 
         yield [
@@ -352,19 +417,79 @@ $a = pow(
      */
     #[RequiresPhp('>= 8.0.0')]
     #[DataProvider('provideFix80Cases')]
-    public function testFix80(string $expected, string $input): void
+    public function testFix80(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
     }
 
     /**
-     * @return iterable<int, array{string, string}>
+     * @return iterable<array{0: string, 1?: string}>
      */
     public static function provideFix80Cases(): iterable
     {
+        yield 'named arguments in reverse order' => [
+            '<?php $x = pow(exponent: 2, num: 3);',
+        ];
+
+        yield 'named exponent after a comment' => [
+            '<?php $x = pow(3, /* power */ exponent: 2);',
+        ];
+
+        yield 'named argument belongs to the base expression' => [
+            '<?php $x = abs(num: -3)** 2;',
+            '<?php $x = pow(abs(num: -3), 2);',
+        ];
+
         yield [
             '<?php echo $a[2^3+1]?->test(1,2)** $b[2+$c];',
             '<?php echo pow($a[2^3+1]?->test(1,2), $b[2+$c]);',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'variadic placeholder' => [
+            '<?php $f = pow(2, ...);',
+        ];
+
+        yield 'partial function application placeholder for base' => [
+            '<?php $f = pow(?, 2);',
+        ];
+
+        yield 'partial function application placeholder for exponent' => [
+            '<?php $f = pow($x, ?);',
+        ];
+
+        yield 'partial function application placeholders for base and exponent' => [
+            '<?php $f = pow(?, ?);',
+        ];
+
+        yield 'partial function application placeholder with leading slash' => [
+            '<?php $f = \pow(?, 2);',
+        ];
+
+        yield 'partial function application placeholder as named argument' => [
+            '<?php $f = pow(num: ?, exponent: 2);',
+        ];
+
+        yield 'partial function application placeholder next to call with values' => [
+            '<?php $f = pow(?, 2); $x = $y** 2;',
+            '<?php $f = pow(?, 2); $x = pow($y, 2);',
         ];
     }
 }

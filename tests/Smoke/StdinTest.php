@@ -46,7 +46,7 @@ final class StdinTest extends AbstractSmokeTestCase
     {
         $cwd = __DIR__.'/../..';
 
-        $command = 'php php-cs-fixer fix --sequential --rules=@PSR2 --dry-run --diff --using-cache=no';
+        $command = 'php php-cs-fixer fix --sequential --rules=@PSR2 --dry-run --diff --using-cache=no --allow-unsupported-php-version=yes';
         $inputFile = 'tests/Fixtures/Integration/set/@PSR2.test-in.php';
 
         $fileResult = CommandExecutor::create("{$command} {$inputFile}", $cwd)->getResult(false);
@@ -78,6 +78,69 @@ final class StdinTest extends AbstractSmokeTestCase
         self::assertSame(
             $fileResult,
             $this->unifyFooter($stdinResult->getOutput()),
+        );
+    }
+
+    public function testFixingStdinWithRawFormat(): void
+    {
+        $cwd = __DIR__.'/../..';
+
+        $command = 'php php-cs-fixer fix --sequential --rules=@PSR2 --using-cache=no --config=- --format=raw --allow-unsupported-php-version=yes -';
+        $inputFile = 'tests/Fixtures/Integration/set/@PSR2.test-in.php';
+        $expectedFile = 'tests/Fixtures/Integration/set/@PSR2.test-out.php';
+
+        $result = CommandExecutor::create("{$command} < {$inputFile}", $cwd)->getResult(false);
+
+        self::assertSame(
+            file_get_contents(realpath($cwd).'/'.$expectedFile),
+            $result->getOutput(),
+        );
+    }
+
+    public function testFixingAlreadyFixedStdinWithRawFormat(): void
+    {
+        $cwd = __DIR__.'/../..';
+
+        $command = 'php php-cs-fixer fix --sequential --rules=@PSR2 --using-cache=no --config=- --format=raw --allow-unsupported-php-version=yes -';
+        $inputFile = 'tests/Fixtures/Integration/set/@PSR2.test-out.php';
+
+        $result = CommandExecutor::create("{$command} < {$inputFile}", $cwd)->getResult(false);
+
+        self::assertSame(0, $result->getCode());
+        self::assertSame(
+            file_get_contents(realpath($cwd).'/'.$inputFile),
+            $result->getOutput(),
+        );
+    }
+
+    public function testFixingStdinWithRawFormatIsNotDecorated(): void
+    {
+        $cwd = __DIR__.'/../..';
+
+        $input = "<?php\n\n\$a = '<comment>text</comment>';\n";
+
+        $result = CommandExecutor::create(
+            'printf %s '.escapeshellarg($input)
+                .' | php php-cs-fixer fix --sequential --rules=@PSR2 --using-cache=no --config=- --format=raw --ansi --allow-unsupported-php-version=yes -',
+            $cwd,
+        )->getResult(false);
+
+        self::assertSame($input, $result->getOutput());
+    }
+
+    public function testRawFormatIsRejectedForRegularPath(): void
+    {
+        $cwd = __DIR__.'/../..';
+
+        $result = CommandExecutor::create(
+            'php php-cs-fixer fix --sequential --rules=@PSR2 --using-cache=no --config=- --format=raw --dry-run --allow-unsupported-php-version=yes tests/Fixtures/Integration/set/@PSR2.test-in.php',
+            $cwd,
+        )->getResult(false);
+
+        self::assertSame(16, $result->getCode());
+        self::assertStringContainsString(
+            'The format "raw" is available only when the input is read from STDIN.',
+            $result->getError(),
         );
     }
 

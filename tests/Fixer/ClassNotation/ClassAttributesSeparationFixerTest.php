@@ -1804,6 +1804,53 @@ class Foo
                 }
                 PHP,
         ];
+
+        yield 'types relative to the current namespace' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private namespace\Bar $a;
+
+                    protected ?namespace\Bar $b = null;
+
+                    public static namespace\Baz\Qux $c;
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private namespace\Bar $a;
+                    protected ?namespace\Bar $b = null;
+
+
+                    public static namespace\Baz\Qux $c;
+                }
+                PHP,
+        ];
+
+        yield 'traits relative to the current namespace' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    use namespace\TraitA;
+                    use TraitB, namespace\TraitC;
+
+                    private $a;
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    use namespace\TraitA;
+                    use TraitB, namespace\TraitC;
+                    private $a;
+                }
+                PHP,
+        ];
     }
 
     /**

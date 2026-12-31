@@ -404,6 +404,323 @@ final class OrderedClassElementsFixerTest extends AbstractFixerTestCase
             <<<'EOT'
                 <?php
 
+                class BeforeClass
+                {
+                    public const BAR = 1;
+                    public array $foo;
+                }
+
+                trait TraitContainingAnonymousClass
+                {
+                    public static string $some = 'THING';
+                    public function test1(): object
+                    {
+                        return new class () {
+                            public const FOO = 1;
+                            private const BAR = 2;
+                        };
+                    }
+                }
+
+                class EndClass
+                {
+                    public int $foo;
+                    private bool $bar;
+                }
+                EOT,
+            <<<'EOT'
+                <?php
+
+                class BeforeClass
+                {
+                    public array $foo;
+                    public const BAR = 1;
+                }
+
+                trait TraitContainingAnonymousClass
+                {
+                    public function test1(): object
+                    {
+                        return new class () {
+                            private const BAR = 2;
+                            public const FOO = 1;
+                        };
+                    }
+                    public static string $some = 'THING';
+                }
+
+                class EndClass
+                {
+                    private bool $bar;
+                    public int $foo;
+                }
+                EOT,
+        ];
+
+        yield [
+            <<<'EOT'
+                <?php
+
+                interface Bar
+                {
+                    public const C = 1;
+                    public function pub(): object;
+                }
+
+                class Foo implements Bar
+                {
+                    public function pub(): object
+                    {
+                        return new class() {
+                            public static int $y = 2;
+                            private static int $x = 1;
+                        };
+                    }
+                    private function priv(): object
+                    {
+                        return new class() {
+                            public static int $y = 2;
+                            private static int $x = 1;
+                        };
+                    }
+                }
+
+                interface Another
+                {
+                    public const XYZ = 3;
+                    public function another(): object;
+                }
+
+                class SecondFoo implements Bar, Another
+                {
+                    public function pub(): object
+                    {
+                        return new class() {
+                            public static int $y = 2;
+                            private static int $x = 1;
+                        };
+                    }
+                    private function priv(): object
+                    {
+                        return new class() {
+                            public static int $y = 2;
+                            private static int $x = 1;
+                        };
+                    }
+                }
+                EOT,
+            <<<'EOT'
+                <?php
+
+                interface Bar
+                {
+                    public const C = 1;
+                    public function pub(): object;
+                }
+
+                class Foo implements Bar
+                {
+                    private function priv(): object
+                    {
+                        return new class() {
+                            private static int $x = 1;
+                            public static int $y = 2;
+                        };
+                    }
+                    public function pub(): object
+                    {
+                        return new class() {
+                            private static int $x = 1;
+                            public static int $y = 2;
+                        };
+                    }
+                }
+
+                interface Another
+                {
+                    public function another(): object;
+                    public const XYZ = 3;
+                }
+
+                class SecondFoo implements Bar, Another
+                {
+                    private function priv(): object
+                    {
+                        return new class() {
+                            private static int $x = 1;
+                            public static int $y = 2;
+                        };
+                    }
+                    public function pub(): object
+                    {
+                        return new class() {
+                            private static int $x = 1;
+                            public static int $y = 2;
+                        };
+                    }
+                }
+                EOT,
+        ];
+
+        yield [
+            <<<'EOT'
+                <?php
+
+                return new class() {
+
+                    public function pub(): object
+                    {
+                        return new class() {
+                            use Trait1;
+                            public function __construct() {}
+                            public function __destruct() {}
+                            public function m1(): void {}
+                            protected function m2(): object
+                            {
+                                return new class() {
+                                    public const BAR = 2;
+                                    private const FOO = 1;
+                                };
+                            }
+                            private function m3(): void {}
+                        };
+                    }
+
+                    private function priv(): object
+                    {
+                        return new class() {
+                            use Trait1;
+                            public function __construct() {}
+                            public function __destruct() {}
+                            public function m1(): void {}
+                            protected function m2(): object
+                            {
+                                return new class() {
+                                    public const BAR = 2;
+                                    private const FOO = 1;
+                                };
+                            }
+                            private function m3(): void {}
+                        };
+                    }
+
+                };
+                EOT,
+            <<<'EOT'
+                <?php
+
+                return new class() {
+
+                    private function priv(): object
+                    {
+                        return new class() {
+                            private function m3(): void {}
+                            protected function m2(): object
+                            {
+                                return new class() {
+                                    private const FOO = 1;
+                                    public const BAR = 2;
+                                };
+                            }
+                            public function m1(): void {}
+                            use Trait1;
+                            public function __destruct() {}
+                            public function __construct() {}
+                        };
+                    }
+
+                    public function pub(): object
+                    {
+                        return new class() {
+                            private function m3(): void {}
+                            protected function m2(): object
+                            {
+                                return new class() {
+                                    private const FOO = 1;
+                                    public const BAR = 2;
+                                };
+                            }
+                            public function m1(): void {}
+                            use Trait1;
+                            public function __destruct() {}
+                            public function __construct() {}
+                        };
+                    }
+
+                };
+                EOT,
+        ];
+
+        yield [
+            <<<'EOT'
+                <?php
+
+                class Sorted
+                {
+                    public $a;
+
+                    public function f()
+                    {
+                        return new class {
+                            const X = 1;
+                            public function z() {}
+                        };
+                    }
+                }
+                EOT,
+            <<<'EOT'
+                <?php
+
+                class Sorted
+                {
+                    public $a;
+
+                    public function f()
+                    {
+                        return new class {
+                            public function z() {}
+                            const X = 1;
+                        };
+                    }
+                }
+                EOT,
+        ];
+
+        yield [
+            <<<'EOT'
+                <?php
+
+                class Foo
+                {
+                    public function f($a)
+                    {
+                        return new class($a, [1, 2]) extends B implements C {
+                            public $y;
+                            public function z() {}
+                        };
+                    }
+                }
+                EOT,
+            <<<'EOT'
+                <?php
+
+                class Foo
+                {
+                    public function f($a)
+                    {
+                        return new class($a, [1, 2]) extends B implements C {
+                            public function z() {}
+                            public $y;
+                        };
+                    }
+                }
+                EOT,
+        ];
+
+        yield [
+            <<<'EOT'
+                <?php
+
                 class Foo
                 {
                     use BarTrait;
@@ -1410,6 +1727,50 @@ class TestClass
                 ['order' => ['use_trait'], 'sort_algorithm' => OrderedClassElementsFixer::SORT_ALPHA],
             ];
         }
+
+        yield [
+            <<<'PHP'
+                <?php class Foo
+                {
+                    const A = 1; // comment
+                 const B = 2;
+                    const C = 3; # comment
+                const D = 4;
+                    public function a() {}
+                    public function b() {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php class Foo
+                {
+                    const A = 1; // comment
+                    public function a() {} const B = 2;
+                    const C = 3; # comment
+                    public function b() {}const D = 4;
+                }
+                PHP,
+        ];
+
+        yield [
+            <<<'PHP'
+                <?php class Foo {
+                    const A = 1;
+                    public function a() {} // comment
+                }
+                class Bar {
+                    const A = 1;
+                    public function a() {} // comment
+                 }
+                PHP,
+            <<<'PHP'
+                <?php class Foo {
+                    public function a() {} // comment
+                    const A = 1;}
+                class Bar {
+                    public function a() {} // comment
+                    const A = 1; }
+                PHP,
+        ];
     }
 
     /**
@@ -1550,6 +1911,33 @@ trait TestTrait
                 }
             }',
         ];
+
+        yield [
+            '<?php
+class Foo
+{
+    public function f($a)
+    {
+        return new #[Attr] class($a, [1, 2]) extends B implements C {
+            public $y;
+            public function z() {}
+        };
+    }
+}
+',
+            '<?php
+class Foo
+{
+    public function f($a)
+    {
+        return new #[Attr] class($a, [1, 2]) extends B implements C {
+            public function z() {}
+            public $y;
+        };
+    }
+}
+',
+        ];
     }
 
     /**
@@ -1632,6 +2020,37 @@ class A
      case Bar = 2;
  }
  ',
+        ];
+
+        yield [
+            '<?php
+enum E
+{
+    case A;
+
+    public function f($a)
+    {
+        return new class($a) {
+            public $y;
+            public function z() {}
+        };
+    }
+}
+',
+            '<?php
+enum E
+{
+    case A;
+
+    public function f($a)
+    {
+        return new class($a) {
+            public function z() {}
+            public $y;
+        };
+    }
+}
+',
         ];
     }
 
@@ -1765,6 +2184,35 @@ class A
                 }
                 PHP,
         ];
+
+        yield 'property hook and parentheses in default value' => [
+            <<<'PHP'
+                <?php class Foo
+                {
+                    public const MINUTE = 60;
+                    public int $ttl = (5 * self::MINUTE) {
+                        get => $this->ttl;
+                        set(int $value) {
+                            $this->ttl = $value;
+                        }
+                    }
+                    public array $options = array('a' => 1) { get => $this->options; }
+                }
+                PHP,
+            <<<'PHP'
+                <?php class Foo
+                {
+                    public int $ttl = (5 * self::MINUTE) {
+                        get => $this->ttl;
+                        set(int $value) {
+                            $this->ttl = $value;
+                        }
+                    }
+                    public array $options = array('a' => 1) { get => $this->options; }
+                    public const MINUTE = 60;
+                }
+                PHP,
+        ];
     }
 
     /**
@@ -1807,6 +2255,65 @@ class A
                     public function baz() {}
                 }
                 PHP,
+        ];
+
+        yield 'closures in default values' => [
+            <<<'PHP'
+                <?php class Foo
+                {
+                    public const NORMALIZERS = [
+                        'name' => static function (string $value): string {
+                            return trim($value);
+                        },
+                        'email' => static function (string $value): string {
+                            $value = trim($value);
+
+                            return strtolower($value);
+                        },
+                    ];
+                    public const DEFAULT = 'name';
+                    public Closure $a = static function () { return 1; }, $b = static function () {};
+                    public array $c = [static function () { return 1; }] { get => $this->c; }
+                    public function bar(Closure $callback = static function () { return 1; }): void {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php class Foo
+                {
+                    public function bar(Closure $callback = static function () { return 1; }): void {}
+                    public Closure $a = static function () { return 1; }, $b = static function () {};
+                    public array $c = [static function () { return 1; }] { get => $this->c; }
+                    public const NORMALIZERS = [
+                        'name' => static function (string $value): string {
+                            return trim($value);
+                        },
+                        'email' => static function (string $value): string {
+                            $value = trim($value);
+
+                            return strtolower($value);
+                        },
+                    ];
+                    public const DEFAULT = 'name';
+                }
+                PHP,
+        ];
+
+        yield 'closure in constant before trait import' => [
+            <<<'PHP'
+                <?php class Foo
+                {
+                    use Bar { baz as private; }
+                    const A = static function () { return 1; };
+                }
+                PHP,
+            <<<'PHP'
+                <?php class Foo
+                {
+                    const A = static function () { return 1; };
+                    use Bar { baz as private; }
+                }
+                PHP,
+            ['order' => ['use_trait']],
         ];
     }
 }

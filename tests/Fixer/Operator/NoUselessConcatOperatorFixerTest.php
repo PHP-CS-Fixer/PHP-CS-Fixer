@@ -78,6 +78,46 @@ final class NoUselessConcatOperatorFixerTest extends AbstractFixerTestCase
             ];
         }
 
+        yield 'preserve whitespace after new in the right operand' => [
+            '<?php echo "Value: {$formatter->format(new Foo())}";',
+            '<?php echo "Value: " . "{$formatter->format(new Foo())}";',
+        ];
+
+        yield 'preserve whitespace around instanceof in the left operand' => [
+            '<?php echo "{$formatter->format($value instanceof Foo)}!";',
+            '<?php echo "{$formatter->format($value instanceof Foo)}" . "!";',
+        ];
+
+        yield 'preserve nested interpolation in the right operand' => [
+            '<?php echo "ab {$x["k{$i}"]} c";',
+            '<?php echo "a" . "b {$x["k{$i}"]} c";',
+        ];
+
+        yield 'preserve nested interpolation in the left operand' => [
+            '<?php echo "b {$x["k{$i}"]["foo"]} ca";',
+            '<?php echo "b {$x["k{$i}"]["foo"]} c" . "a";',
+        ];
+
+        yield 'preserve multiple levels of interpolation inside a closure' => [
+            '<?php echo "ab {$f(function () { return "k{$x["j{$i}"]}"; })} c";',
+            '<?php echo "a" . "b {$f(function () { return "k{$x["j{$i}"]}"; })} c";',
+        ];
+
+        yield 'do not fix when an interpolated operand is a binary string' => [
+            '<?php echo b"b {$x} c" . "d {$x}";',
+        ];
+
+        yield 'preserve comments and line breaks in both operands' => [
+            <<<'PHP'
+                <?php echo "{$formatter->format(clone /* copy */ $value)} {$formatter->format(// original
+                    $value)}";
+                PHP,
+            <<<'PHP'
+                <?php echo "{$formatter->format(clone /* copy */ $value)}" . " {$formatter->format(// original
+                    $value)}";
+                PHP,
+        ];
+
         yield 'encapsed followed by simple double quoted 1' => [
             '<?php echo "Hello, {$fruit}s.";',
             '<?php echo \'Hello,\'  .  " {$fruit}s.";',
@@ -210,6 +250,44 @@ $text2 = "intro:   "."   "." #a
             "<?php \$ff = 'x' // some comment
 .'y';",
         ];
+
+        foreach ([
+            'property name' => ['$a->b', '_{$c}'],
+            'property name after nullsafe operator' => ['$a?->b', '1$c.'],
+            'object operator and property name' => ['$a->', 'b$c.'],
+            'object operator, last part and property name' => ['$a-', '>b$c.'],
+            'question mark and nullsafe operator' => ['$a?', '->b$c.'],
+            'dollar and variable name' => ['a\\\$', 'b'],
+            'dollar and brace' => ['$', '{$b}'],
+            'brace and variable' => ['{', '$b}'],
+            'octal escape sequence' => ['\0', '1'],
+            'octal escape sequence with two digits' => ['\\\\\12', '3$b.'],
+            'hexadecimal escape sequence' => ['$b.\x4', 'F'],
+            'start of hexadecimal escape sequence' => ['\X', '41'],
+            'start of Unicode escape sequence' => ['\u', '{41}'],
+        ] as $label => [$first, $second]) {
+            yield 'do not merge when the value would change - '.$label => [
+                \sprintf('<?php echo "%s" . "%s";', $first, $second),
+            ];
+        }
+
+        foreach ([
+            'property and other characters' => ['$a->b', '-$c.'],
+            'property and brackets' => ['$a->b', '[0]$c.'],
+            'escaped dollar' => ['\$a->b', 'c'],
+            'escaped dollar at the end' => ['a\$', 'b'],
+            'dollar and number' => ['$', '100'],
+            'escaped variable in braces' => ['{', '\$b}'],
+            'escaped backslash' => ['\\\0', '1'],
+            'octal escape sequence with three digits' => ['\123', '4'],
+            'octal escape sequence and other digit' => ['\0', '8'],
+            'hexadecimal escape sequence with two digits' => ['\x41', '1'],
+        ] as $label => [$first, $second]) {
+            yield 'merge when the value would not change - '.$label => [
+                \sprintf('<?php echo "%s%s";', $first, $second),
+                \sprintf('<?php echo "%s" . "%s";', $first, $second),
+            ];
+        }
 
         yield 'linebreak without indent inside' => [
             '<?php

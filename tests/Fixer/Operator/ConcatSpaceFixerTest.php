@@ -102,6 +102,18 @@ final class ConcatSpaceFixerTest extends AbstractFixerTestCase
         ];
 
         yield [
+            '<?php $foo = "foo". 1.5;',
+            '<?php $foo = "foo" . 1.5;',
+            ['spacing' => 'none'],
+        ];
+
+        yield [
+            '<?php $foo = 1.5. 2e3."foo";',
+            '<?php $foo = 1.5 . 2e3 . "foo";',
+            ['spacing' => 'none'],
+        ];
+
+        yield [
             '<?php $foo = "a".
 "b";',
             '<?php $foo = "a" .

@@ -16,6 +16,7 @@ namespace PhpCsFixer\Tests\Console;
 
 use PhpCsFixer\ComposerJsonReader;
 use PhpCsFixer\Console\WarningsDetector;
+use PhpCsFixer\Metadata;
 use PhpCsFixer\Tests\Test\TestCaseUtils;
 use PhpCsFixer\Tests\TestCase;
 use PhpCsFixer\ToolInfoInterface;
@@ -75,7 +76,7 @@ final class WarningsDetectorTest extends TestCase
         // Extract the minimum PHP version from composer.json
         $composerJsonReader = ComposerJsonReader::createSingleton();
         $minPhpVersion = $composerJsonReader->getPhp();
-        self::assertSame('7.4', $minPhpVersion, 'Expected minimum PHP version to be 7.4');
+        self::assertSame(Metadata::PHP_MIN_VERSION_SUPPORTED, $minPhpVersion, 'Expected minimum PHP version to be as defined in Metadata.');
 
         // Only run this test if we're actually running on a version higher than the minimum required
         $currentMajorMinor = \sprintf('%d.%d', \PHP_MAJOR_VERSION, \PHP_MINOR_VERSION);

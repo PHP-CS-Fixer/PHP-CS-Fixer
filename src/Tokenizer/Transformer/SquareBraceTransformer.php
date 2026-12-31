@@ -16,6 +16,7 @@ namespace PhpCsFixer\Tokenizer\Transformer;
 
 use PhpCsFixer\Tokenizer\AbstractTransformer;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -131,6 +132,10 @@ final class SquareBraceTransformer extends AbstractTransformer
             [CT::T_DYNAMIC_VAR_BRACE_CLOSE],
             [CT::T_ARRAY_INDEX_BRACE_CLOSE],
         ])) {
+            return false;
+        }
+
+        if ($prevToken->isMagicConstant() || $prevToken->isGivenKind([CT::T_CLASS_CONSTANT, FCT::T_PROPERTY_C])) {
             return false;
         }
 

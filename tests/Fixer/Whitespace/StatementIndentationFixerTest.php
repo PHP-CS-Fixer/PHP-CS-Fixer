@@ -570,6 +570,73 @@ class Foo {
  }',
         ];
 
+        yield 'multiline group import' => [
+            '<?php
+use Vendor\Package\{
+    First,
+    Second as Alias,
+    Third,
+};',
+            '<?php
+use Vendor\Package\{
+ First,
+       Second as Alias,
+   Third,
+};',
+        ];
+
+        yield 'multiline destructuring assignment' => [
+            '<?php
+[
+    $foo,
+    $bar,
+] = $values;',
+            '<?php
+[
+  $foo,
+       $bar,
+   ] = $values;',
+        ];
+
+        yield 'multiline nested destructuring assignment' => [
+            '<?php
+
+[
+    $a,
+    [$b],
+    $c,
+] = foo();',
+        ];
+
+        yield 'correct indentation in a multiline nested destructuring assignment' => [
+            '<?php
+
+[
+    $a,
+    [$b],
+    $c,
+] = foo();',
+            '<?php
+
+[
+  $a,
+      [$b],
+$c,
+  ] = foo();',
+        ];
+
+        yield 'multiline destructuring assignment with two levels of nesting' => [
+            '<?php
+[
+    $a,
+    [
+        [$b],
+        $c,
+    ],
+    $d,
+] = foo();',
+        ];
+
         yield 'chained method call with argument' => [
             '<?php
 $foo
@@ -652,6 +719,39 @@ switch ($foo) {
   case 3:
    default:
     echo "baz";
+}',
+        ];
+
+        yield 'nested alternative-syntax switch inside switch case' => [
+            '<?php
+switch ($outer) {
+    case 1:
+        switch ($inner):
+            case 1:
+                first();
+                break;
+            default:
+                second();
+        endswitch;
+        third();
+        break;
+    default:
+        fourth();
+}',
+            '<?php
+switch ($outer) {
+ case 1:
+   switch ($inner):
+     case 1:
+       first();
+     break;
+      default:
+          second();
+    endswitch;
+    third();
+  break;
+ default:
+    fourth();
 }',
         ];
 
@@ -768,6 +868,16 @@ foreach ($array as [
 }',
         ];
 
+        yield 'multiline nested list in foreach' => [
+            '<?php
+foreach ($rows as [
+    $a,
+    [$b],
+    $c,
+]) {
+}',
+        ];
+
         yield 'switch case with control structure' => [
             '<?php
 switch ($foo) {
@@ -835,6 +945,60 @@ switch (true) {
         <div></div>
     <?php endif; ?>
 <?php endif; ?>
+',
+        ];
+
+        yield 'alternative syntax with nested `if` with braces' => [
+            <<<'PHP'
+                <?php
+                if ($a):
+                    if ($b) {
+                        b();
+                    } elseif ($c) {
+                        c();
+                    } else {
+                        d();
+                    }
+                    e();
+                endif;
+                PHP,
+        ];
+
+        yield 'alternative syntax with nested `if` with alternative syntax' => [
+            <<<'PHP'
+                <?php
+                if ($a):
+                    if ($b):
+                        b();
+                    else:
+                        c();
+                    endif;
+                    d();
+                else:
+                    if ($b):
+                        b();
+                    endif;
+                    e();
+                endif;
+                PHP,
+        ];
+
+        yield 'comment right after open tag inside block' => [
+            '<?php if ($a) { ?>
+<?php
+    // c
+    $t = 1;
+    ?>
+<div></div>
+<?php } ?>
+',
+            '<?php if ($a) { ?>
+<?php
+// c
+$t = 1;
+?>
+<div></div>
+<?php } ?>
 ',
         ];
 
@@ -1627,6 +1791,98 @@ if ($foo) {
             [],
             new WhitespacesFixerConfig("\t"),
         ];
+
+        yield 'multi-line ternary with closure in true branch' => [
+            '<?php
+$handler = $useDefault
+    ? static function (int $value): int {
+        return $value * 2;
+    }
+    : null;
+',
+        ];
+
+        yield 'multi-line ternary with closures in both branches' => [
+            '<?php
+$handler = $useDefault
+    ? static function () {
+        return 1;
+    }
+    : static function () {
+        return 2;
+    };
+',
+        ];
+
+        yield 'multi-line ternary with closure in true branch in function body' => [
+            '<?php
+function foo($flag) {
+    return $flag
+        ? static function () {
+            return 1;
+        }
+        : null;
+}
+',
+        ];
+
+        yield 'binary operator after anonymous class' => [
+            '<?php
+$foo = new class {
+    public $bar;
+}
+    ?? null;
+',
+        ];
+
+        yield 'block followed by statement starting with unary operator' => [
+            '<?php
+if ($foo) {
+    bar();
+}
+-$baz;
+',
+            '<?php
+if ($foo) {
+    bar();
+}
+    -$baz;
+',
+        ];
+
+        yield 'braced block in brace-less if followed by statement starting with unary plus' => [
+            '<?php
+if ($a)
+    if ($b) {
+        foo();
+    }
++$baz;
+',
+            '<?php
+if ($a)
+    if ($b) {
+        foo();
+    }
+    +$baz;
+',
+        ];
+
+        yield 'braced block in brace-less if followed by statement starting with unary operator' => [
+            '<?php
+if ($a)
+    if ($b) {
+        foo();
+    }
+-$baz;
+',
+            '<?php
+if ($a)
+    if ($b) {
+        foo();
+    }
+    -$baz;
+',
+        ];
     }
 
     /**
@@ -1662,6 +1918,38 @@ return match ($bool) {
       1 => true,
    default => throw new Exception(),
 };',
+        ];
+
+        yield 'multi-line ternary with match expression in true branch' => [
+            '<?php
+$label = $isKnown
+    ? match ($code) {
+        1 => \'one\',
+        default => \'other\',
+    }
+    : \'unknown\';
+',
+        ];
+
+        yield 'multi-line ternary after match expression' => [
+            '<?php
+$label = match ($code) {
+    1 => true,
+    default => false,
+}
+    ? \'yes\'
+    : \'no\';
+',
+        ];
+
+        yield 'concatenation after match expression' => [
+            '<?php
+$label = match ($code) {
+    1 => \'one\',
+    default => \'other\',
+}
+    . \'suffix\';
+',
         ];
 
         yield 'attribute' => [
@@ -1848,6 +2136,52 @@ class Foo
                     }
                 }
                 PHP,
+        ];
+
+        yield 'nullsafe operator after anonymous class' => [
+            '<?php
+$value = new class {
+}
+    ?->foo();
+$next = true;
+',
+            '<?php
+    $value = new class {
+    }
+        ?->foo();
+        $next = true;
+',
+        ];
+
+        yield 'anonymous class expressions followed by object, static, and instanceof operators' => [
+            '<?php
+$result = new class {
+    public function foo(): int {
+        return 1;
+    }
+}
+    ->foo();
+$class = new class {
+}
+    ::class;
+$isObject = new class {
+}
+    instanceof stdClass;
+',
+            '<?php
+    $result = new class {
+        public function foo(): int {
+            return 1;
+        }
+    }
+        ->foo();
+    $class = new class {
+    }
+        ::class;
+    $isObject = new class {
+    }
+        instanceof stdClass;
+',
         ];
     }
 }

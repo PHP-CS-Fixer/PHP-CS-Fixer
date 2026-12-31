@@ -156,6 +156,16 @@ final class LineTest extends TestCase
         }
     }
 
+    public function testStartAfterIndentation(): void
+    {
+        self::assertTrue((new Line("\t  /** Description"))->isTheStart());
+    }
+
+    public function testGlobInDescriptionIsNotTheStart(): void
+    {
+        self::assertFalse((new Line(' * Files from src/** */'))->isTheStart());
+    }
+
     /**
      * @dataProvider provideUsefulCases
      */

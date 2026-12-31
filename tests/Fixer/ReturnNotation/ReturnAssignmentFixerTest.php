@@ -1584,6 +1584,145 @@ function foo() {
         }
 
         yield [$expected, $input];
+
+        yield 'low-precedence "or" after the assignment' => [
+            '<?php function foo() { $a = bar() or die(); return $a; }',
+        ];
+
+        yield 'low-precedence "and" after the assignment' => [
+            '<?php function foo() { $a = bar() and baz($a); return $a; }',
+        ];
+
+        yield 'low-precedence "xor" after the assignment' => [
+            '<?php function foo() { $a = bar() xor $b; return $a; }',
+        ];
+
+        yield 'low-precedence operator after a block and before a closing tag' => [
+            '<?php function foo() { $a = [1, 2] /* comment */ OR exit(1); return $a ?><?php }',
+        ];
+
+        yield 'low-precedence operators in blocks of the assigned expression' => [
+            '<?php function foo() { return bar($b or $c) + ($b and $c) + [$b xor $c][0]; }',
+            '<?php function foo() { $a = bar($b or $c) + ($b and $c) + [$b xor $c][0]; return $a; }',
+        ];
+
+        yield 'low-precedence operator in an assigned closure' => [
+            '<?php function foo() { return function () { $b or die(); }; }',
+            '<?php function foo() { $a = function () { $b or die(); }; return $a; }',
+        ];
+
+        yield 'low-precedence operator after a ternary with an arrow function' => [
+            '<?php function foo() { $a = $b ? fn() => 1 : bar() or die(); return $a; }',
+        ];
+
+        yield 'closure in the assigned expression captures the variable by reference' => [
+            <<<'PHP'
+                <?php
+                function foo()
+                {
+                    $promise = new Promise(function () use (&$promise) {
+                        $promise->resolve('waited');
+                    });
+
+                    return $promise;
+                }
+                PHP,
+        ];
+
+        yield 'recursive closure' => [
+            <<<'PHP'
+                <?php
+                function foo()
+                {
+                    $walk = static function (array $nodes) use ($callback, & $walk): void {
+                        array_map($walk, $nodes);
+                    };
+
+                    return $walk;
+                }
+                PHP,
+        ];
+
+        yield 'closure before the assignment captures the variable by reference' => [
+            <<<'PHP'
+                <?php
+                function foo()
+                {
+                    register_shutdown_function(function () use (&$result) {
+                        bar($result);
+                    });
+
+                    $result = baz();
+
+                    return $result;
+                }
+                PHP,
+        ];
+
+        yield 'two closures capture different variables by reference' => [
+            <<<'PHP'
+                <?php
+                function foo()
+                {
+                    bar(function () use (& $a) {});
+                    $a = new Baz(function () use (&$b) {});
+
+                    return $a;
+                }
+                PHP,
+        ];
+
+        yield 'closure captures the variable by value and another one by reference' => [
+            <<<'PHP'
+                <?php
+                function foo()
+                {
+                    $b = null;
+                    return new Bar(function () use ($a, &$b) {});
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                function foo()
+                {
+                    $b = null;
+                    $a = new Bar(function () use ($a, &$b) {});
+
+                    return $a;
+                }
+                PHP,
+        ];
+
+        yield 'closure captures a variable of another closure by reference' => [
+            <<<'PHP'
+                <?php
+                function foo()
+                {
+                    bar(function () {
+                        $a = new Baz(function () use (&$a) {});
+
+                        return $a;
+                    });
+
+                    return bar();
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                function foo()
+                {
+                    bar(function () {
+                        $a = new Baz(function () use (&$a) {});
+
+                        return $a;
+                    });
+
+                    $a = bar();
+
+                    return $a;
+                }
+                PHP,
+        ];
     }
 
     /**
