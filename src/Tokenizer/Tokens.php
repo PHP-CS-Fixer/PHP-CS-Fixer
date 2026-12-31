@@ -525,14 +525,14 @@ class Tokens extends \SplFixedArray
 
             if (1 === $indexOffset && $token->isGivenKind(\T_OPEN_TAG)) {
                 if (str_starts_with($whitespace, "\r\n")) {
-                    $tokens[$index] = new Token([\T_OPEN_TAG, rtrim($token->getContent(), TrimCharacters::PRE_8_6_DEFAULT)."\r\n"]);
+                    $tokens[$index] = new Token([\T_OPEN_TAG, rtrim($token->getContent(), TrimCharacters::DEFAULT)."\r\n"]);
 
                     return \strlen($whitespace) > 2 // @TODO: can be removed on PHP 8; https://php.net/manual/en/function.substr.php
                         ? substr($whitespace, 2)
                         : '';
                 }
 
-                $tokens[$index] = new Token([\T_OPEN_TAG, rtrim($token->getContent(), TrimCharacters::PRE_8_6_DEFAULT).$whitespace[0]]);
+                $tokens[$index] = new Token([\T_OPEN_TAG, rtrim($token->getContent(), TrimCharacters::DEFAULT).$whitespace[0]]);
 
                 return \strlen($whitespace) > 1 // @TODO: can be removed on PHP 8; https://php.net/manual/en/function.substr.php
                     ? substr($whitespace, 1)

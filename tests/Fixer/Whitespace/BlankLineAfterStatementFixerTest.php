@@ -749,6 +749,192 @@ $b = 2;
             ['statements' => ['foreach']],
         ];
 
+        yield 'single-statement body - semicolons inside of a nested block do not terminate the statement' => [
+            '<?php
+if ($a) foo(function () {
+    $b = 1;
+    return $b;
+});
+
+if ($c) return new class {
+    public $d = 1;
+    public $e = 2;
+};
+
+$f = 3;
+',
+            '<?php
+if ($a) foo(function () {
+    $b = 1;
+    return $b;
+});
+if ($c) return new class {
+    public $d = 1;
+    public $e = 2;
+};
+$f = 3;
+',
+        ];
+
+        yield 'single-statement body - nested control structures' => [
+            '<?php
+if ($a) foreach ($b as $c) {
+    foo($c);
+    bar($c);
+}
+
+while ($d) switch ($e) {
+}
+
+$f = 1;
+if ($g) if ($h) {
+    foo();
+    bar();
+} else {
+    baz();
+} else foreach ($i as $j) {
+    foo($j);
+    bar($j);
+}
+
+$k = 2;
+',
+            '<?php
+if ($a) foreach ($b as $c) {
+    foo($c);
+    bar($c);
+}
+while ($d) switch ($e) {
+}
+$f = 1;
+if ($g) if ($h) {
+    foo();
+    bar();
+} else {
+    baz();
+} else foreach ($i as $j) {
+    foo($j);
+    bar($j);
+}
+$k = 2;
+',
+        ];
+
+        yield 'single-statement body - every kind of nested control structure' => [
+            <<<'PHP'
+                <?php
+                if ($a) declare(ticks=1) {
+                    foo();
+                }
+
+                foo();
+                if ($a) do {
+                    foo();
+                } while ($b);
+
+                foo();
+                if ($a) for (;;) {
+                    foo();
+                }
+
+                foo();
+                if ($a) if ($b) {
+                    foo();
+                }
+
+                foo();
+                if ($a) try {
+                    foo();
+                } finally {
+                    bar();
+                }
+
+                foo();
+                bar();
+                PHP,
+            <<<'PHP'
+                <?php
+                if ($a) declare(ticks=1) {
+                    foo();
+                }
+                foo();
+                if ($a) do {
+                    foo();
+                } while ($b);
+                foo();
+                if ($a) for (;;) {
+                    foo();
+                }
+                foo();
+                if ($a) if ($b) {
+                    foo();
+                }
+                foo();
+                if ($a) try {
+                    foo();
+                } finally {
+                    bar();
+                }
+                foo();
+                bar();
+                PHP,
+        ];
+
+        yield 'comment before the body' => [
+            <<<'PHP'
+                <?php
+                if ($a) // comment
+                {
+                    foo();
+                    bar();
+                }
+
+                while ($b) /* comment */ foreach ($c as $d) {
+                    foo();
+                }
+
+                foo();
+                bar();
+                PHP,
+            <<<'PHP'
+                <?php
+                if ($a) // comment
+                {
+                    foo();
+                    bar();
+                }
+                while ($b) /* comment */ foreach ($c as $d) {
+                    foo();
+                }
+                foo();
+                bar();
+                PHP,
+        ];
+
+        yield 'comment before the body as last token' => [
+            <<<'PHP'
+                <?php
+                if ($a) { // comment
+                } elseif ($b) /* comment */ {
+                }
+                PHP,
+        ];
+
+        yield 'single-statement body - nested control structure as last token' => [
+            '<?php
+if ($a) while ($b) {}',
+        ];
+
+        yield 'single-statement body - nested alternative syntax is out of scope and left unchanged' => [
+            '<?php
+if ($a) foreach ($b as $c):
+    foo($c);
+    bar($c);
+endforeach;
+$d = 1;
+',
+        ];
+
         yield 'empty body - if with empty braces still gets blank line when followed by a statement' => [
             '<?php
 if (true) {}

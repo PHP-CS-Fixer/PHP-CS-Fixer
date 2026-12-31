@@ -94,7 +94,7 @@ final class PhpdocAnnotationWithoutDotFixer extends AbstractFixer
 
                 $lineAfterAnnotation = $doc->getLine($annotation->getEnd() + 1);
                 if (null !== $lineAfterAnnotation) {
-                    $lineAfterAnnotationTrimmed = ltrim($lineAfterAnnotation->getContent(), TrimCharacters::PRE_8_6_DEFAULT);
+                    $lineAfterAnnotationTrimmed = ltrim($lineAfterAnnotation->getContent(), TrimCharacters::DEFAULT);
                     if ('' === $lineAfterAnnotationTrimmed || !str_starts_with($lineAfterAnnotationTrimmed, '*')) {
                         // malformed PHPDoc, missing asterisk !
                         continue;

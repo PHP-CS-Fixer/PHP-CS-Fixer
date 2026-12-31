@@ -538,7 +538,7 @@ final class PhpUnitAttributesFixer extends AbstractPhpUnitFixer implements Confi
         $content = $annotation->getContent();
         $content = Preg::replace('/@testWith\s+/', '', $content);
         $content = Preg::replace('/(^|\R)\s+\**\s*/', "\n", $content);
-        $content = trim($content, TrimCharacters::PRE_8_6_DEFAULT);
+        $content = trim($content, TrimCharacters::DEFAULT);
         if ('' === $content) {
             return [];
         }
