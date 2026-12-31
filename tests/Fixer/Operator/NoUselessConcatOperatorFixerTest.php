@@ -18,6 +18,7 @@ use PhpCsFixer\Fixer\Operator\NoUselessConcatOperatorFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -315,7 +316,6 @@ $text2 = "intro:   "."   "." #a
             'right shift after' => "'a' . '1' >> 2",
             'offset after' => "'a' . 'b'[0]",
             'static access after' => "'a' . 'B'::C",
-            'static access on an interpolated string' => '"a" . "{$b}"::C',
             'object access after' => "'a' . 'b'->c",
             'call after' => "'a' . 'b'()",
             'instanceof after' => "'a' . 'b' instanceof C",
@@ -367,5 +367,27 @@ line 2 indent" ?>',
         yield [$expectedWithJuggling, $inputWithJuggling, ['juggle_simple_strings' => true]];
 
         yield [$inputWithJuggling, null, ['juggle_simple_strings' => false]];
+    }
+
+    /**
+     * @dataProvider provideFix80Cases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testFix80(string $expected): void
+    {
+        $this->doTest($expected);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideFix80Cases(): iterable
+    {
+        yield 'do not merge an operand of a tighter operator - static access on an interpolated string' => [
+            '<?php $d = "a" . "{$b}"::C;',
+        ];
     }
 }
