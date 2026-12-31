@@ -67,12 +67,23 @@ jobs:
             exit 1
           fi
 
-          for ref in "${base}" "${candidate}"; do
-            git rev-parse --verify --quiet "${ref}^{commit}" > /dev/null || {
-              echo "::error title=Unknown ref::${ref} does not resolve to a commit"
+          # Branch names (e.g. `master`) are not local branches in a detached checkout,
+          # so fall back to the remote-tracking ref `origin/<name>`. Tags and SHAs resolve directly.
+          resolve_ref() {
+            if git rev-parse --verify --quiet "$1^{commit}" > /dev/null; then
+              RESOLVED="$1"
+            elif git rev-parse --verify --quiet "origin/$1^{commit}" > /dev/null; then
+              RESOLVED="origin/$1"
+            else
+              echo "::error title=Unknown ref::$1 does not resolve to a commit"
               exit 1
-            }
-          done
+            fi
+          }
+
+          resolve_ref "${base}"
+          base="${RESOLVED}"
+          resolve_ref "${candidate}"
+          candidate="${RESOLVED}"
 
           {
             echo "BASE_REF=${base}"
