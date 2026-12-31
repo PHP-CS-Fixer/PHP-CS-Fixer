@@ -20,6 +20,7 @@ use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\Transformer\SquareBraceTransformer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
@@ -452,6 +453,42 @@ class Test
                 22 => CT::T_DESTRUCTURING_BRACKET_OPEN,
                 26 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
                 27 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
+            ],
+        ];
+    }
+
+    /**
+     * @param _TransformerTestExpectedKindsUnderIndex $expectedTokens
+     *
+     * @dataProvider provideProcess80Cases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideProcess80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testProcess80(string $source, array $expectedTokens): void
+    {
+        $this->testProcess($source, $expectedTokens);
+    }
+
+    /**
+     * @return iterable<string, array{string, _TransformerTestExpectedKindsUnderIndex}>
+     */
+    public static function provideProcess80Cases(): iterable
+    {
+        yield 'index of magic constant' => [
+            '<?php [__CLASS__[0]];',
+            [
+                1 => CT::T_ARRAY_BRACKET_OPEN,
+                6 => CT::T_ARRAY_BRACKET_CLOSE,
+            ],
+        ];
+
+        yield 'index of class constant' => [
+            '<?php [Foo::class[0]];',
+            [
+                1 => CT::T_ARRAY_BRACKET_OPEN,
+                8 => CT::T_ARRAY_BRACKET_CLOSE,
             ],
         ];
     }

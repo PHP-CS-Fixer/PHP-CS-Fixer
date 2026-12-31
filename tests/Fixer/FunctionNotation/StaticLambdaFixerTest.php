@@ -62,6 +62,77 @@ final class StaticLambdaFixerTest extends AbstractFixerTestCase
             '<?php echo foo(function () { return 1; })->bindTo(new stdClass());',
         ];
 
+        yield 'do not fix a lambda that calls an instance method with self or static' => [
+            <<<'PHP'
+                <?php
+                abstract class Foo
+                {
+                    public function a() { return array_map(function ($x) { return self::toRow($x); }, []); }
+                    public function b() { return fn ($x) => static :: TOROW($x); }
+                    public function c() { return fn ($x) => self::getSize(); }
+
+                    private function &toRow($x) { return $this->rows[$x]; }
+                    abstract protected function getSize();
+                }
+                PHP,
+        ];
+
+        yield 'do not fix a lambda that calls an instance method with the class name' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function a() { return fn ($x) => Foo::toRow($x); }
+                    public function b() { return static fn ($x) => Bar::toRow($x); }
+                    public function c() { return new class { public function d() { return fn ($x) => FOO::toRow($x); } }; }
+
+                    private function toRow($x) { return $this->rows[$x]; }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function a() { return fn ($x) => Foo::toRow($x); }
+                    public function b() { return fn ($x) => Bar::toRow($x); }
+                    public function c() { return new class { public function d() { return fn ($x) => FOO::toRow($x); } }; }
+
+                    private function toRow($x) { return $this->rows[$x]; }
+                }
+                PHP,
+        ];
+
+        yield 'fix a lambda that calls a static method or uses a constant with self or static' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    const SIZE = 1;
+
+                    public function a() { return array_map(static function ($x) { return self::toRow($x); }, []); }
+                    public function b() { return static fn ($x) => static::toRow($x); }
+                    public function c() { return static fn ($x) => self::SIZE + $x; }
+
+                    private static function toRow($x) { return [$x]; }
+                    private function size() {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    const SIZE = 1;
+
+                    public function a() { return array_map(function ($x) { return self::toRow($x); }, []); }
+                    public function b() { return fn ($x) => static::toRow($x); }
+                    public function c() { return fn ($x) => self::SIZE + $x; }
+
+                    private static function toRow($x) { return [$x]; }
+                    private function size() {}
+                }
+                PHP,
+        ];
+
         yield 'fix an immediately invoked lambda' => [
             '<?php echo (static function () { return 1; })();',
             '<?php echo (function () { return 1; })();',

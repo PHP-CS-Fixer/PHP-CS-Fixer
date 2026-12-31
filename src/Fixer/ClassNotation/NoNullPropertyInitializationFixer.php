@@ -18,6 +18,7 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Tokens;
 
 /**
@@ -128,7 +129,14 @@ final class NoNullPropertyInitializationFixer extends AbstractFixer
                         $index = $tokens->getNextMeaningfulToken($index);
                     }
 
-                    if ($tokens[$index]->equals([\T_STRING, 'null'], false)) {
+                    $nextIndex = $tokens->getNextMeaningfulToken($index);
+
+                    // `null` has to be the whole value, `null ?? Foo::BAR` is not the same as no value
+                    if (
+                        $tokens[$index]->equals([\T_STRING, 'null'], false)
+                        && null !== $nextIndex
+                        && ($tokens[$nextIndex]->equalsAny([',', ';']) || $tokens[$nextIndex]->isGivenKind(CT::T_PROPERTY_HOOK_BRACE_OPEN))
+                    ) {
                         for ($i = $varTokenIndex + 1; $i <= $index; ++$i) {
                             if (
                                 !($tokens[$i]->isWhitespace() && str_contains($tokens[$i]->getContent(), "\n"))

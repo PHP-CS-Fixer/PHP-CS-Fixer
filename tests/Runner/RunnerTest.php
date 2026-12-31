@@ -632,7 +632,7 @@ final class RunnerTest extends TestCase
 
         yield "Test when the policy doesn't change a fixer" => [
             $path,
-            static fn (\SplFileInfo $file) => true,
+            static fn (\SplFileInfo $file): bool => true,
             null,
             // A: fixed, B: fixed, C: fixed, D: already ok
             ['A.php', 'B.php', 'C.php'],
@@ -640,7 +640,7 @@ final class RunnerTest extends TestCase
 
         yield 'Test when the policy disables a fixer for a specific file' => [
             $path,
-            static fn (\SplFileInfo $file) => 'B.php' === $file->getBasename() ? false : true,
+            static fn (\SplFileInfo $file): bool => 'B.php' === $file->getBasename() ? false : true,
             null,
             // A: fixed, B: skipped, C: fixed, D: already ok
             ['A.php', 'C.php'],
@@ -693,8 +693,8 @@ final class RunnerTest extends TestCase
             public function getRuleCustomisers(): array
             {
                 return [
-                    'array_syntax' => static fn (\SplFileInfo $file) => true,
-                    'line_ending' => static fn (\SplFileInfo $file) => true,
+                    'array_syntax' => static fn (\SplFileInfo $file): bool => true,
+                    'line_ending' => static fn (\SplFileInfo $file): bool => true,
                 ];
             }
         };
@@ -754,14 +754,14 @@ final class RunnerTest extends TestCase
         // @phpstan-ignore-next-line generator.valueType
         yield 'empty rule-key' => [
             [
-                '' => static fn (\SplFileInfo $file) => true,
+                '' => static fn (\SplFileInfo $file): bool => true,
             ],
             '/\(no name provided\)/',
         ];
 
         yield 'set as rule-key' => [
             [
-                '@auto' => static fn (\SplFileInfo $file) => true,
+                '@auto' => static fn (\SplFileInfo $file): bool => true,
             ],
             '/@auto \(can exclude only rules, not sets\)/',
         ];

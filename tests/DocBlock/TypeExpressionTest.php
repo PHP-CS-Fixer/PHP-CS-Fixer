@@ -794,7 +794,7 @@ final class TypeExpressionTest extends TestCase
     {
         $typeExpression = new TypeExpression('Foo|Bar|($v is \Closure(X, Y): Z ? U : (V&W))', null, []);
 
-        $addLeadingSlash = static function (TypeExpression $type) {
+        $addLeadingSlash = static function (TypeExpression $type): TypeExpression {
             $value = $type->toString();
             if (!str_starts_with($value, '\\') && !str_starts_with($value, '(')) {
                 return new TypeExpression('\\'.$value, null, []);
@@ -803,7 +803,7 @@ final class TypeExpressionTest extends TestCase
             return $type;
         };
 
-        $removeLeadingSlash = static function (TypeExpression $type) {
+        $removeLeadingSlash = static function (TypeExpression $type): TypeExpression {
             $value = $type->toString();
             if (str_starts_with($value, '\\')) {
                 return new TypeExpression(substr($value, 1), null, []);
@@ -813,7 +813,7 @@ final class TypeExpressionTest extends TestCase
         };
 
         $callLog = [];
-        $typeExpression->mapTypes(static function (TypeExpression $type) use (&$callLog) {
+        $typeExpression->mapTypes(static function (TypeExpression $type) use (&$callLog): TypeExpression {
             $callLog[] = $type->toString();
 
             if ('Y' === $type->toString()) {
@@ -1205,7 +1205,7 @@ final class TypeExpressionTest extends TestCase
      */
     private function checkInnerTypeExpressionsStartIndex(TypeExpression $typeExpression): array
     {
-        $innerTypeExpressions = \Closure::bind(static fn () => $typeExpression->innerTypeExpressions, null, TypeExpression::class)();
+        $innerTypeExpressions = \Closure::bind(static fn (): array => $typeExpression->innerTypeExpressions, null, TypeExpression::class)();
 
         $res = [];
         foreach ($innerTypeExpressions as ['start_index' => $innerStartIndex, 'expression' => $innerExpression]) {

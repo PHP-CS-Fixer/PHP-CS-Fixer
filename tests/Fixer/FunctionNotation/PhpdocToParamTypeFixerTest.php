@@ -630,6 +630,19 @@ final class PhpdocToParamTypeFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'types defined with "phpstan-import-type" with alias followed by a form feed' => [
+            <<<PHP
+                <?php
+                /**
+                 * @phpstan-import-type User from Types as UserData\f
+                 */
+                class Foo {
+                    /** @param UserData \$x */
+                    public function f(\$x): void {}
+                }
+                PHP,
+        ];
+
         yield 'types defined with "psalm-type"' => [
             <<<'PHP'
                 <?php
@@ -709,6 +722,19 @@ final class PhpdocToParamTypeFixerTest extends AbstractFixerTestCase
                     public function f3($x): void {}
                     /** @param Bar $x */
                     public function f4($x): void {}
+                }
+                PHP,
+        ];
+
+        yield 'types defined with "psalm-import-type" with alias followed by a form feed' => [
+            <<<PHP
+                <?php
+                /**
+                 * @psalm-import-type User from Types as UserData\f
+                 */
+                class Foo {
+                    /** @param UserData \$x */
+                    public function f(\$x): void {}
                 }
                 PHP,
         ];
