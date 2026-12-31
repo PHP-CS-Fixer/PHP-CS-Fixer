@@ -905,6 +905,13 @@ final class BracesPositionFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'control structure after a nested single line anonymous function' => [
+            <<<'PHP'
+                <?php
+                $f = function ($r) { $g = function () { return 1; }; if ($r) { return 2; } };
+                PHP,
+        ];
+
         yield 'comment between closing parenthesis and opening brace' => [
             <<<'PHP'
                 <?php if ($a) { /* comment */
@@ -1087,6 +1094,15 @@ final class BracesPositionFixerTest extends AbstractFixerTestCase
                     private int $i    {
                         get => 2;
                     }
+                }
+                PHP,
+        ];
+
+        yield 'control structure in every property hook one-liner' => [
+            <<<'PHP'
+                <?php class Foo
+                {
+                    public $bar { get { if ($this->a) { return 1; } return 2; } set { if ($value) { $this->bar = $value; } } }
                 }
                 PHP,
         ];
