@@ -95,6 +95,6 @@ final class NoLeadingNamespaceWhitespaceFixer extends AbstractFixer implements W
             return false;
         }
 
-        return '' === trim(substr($str, -1), TrimCharacters::PRE_8_6_DEFAULT);
+        return '' === trim(substr($str, -1), TrimCharacters::DEFAULT);
     }
 }

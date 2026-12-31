@@ -421,6 +421,11 @@ final class ConfigurationResolverTest extends TestCase
     public static function provideRejectInvalidPathCases(): iterable
     {
         yield [
+            ["\fConsole"],
+            "The path \"\fConsole\" is not readable.",
+        ];
+
+        yield [
             [''],
             'Invalid path: "".',
         ];
@@ -1175,6 +1180,20 @@ final class ConfigurationResolverTest extends TestCase
             ],
             $resolver->getRules(),
         );
+    }
+
+    public function testFormFeedsAroundRules(): void
+    {
+        $resolver = $this->createConfigurationResolver(['rules' => "\fstatement_indentation,\f-strict_comparison\f"]);
+
+        self::assertSameRules(['statement_indentation' => true], $resolver->getRules());
+    }
+
+    public function testFormFeedsAroundJsonRules(): void
+    {
+        $resolver = $this->createConfigurationResolver(['rules' => "\f{\"statement_indentation\":true}\f"]);
+
+        self::assertSameRules(['statement_indentation' => true], $resolver->getRules());
     }
 
     /**

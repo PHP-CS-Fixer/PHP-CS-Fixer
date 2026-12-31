@@ -121,6 +121,28 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'form feed after the trailing comma is not a shape item' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @return array{
+                 *     foo: int,
+                 *     bar: string,
+                 * }
+                 */
+                function foo() {}
+
+                PHP,
+            <<<PHP
+                <?php
+                /**
+                 * @return array{foo: int, bar: string,\f}
+                 */
+                function foo() {}
+
+                PHP,
+        ];
+
         yield 'array shape with optional keys and without keys' => [
             <<<'PHP'
                 <?php
