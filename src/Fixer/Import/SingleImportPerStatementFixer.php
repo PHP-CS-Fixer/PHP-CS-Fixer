@@ -159,7 +159,7 @@ final class SingleImportPerStatementFixer extends AbstractFixer implements Confi
         }
 
         // whitespace is not allowed inside of a name, `Foo\Bar \{ A }` is the same as `Foo\Bar\{ A }`
-        $groupPrefix = Preg::replace('/(?<=\w)\s+\\\$/', '\\\\', rtrim($groupPrefix, TrimCharacters::PRE_8_6_DEFAULT));
+        $groupPrefix = Preg::replace('/(?<=\w)\s+\\\$/', '\\\\', rtrim($groupPrefix, TrimCharacters::DEFAULT));
 
         return [
             $groupPrefix,

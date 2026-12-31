@@ -134,7 +134,7 @@ final class PhpdocIndentFixer extends AbstractFixer
      */
     private function fixDocBlock(string $content, string $indent): string
     {
-        return ltrim(Preg::replace('/^\h*\*/m', $indent.' *', $content), TrimCharacters::PRE_8_6_DEFAULT);
+        return ltrim(Preg::replace('/^\h*\*/m', $indent.' *', $content), TrimCharacters::DEFAULT);
     }
 
     /**

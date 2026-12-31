@@ -243,7 +243,7 @@ final class DocBlock implements \Stringable
         }
 
         $lineString = str_replace('*/', '', $lineString);
-        $lineString = trim($lineString, TrimCharacters::PRE_8_6_DEFAULT);
+        $lineString = trim($lineString, TrimCharacters::PRESERVE_FORM_FEED);
 
         if (str_starts_with($lineString, '/**')) {
             $lineString = substr($lineString, 3);
@@ -251,6 +251,6 @@ final class DocBlock implements \Stringable
             $lineString = substr($lineString, 1);
         }
 
-        return trim($lineString, TrimCharacters::PRE_8_6_DEFAULT);
+        return trim($lineString, TrimCharacters::PRESERVE_FORM_FEED);
     }
 }

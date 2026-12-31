@@ -80,7 +80,7 @@ docker compose run php-7.4 sh
 /fixer vendor/bin/phpunit
 ```
 
-The images come with an [`xdebug` script](github.com/julienfalque/xdebug/) that allows running any PHP command with Xdebug enabled to help debug problems.
+The images come with an [`xdebug` script](https://github.com/julienfalque/xdebug/) that allows running any PHP command with Xdebug enabled to help debug problems.
 
 ```sh
 docker compose run php-8.2 xdebug vendor/bin/phpunit

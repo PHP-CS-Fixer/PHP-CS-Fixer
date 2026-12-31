@@ -83,7 +83,7 @@ final class SingleLineCommentSpacingFixer extends AbstractFixer
                         continue; // cheap check for "/**/", comment that looks like a PHPDoc, or multi line comment
                     }
 
-                    $newContent = rtrim(substr($content, 0, -2), TrimCharacters::PRE_8_6_DEFAULT).' '.substr($content, -2);
+                    $newContent = rtrim(substr($content, 0, -2), TrimCharacters::PRESERVE_FORM_FEED).' '.substr($content, -2);
                     $newContent = $this->fixCommentLeadingSpace($newContent, '/*');
                 } else { // double slash comment
                     $newContent = $this->fixCommentLeadingSpace($content, '//');
