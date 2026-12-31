@@ -24,6 +24,8 @@ permissions:
 
 jobs:
   setup:
+    name: Setup
+
     runs-on: ubuntu-latest
     outputs:
       should_run: ${{ steps.refs.outputs.should_run }}
