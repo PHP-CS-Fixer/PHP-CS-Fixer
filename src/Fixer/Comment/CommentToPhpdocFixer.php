@@ -28,6 +28,7 @@ use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Analyzer\CommentsAnalyzer;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 use PhpCsFixer\Utils;
 
 /**
@@ -190,11 +191,11 @@ final class CommentToPhpdocFixer extends AbstractFixer implements ConfigurableFi
     {
         $message = $this->getMessage($tokens[$index]->getContent());
 
-        if ('' !== trim(substr($message, 0, 1))) {
+        if ('' !== trim(substr($message, 0, 1), TrimCharacters::PRE_8_6_DEFAULT)) {
             $message = ' '.$message;
         }
 
-        if ('' !== trim(substr($message, -1))) {
+        if ('' !== trim(substr($message, -1), TrimCharacters::PRE_8_6_DEFAULT)) {
             $message .= ' ';
         }
 
@@ -220,7 +221,7 @@ final class CommentToPhpdocFixer extends AbstractFixer implements ConfigurableFi
                 return;
             }
             $message = $this->getMessage($tokens[$index]->getContent());
-            if ('' !== trim(substr($message, 0, 1))) {
+            if ('' !== trim(substr($message, 0, 1), TrimCharacters::PRE_8_6_DEFAULT)) {
                 $message = ' '.$message;
             }
             $newContent .= $indent.' *'.$message.$this->whitespacesConfig->getLineEnding();

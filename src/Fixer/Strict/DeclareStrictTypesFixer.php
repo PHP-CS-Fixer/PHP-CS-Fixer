@@ -27,6 +27,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 use Symfony\Component\OptionsResolver\Options;
 
 /**
@@ -315,7 +316,7 @@ final class DeclareStrictTypesFixer extends AbstractFixer implements Configurabl
         // transform "<?php" or "<?php\n" to "<?php " if needed
         $content = $tokens[$openTagIndex]->getContent();
         if (!str_contains($content, ' ') || str_contains($content, "\n")) {
-            $tokens[$openTagIndex] = new Token([$tokens[$openTagIndex]->getId(), trim($tokens[$openTagIndex]->getContent()).' ']);
+            $tokens[$openTagIndex] = new Token([$tokens[$openTagIndex]->getId(), trim($tokens[$openTagIndex]->getContent(), TrimCharacters::PRE_8_6_DEFAULT).' ']);
         }
 
         if (\count($tokens) === $nextIndex) {
