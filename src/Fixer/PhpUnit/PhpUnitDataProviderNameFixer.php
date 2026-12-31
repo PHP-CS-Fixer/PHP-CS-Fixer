@@ -200,6 +200,13 @@ final class PhpUnitDataProviderNameFixer extends AbstractPhpUnitFixer implements
     {
         for ($index = $startIndex + 1; $index < $endIndex; ++$index) {
             if ($tokens[$index]->isGivenKind(\T_CLASS)) { // `$this` and `self` are something else in an anonymous class
+                $openParenthesisIndex = $tokens->getNextMeaningfulToken($index);
+
+                if ($tokens[$openParenthesisIndex]->equals('(')) { // constructor arguments still belong to the outer class
+                    $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openParenthesisIndex);
+                    $this->renameCalls($tokens, $openParenthesisIndex, $index, $name, $newName);
+                }
+
                 $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $tokens->getNextTokenOfKind($index, ['{']));
 
                 continue;

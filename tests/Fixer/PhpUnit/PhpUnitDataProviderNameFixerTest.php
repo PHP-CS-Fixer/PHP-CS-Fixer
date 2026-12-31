@@ -456,6 +456,64 @@ class FooTest extends TestCase {
                 PHP,
         ];
 
+        yield 'data provider called in the constructor arguments of an anonymous class' => [
+            <<<'PHP'
+                <?php
+                class FooTest extends TestCase {
+                    /**
+                     * @dataProvider provideFooCases
+                     */
+                    public function testFoo(): void {
+                        new class($this->provideFooCases()) {};
+                    }
+                    public static function provideFooCases(): iterable {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class FooTest extends TestCase {
+                    /**
+                     * @dataProvider values
+                     */
+                    public function testFoo(): void {
+                        new class($this->values()) {};
+                    }
+                    public static function values(): iterable {}
+                }
+                PHP,
+        ];
+
+        yield 'data provider called in a closure in the constructor arguments of an anonymous class' => [
+            <<<'PHP'
+                <?php
+                class FooTest extends TestCase {
+                    /**
+                     * @dataProvider provideFooCases
+                     */
+                    public function testFoo(): void {
+                        new class(function () { return self::provideFooCases(); }) extends Foo {
+                            public function bar() { return $this->values(); }
+                        };
+                    }
+                    public static function provideFooCases(): iterable {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class FooTest extends TestCase {
+                    /**
+                     * @dataProvider values
+                     */
+                    public function testFoo(): void {
+                        new class(function () { return self::values(); }) extends Foo {
+                            public function bar() { return $this->values(); }
+                        };
+                    }
+                    public static function values(): iterable {}
+                }
+                PHP,
+        ];
+
         yield 'methods, functions and properties with the name of the data provider' => [
             <<<'PHP'
                 <?php
