@@ -191,6 +191,21 @@ final class MbStrFunctionsFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'import is renamed when a class with the name of the multibyte function is imported' => [
+            <<<'PHP'
+                <?php
+                use Foo\mb_substr;
+                use function mb_substr;
+                return mb_substr($x, 1);
+                PHP,
+            <<<'PHP'
+                <?php
+                use Foo\mb_substr;
+                use function substr;
+                return substr($x, 1);
+                PHP,
+        ];
+
         yield 'only configured functions' => [
             '<?php $a = mb_strlen($a); $b = strpos($a, $b); $c = str_split($a);',
             '<?php $a = strlen($a); $b = strpos($a, $b); $c = str_split($a);',
