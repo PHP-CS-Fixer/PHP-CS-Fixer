@@ -176,23 +176,46 @@ final class SingleImportPerStatementFixer extends AbstractFixer implements Confi
     {
         $statements = [];
         $statement = $groupPrefix;
+        $commentsBefore = '';
+        $commentsAfter = '';
+        $ending = $this->whitespacesConfig->getLineEnding();
 
         for ($i = $groupOpenIndex + 1; $i <= $groupCloseIndex; ++$i) {
             $token = $tokens[$i];
+
+            if ($token->isComment()) {
+                $content = rtrim($token->getContent(), TrimCharacters::DEFAULT); // before PHP 8 single-line comment contains the line ending
+
+                if ($this->isCommentBeforeName($tokens, $i)) {
+                    if ([] !== $statements && $this->isOnSameLineAsPreviousName($tokens, $i)) {
+                        $statements[\count($statements) - 1] .= ' '.$content;
+                    } else {
+                        $commentsBefore .= $content.$ending;
+                    }
+                } elseif (str_starts_with($content, '/*')) {
+                    $statement .= $content;
+                } else {
+                    $commentsAfter .= ' '.$content;
+                }
+
+                continue;
+            }
 
             if ($token->equals(',') && $tokens[$tokens->getNextMeaningfulToken($i)]->isGivenKind(CT::T_GROUP_IMPORT_BRACE_CLOSE)) {
                 continue;
             }
 
             if ($token->equalsAny([',', [CT::T_GROUP_IMPORT_BRACE_CLOSE]])) {
-                $statements[] = 'use'.$statement.';';
+                $statements[] = $commentsBefore.'use'.$statement.';'.$commentsAfter;
                 $statement = $groupPrefix;
+                $commentsBefore = '';
+                $commentsAfter = '';
 
                 continue;
             }
 
             if ($token->isWhitespace()) {
-                $j = $tokens->getNextMeaningfulToken($i);
+                $j = $i + 1;
 
                 if ($tokens[$j]->isGivenKind(\T_AS)) {
                     $statement .= ' as ';
@@ -205,9 +228,7 @@ final class SingleImportPerStatementFixer extends AbstractFixer implements Confi
                     $i += 2;
                 }
 
-                if ($token->isWhitespace(" \t") || !str_starts_with($tokens[$i - 1]->getContent(), '//')) {
-                    continue;
-                }
+                continue;
             }
 
             $statement .= $token->getContent();
@@ -220,17 +241,40 @@ final class SingleImportPerStatementFixer extends AbstractFixer implements Confi
         return $statements;
     }
 
+    /**
+     * PHP does not allow comments inside of a name, so comments between the group prefix and the rest of the name have to be moved.
+     */
+    private function isCommentBeforeName(Tokens $tokens, int $index): bool
+    {
+        return !$tokens[$tokens->getPrevMeaningfulToken($index)]->isGivenKind([\T_STRING, \T_AS])
+            && !$tokens[$tokens->getNextMeaningfulToken($index)]->isGivenKind(CT::T_GROUP_IMPORT_BRACE_CLOSE);
+    }
+
+    private function isOnSameLineAsPreviousName(Tokens $tokens, int $index): bool
+    {
+        return !str_contains($tokens->generatePartialCode($tokens->getPrevMeaningfulToken($index), $index - 1), "\n");
+    }
+
     private function fixGroupUse(Tokens $tokens, int $index, int $endIndex): void
     {
         [$groupPrefix, $groupOpenIndex, $groupCloseIndex, $comment] = $this->getGroupDeclaration($tokens, $index);
         $statements = $this->getGroupStatements($tokens, $groupPrefix, $groupOpenIndex, $groupCloseIndex, $comment);
 
+        $ending = $this->whitespacesConfig->getLineEnding();
+
         $tokens->clearRange($index, $groupCloseIndex);
         if ($tokens[$endIndex]->equals(';')) {
             $tokens->clearAt($endIndex);
+
+            if (
+                isset($tokens[$endIndex + 1])
+                && !Preg::match('/^\h*\R/', $tokens[$endIndex + 1]->getContent())
+                && Preg::match('~;\h*(?://|#)\V*$~', $statements[\count($statements) - 1])
+            ) {
+                $tokens->ensureWhitespaceAtIndex($endIndex + 1, 0, $ending); // do not comment out the code after the import
+            }
         }
 
-        $ending = $this->whitespacesConfig->getLineEnding();
         $importTokens = Tokens::fromCode('<?php '.implode($ending, $statements));
         $importTokens->clearAt(0);
         $importTokens->clearEmptyTokens();

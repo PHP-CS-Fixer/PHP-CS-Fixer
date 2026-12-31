@@ -19,7 +19,6 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
 use PhpCsFixer\WhitespacesFixerConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -284,6 +283,120 @@ use Foo\Bar\B;',
 use Foo\Bar /* comment */ \{A, B};',
         ];
 
+        yield 'groups with comments outside of the names' => [
+            '<?php
+use some\a\ClassA;
+use some\a\ClassB;
+use some\a\ClassC as C;
+use function some\b\fn_a;
+use function some\b\fn_b;
+use function some\b\fn_c;
+use const some\c\ConstA/**/as/**/E; /* group comment */
+use const some\c\ConstB as D;
+// use.,{}
+use const some\c\ConstC;
+use A\B;
+use D\E;
+use D\F;
+                ',
+            '<?php
+use some\a\{ClassA, ClassB, ClassC as C};
+use    function some\b\{fn_a, fn_b, fn_c};
+use const/* group comment */some\c\{ConstA/**/as/**/ E   ,    ConstB   AS    D, '.'
+// use.,{}
+ConstC};
+use A\{B};
+use D\{E,F};
+                ',
+        ];
+
+        yield 'messy comments' => [
+            '<?php
+/*1*/
+/*2*/
+/*3*/
+use D\E; /*4*/ /*5*/ /*6*/
+/*7*/
+/*8*/
+/*9*/
+use D\F/*10*//*11*//*12*/;
+',
+            '<?php
+use D\{
+/*1*//*2*//*3*/E,/*4*//*5*//*6*/
+/*7*//*8*//*9*/F/*10*//*11*//*12*/
+};
+',
+        ];
+
+        yield 'single-line comments after and before the names of a group' => [
+            <<<'PHP'
+                <?php
+                // before foo
+                use App\Foo; // after foo
+                use App\Bar as Baz; # after bar
+                // before qux
+                # also before qux
+                use function App\qux;
+                /** before quux */
+                use const App\QUUX; // after quux
+                foo();
+                PHP,
+            <<<'PHP'
+                <?php
+                use App\{ // before foo
+                    Foo, // after foo
+                    Bar as Baz, # after bar
+                    // before qux
+                    # also before qux
+                    function qux,
+                    /** before quux */
+                    const QUUX // after quux
+                };
+                foo();
+                PHP,
+        ];
+
+        yield 'single-line comment after the trailing comma of a group' => [
+            <<<'PHP'
+                <?php
+                use App\Foo;
+                use App\Bar; # after bar
+
+                foo();
+                PHP,
+            <<<'PHP'
+                <?php
+                use App\{
+                    Foo,
+                    Bar, # after bar
+                };
+
+                foo();
+                PHP,
+        ];
+
+        yield 'single-line comment in a group and code after it on the same line' => [
+            <<<'PHP'
+                <?php
+                use App\Foo;
+                use App\Bar; // after bar
+                foo();
+                PHP,
+            <<<'PHP'
+                <?php
+                use App\{Foo, Bar // after bar
+                }; foo();
+                PHP,
+        ];
+
+        yield 'single-line comments in a group with a different line ending' => [
+            "<?php\r\nuse App\\Foo; // after foo\r\n// before bar\r\nuse App\\Bar; // after bar\r\n",
+            "<?php\r\nuse App\\{\r\n    Foo, // after foo\r\n    // before bar\r\n    Bar, // after bar\r\n};\r\n",
+            [],
+            new WhitespacesFixerConfig("\t", "\r\n"),
+        ];
+
         yield 'fully qualified group' => [
             '<?php
 use \Foo\Bar\A;
@@ -363,64 +476,6 @@ use Space\Models\ {
 
         yield [
             '<?php $foo = new class(function () use ($a, $b): void {}) {};',
-        ];
-    }
-
-    /**
-     * @dataProvider provideFixPre80Cases
-     *
-     * @requires PHP < 8.0.0
-     */
-    #[DataProvider('provideFixPre80Cases')]
-    #[RequiresPhp('< 8.0.0')]
-    public function testFixPre80(string $expected, string $input): void
-    {
-        $this->doTest($expected, $input);
-    }
-
-    /**
-     * @return iterable<array{string, string}>
-     */
-    public static function provideFixPre80Cases(): iterable
-    {
-        yield [
-            '<?php
-use some\a\ClassA;
-use some\a\ClassB;
-use some\a\ClassC as C;
-use function some\b\fn_a;
-use function some\b\fn_b;
-use function some\b\fn_c;
-use const some\c\ConstA/**/as/**/E; /* group comment */
-use const some\c\ConstB as D;
-use const some\c\// use.,{}
-ConstC;
-use A\B;
-use D\E;
-use D\F;
-                ',
-            '<?php
-use some\a\{ClassA, ClassB, ClassC as C};
-use    function some\b\{fn_a, fn_b, fn_c};
-use const/* group comment */some\c\{ConstA/**/as/**/ E   ,    ConstB   AS    D, '.'
-// use.,{}
-ConstC};
-use A\{B};
-use D\{E,F};
-                ',
-        ];
-
-        yield 'messy comments' => [
-            '<?php
-use D\/*1*//*2*//*3*/E;
-use D\/*4*//*5*//*6*//*7*//*8*//*9*/F/*10*//*11*//*12*/;
-',
-            '<?php
-use D\{
-/*1*//*2*//*3*/E,/*4*//*5*//*6*/
-/*7*//*8*//*9*/F/*10*//*11*//*12*/
-};
-',
         ];
     }
 }
