@@ -91,8 +91,32 @@ jobs:
             echo "should_run=${run}"
           } >> "${GITHUB_OUTPUT}"
 
-  benchmark:
+  precheck:
     needs: setup
+    if: needs.setup.outputs.should_run == 'true'
+    runs-on: ubuntu-latest
+    env:
+      php-version: '8.5'
+
+    name: Precheck
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup PHP with Composer deps
+        uses: ./.github/composite-actions/setup-php-with-composer-deps
+        with:
+          os: ${{ runner.os }}
+          php: ${{ env.php-version }}
+
+      # if files are not valid, there is no point to run the benchmark with hyperfine
+      - name: Run check
+        run: |
+          ./php-cs-fixer check
+
+  benchmark:
+    needs: [setup, precheck]
     if: needs.setup.outputs.should_run == 'true'
     runs-on: ubuntu-latest
     env:
@@ -233,7 +257,7 @@ jobs:
           echo "::notice title=Benchmark result::${HYPERFINE_PARAM__REPORT_ID}: ${DESC}"
 
   dig-in:
-    needs: setup
+    needs: [setup, precheck]
     if: needs.setup.outputs.should_run == 'true'
     runs-on: ubuntu-latest
     env:
