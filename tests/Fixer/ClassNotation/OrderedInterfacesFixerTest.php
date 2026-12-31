@@ -76,6 +76,21 @@ final class OrderedInterfacesFixerTest extends AbstractFixerTestCase
             '<?php class T implements/*Second*/SecondInterface,/*An*/AnInterface/*end*/{}',
         ];
 
+        yield 'no whitespace after comma' => [
+            '<?php class T implements A, B {}',
+            '<?php class T implements B,A {}',
+        ];
+
+        yield 'no whitespace after comma, FQCN' => [
+            '<?php class T implements \B, A {}',
+            '<?php class T implements A,\B {}',
+        ];
+
+        yield 'no whitespace after comma, interface extends' => [
+            '<?php interface T extends A,B, C {}',
+            '<?php interface T extends C,B,A {}',
+        ];
+
         yield 'FQCN' => [
             '<?php class T implements \F\Q\C\N, \F\Q\I\N {}',
             '<?php class T implements \F\Q\I\N, \F\Q\C\N {}',

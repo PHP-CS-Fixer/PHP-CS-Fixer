@@ -24,6 +24,7 @@ use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Preg;
+use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -228,13 +229,28 @@ final class NoUselessConcatOperatorFixer extends AbstractFixer implements Config
         }
 
         if ($tokens[$index]->equals('"')) {
-            $end = $tokens->getTokenOfKindSibling($index, $direction, ['"']);
+            $depth = 0;
 
-            return [
-                'start' => 1 === $direction ? $index : $end,
-                'end' => 1 === $direction ? $end : $index,
-                'type' => self::STR_DOUBLE_QUOTE_VAR,
-            ];
+            for ($end = $index + $direction; isset($tokens[$end]); $end += $direction) {
+                $token = $tokens[$end];
+
+                // The closing token for ${...} can be assigned to a brace inside the expression.
+                if ($token->equalsAny(['{', [\T_CURLY_OPEN], [\T_DOLLAR_OPEN_CURLY_BRACES]])) {
+                    $depth += $direction;
+                } elseif ($token->equalsAny(['}', [CT::T_CURLY_CLOSE], [CT::T_DOLLAR_CLOSE_CURLY_BRACES]])) {
+                    $depth -= $direction;
+                } elseif (0 === $depth && $token->equalsAny(['"', 'b"', 'B"'])) {
+                    if (!$token->equals('"')) {
+                        break; // binary strings are handled by NoBinaryStringFixer
+                    }
+
+                    return [
+                        'start' => 1 === $direction ? $index : $end,
+                        'end' => 1 === $direction ? $end : $index,
+                        'type' => self::STR_DOUBLE_QUOTE_VAR,
+                    ];
+                }
+            }
         }
 
         return null;
@@ -278,30 +294,14 @@ final class NoUselessConcatOperatorFixer extends AbstractFixer implements Config
         // build up the new content
         $newContent = '';
 
-        foreach ([$firstOperand, $secondOperand] as $operant) {
-            $operandContent = '';
-
-            for ($i = $operant['start']; $i <= $operant['end'];) {
-                $operandContent .= $tokens[$i]->getContent();
-                $i = $tokens->getNextMeaningfulToken($i);
-            }
-
-            $newContent .= substr($operandContent, 1, -1);
+        foreach ([$firstOperand, $secondOperand] as $operand) {
+            $newContent .= substr($tokens->generatePartialCode($operand['start'], $operand['end']), 1, -1);
         }
 
         // remove tokens making up the concat statement
 
-        for ($i = $secondOperand['end']; $i >= $secondOperand['start'];) {
-            $tokens->clearTokenAndMergeSurroundingWhitespace($i);
-            $i = $tokens->getPrevMeaningfulToken($i);
-        }
-
+        $tokens->clearRange($secondOperand['start'], $secondOperand['end']);
         $this->clearConcatAndAround($tokens, $concatOperatorIndex);
-
-        for ($i = $firstOperand['end']; $i > $firstOperand['start'];) {
-            $tokens->clearTokenAndMergeSurroundingWhitespace($i);
-            $i = $tokens->getPrevMeaningfulToken($i);
-        }
 
         // insert new tokens based on the new content
 
@@ -314,7 +314,7 @@ final class NoUselessConcatOperatorFixer extends AbstractFixer implements Config
             $insertTokens[] = $newTokens[$i];
         }
 
-        $tokens->overrideRange($firstOperand['start'], $firstOperand['start'], $insertTokens);
+        $tokens->overrideRange($firstOperand['start'], $firstOperand['end'], $insertTokens);
     }
 
     private function clearConcatAndAround(Tokens $tokens, int $concatOperatorIndex): void

@@ -16,6 +16,7 @@ namespace PhpCsFixer\Tokenizer\Analyzer;
 
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceAnalysis;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 
 /**
  * @internal
@@ -39,7 +40,7 @@ final class NamespacesAnalyzer
             }
 
             $declarationEndIndex = $tokens->getNextTokenOfKind($index, [';', '{']);
-            $namespace = trim($tokens->generatePartialCode($index + 1, $declarationEndIndex - 1));
+            $namespace = trim($tokens->generatePartialCode($index + 1, $declarationEndIndex - 1), TrimCharacters::PRE_8_6_DEFAULT);
             $declarationParts = explode('\\', $namespace);
             $shortName = end($declarationParts);
 

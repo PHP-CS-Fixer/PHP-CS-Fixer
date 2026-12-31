@@ -18,6 +18,7 @@ use PhpCsFixer\Console\Output\OutputContext;
 use PhpCsFixer\Console\Output\Progress\PercentageBarOutput;
 use PhpCsFixer\Runner\Event\FileProcessed;
 use PhpCsFixer\Tests\TestCase;
+use PhpCsFixer\TrimCharacters;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Console\Output\BufferedOutput;
@@ -53,7 +54,7 @@ final class PercentageBarOutputTest extends TestCase
             $processOutput->onFixerFileProcessed(new FileProcessed($status));
         });
 
-        self::assertSame($expectedOutput, rtrim($output->fetch()));
+        self::assertSame($expectedOutput, rtrim($output->fetch(), TrimCharacters::PRE_8_6_DEFAULT));
     }
 
     /**

@@ -26,6 +26,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Future;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Analyzer\CommentsAnalyzer;
+use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
 use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
@@ -216,7 +217,7 @@ final class PhpdocToCommentFixer extends AbstractFixer implements ConfigurableFi
                 continue;
             }
 
-            if ($tokens[$index]->equals('(') && $this->isFunctionDeclarationParenthesis($tokens, $index)) {
+            if ($tokens[$index]->equals('(') && $this->isParameterListStart($tokens, $index)) {
                 return true;
             }
 
@@ -235,11 +236,15 @@ final class PhpdocToCommentFixer extends AbstractFixer implements ConfigurableFi
         return false;
     }
 
-    private function isFunctionDeclarationParenthesis(Tokens $tokens, int $index): bool
+    private function isParameterListStart(Tokens $tokens, int $index): bool
     {
         $index = $tokens->getPrevMeaningfulToken($index);
 
         if ($tokens[$index]->isGivenKind(\T_STRING)) {
+            if (FunctionsAnalyzer::isSetPropertyHook($tokens, $index)) {
+                return true;
+            }
+
             $index = $tokens->getPrevMeaningfulToken($index);
         }
 
