@@ -1019,7 +1019,7 @@ class Foo {
 }',
         ];
 
-        yield 'multiline group import' => [
+        yield 'another multiline group import' => [
             '<?php
 use Foo\{
     Bar,
