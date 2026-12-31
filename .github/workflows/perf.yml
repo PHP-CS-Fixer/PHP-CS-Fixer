@@ -244,7 +244,7 @@ jobs:
             echo "- Benchmarked on: PHP CS Fixer"
             echo "- Runtime: PHP ${{ env.php-version }}"
             echo "- Files count: ${FILES_COUNT}"
-            echo "- Runs: ${HYPERFINE_PARAM__RUNS}"
+            echo "- Runs: ${HYPERFINE_PARAM__RUNS}"x
             echo ""
             echo "### Comparing"
             echo ""
