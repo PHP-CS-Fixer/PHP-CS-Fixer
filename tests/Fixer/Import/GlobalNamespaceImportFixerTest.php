@@ -1197,6 +1197,65 @@ final class GlobalNamespaceImportFixerTest extends AbstractFixerTestCase
                 }',
             ['import_classes' => false],
         ];
+
+        yield 'import_classes (false) - property and constant with the same name as an imported class' => [
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use Exception;
+                class Bar {
+                    const EXCEPTION = \Exception::class;
+                    /** @var \Exception */
+                    private $exception;
+                    public function f() {
+                        return $this->exception::create() || static::EXCEPTION::create() || \Exception::create();
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use Exception;
+                class Bar {
+                    const EXCEPTION = Exception::class;
+                    /** @var Exception */
+                    private $exception;
+                    public function f() {
+                        return $this->exception::create() || static::EXCEPTION::create() || Exception::create();
+                    }
+                }
+                PHP,
+            ['import_classes' => false],
+        ];
+
+        yield 'import_classes (true) - property and constant with the same name as a class to import' => [
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use Exception;
+                class Bar {
+                    const EXCEPTION = Exception::class;
+                    /** @var Exception */
+                    private $exception;
+                    public function f() {
+                        return $this->exception::create() || static::EXCEPTION::create();
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                class Bar {
+                    const EXCEPTION = \Exception::class;
+                    /** @var \Exception */
+                    private $exception;
+                    public function f() {
+                        return $this->exception::create() || static::EXCEPTION::create();
+                    }
+                }
+                PHP,
+            ['import_classes' => true],
+        ];
     }
 
     /**

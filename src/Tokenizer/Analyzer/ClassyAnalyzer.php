@@ -43,11 +43,16 @@ final class ClassyAnalyzer
             return false;
         }
 
+        $prev = $tokens->getPrevMeaningfulToken($index);
+
+        // name of a property or a constant: `$foo->bar::baz()`, `Foo::BAR::baz()`
+        if ($tokens[$prev]->isObjectOperator() || $tokens[$prev]->isGivenKind(\T_DOUBLE_COLON)) {
+            return false;
+        }
+
         if ($nextToken->isGivenKind([\T_DOUBLE_COLON, \T_ELLIPSIS, CT::T_TYPE_ALTERNATION, CT::T_TYPE_INTERSECTION, \T_VARIABLE])) {
             return true;
         }
-
-        $prev = $tokens->getPrevMeaningfulToken($index);
 
         while ($tokens[$prev]->isGivenKind([CT::T_NAMESPACE_OPERATOR, \T_NS_SEPARATOR, \T_STRING])) {
             $prev = $tokens->getPrevMeaningfulToken($prev);
