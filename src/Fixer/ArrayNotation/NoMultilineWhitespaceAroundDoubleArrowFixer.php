@@ -77,7 +77,7 @@ final class NoMultilineWhitespaceAroundDoubleArrowFixer extends AbstractFixer
         $token = $tokens[$index];
 
         if ($token->isWhitespace() && !$token->isWhitespace(" \t")) {
-            $tokens[$index] = new Token([\T_WHITESPACE, rtrim($token->getContent(), TrimCharacters::PRE_8_6_DEFAULT).' ']);
+            $tokens[$index] = new Token([\T_WHITESPACE, rtrim($token->getContent(), TrimCharacters::DEFAULT).' ']);
         }
     }
 }

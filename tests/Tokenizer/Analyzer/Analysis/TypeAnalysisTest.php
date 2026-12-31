@@ -160,6 +160,8 @@ final class TypeAnalysisTest extends TestCase
      */
     public static function provideIsNullable80Cases(): iterable
     {
+        yield [true, "Foo|null\f"];
+
         yield [false, 'string|int'];
 
         yield [true, 'string|null'];

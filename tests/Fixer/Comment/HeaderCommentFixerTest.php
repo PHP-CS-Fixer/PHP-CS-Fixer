@@ -60,6 +60,12 @@ final class HeaderCommentFixerTest extends AbstractFixerTestCase
     public static function provideFixCases(): iterable
     {
         yield [
+            "<?php\n\n/*\n * \f\n */\n\n\$a;",
+            "<?php\n\n\$a;",
+            ['header' => "\f"],
+        ];
+
+        yield [
             '<?php
 
 $a;',
