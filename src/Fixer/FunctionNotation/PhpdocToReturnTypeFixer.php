@@ -236,7 +236,9 @@ final class PhpdocToReturnTypeFixer extends AbstractPhpdocToTypeDeclarationFixer
                 continue;
             }
 
-            $tokensToInsert[$paramsEndIndex + 1] = array_merge(
+            $signatureEndIndex = $tokens->getPrevTokenOfKind($bodyStartIndex, [')']); // closure may have `use` after parameters
+
+            $tokensToInsert[$signatureEndIndex + 1] = array_merge(
                 [
                     new Token([CT::T_TYPE_COLON, ':']),
                     new Token([\T_WHITESPACE, ' ']),
