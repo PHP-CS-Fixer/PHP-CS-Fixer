@@ -219,7 +219,7 @@ final class ClassyAnalyzerTest extends TestCase
      */
     public static function provideIsClassyInvocation80Cases(): iterable
     {
-        yield 'constant' => [
+        yield [
             '<?php static::FOO::bar() + Foo::BAR::baz();',
             [3 => false, 5 => false, 11 => true, 13 => false, 15 => false],
         ];
