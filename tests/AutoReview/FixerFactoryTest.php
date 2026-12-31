@@ -842,6 +842,9 @@ final class FixerFactoryTest extends TestCase
                 'final_internal_class',
                 'phpdoc_separation',
             ],
+            'php_unit_method_casing' => [
+                'php_unit_data_provider_name',
+            ],
             'php_unit_namespaced' => [
                 'no_unneeded_import_alias',
             ],
