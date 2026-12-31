@@ -61,7 +61,26 @@ final class SemicolonAfterInstructionFixer extends AbstractFixer
                 continue;
             }
 
+            if ($this->isFollowedByElse($tokens, $index)) {
+                continue;
+            }
+
             $tokens->insertAt($prev + 1, new Token(';'));
         }
+    }
+
+    /**
+     * The closing tag already terminates the statement before `else`, with a semicolon there would be one statement too many.
+     */
+    private function isFollowedByElse(Tokens $tokens, int $closeTagIndex): bool
+    {
+        $openTagIndex = $tokens->getNonEmptySibling($closeTagIndex, 1);
+        if (null === $openTagIndex || !$tokens[$openTagIndex]->isGivenKind(\T_OPEN_TAG)) {
+            return false;
+        }
+
+        $nextIndex = $tokens->getNextMeaningfulToken($openTagIndex);
+
+        return null !== $nextIndex && $tokens[$nextIndex]->isGivenKind([\T_ELSE, \T_ELSEIF]);
     }
 }
