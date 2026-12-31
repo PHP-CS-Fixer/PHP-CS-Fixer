@@ -183,6 +183,9 @@ final class CiConfigurationTest extends TestCase
         );
     }
 
+    /**
+     * @return iterable<int, array{string}>
+     */
     public static function providePhpVersionInSinglePhpWorkflowCases(): iterable
     {
         return [
