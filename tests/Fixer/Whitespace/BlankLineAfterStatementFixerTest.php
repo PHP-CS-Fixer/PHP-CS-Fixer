@@ -820,6 +820,106 @@ $k = 2;
 ',
         ];
 
+        yield 'single-statement body - every kind of nested control structure' => [
+            <<<'PHP'
+                <?php
+                if ($a) declare(ticks=1) {
+                    foo();
+                }
+
+                foo();
+                if ($a) do {
+                    foo();
+                } while ($b);
+
+                foo();
+                if ($a) for (;;) {
+                    foo();
+                }
+
+                foo();
+                if ($a) if ($b) {
+                    foo();
+                }
+
+                foo();
+                if ($a) try {
+                    foo();
+                } finally {
+                    bar();
+                }
+
+                foo();
+                bar();
+                PHP,
+            <<<'PHP'
+                <?php
+                if ($a) declare(ticks=1) {
+                    foo();
+                }
+                foo();
+                if ($a) do {
+                    foo();
+                } while ($b);
+                foo();
+                if ($a) for (;;) {
+                    foo();
+                }
+                foo();
+                if ($a) if ($b) {
+                    foo();
+                }
+                foo();
+                if ($a) try {
+                    foo();
+                } finally {
+                    bar();
+                }
+                foo();
+                bar();
+                PHP,
+        ];
+
+        yield 'comment before the body' => [
+            <<<'PHP'
+                <?php
+                if ($a) // comment
+                {
+                    foo();
+                    bar();
+                }
+
+                while ($b) /* comment */ foreach ($c as $d) {
+                    foo();
+                }
+
+                foo();
+                bar();
+                PHP,
+            <<<'PHP'
+                <?php
+                if ($a) // comment
+                {
+                    foo();
+                    bar();
+                }
+                while ($b) /* comment */ foreach ($c as $d) {
+                    foo();
+                }
+                foo();
+                bar();
+                PHP,
+        ];
+
+        yield 'comment before the body as last token' => [
+            <<<'PHP'
+                <?php
+                if ($a) { // comment
+                } elseif ($b) /* comment */ {
+                }
+                PHP,
+        ];
+
         yield 'single-statement body - nested control structure as last token' => [
             '<?php
 if ($a) while ($b) {}',

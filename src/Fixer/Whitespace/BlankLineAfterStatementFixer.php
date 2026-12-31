@@ -292,7 +292,7 @@ final class BlankLineAfterStatementFixer extends AbstractFixer implements Config
 
         if ($nextToken->equals('(')) {
             $parenthesisEndIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $nextIndex);
-            $possibleBeginBraceIndex = $tokens->getNextNonWhitespace($parenthesisEndIndex);
+            $possibleBeginBraceIndex = $tokens->getNextMeaningfulToken($parenthesisEndIndex);
             \assert(null !== $possibleBeginBraceIndex); // token must exist otherwise $tokens is not valid syntax
         } else {
             $possibleBeginBraceIndex = $nextIndex;
