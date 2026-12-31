@@ -159,15 +159,16 @@ final class VoidReturnFixer extends AbstractFixer implements ConfigurableFixerIn
             }
 
             $startIndex = $tokens->getNextTokenOfKind($index, ['{', ';']);
+            $endFuncIndex = $tokens->getPrevTokenOfKind($startIndex, [')']);
 
-            if ($this->hasReturnTypeHint($tokens, $startIndex)) {
+            if ($tokens[$tokens->getNextMeaningfulToken($endFuncIndex)]->isGivenKind(CT::T_TYPE_COLON)) {
                 continue;
             }
 
             if ($tokens[$startIndex]->equals(';')) {
                 // No function body defined, fallback to PHPDoc.
                 if ($this->hasVoidReturnAnnotation($tokens, $index)) {
-                    $this->collectReturnType($tokens, $startIndex, $slices);
+                    $slices[$endFuncIndex + 1] = $this->createReturnTypeSlice();
                 }
 
                 continue;
@@ -180,7 +181,7 @@ final class VoidReturnFixer extends AbstractFixer implements ConfigurableFixerIn
             $endIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $startIndex);
 
             if ($this->hasVoidReturn($tokens, $startIndex, $endIndex)) {
-                $this->collectReturnType($tokens, $startIndex, $slices);
+                $slices[$endFuncIndex + 1] = $this->createReturnTypeSlice();
             }
         }
 
@@ -217,19 +218,6 @@ final class VoidReturnFixer extends AbstractFixer implements ConfigurableFixerIn
         }
 
         return false;
-    }
-
-    /**
-     * Determine whether the function already has a return type hint.
-     *
-     * @param int $index The index of the end of the function definition line, EG at { or ;
-     */
-    private function hasReturnTypeHint(Tokens $tokens, int $index): bool
-    {
-        $endFuncIndex = $tokens->getPrevTokenOfKind($index, [')']);
-        $nextIndex = $tokens->getNextMeaningfulToken($endFuncIndex);
-
-        return $tokens[$nextIndex]->isGivenKind(CT::T_TYPE_COLON);
     }
 
     /**
@@ -271,13 +259,11 @@ final class VoidReturnFixer extends AbstractFixer implements ConfigurableFixerIn
     }
 
     /**
-     * @param int                     $index  The index of the end of the function definition line, EG at { or ;
-     * @param array<int, list<Token>> $slices
+     * @return list<Token>
      */
-    private function collectReturnType(Tokens $tokens, int $index, array &$slices): void
+    private function createReturnTypeSlice(): array
     {
-        $endFuncIndex = $tokens->getPrevTokenOfKind($index, [')']);
-        $slices[$endFuncIndex + 1] = [
+        return [
             new Token([CT::T_TYPE_COLON, ':']),
             new Token([\T_WHITESPACE, ' ']),
             new Token([\T_STRING, 'void']),
