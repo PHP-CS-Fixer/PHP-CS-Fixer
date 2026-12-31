@@ -263,7 +263,7 @@ jobs:
     env:
       php-version: '8.5'
 
-    name: PHPBench
+    name: Dig-in
 
     steps:
       - name: Checkout code
