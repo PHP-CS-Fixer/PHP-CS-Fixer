@@ -278,6 +278,12 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
     private function updateCalls(Tokens $tokens, int $startIndex, int $endIndex, array $renamedFunctions): void
     {
         for ($index = $startIndex + 1; $index < $endIndex; ++$index) {
+            if ($tokens[$index]->isGivenKind(\T_CLASS)) { // `$this` and `self` are something else in an anonymous class
+                $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $tokens->getNextTokenOfKind($index, ['{']));
+
+                continue;
+            }
+
             if (!$tokens[$index]->isGivenKind(\T_STRING)) {
                 continue;
             }

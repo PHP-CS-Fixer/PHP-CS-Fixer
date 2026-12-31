@@ -707,6 +707,34 @@ final class PhpUnitMethodCasingFixerTest extends AbstractFixerTestCase
             ['case' => 'snake_case'],
         ];
 
+        yield 'calls in an anonymous class' => [
+            <<<'PHP'
+                <?php class MyTest extends BaseTestCase {
+                    public function test_connection() {
+                        $connection = new class extends Connection {
+                            public function connect() { return $this->testConnection() && parent::connect(); }
+                        };
+                        $this->test_connection_again($connection);
+                    }
+
+                    public function test_connection_again($connection) {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php class MyTest extends BaseTestCase {
+                    public function testConnection() {
+                        $connection = new class extends Connection {
+                            public function connect() { return $this->testConnection() && parent::connect(); }
+                        };
+                        $this->testConnectionAgain($connection);
+                    }
+
+                    public function testConnectionAgain($connection) {}
+                }
+                PHP,
+            ['case' => 'snake_case'],
+        ];
+
         yield 'calls of something else than a renamed test method' => [
             <<<'PHP'
                 <?php class MyTest extends BaseTestCase {
