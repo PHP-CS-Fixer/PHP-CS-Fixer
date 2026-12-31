@@ -232,6 +232,10 @@ final class PhpdocToReturnTypeFixer extends AbstractPhpdocToTypeDeclarationFixer
                 continue;
             }
 
+            if (!$this->isAllowedByReturnStatements($tokens, $bodyStartIndex, $returnType)) {
+                continue;
+            }
+
             $tokensToInsert[$paramsEndIndex + 1] = array_merge(
                 [
                     new Token([CT::T_TYPE_COLON, ':']),
@@ -265,5 +269,51 @@ final class PhpdocToReturnTypeFixer extends AbstractPhpdocToTypeDeclarationFixer
         $nextIndex = $tokens->getNextMeaningfulToken($endFuncIndex);
 
         return $tokens[$nextIndex]->isGivenKind(CT::T_TYPE_COLON);
+    }
+
+    /**
+     * Determine whether PHP accepts the `return` statements of the function together with the type.
+     *
+     * @param int $index The index of the end of the function definition line, EG at { or ;
+     */
+    private function isAllowedByReturnStatements(Tokens $tokens, int $index, string $returnType): bool
+    {
+        if (!$tokens[$index]->equals('{')) {
+            return true;
+        }
+
+        $returnsValue = false;
+        $returnsNothing = false;
+
+        for ($endIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $index++); $index < $endIndex; ++$index) {
+            // skip closures and methods of anonymous classes
+            if ($tokens[$index]->isGivenKind(\T_FUNCTION)) {
+                $index = $tokens->getNextTokenOfKind($index, ['{', ';']);
+
+                if ($tokens[$index]->equals('{')) {
+                    $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $index);
+                }
+
+                continue;
+            }
+
+            if ($tokens[$index]->isGivenKind([\T_YIELD, \T_YIELD_FROM])) {
+                return true; // `return` may be used with and without a value in generators
+            }
+
+            if ($tokens[$index]->isGivenKind(\T_RETURN)) {
+                if ($tokens[$tokens->getNextMeaningfulToken($index)]->equalsAny([';', [\T_CLOSE_TAG]])) {
+                    $returnsNothing = true;
+                } else {
+                    $returnsValue = true;
+                }
+            }
+        }
+
+        if ('never' === $returnType) {
+            return !$returnsValue && !$returnsNothing;
+        }
+
+        return 'void' === $returnType ? !$returnsValue : !$returnsNothing;
     }
 }

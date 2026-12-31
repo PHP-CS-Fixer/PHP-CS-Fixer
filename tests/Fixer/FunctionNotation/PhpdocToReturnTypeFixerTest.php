@@ -143,6 +143,51 @@ final class PhpdocToReturnTypeFixerTest extends AbstractFixerTestCase
             '<?php /** @return null|void */ function my_foo() {}',
         ];
 
+        yield 'skip void when a value is returned' => [
+            '<?php /** @return void */ function my_foo() { return bar(); }',
+        ];
+
+        yield 'void with `return` without a value' => [
+            '<?php /** @return void */ function my_foo(): void { if (bar()) { return; } baz(); }',
+            '<?php /** @return void */ function my_foo() { if (bar()) { return; } baz(); }',
+        ];
+
+        yield 'skip other types when there is a `return` without a value' => [
+            '<?php class Foo {
+                    /** @return string */
+                    public function bar() { if ($this->a) { return; } return "bar"; }
+
+                    /** @return null|Bar */
+                    public function baz() { if ($this->a) { return /* nothing */ ; } return $this->b; }
+                }',
+        ];
+
+        yield 'skip other types when there is a `return` before a closing tag' => [
+            '<?php /** @return string */ function my_foo() { if (bar()) { return ?> <?php } return "bar"; }',
+        ];
+
+        yield 'ignore `return` in closures and anonymous classes' => [
+            '<?php
+                    /** @return void */
+                    function foo(): void { bar(function () { return 1; }); }
+
+                    /** @return object */
+                    function baz(): object { return new class { public function qux() { return; } }; }
+                ',
+            '<?php
+                    /** @return void */
+                    function foo() { bar(function () { return 1; }); }
+
+                    /** @return object */
+                    function baz() { return new class { public function qux() { return; } }; }
+                ',
+        ];
+
+        yield 'generator with a `return` without a value' => [
+            '<?php /** @return iterable */ function my_foo(): iterable { if (bar()) { return; } yield 1; }',
+            '<?php /** @return iterable */ function my_foo() { if (bar()) { return; } yield 1; }',
+        ];
+
         yield 'iterable return' => [
             '<?php /** @return iterable */ function my_foo(): iterable {}',
             '<?php /** @return iterable */ function my_foo() {}',
@@ -729,6 +774,10 @@ final class PhpdocToReturnTypeFixerTest extends AbstractFixerTestCase
             ',
         ];
 
+        yield 'skip mixed when there is a `return` without a value' => [
+            '<?php /** @return mixed */ function my_foo() { if (bar()) { return; } return baz(); }',
+        ];
+
         yield 'union types' => [
             '<?php /** @return Foo|Bar */ function my_foo(): Foo|Bar {}',
             '<?php /** @return Foo|Bar */ function my_foo() {}',
@@ -825,6 +874,10 @@ final class PhpdocToReturnTypeFixerTest extends AbstractFixerTestCase
         yield 'never type' => [
             '<?php /** @return never */ function bar(): never {}',
             '<?php /** @return never */ function bar() {}',
+        ];
+
+        yield 'skip never when there is a `return`' => [
+            '<?php /** @return never */ function bar() { if (baz()) { return; } exit; }',
         ];
 
         yield 'skip union types with never' => [
