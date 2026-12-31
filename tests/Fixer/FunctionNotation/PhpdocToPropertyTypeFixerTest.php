@@ -362,6 +362,38 @@ final class PhpdocToPropertyTypeFixerTest extends AbstractFixerTestCase
             '<?php class Foo { /** @var int */ public $foo = 1; }',
         ];
 
+        yield 'with `null` as default value' => [
+            '<?php class Foo { /** @var string */ private ?string $foo = null; }',
+            '<?php class Foo { /** @var string */ private $foo = null; }',
+        ];
+
+        yield 'with `NULL` as default value of a static property' => [
+            '<?php class Foo { /** @var Bar */ private static ?Bar $foo = NULL; }',
+            '<?php class Foo { /** @var Bar */ private static $foo = NULL; }',
+        ];
+
+        yield 'nullable type with `null` as default value' => [
+            '<?php class Foo { /** @var null|Bar */ private ?Bar $foo = null; }',
+            '<?php class Foo { /** @var null|Bar */ private $foo = null; }',
+        ];
+
+        yield 'multiple properties, one with `null` as default value' => [
+            '<?php class Foo {
+                    /**
+                     * @var array $foo
+                     * @var array $bar
+                     */
+                    public ?array $foo = [], $bar = null;
+                }',
+            '<?php class Foo {
+                    /**
+                     * @var array $foo
+                     * @var array $bar
+                     */
+                    public $foo = [], $bar = null;
+                }',
+        ];
+
         yield 'multiple properties of the same type' => [
             '<?php class Foo {
                     /**
@@ -768,6 +800,21 @@ final class PhpdocToPropertyTypeFixerTest extends AbstractFixerTestCase
         yield 'union types' => [
             '<?php class Foo { /** @var Foo|Bar */ private Foo|Bar $foo; }',
             '<?php class Foo { /** @var Foo|Bar */ private $foo; }',
+        ];
+
+        yield 'union types with `null` as default value' => [
+            '<?php class Foo { /** @var int|float */ private int|float|null $foo = null; }',
+            '<?php class Foo { /** @var int|float */ private $foo = null; }',
+        ];
+
+        yield 'union types including nullable with `null` as default value' => [
+            '<?php class Foo { /** @var null|Foo|Bar */ private Foo|Bar|null $foo = null; }',
+            '<?php class Foo { /** @var null|Foo|Bar */ private $foo = null; }',
+        ];
+
+        yield 'mixed with `null` as default value' => [
+            '<?php class Foo { /** @var mixed */ private mixed $foo = null; }',
+            '<?php class Foo { /** @var mixed */ private $foo = null; }',
         ];
 
         yield 'union types including nullable' => [
