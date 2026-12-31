@@ -150,7 +150,7 @@ final class HeredocClosingMarkerFixer extends AbstractFixer implements Configura
             }
 
             if (null !== $startIndex && $token->isGivenKind(\T_END_HEREDOC)) {
-                $existingClosingMarker = trim($token->getContent(), TrimCharacters::PRE_8_6_DEFAULT);
+                $existingClosingMarker = trim($token->getContent(), TrimCharacters::DEFAULT);
 
                 if (null === $reservedClosingMarkersMap) {
                     $reservedClosingMarkersMap = [];

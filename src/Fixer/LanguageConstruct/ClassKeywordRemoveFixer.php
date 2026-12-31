@@ -114,11 +114,11 @@ final class ClassKeywordRemoveFixer extends AbstractFixer implements DeprecatedF
             if ($tokens[$index]->isGivenKind(CT::T_GROUP_IMPORT_BRACE_OPEN)) {
                 $groupEndIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_GROUP_IMPORT_BRACE, $index);
                 $groupImports = \array_map(
-                    static fn (string $import): string => trim($import, TrimCharacters::PRE_8_6_DEFAULT),
+                    static fn (string $import): string => trim($import, TrimCharacters::DEFAULT),
                     explode(',', $tokens->generatePartialCode($index + 1, $groupEndIndex - 1)),
                 );
                 foreach ($groupImports as $groupImport) {
-                    $groupImportParts = \array_map(static fn (string $import): string => trim($import, TrimCharacters::PRE_8_6_DEFAULT), explode(' as ', $groupImport));
+                    $groupImportParts = \array_map(static fn (string $import): string => trim($import, TrimCharacters::DEFAULT), explode(' as ', $groupImport));
                     if (2 === \count($groupImportParts)) {
                         $this->imports[$groupImportParts[1]] = $import.$groupImportParts[0];
                     } else {

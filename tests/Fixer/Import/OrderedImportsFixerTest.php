@@ -1156,6 +1156,25 @@ use Foo\{
                 PHP,
         ];
 
+        yield 'keep the form feed in a grouped import comment when sorting' => [
+            <<<PHP
+                <?php
+                use Foo\\{
+                    A,
+                    B,
+                    C // comment\f
+                };
+                PHP,
+            <<<PHP
+                <?php
+                use Foo\\{
+                    B,
+                    A,
+                    C // comment\f
+                };
+                PHP,
+        ];
+
         yield 'with single-line comment behind last name in grouped import, when name would not be the last one' => [
             <<<'PHP'
                 <?php

@@ -114,6 +114,13 @@ implements
     }
 }
 
+function makeHandler($id)
+{
+    return static function () use ($id) {
+        return 1;
+    };
+}
+
 final class FinalClass
 {
     final function finalMethod(){}

@@ -98,7 +98,7 @@ final class PhpdocInlineTagNormalizerFixer extends AbstractFixer implements Conf
                 ),
                 static function (array $matches): string {
                     \assert(isset($matches[1], $matches[2]));
-                    $doc = trim($matches[2], TrimCharacters::PRE_8_6_DEFAULT);
+                    $doc = trim($matches[2], TrimCharacters::DEFAULT);
 
                     if ('' === $doc) {
                         return '{@'.$matches[1].'}';
