@@ -309,10 +309,9 @@ final class BlankLineAfterStatementFixer extends AbstractFixer implements Config
         } elseif ($possibleBeginBrace->equals('{')) {
             $blockEnd = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $possibleBeginBraceIndex);
         } else {
-            $blockEnd = $tokens->getNextTokenOfKind($possibleBeginBraceIndex, [';', [\T_CLOSE_TAG]]);
-            \assert(null !== $blockEnd); // token must exist otherwise $tokens is not valid syntax
+            $blockEnd = $this->findBracelessBodyEnd($tokens, $possibleBeginBraceIndex);
 
-            if ($tokens[$blockEnd]->isGivenKind(\T_CLOSE_TAG)) {
+            if (null === $blockEnd) {
                 return null;
             }
         }
@@ -371,6 +370,34 @@ final class BlankLineAfterStatementFixer extends AbstractFixer implements Config
         }
 
         return $blockEnd;
+    }
+
+    /**
+     * Returns null when the body is terminated by a closing tag instead of a semicolon, or when it
+     * is a nested construct for which the end cannot be found.
+     */
+    private function findBracelessBodyEnd(Tokens $tokens, int $index): ?int
+    {
+        if ($tokens[$index]->isGivenKind([\T_DECLARE, \T_DO, \T_FOR, \T_FOREACH, \T_IF, \T_SWITCH, \T_TRY, \T_WHILE])) {
+            return $this->findStatementEnd($tokens, $index);
+        }
+
+        while (!$tokens[$index]->equals(';')) {
+            if ($tokens[$index]->isGivenKind(\T_CLOSE_TAG)) {
+                return null;
+            }
+
+            $blockType = Tokens::detectBlockType($tokens[$index]);
+
+            // a semicolon inside a block, e.g. in the body of a closure, does not terminate the statement
+            if (null !== $blockType && $blockType['isStart']) {
+                $index = $tokens->findBlockEnd($blockType['type'], $index);
+            }
+
+            ++$index;
+        }
+
+        return $index;
     }
 
     /**
