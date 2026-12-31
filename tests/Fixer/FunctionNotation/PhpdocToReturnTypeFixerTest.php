@@ -205,6 +205,11 @@ final class PhpdocToReturnTypeFixerTest extends AbstractFixerTestCase
             '<?php /** @return iterable */ function my_foo() { if (bar()) { return; } yield 1; }',
         ];
 
+        yield 'generator with `yield from` and a `return` without a value' => [
+            '<?php /** @return iterable */ function my_foo(): iterable { if (bar()) { return; } yield from baz(); }',
+            '<?php /** @return iterable */ function my_foo() { if (bar()) { return; } yield from baz(); }',
+        ];
+
         yield 'iterable return' => [
             '<?php /** @return iterable */ function my_foo(): iterable {}',
             '<?php /** @return iterable */ function my_foo() {}',
@@ -897,6 +902,10 @@ final class PhpdocToReturnTypeFixerTest extends AbstractFixerTestCase
             '<?php /** @return never */ function bar() { if (baz()) { return; } exit; }',
         ];
 
+        yield 'skip never when a value is returned' => [
+            '<?php /** @return never */ function bar() { if (baz()) { return 1; } exit; }',
+        ];
+
         yield 'skip union types with never' => [
             '<?php /** @return int|never */ function bar() {}',
         ];
@@ -930,6 +939,11 @@ final class PhpdocToReturnTypeFixerTest extends AbstractFixerTestCase
         yield 'ignore `return` in property hooks of an anonymous class' => [
             '<?php /** @return void */ function foo(): void { bar(new class { public int $baz { get { return 1; } } }); }',
             '<?php /** @return void */ function foo() { bar(new class { public int $baz { get { return 1; } } }); }',
+        ];
+
+        yield 'ignore `return` in property hooks of an anonymous class with a closure in the constructor arguments' => [
+            '<?php /** @return void */ function foo(): void { bar(new class(function () {}) { public int $baz { get { return 1; } } }); }',
+            '<?php /** @return void */ function foo() { bar(new class(function () {}) { public int $baz { get { return 1; } } }); }',
         ];
     }
 }

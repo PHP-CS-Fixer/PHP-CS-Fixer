@@ -288,6 +288,12 @@ final class PhpdocToReturnTypeFixer extends AbstractPhpdocToTypeDeclarationFixer
         for ($endIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $index++); $index < $endIndex; ++$index) {
             // skip closures and anonymous classes, their properties may have hooks
             if ($tokens[$index]->isGivenKind([\T_CLASS, \T_FUNCTION])) {
+                $openParenthesisIndex = $tokens->getNextMeaningfulToken($index);
+
+                if ($tokens[$openParenthesisIndex]->equals('(')) { // the arguments of an anonymous class may contain closures
+                    $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openParenthesisIndex);
+                }
+
                 $index = $tokens->getNextTokenOfKind($index, ['{', ';']);
 
                 if ($tokens[$index]->equals('{')) {
