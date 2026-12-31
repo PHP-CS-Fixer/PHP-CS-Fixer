@@ -65,6 +65,11 @@ final class ExplicitStringVariableFixerTest extends AbstractFixerTestCase
             '<?php $a = "My name is $name!";',
         ];
 
+        yield 'adjacent variables with different offset types' => [
+            '<?php echo "{$a}{$b[0]}{$c[\'key\']}{$d[$i]}{$e}";',
+            '<?php echo "$a$b[0]$c[key]$d[$i]$e";',
+        ];
+
         yield [
             '<?php "My name is {$james}{$bond}!";',
             '<?php "My name is $james$bond!";',
