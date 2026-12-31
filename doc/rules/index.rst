@@ -410,7 +410,7 @@ Function Notation
 - `implode_call <./function_notation/implode_call.rst>`_ *(risky)*
 
   Function ``implode`` must be called with 2 arguments in the documented order.
-- `lambda_not_used_import <./function_notation/lambda_not_used_import.rst>`_
+- `lambda_not_used_import <./function_notation/lambda_not_used_import.rst>`_ *(risky)*
 
   Lambda must not import variables it doesn't use.
 - `method_argument_space <./function_notation/method_argument_space.rst>`_ *(configurable)*

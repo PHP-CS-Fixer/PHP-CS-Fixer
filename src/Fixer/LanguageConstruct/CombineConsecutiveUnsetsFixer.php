@@ -154,6 +154,12 @@ final class CombineConsecutiveUnsetsFixer extends AbstractFixer
             return $previousUnset;
         }
 
+        // previous `unset` is the whole body of a control structure without braces
+        $tokenBeforePreviousUnset = $tokens->getPrevMeaningfulToken($previousUnset);
+        if ($tokens[$tokenBeforePreviousUnset]->equals(')') || $tokens[$tokenBeforePreviousUnset]->isGivenKind(\T_ELSE)) {
+            return $tokenBeforePreviousUnset;
+        }
+
         return [
             $previousUnset,
             $previousUnsetBraceStart,

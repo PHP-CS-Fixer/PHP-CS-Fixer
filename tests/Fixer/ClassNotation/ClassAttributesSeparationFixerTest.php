@@ -77,6 +77,84 @@ class Sample
             '<?php class Foo {}',
         ];
 
+        yield 'anonymous class with a closure as constructor argument, method first' => [
+            '<?php
+$a = new class(function () { return 1; }) {
+    public function b() {}
+
+    public function c() {}
+};
+',
+            '<?php
+$a = new class(function () { return 1; }) {
+    public function b() {}
+    public function c() {}
+};
+',
+        ];
+
+        yield 'anonymous class with a closure as constructor argument, trait import first' => [
+            '<?php
+$a = new class(function () { return 1; }) {
+    use T;
+
+    private $b;
+};
+',
+        ];
+
+        yield 'trait import after a method with an anonymous class' => [
+            '<?php
+class Foo {
+    public function a()
+    {
+        return new class {
+            public $b;
+        };
+    }
+
+    use T;
+}
+',
+            '<?php
+class Foo {
+    public function a()
+    {
+        return new class {
+            public $b;
+        };
+    }
+    use T;
+}
+',
+        ];
+
+        yield 'trait import after a method with an anonymous class, in an anonymous class with a closure as constructor argument' => [
+            '<?php
+$a = new class(function () { return 1; }) {
+    public function a()
+    {
+        return new class {
+            public $b;
+        };
+    }
+
+    use T;
+};
+',
+            '<?php
+$a = new class(function () { return 1; }) {
+    public function a()
+    {
+        return new class {
+            public $b;
+        };
+    }
+    use T;
+};
+',
+        ];
+
         yield 'simple top class' => [
             '<?php class A {
 public function Foo(){}
@@ -1801,6 +1879,53 @@ class Foo
                     use Bar {
                         get as private otherGet;
                     }
+                }
+                PHP,
+        ];
+
+        yield 'types relative to the current namespace' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private namespace\Bar $a;
+
+                    protected ?namespace\Bar $b = null;
+
+                    public static namespace\Baz\Qux $c;
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private namespace\Bar $a;
+                    protected ?namespace\Bar $b = null;
+
+
+                    public static namespace\Baz\Qux $c;
+                }
+                PHP,
+        ];
+
+        yield 'traits relative to the current namespace' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    use namespace\TraitA;
+                    use TraitB, namespace\TraitC;
+
+                    private $a;
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    use namespace\TraitA;
+                    use TraitB, namespace\TraitC;
+                    private $a;
                 }
                 PHP,
         ];

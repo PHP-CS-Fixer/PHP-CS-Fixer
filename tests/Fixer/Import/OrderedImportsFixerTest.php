@@ -841,6 +841,89 @@ use A\A,G\G;use Foo3\Bar\{ClassA};use H\H,J\J;use Ioo2\Bar\{ClassB};use K\K,M\M;
                 PHP,
         ];
 
+        yield 'class import changing location to comma separated function imports' => [
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use function array_key_exists;
+                use function count, is_array;use Nette;
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use Nette;
+                use function array_key_exists, count, is_array;
+                PHP,
+        ];
+
+        yield 'function import changing location to comma separated class imports' => [
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use Bar;use function count;
+                use const PHP_EOL;
+                use Qux;
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use Qux, Bar;
+                use function count;
+                use const PHP_EOL;
+                PHP,
+        ];
+
+        yield 'comma separated constant imports changing location with imports order' => [
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use Bar;use function is_array;
+                use const PHP_EOL;
+                use const PHP_OS;
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use const PHP_OS, PHP_EOL;
+                use function is_array;
+                use Bar;
+                PHP,
+            ['imports_order' => ['class', 'function', 'const']],
+        ];
+
+        yield 'grouped import changing location to comma separated constant imports' => [
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use const A;use C\{C1, C2};use const D;
+                use const E;
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use const A, D, E;
+                use C\{C1, C2};
+                PHP,
+        ];
+
+        yield 'comma separated imports of one type staying in one statement' => [
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use Bar, Nette;
+                use function count, is_array;
+                use const PHP_EOL, PHP_OS;
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use const PHP_OS, PHP_EOL;
+                use function is_array, count;
+                use Nette, Bar;
+                PHP,
+            ['imports_order' => ['class', 'function', 'const']],
+        ];
+
         yield 'many grouped imports' => [
             '<?php
 use Foo\Bar\{ClassA, ClassB, ClassC};
@@ -1011,6 +1094,96 @@ use Foo\{
     Bbb,
     Aaa,
 };',
+        ];
+
+        yield 'with single-line comments in grouped imports' => [
+            <<<'PHP'
+                <?php
+                use A\A;
+                use B\{
+                    B2, // 2
+                    B1, # 1
+                };
+                use C\{
+                    // 2
+                    C2,
+                    // 1
+                    C1
+                };
+                use D\{
+                    D2,
+                    D1,
+                    // D0,
+                };
+                PHP,
+            <<<'PHP'
+                <?php
+                use D\{
+                    D2,
+                    D1,
+                    // D0,
+                };
+                use C\{
+                    // 2
+                    C2,
+                    // 1
+                    C1
+                };
+                use B\{
+                    B2, // 2
+                    B1, # 1
+                };
+                use A\A;
+                PHP,
+        ];
+
+        yield 'with single-line comment behind last name in grouped import' => [
+            <<<'PHP'
+                <?php
+                use Foo\{
+                    A,
+                    B,
+                    C // comment
+                };
+                PHP,
+            <<<'PHP'
+                <?php
+                use Foo\{
+                    B,
+                    A,
+                    C // comment
+                };
+                PHP,
+        ];
+
+        yield 'keep the form feed in a grouped import comment when sorting' => [
+            <<<PHP
+                <?php
+                use Foo\\{
+                    A,
+                    B,
+                    C // comment\f
+                };
+                PHP,
+            <<<PHP
+                <?php
+                use Foo\\{
+                    B,
+                    A,
+                    C // comment\f
+                };
+                PHP,
+        ];
+
+        yield 'with single-line comment behind last name in grouped import, when name would not be the last one' => [
+            <<<'PHP'
+                <?php
+                use Foo\{
+                    B,
+                    C,
+                    A // comment
+                };
+                PHP,
         ];
 
         yield 'with trailing comma in multi-line grouped import with comments' => [

@@ -59,6 +59,14 @@ final class WhitespacyCommentTransformerTest extends AbstractTransformerTestCase
     public static function provideProcessCases(): iterable
     {
         yield [
+            "<?php // comment\f \n",
+            [
+                1 => [\T_COMMENT, "// comment\f"],
+                2 => [\T_WHITESPACE, " \n"],
+            ],
+        ];
+
+        yield [
             "<?php // foo\n    \$a = 1;",
             [
                 1 => [\T_COMMENT, '// foo'],

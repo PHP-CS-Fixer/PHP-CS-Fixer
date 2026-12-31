@@ -259,6 +259,54 @@ final class TokensAnalyzerTest extends TestCase
 
                 PHP,
         ];
+
+        yield 'anonymous class with a closure as constructor argument' => [
+            [
+                28 => ['classIndex' => 7, 'type' => 'property'],
+                31 => ['classIndex' => 7, 'type' => 'method'],
+            ],
+            <<<'PHP'
+                <?php $a = new class(function () { return 1; }) {
+                    public $b;
+                    function c() {}
+                };
+                PHP,
+        ];
+
+        yield 'nested anonymous class in constructor arguments of a nested anonymous class' => [
+            [
+                9 => ['classIndex' => 1, 'type' => 'method'],
+                40 => ['classIndex' => 25, 'type' => 'property'],
+                50 => ['classIndex' => 21, 'type' => 'property'],
+            ],
+            <<<'PHP'
+                <?php class Foo {
+                    public function a() {
+                        return new class(new class(function () {}) { public $b; }) { public $c; };
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'interface in constructor arguments of an anonymous class' => [
+            [
+                22 => ['classIndex' => 16, 'type' => 'method'],
+                36 => ['classIndex' => 7, 'type' => 'method'],
+            ],
+            <<<'PHP'
+                <?php $a = new class(function () { interface I { function a(); } }) { function b() {} };
+                PHP,
+        ];
+
+        yield 'code in constructor arguments of an anonymous class is not an element of it' => [
+            [],
+            <<<'PHP'
+                <?php $a = new class(function ($b) {
+                    switch ($b) { case 1: break; }
+                    function c() {}
+                }) {};
+                PHP,
+        ];
     }
 
     public function testGetClassyElementsWithNullableProperties(): void
@@ -874,6 +922,29 @@ enum Foo: string
                 PHP,
         ];
 
+        yield 'promoted property with final hook' => [
+            [
+                9 => [
+                    'classIndex' => 1,
+                    'type' => 'method',
+                ],
+                18 => [
+                    'classIndex' => 1,
+                    'type' => 'promoted_property',
+                ],
+            ],
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function __construct(
+                        public string $a { final set(?string $b) => trim($b ?? ''); },
+                        ?string $c,
+                    ) {}
+                }
+                PHP,
+        ];
+
         yield 'T_?_SET' => [
             [
                 9 => [
@@ -994,6 +1065,22 @@ enum Foo: string
                     #[WithRegularAttribute(static function (): void {})]
                     #[WithNamedAttribute(foo: static function (): void {})]
                     function yes() {}
+                }
+                PHP,
+        ];
+
+        yield 'closures returning by reference' => [
+            [
+                11 => ['classIndex' => 1, 'type' => 'property'],
+                36 => ['classIndex' => 1, 'type' => 'const'],
+                58 => ['classIndex' => 1, 'type' => 'method'],
+            ],
+            <<<'PHP'
+                <?php class Foo
+                {
+                    public Closure $a = static function &($x) { return $x; };
+                    public const Closure B = static function &() {};
+                    public function &c(Closure $d = static function &() {}) {}
                 }
                 PHP,
         ];
@@ -2587,6 +2674,31 @@ $b;',
     }
 
     /**
+     * @param list<int> $expected
+     *
+     * @dataProvider provideIsBinaryOperator85Cases
+     *
+     * @requires PHP >= 8.5.0
+     */
+    #[DataProvider('provideIsBinaryOperator85Cases')]
+    #[RequiresPhp('>= 8.5.0')]
+    public function testIsBinaryOperator85(array $expected, string $source): void
+    {
+        $this->testIsBinaryOperator($expected, $source);
+    }
+
+    /**
+     * @return iterable<string, array{list<int>, string}>
+     */
+    public static function provideIsBinaryOperator85Cases(): iterable
+    {
+        yield 'pipe operator' => [
+            [3, 7, 11],
+            '<?php $a = $b |> $c |> $d;',
+        ];
+    }
+
+    /**
      * @dataProvider provideArrayExceptionsCases
      */
     #[DataProvider('provideArrayExceptionsCases')]
@@ -3167,12 +3279,12 @@ class MyTestWithAnonymousClass extends TestCase
                 'type' => 'const',
             ],
             115 => [
-                'classIndex' => 65,
+                'classIndex' => 76,
                 'token' => $tokens[115], // const B
                 'type' => 'const',
             ],
             124 => [
-                'classIndex' => 65, // $a
+                'classIndex' => 76,
                 'token' => $tokens[124],
                 'type' => 'method', // foo
             ],
@@ -3184,6 +3296,11 @@ class MyTestWithAnonymousClass extends TestCase
             161 => [
                 'classIndex' => 158,
                 'token' => $tokens[161], // const AB
+                'type' => 'const',
+            ],
+            180 => [
+                'classIndex' => 65, // $a
+                'token' => $tokens[180], // const C
                 'type' => 'const',
             ],
         ], $elements);

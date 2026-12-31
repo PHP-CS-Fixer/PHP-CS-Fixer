@@ -23,6 +23,7 @@ use PhpCsFixer\FixerConfiguration\FixerOptionBuilder;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceUseAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\NamespaceUsesAnalyzer;
 use PhpCsFixer\Tokenizer\CT;
@@ -128,7 +129,14 @@ final class GroupImportFixer extends AbstractFixer implements ConfigurableFixerI
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
-        $useWithSameNamespaces = $this->getSameNamespacesByType($tokens);
+        foreach (array_reverse($tokens->getNamespaceDeclarations()) as $namespace) {
+            $this->fixNamespace($tokens, $namespace);
+        }
+    }
+
+    private function fixNamespace(Tokens $tokens, NamespaceAnalysis $namespace): void
+    {
+        $useWithSameNamespaces = $this->getSameNamespacesByType($tokens, $namespace);
 
         if ([] === $useWithSameNamespaces) {
             return;
@@ -164,9 +172,12 @@ final class GroupImportFixer extends AbstractFixer implements ConfigurableFixerI
      *
      * @return array<NamespaceUseAnalysis::TYPE_*, non-empty-list<NamespaceUseAnalysis>>
      */
-    private function getSameNamespacesByType(Tokens $tokens): array
+    private function getSameNamespacesByType(Tokens $tokens, NamespaceAnalysis $namespace): array
     {
-        $useDeclarations = (new NamespaceUsesAnalyzer())->getDeclarationsFromTokens($tokens);
+        $useDeclarations = array_filter(
+            (new NamespaceUsesAnalyzer())->getDeclarationsInNamespace($tokens, $namespace),
+            static fn (NamespaceUseAnalysis $useDeclaration): bool => str_contains(ltrim($useDeclaration->getFullName(), '\\'), '\\'),
+        );
 
         if (0 === \count($useDeclarations)) {
             return [];
@@ -192,7 +203,7 @@ final class GroupImportFixer extends AbstractFixer implements ConfigurableFixerI
 
             $namespaceDifference = \strlen($namespaceA) <=> \strlen($namespaceB);
 
-            return 0 !== $namespaceDifference ? $namespaceDifference : $a->getFullName() <=> $b->getFullName();
+            return 0 !== $namespaceDifference ? $namespaceDifference : ltrim($a->getFullName(), '\\') <=> ltrim($b->getFullName(), '\\');
         });
 
         $sameNamespaceAnalysisByType = [];
@@ -292,12 +303,13 @@ final class GroupImportFixer extends AbstractFixer implements ConfigurableFixerI
 
     private function getNamespaceNameWithSlash(NamespaceUseAnalysis $useDeclaration): string
     {
-        $position = strrpos($useDeclaration->getFullName(), '\\');
-        if (false === $position || 0 === $position) {
-            return $useDeclaration->getFullName();
+        $fullName = ltrim($useDeclaration->getFullName(), '\\');
+        $position = strrpos($fullName, '\\');
+        if (false === $position) {
+            return $fullName;
         }
 
-        return substr($useDeclaration->getFullName(), 0, $position + 1);
+        return substr($fullName, 0, $position + 1);
     }
 
     /**
