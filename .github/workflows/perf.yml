@@ -3,15 +3,15 @@ name: Performance
 on:
   pull_request:
   push:
-    tags: ['v*']
+    tags: [v*]
   workflow_dispatch:
     inputs:
       base_ref:
-        description: 'Base ref to compare from (tag, branch or SHA), e.g. v3.93.4'
+        description: Base ref to compare from (tag, branch or SHA), e.g. v3.93.4
         required: true
         type: string
       candidate_ref:
-        description: 'Candidate ref to compare to (tag, branch or SHA), e.g. v3.94.0'
+        description: Candidate ref to compare to (tag, branch or SHA), e.g. v3.94.0
         required: true
         type: string
 
