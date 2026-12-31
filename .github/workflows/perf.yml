@@ -148,7 +148,6 @@ jobs:
         with:
           os: ${{ runner.os }}
           php: ${{ env.php-version }}
-          extensions: mbstring, tokenizer, xml
 
       - name: Install hyperfine
         run: wget https://github.com/sharkdp/hyperfine/releases/download/v2.0.0/hyperfine_2.0.0_amd64.deb && sudo dpkg -i hyperfine_2.0.0_amd64.deb
@@ -255,7 +254,6 @@ jobs:
         with:
           os: ${{ runner.os }}
           php: ${{ env.php-version }}
-          extensions: mbstring, tokenizer, xml
 
       - name: Run benchmark tests
         run: |
