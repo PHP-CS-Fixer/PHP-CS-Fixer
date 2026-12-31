@@ -66,6 +66,6 @@ final class LinebreakAfterOpeningTagFixer extends AbstractFixer implements White
             return;
         }
 
-        $tokens[$openTagIndex] = new Token([\T_OPEN_TAG, rtrim($tokens[$openTagIndex]->getContent(), TrimCharacters::PRE_8_6_DEFAULT).$this->whitespacesConfig->getLineEnding()]);
+        $tokens[$openTagIndex] = new Token([\T_OPEN_TAG, rtrim($tokens[$openTagIndex]->getContent(), TrimCharacters::DEFAULT).$this->whitespacesConfig->getLineEnding()]);
     }
 }

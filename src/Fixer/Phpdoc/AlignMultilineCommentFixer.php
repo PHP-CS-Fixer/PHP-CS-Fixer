@@ -156,7 +156,7 @@ final class AlignMultilineCommentFixer extends AbstractFixer implements Configur
                     continue;
                 }
 
-                $line = ltrim($line, TrimCharacters::PRE_8_6_DEFAULT);
+                $line = ltrim($line, TrimCharacters::DEFAULT);
 
                 if ($token->isGivenKind(\T_COMMENT) && (!isset($line[0]) || '*' !== $line[0])) {
                     continue;

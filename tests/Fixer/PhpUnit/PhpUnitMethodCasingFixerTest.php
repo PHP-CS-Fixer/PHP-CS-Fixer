@@ -706,6 +706,124 @@ final class PhpUnitMethodCasingFixerTest extends AbstractFixerTestCase
             null,
             ['case' => 'snake_case'],
         ];
+
+        yield 'calls in an anonymous class' => [
+            <<<'PHP'
+                <?php class MyTest extends BaseTestCase {
+                    public function test_connection() {
+                        $connection = new class extends Connection {
+                            public function connect() { return $this->testConnection() && parent::connect(); }
+                        };
+                        $this->test_connection_again($connection);
+                    }
+
+                    public function test_connection_again($connection) {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php class MyTest extends BaseTestCase {
+                    public function testConnection() {
+                        $connection = new class extends Connection {
+                            public function connect() { return $this->testConnection() && parent::connect(); }
+                        };
+                        $this->testConnectionAgain($connection);
+                    }
+
+                    public function testConnectionAgain($connection) {}
+                }
+                PHP,
+            ['case' => 'snake_case'],
+        ];
+
+        yield 'calls in the constructor arguments of an anonymous class' => [
+            <<<'PHP'
+                <?php class MyTest extends BaseTestCase {
+                    public function test_connection() {
+                        $connection = new class($this->test_connection_again()) extends Connection {};
+                    }
+
+                    public function test_connection_again() {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php class MyTest extends BaseTestCase {
+                    public function testConnection() {
+                        $connection = new class($this->testConnectionAgain()) extends Connection {};
+                    }
+
+                    public function testConnectionAgain() {}
+                }
+                PHP,
+            ['case' => 'snake_case'],
+        ];
+
+        yield 'calls in a closure in the constructor arguments of an anonymous class' => [
+            <<<'PHP'
+                <?php class MyTest extends BaseTestCase {
+                    public function test_connection() {
+                        $connection = new class(function () { return $this->test_connection_again(); }) extends Connection {
+                            public function connect() { return $this->testConnection(); }
+                        };
+                    }
+
+                    public function test_connection_again() {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php class MyTest extends BaseTestCase {
+                    public function testConnection() {
+                        $connection = new class(function () { return $this->testConnectionAgain(); }) extends Connection {
+                            public function connect() { return $this->testConnection(); }
+                        };
+                    }
+
+                    public function testConnectionAgain() {}
+                }
+                PHP,
+            ['case' => 'snake_case'],
+        ];
+
+        yield 'calls of something else than a renamed test method' => [
+            <<<'PHP'
+                <?php class MyTest extends BaseTestCase {
+                    private $testFoo;
+
+                    public function test_foo() {
+                        parent::testFoo();
+                        Foo::testFoo();
+                        testFoo();
+                        $this->testFoo;
+                        $this->testFoo->testFoo();
+                        $this->testInherited();
+                        $this->testBar();
+                    }
+
+                    public function testBar() {}
+
+                    public function test_bar() {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php class MyTest extends BaseTestCase {
+                    private $testFoo;
+
+                    public function testFoo() {
+                        parent::testFoo();
+                        Foo::testFoo();
+                        testFoo();
+                        $this->testFoo;
+                        $this->testFoo->testFoo();
+                        $this->testInherited();
+                        $this->testBar();
+                    }
+
+                    public function testBar() {}
+
+                    public function test_bar() {}
+                }
+                PHP,
+            ['case' => 'snake_case'],
+        ];
     }
 
     /**
@@ -740,6 +858,33 @@ final class PhpUnitMethodCasingFixerTest extends AbstractFixerTestCase
                      */
                     public function test_my_app_too() {}
                 }',
+        ];
+
+        yield 'calls of test methods' => [
+            <<<'PHP'
+                <?php class MyTest extends \PHPUnit\Framework\TestCase {
+                    public function testMyApp ($foo = null) {}
+
+                    public function testMyAppAgain() {
+                        $this->testMyApp();
+                        $this -> testMyApp(1);
+                        self::testMyApp(2);
+                        static::testMyApp(3);
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php class MyTest extends \PHPUnit\Framework\TestCase {
+                    public function test_my_app ($foo = null) {}
+
+                    public function test_my_app_again() {
+                        $this->test_my_app();
+                        $this -> test_my_app(1);
+                        self::test_my_app(2);
+                        static::test_my_app(3);
+                    }
+                }
+                PHP,
         ];
 
         yield '@depends annotation with class name in PascalCase' => [

@@ -48,7 +48,7 @@ final class StaticLambdaFixer extends AbstractFixer
                 ),
             ],
             null,
-            'Risky when using `->bindTo` on lambdas without referencing to `$this`.',
+            'Risky when using `->bindTo` on lambdas without referencing `$this`. Making a closure without captured variables static can cause PHP 8.6 and later to reuse the same closure object. This can break code that relies on distinct closure instances, for example when comparing closures with `===` or using them as keys in `WeakMap` or `SplObjectStorage`.',
         );
     }
 
