@@ -2,6 +2,18 @@ name: Performance
 
 on:
   pull_request:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      base_ref:
+        description: 'Base ref to compare from (tag, branch or SHA), e.g. v3.93.4'
+        required: true
+        type: string
+      candidate_ref:
+        description: 'Candidate ref to compare to (tag, branch or SHA), e.g. v3.94.0'
+        required: true
+        type: string
 
 defaults:
   run:
@@ -11,7 +23,66 @@ permissions:
   contents: read
 
 jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      should_run: ${{ steps.refs.outputs.should_run }}
+      BASE_REF: ${{ steps.refs.outputs.BASE_REF }}
+      CANDIDATE_REF: ${{ steps.refs.outputs.CANDIDATE_REF }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Resolve refs & decide whether to run
+        id: refs
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          INPUT_BASE_REF: ${{ inputs.base_ref }}
+          INPUT_CANDIDATE_REF: ${{ inputs.candidate_ref }}
+        run: |
+          if [ "${EVENT_NAME}" = "workflow_dispatch" ]; then
+            # Manual run: refs given as inputs.
+            base="${INPUT_BASE_REF}"
+            candidate="${INPUT_CANDIDATE_REF}"
+            run=true
+          elif [ "${EVENT_NAME}" = "pull_request" ]; then
+            # PR: base branch tip vs PR head.
+            base="${PR_BASE_SHA}"
+            candidate="${PR_HEAD_SHA}"
+            run=true
+          elif [ "${REF_TYPE}" = "tag" ]; then
+            # Tag push: new release vs the previous release tag.
+            base="$(git describe --tags --abbrev=0 --match 'v[0-9]*' "${GITHUB_SHA}^")"
+            candidate="${REF_NAME}"
+            run=true
+          else
+            echo "::error::Unsupported event: ${EVENT_NAME} (${REF_TYPE})"
+            exit 1
+          fi
+
+          for ref in "${base}" "${candidate}"; do
+            git rev-parse --verify --quiet "${ref}^{commit}" > /dev/null || {
+              echo "::error title=Unknown ref::${ref} does not resolve to a commit"
+              exit 1
+            }
+          done
+
+          {
+            echo "BASE_REF=${base}"
+            echo "CANDIDATE_REF=${candidate}"
+            echo "should_run=${run}"
+          } >> "${GITHUB_OUTPUT}"
+
   benchmark:
+    needs: resolve
+    if: needs.resolve.outputs.should_run == 'true'
     runs-on: ubuntu-latest
     env:
       php-version: '8.5'
@@ -24,14 +95,14 @@ jobs:
             HYPERFINE_PARAM__REPORT_DESC: Sequential without cache
             HYPERFINE_PARAM__SEQUENTIAL_FLAGS: --sequential
             HYPERFINE_PARAM__CACHE_SETUP_COMMAND: ':'
-            HYPERFINE_PARAM__CACHE_FLAGS: '--using-cache=no'
+            HYPERFINE_PARAM__CACHE_FLAGS: --using-cache=no
             HYPERFINE_PARAM__RUNS: 1
 
           - HYPERFINE_PARAM__REPORT_ID: parallel_nocache
             HYPERFINE_PARAM__REPORT_DESC: Parallel without cache
             HYPERFINE_PARAM__SEQUENTIAL_FLAGS: ''
             HYPERFINE_PARAM__CACHE_SETUP_COMMAND: ':'
-            HYPERFINE_PARAM__CACHE_FLAGS: '--using-cache=no'
+            HYPERFINE_PARAM__CACHE_FLAGS: --using-cache=no
             HYPERFINE_PARAM__RUNS: 1
 
           - HYPERFINE_PARAM__REPORT_ID: sequential_cached
@@ -56,16 +127,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Resolve refs & prepare bench dir
-        id: refs
-        env:
-          BASE_REF: ${{ github.base_ref }}
-          CANDIDATE_REF: ${{ github.event.pull_request.head.sha }}
+      - name: Prepare bench dir
         run: |
-          git fetch origin "${BASE_REF}:${BASE_REF}" --force
-          echo "BASE_REF=${BASE_REF}" >> "$GITHUB_OUTPUT"
-          echo "CANDIDATE_REF=${CANDIDATE_REF}" >> "$GITHUB_OUTPUT"
-
           rm -rf /tmp/php-cs-fixer_bench
           mkdir -p /tmp/php-cs-fixer_bench
 
@@ -81,8 +144,8 @@ jobs:
 
       - name: Run hyperfine benchmark
         env:
-          BASE_REF: ${{ steps.refs.outputs.BASE_REF }}
-          CANDIDATE_REF: ${{ steps.refs.outputs.CANDIDATE_REF }}
+          BASE_REF: ${{ needs.resolve.outputs.BASE_REF }}
+          CANDIDATE_REF: ${{ needs.resolve.outputs.CANDIDATE_REF }}
           HYPERFINE_PARAM__REPORT_ID: ${{ matrix.HYPERFINE_PARAM__REPORT_ID }}
           HYPERFINE_PARAM__REPORT_DESC: ${{ matrix.HYPERFINE_PARAM__REPORT_DESC }}
           HYPERFINE_PARAM__SEQUENTIAL_FLAGS: ${{ matrix.HYPERFINE_PARAM__SEQUENTIAL_FLAGS }}
@@ -102,8 +165,8 @@ jobs:
 
       - name: Evaluate threshold & write job summary
         env:
-          BASE_REF: ${{ steps.refs.outputs.BASE_REF }}
-          CANDIDATE_REF: ${{ steps.refs.outputs.CANDIDATE_REF }}
+          BASE_REF: ${{ needs.resolve.outputs.BASE_REF }}
+          CANDIDATE_REF: ${{ needs.resolve.outputs.CANDIDATE_REF }}
           HYPERFINE_PARAM__REPORT_ID: ${{ matrix.HYPERFINE_PARAM__REPORT_ID }}
           HYPERFINE_PARAM__REPORT_DESC: ${{ matrix.HYPERFINE_PARAM__REPORT_DESC }}
         run: |
