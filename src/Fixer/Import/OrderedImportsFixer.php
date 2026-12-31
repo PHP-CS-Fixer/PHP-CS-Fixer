@@ -625,25 +625,36 @@ final class OrderedImportsFixer extends AbstractFixer implements ConfigurableFix
     private function setNewOrder(Tokens $tokens, array $usesOrder): void
     {
         $mapStartToEnd = [];
+        $startsOwnStatement = [];
+        $previousUse = null;
 
-        foreach ($usesOrder as $use) {
+        foreach ($usesOrder as $index => $use) {
             $mapStartToEnd[$use['startIndex']] = $use['endIndex'];
+
+            // a comma separated list has one import type and cannot contain a group import
+            $startsOwnStatement[$index] = null === $previousUse
+                || $use['group']
+                || $previousUse['group']
+                || $use['importType'] !== $previousUse['importType'];
+            $previousUse = $use;
         }
 
         // Now insert the new tokens, starting from the end
         foreach (array_reverse($usesOrder, true) as $index => $use) {
+            \assert(isset($mapStartToEnd[$index], $startsOwnStatement[$index]));
+
             $code = \sprintf(
                 '<?php use %s%s;',
                 self::IMPORT_TYPE_CLASS === $use['importType'] ? '' : ' '.$use['importType'].' ',
                 $use['namespace'],
             );
 
+            $prevIndex = $tokens->getPrevMeaningfulToken($index);
+            \assert(\is_int($prevIndex));
+
             $numberOfInitialTokensToClear = 3; // clear `<?php use `
-            if (self::IMPORT_TYPE_CLASS !== $use['importType']) {
-                $prevIndex = $tokens->getPrevMeaningfulToken($index);
-                if ($tokens[$prevIndex]->equals(',')) {
-                    $numberOfInitialTokensToClear = 5; // clear `<?php use const ` or `<?php use function `
-                }
+            if (self::IMPORT_TYPE_CLASS !== $use['importType'] && !$startsOwnStatement[$index] && $tokens[$prevIndex]->equals(',')) {
+                $numberOfInitialTokensToClear = 5; // clear `<?php use const ` or `<?php use function `
             }
 
             $declarationTokens = Tokens::fromCode($code);
@@ -651,15 +662,10 @@ final class OrderedImportsFixer extends AbstractFixer implements ConfigurableFix
             $declarationTokens->clearAt(\count($declarationTokens) - 1); // clear `;`
             $declarationTokens->clearEmptyTokens();
 
-            \assert(isset($mapStartToEnd[$index]));
             $tokens->overrideRange($index, $mapStartToEnd[$index], $declarationTokens);
 
-            if ($use['group']) {
-                // a group import must start with `use` and cannot be part of comma separated import list
-                self::fixCommaToUse($tokens, $tokens->getPrevMeaningfulToken($index));
-
-                $closeGroupIndex = $tokens->getNextTokenOfKind($index, [[CT::T_GROUP_IMPORT_BRACE_CLOSE]]);
-                self::fixCommaToUse($tokens, $tokens->getNextMeaningfulToken($closeGroupIndex));
+            if ($startsOwnStatement[$index]) {
+                self::fixCommaToUse($tokens, $prevIndex);
             }
         }
     }

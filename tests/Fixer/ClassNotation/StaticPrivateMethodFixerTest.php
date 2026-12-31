@@ -521,6 +521,47 @@ final class StaticPrivateMethodFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'calls in interpolated strings' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function bar(): string
+                    {
+                        return "a {$this->baz()} {$this->values[self::baz()]} {$this->qux(self::baz())}" . self::baz() . <<<EOT
+                            b {$this->baz()}
+                            EOT;
+                    }
+                    private static function baz() { return 1; }
+                    private static function qux($a) { return $a; }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function bar(): string
+                    {
+                        return "a {$this->baz()} {$this->values[$this->baz()]} {$this->qux($this->baz())}" . $this->baz() . <<<EOT
+                            b {$this->baz()}
+                            EOT;
+                    }
+                    private function baz() { return 1; }
+                    private function qux($a) { return $a; }
+                }
+                PHP,
+        ];
+
+        yield 'method calling itself in an interpolated string' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private function bar($a) { return $a ? "a {$this->bar($a - 1)}" : ''; }
+                }
+                PHP,
+        ];
+
         yield 'references inside non static closures' => [
             <<<'PHP'
                 <?php

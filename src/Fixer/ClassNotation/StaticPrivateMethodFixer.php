@@ -199,7 +199,8 @@ final class StaticPrivateMethodFixer extends AbstractFixer
                 $argumentsBraceIndex = $tokens->getNextMeaningfulToken($methodNameIndex);
 
                 if (
-                    !$tokens[$operatorIndex]->isGivenKind(\T_OBJECT_OPERATOR)
+                    $tokens[$index - 1]->isGivenKind(\T_CURLY_OPEN) // "{$this->foo()}" case, cannot be replaced
+                    || !$tokens[$operatorIndex]->isGivenKind(\T_OBJECT_OPERATOR)
                     || $methodName !== strtolower($tokens[$methodNameIndex]->getContent())
                     || !$tokens[$argumentsBraceIndex]->equals('(')
                 ) {
@@ -300,6 +301,10 @@ final class StaticPrivateMethodFixer extends AbstractFixer
 
             if (!$tokens[$index]->equals([\T_VARIABLE, '$this'])) {
                 continue;
+            }
+
+            if ($tokens[$index - 1]->isGivenKind(\T_CURLY_OPEN)) {
+                continue; // "{self::foo()}" would not be interpolated
             }
 
             $objectOperatorIndex = $tokens->getNextMeaningfulToken($index);
