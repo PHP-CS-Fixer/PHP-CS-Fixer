@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Runner\Parallel;
 
+use PhpCsFixer\TrimCharacters;
+
 /**
  * Common exception for all the errors related to parallelisation.
  *
@@ -32,7 +34,7 @@ final class ParallelisationException extends \RuntimeException
 
     public static function forUnexpectedWorkerExit(?int $exitCode, ?int $termSignal, string $output): self
     {
-        $output = trim($output);
+        $output = trim($output, TrimCharacters::PRE_8_6_DEFAULT);
         if (\strlen($output) > 1_000) {
             $output = substr($output, 0, 1_000).'...';
         }

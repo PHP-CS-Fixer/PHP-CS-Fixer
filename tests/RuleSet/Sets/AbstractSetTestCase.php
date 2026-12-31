@@ -21,6 +21,7 @@ use PhpCsFixer\RuleSet\RuleSet;
 use PhpCsFixer\RuleSet\RuleSetDefinitionInterface;
 use PhpCsFixer\RuleSet\RuleSets;
 use PhpCsFixer\Tests\TestCase;
+use PhpCsFixer\TrimCharacters;
 
 /**
  * @internal
@@ -87,7 +88,7 @@ abstract class AbstractSetTestCase extends TestCase
 
     protected static function assertSanityString(string $string): void
     {
-        self::assertSame(trim($string), $string);
+        self::assertSame(trim($string, TrimCharacters::PRE_8_6_DEFAULT), $string);
         self::assertNotSame('', $string);
     }
 

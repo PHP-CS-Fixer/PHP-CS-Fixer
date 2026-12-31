@@ -17,6 +17,7 @@ namespace PhpCsFixer\DocBlock;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceUseAnalysis;
+use PhpCsFixer\TrimCharacters;
 
 /**
  * This class represents a docblock.
@@ -242,7 +243,7 @@ final class DocBlock implements \Stringable
         }
 
         $lineString = str_replace('*/', '', $lineString);
-        $lineString = trim($lineString);
+        $lineString = trim($lineString, TrimCharacters::PRE_8_6_DEFAULT);
 
         if (str_starts_with($lineString, '/**')) {
             $lineString = substr($lineString, 3);
@@ -250,6 +251,6 @@ final class DocBlock implements \Stringable
             $lineString = substr($lineString, 1);
         }
 
-        return trim($lineString);
+        return trim($lineString, TrimCharacters::PRE_8_6_DEFAULT);
     }
 }

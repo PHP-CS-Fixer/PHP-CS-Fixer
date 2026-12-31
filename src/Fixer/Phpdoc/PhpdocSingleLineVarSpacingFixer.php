@@ -21,6 +21,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 
 /**
  * Fixer for part of rule defined in PSR5 ¶7.22.
@@ -73,7 +74,7 @@ final class PhpdocSingleLineVarSpacingFixer extends AbstractFixer
     {
         return Preg::replaceCallback(
             '#^/\*\*\h*@var\h+(\S+)\h*(\$\S+)?\h*([^\n]*)\*/$#',
-            static function (array $matches) {
+            static function (array $matches): string {
                 $content = '/** @var';
 
                 for ($i = 1, $m = \count($matches); $i < $m; ++$i) {
@@ -82,7 +83,7 @@ final class PhpdocSingleLineVarSpacingFixer extends AbstractFixer
                     }
                 }
 
-                return rtrim($content).' */';
+                return rtrim($content, TrimCharacters::PRE_8_6_DEFAULT).' */';
             },
             $content,
         );

@@ -345,7 +345,7 @@ abstract class AbstractPhpdocToTypeDeclarationFixer extends AbstractFixer implem
         }
 
         foreach ($docBlock->getAnnotationsOfType(['phpstan-import-type', 'psalm-import-type']) as $annotation) {
-            $content = trim($annotation->getContent());
+            $content = rtrim($annotation->getContent(), " \t\n\r\0\v\f");
             if (Preg::match('/\bas\s+('.TypeExpression::REGEX_IDENTIFIER.')$/', $content, $matches)) {
                 $typesToExclude[] = $matches[1];
 

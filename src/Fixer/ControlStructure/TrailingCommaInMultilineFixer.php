@@ -204,29 +204,25 @@ final class TrailingCommaInMultilineFixer extends AbstractFixer implements Confi
 
             $prevPrevIndex = $tokens->getPrevMeaningfulToken($prevIndex);
 
-            if ($fixArguments
-                && $tokens[$prevIndex]->equalsAny([']', [\T_CLASS], [\T_STRING], [\T_VARIABLE], [\T_STATIC], [\T_ISSET], [\T_UNSET], [\T_LIST]])
-                && !$tokens[$prevPrevIndex]->isGivenKind(\T_FUNCTION)
+            if ($tokens[$prevIndex]->isGivenKind([\T_FN, \T_FUNCTION, CT::T_RETURN_REF])
+                || ($tokens[$prevIndex]->isGivenKind(\T_STRING) && $tokens[$prevPrevIndex]->isGivenKind([\T_FUNCTION, CT::T_RETURN_REF]))
             ) {
-                $this->fixBlock($tokens, $index);
+                if ($fixParameters) {
+                    $this->fixBlock($tokens, $index, true);
+                }
 
                 continue;
             }
 
-            if (
-                $fixParameters
-                && (
-                    $tokens[$prevIndex]->isGivenKind(\T_STRING)
-                    && $tokens[$prevPrevIndex]->isGivenKind(\T_FUNCTION)
-                    || $tokens[$prevIndex]->isGivenKind([\T_FN, \T_FUNCTION])
-                )
+            if ($fixArguments
+                && $tokens[$prevIndex]->equalsAny([']', [\T_CLASS], [\T_STRING], [\T_VARIABLE], [\T_STATIC], [\T_ISSET], [\T_UNSET], [\T_LIST]])
             ) {
                 $this->fixBlock($tokens, $index);
             }
         }
     }
 
-    private function fixBlock(Tokens $tokens, int $startIndex): void
+    private function fixBlock(Tokens $tokens, int $startIndex, bool $isParameterList = false): void
     {
         $tokensAnalyzer = new TokensAnalyzer($tokens);
 
@@ -249,6 +245,17 @@ final class TrailingCommaInMultilineFixer extends AbstractFixer implements Confi
             && !$beforeEndToken->equalsAny([',', [CT::T_FIRST_CLASS_CALLABLE]])
             && (true === $this->configuration['after_heredoc'] || !$beforeEndToken->isGivenKind(\T_END_HEREDOC))
         ) {
+            // Since PHP 8.6 a trailing doc comment belongs to the parameter only before the comma.
+            if ($isParameterList) {
+                for ($i = $endIndex - 1; $i > $beforeEndIndex; --$i) {
+                    if ($tokens[$i]->isGivenKind(\T_DOC_COMMENT)) {
+                        $beforeEndIndex = $i;
+
+                        break;
+                    }
+                }
+            }
+
             $tokens->insertAt($beforeEndIndex + 1, new Token(','));
 
             $endToken = $tokens[$endIndex];
