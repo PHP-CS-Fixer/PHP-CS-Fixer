@@ -39,6 +39,14 @@ final class StaticPrivateMethodFixer extends AbstractFixer
         '__wakeup' => true,
     ];
 
+    private const CODE_LOADING_KINDS = [
+        \T_EVAL,
+        \T_INCLUDE,
+        \T_INCLUDE_ONCE,
+        \T_REQUIRE,
+        \T_REQUIRE_ONCE,
+    ];
+
     public function getDefinition(): FixerDefinitionInterface
     {
         return new FixerDefinition(
@@ -191,7 +199,8 @@ final class StaticPrivateMethodFixer extends AbstractFixer
                 $argumentsBraceIndex = $tokens->getNextMeaningfulToken($methodNameIndex);
 
                 if (
-                    !$tokens[$operatorIndex]->isGivenKind(\T_OBJECT_OPERATOR)
+                    $tokens[$index - 1]->isGivenKind(\T_CURLY_OPEN) // "{$this->foo()}" case, cannot be replaced
+                    || !$tokens[$operatorIndex]->isGivenKind(\T_OBJECT_OPERATOR)
                     || $methodName !== strtolower($tokens[$methodNameIndex]->getContent())
                     || !$tokens[$argumentsBraceIndex]->equals('(')
                 ) {
@@ -201,6 +210,10 @@ final class StaticPrivateMethodFixer extends AbstractFixer
 
             if ($tokens[$index]->equals([\T_STRING, 'debug_backtrace'])) {
                 return true;
+            }
+
+            if ($tokens[$index]->isGivenKind(self::CODE_LOADING_KINDS)) {
+                return true; // the loaded code can use "$this"
             }
 
             if ($tokens[$index]->isGivenKind(\T_DOUBLE_COLON) && $this->isInstanceMethodCall($tokens, $className, $index, $instanceMethods)) {
@@ -288,6 +301,10 @@ final class StaticPrivateMethodFixer extends AbstractFixer
 
             if (!$tokens[$index]->equals([\T_VARIABLE, '$this'])) {
                 continue;
+            }
+
+            if ($tokens[$index - 1]->isGivenKind(\T_CURLY_OPEN)) {
+                continue; // "{self::foo()}" would not be interpolated
             }
 
             $objectOperatorIndex = $tokens->getNextMeaningfulToken($index);
