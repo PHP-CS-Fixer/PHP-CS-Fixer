@@ -164,8 +164,34 @@ final class YieldFromArrayToYieldsFixer extends AbstractFixer
                 continue;
             }
 
+            // is the array only a part of the yielded expression, for example "yield from [1, 2] + $foo"?
+            if (!$tokens[$tokens->getNextMeaningfulToken($endIndex)]->equals(';')) {
+                continue;
+            }
+
+            if ($this->hasUnpackedItem($tokens, $startIndex, $endIndex)) {
+                continue;
+            }
+
             yield $index => [$startIndex, $endIndex];
         }
+    }
+
+    private function hasUnpackedItem(Tokens $tokens, int $startIndex, int $endIndex): bool
+    {
+        $firstItemIndex = $tokens->getNextMeaningfulToken($startIndex);
+
+        if ($tokens[$firstItemIndex]->isGivenKind(\T_ELLIPSIS)) {
+            return true;
+        }
+
+        foreach ($this->findArrayItemCommaIndex($tokens, $firstItemIndex, $endIndex) as $commaIndex) {
+            if ($tokens[$tokens->getNextMeaningfulToken($commaIndex)]->isGivenKind(\T_ELLIPSIS)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
