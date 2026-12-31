@@ -375,7 +375,7 @@ final class BracesPositionFixer extends AbstractFixer implements ConfigurableFix
                     }
                 }
 
-                if (!$addNewlinesInsideBraces && null === $allowSingleLineUntil) {
+                if (!$addNewlinesInsideBraces && (null === $allowSingleLineUntil || $closeBraceIndex > $allowSingleLineUntil)) {
                     $allowSingleLineUntil = $closeBraceIndex;
                 }
             }
