@@ -1332,6 +1332,182 @@ switch ($foo) {
             ['stick_comment_to_next_continuous_control_statement' => true],
         ];
 
+        yield 'comments before next case after a blank line WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        break;
+
+    // about two
+    case 2:
+        break;
+
+        // about the end of two
+
+    // about three
+
+    case 3:
+        break;
+}',
+            '<?php
+switch ($foo) {
+    case 1:
+        break;
+
+  // about two
+    case 2:
+        break;
+
+          // about the end of two
+
+   // about three
+
+    case 3:
+        break;
+}',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'block comments and PHPDoc before next case WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        break;
+    /* about two */
+    case 2:
+        break;
+    /*
+     * about three
+     */
+    case 3:
+        break;
+        /*
+         * about the end of three
+         */
+    case 4:
+        break;
+        /** about the end of four */
+    default:
+}',
+            '<?php
+switch ($foo) {
+    case 1:
+        break;
+  /* about two */
+    case 2:
+        break;
+  /*
+   * about three
+   */
+    case 3:
+        break;
+      /*
+       * about the end of three
+       */
+    case 4:
+        break;
+    /** about the end of four */
+    default:
+}',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comments before next case in nested switch WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        switch ($bar) {
+            case 1:
+                break;
+            // about nested two
+            case 2:
+                break;
+                // about the end of nested two
+        }
+        // about the end of one
+    // about two
+    case 2:
+        break;
+}',
+            '<?php
+switch ($foo) {
+    case 1:
+        switch ($bar) {
+        case 1:
+            break;
+        // about nested two
+        case 2:
+            break;
+        // about the end of nested two
+        }
+      // about the end of one
+    // about two
+    case 2:
+        break;
+}',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comments before next case and endswitch WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo):
+    case 1:
+        break;
+        // about the end of one
+    // about two
+    case 2:
+        break;
+        // about the end of two
+endswitch;',
+            '<?php
+switch ($foo):
+    case 1:
+        break;
+      // about the end of one
+  // about two
+    case 2:
+        break;
+// about the end of two
+endswitch;',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comments before next case indented with tabs WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        break;
+        // about the end of one
+    // about two
+    case 2:
+        break;
+}',
+            '<?php
+switch ($foo) {
+	case 1:
+		break;
+		// about the end of one
+	// about two
+	case 2:
+		break;
+}',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comment before closing parenthesis WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+foo(
+    $bar,
+    // about the arguments
+);',
+            '<?php
+foo(
+    $bar,
+// about the arguments
+);',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
         yield 'comment before next case WITHOUT stick_comment_to_next_continuous_control_statement' => [
             '<?php
 switch ($foo) {
