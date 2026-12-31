@@ -2460,4 +2460,46 @@ $isObject = new class {
 ',
         ];
     }
+
+    /**
+     * @dataProvider provideFix85Cases
+     *
+     * @requires PHP >= 8.5.0
+     */
+    #[DataProvider('provideFix85Cases')]
+    #[RequiresPhp('>= 8.5.0')]
+    public function testFix85(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix85Cases(): iterable
+    {
+        yield 'pipe operator after match expression' => [
+            <<<'PHP'
+                <?php
+                $label = match ($code) {
+                    1 => ' one ',
+                    default => 'other',
+                }
+                    |> trim(...)
+                    |> strtoupper(...);
+                $next = true;
+                PHP,
+        ];
+
+        yield 'pipe operator after closure' => [
+            <<<'PHP'
+                <?php
+                $double = function (int $value): int {
+                    return 2 * $value;
+                }
+                    |> memoize(...);
+                $next = true;
+                PHP,
+        ];
+    }
 }

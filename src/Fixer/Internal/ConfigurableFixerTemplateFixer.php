@@ -151,7 +151,7 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
             static function ($annotation): string {
                 $parts = explode(' ', $annotation->getContent());
 
-                return trim(array_pop($parts), TrimCharacters::PRE_8_6_DEFAULT);
+                return trim(array_pop($parts), TrimCharacters::DEFAULT);
             },
             $doc->getAnnotationsOfType(['covers']),
         );

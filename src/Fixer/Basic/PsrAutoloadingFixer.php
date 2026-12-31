@@ -188,7 +188,7 @@ final class PsrAutoloadingFixer extends AbstractFixer implements ConfigurableFix
 
                 $namespaceStartIndex = $tokens->getNextMeaningfulToken($index);
                 $namespaceEndIndex = $tokens->getNextTokenOfKind($namespaceStartIndex, [';']);
-                $namespace = trim($tokens->generatePartialCode($namespaceStartIndex, $namespaceEndIndex - 1), TrimCharacters::PRE_8_6_DEFAULT);
+                $namespace = trim($tokens->generatePartialCode($namespaceStartIndex, $namespaceEndIndex - 1), TrimCharacters::DEFAULT);
             } elseif ($token->isClassy()) {
                 if ($tokenAnalyzer->isAnonymousClass($index)) {
                     continue;

@@ -566,6 +566,20 @@ if ($a = $obj instanceof A === true) {
             ['always_move_variable' => true],
         ];
 
+        yield 'comparison followed by closing tag and HTML' => [
+            '<?php $a = null === $b ?>
+<p><?= 1 == $c->d ?></p>
+<?php foo(); ?>',
+            '<?php $a = $b === null ?>
+<p><?= $c->d == 1 ?></p>
+<?php foo(); ?>',
+        ];
+
+        yield 'comparison followed by closing tag and HTML at the end of the file' => [
+            '<?php $a = null === $b ?> <p>foo</p>',
+            '<?php $a = $b === null ?> <p>foo</p>',
+        ];
+
         yield [
             '<?php $a = ($c === ((null === $b)));',
             '<?php $a = ($c === (($b === null)));',

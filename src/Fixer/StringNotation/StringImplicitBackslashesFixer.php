@@ -136,7 +136,7 @@ final class StringImplicitBackslashesFixer extends AbstractFixer implements Conf
             }
 
             // nowdoc syntax
-            if ($token->isGivenKind(\T_ENCAPSED_AND_WHITESPACE) && '\'' === substr(rtrim($tokens[$index - 1]->getContent(), TrimCharacters::PRE_8_6_DEFAULT), -1)) {
+            if ($token->isGivenKind(\T_ENCAPSED_AND_WHITESPACE) && '\'' === substr(rtrim($tokens[$index - 1]->getContent(), TrimCharacters::DEFAULT), -1)) {
                 continue;
             }
 
