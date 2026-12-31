@@ -133,7 +133,7 @@ jobs:
             HYPERFINE_PARAM__SEQUENTIAL_FLAGS: --sequential
             HYPERFINE_PARAM__CACHE_SETUP_COMMAND: ':'
             HYPERFINE_PARAM__CACHE_FLAGS: --using-cache=no
-            HYPERFINE_PARAM__RUNS: 7
+            HYPERFINE_PARAM__RUNS: 5
 
           - HYPERFINE_PARAM__REPORT_ID: parallel_nocache
             HYPERFINE_PARAM__REPORT_DESC: parallel without cache
