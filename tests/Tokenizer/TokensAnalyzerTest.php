@@ -259,6 +259,44 @@ final class TokensAnalyzerTest extends TestCase
 
                 PHP,
         ];
+
+        yield 'anonymous class with a closure as constructor argument' => [
+            [
+                28 => ['classIndex' => 7, 'type' => 'property'],
+                31 => ['classIndex' => 7, 'type' => 'method'],
+            ],
+            <<<'PHP'
+                <?php $a = new class(function () { return 1; }) {
+                    public $b;
+                    function c() {}
+                };
+                PHP,
+        ];
+
+        yield 'nested anonymous class in constructor arguments of a nested anonymous class' => [
+            [
+                9 => ['classIndex' => 1, 'type' => 'method'],
+                40 => ['classIndex' => 25, 'type' => 'property'],
+                50 => ['classIndex' => 21, 'type' => 'property'],
+            ],
+            <<<'PHP'
+                <?php class Foo {
+                    public function a() {
+                        return new class(new class(function () {}) { public $b; }) { public $c; };
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'code in constructor arguments of an anonymous class is not an element of it' => [
+            [],
+            <<<'PHP'
+                <?php $a = new class(function ($b) {
+                    switch ($b) { case 1: break; }
+                    function c() {}
+                }) {};
+                PHP,
+        ];
     }
 
     public function testGetClassyElementsWithNullableProperties(): void
@@ -3206,12 +3244,12 @@ class MyTestWithAnonymousClass extends TestCase
                 'type' => 'const',
             ],
             115 => [
-                'classIndex' => 65,
+                'classIndex' => 76,
                 'token' => $tokens[115], // const B
                 'type' => 'const',
             ],
             124 => [
-                'classIndex' => 65, // $a
+                'classIndex' => 76,
                 'token' => $tokens[124],
                 'type' => 'method', // foo
             ],
@@ -3223,6 +3261,11 @@ class MyTestWithAnonymousClass extends TestCase
             161 => [
                 'classIndex' => 158,
                 'token' => $tokens[161], // const AB
+                'type' => 'const',
+            ],
+            180 => [
+                'classIndex' => 65, // $a
+                'token' => $tokens[180], // const C
                 'type' => 'const',
             ],
         ], $elements);

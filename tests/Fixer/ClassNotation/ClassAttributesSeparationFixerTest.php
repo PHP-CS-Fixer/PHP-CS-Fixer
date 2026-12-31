@@ -77,6 +77,32 @@ class Sample
             '<?php class Foo {}',
         ];
 
+        yield 'anonymous class with a closure as constructor argument, method first' => [
+            '<?php
+$a = new class(function () { return 1; }) {
+    public function b() {}
+
+    public function c() {}
+};
+',
+            '<?php
+$a = new class(function () { return 1; }) {
+    public function b() {}
+    public function c() {}
+};
+',
+        ];
+
+        yield 'anonymous class with a closure as constructor argument, trait import first' => [
+            '<?php
+$a = new class(function () { return 1; }) {
+    use T;
+
+    private $b;
+};
+',
+        ];
+
         yield 'simple top class' => [
             '<?php class A {
 public function Foo(){}
