@@ -103,6 +103,58 @@ $a = new class(function () { return 1; }) {
 ',
         ];
 
+        yield 'trait import after a method with an anonymous class' => [
+            '<?php
+class Foo {
+    public function a()
+    {
+        return new class {
+            public $b;
+        };
+    }
+
+    use T;
+}
+',
+            '<?php
+class Foo {
+    public function a()
+    {
+        return new class {
+            public $b;
+        };
+    }
+    use T;
+}
+',
+        ];
+
+        yield 'trait import after a method with an anonymous class, in an anonymous class with a closure as constructor argument' => [
+            '<?php
+$a = new class(function () { return 1; }) {
+    public function a()
+    {
+        return new class {
+            public $b;
+        };
+    }
+
+    use T;
+};
+',
+            '<?php
+$a = new class(function () { return 1; }) {
+    public function a()
+    {
+        return new class {
+            public $b;
+        };
+    }
+    use T;
+};
+',
+        ];
+
         yield 'simple top class' => [
             '<?php class A {
 public function Foo(){}

@@ -358,10 +358,10 @@ final class ClassAttributesSeparationFixer extends AbstractFixer implements Conf
         }
 
         if (self::SPACING_NONE === $spacing) {
-            \assert(isset($class['elements'][$elementIndex + 1]));
-            $aboveElement = $class['elements'][$elementIndex + 1];
+            // when the element above contains an anonymous class, the elements of that class come in between, and it is not known here
+            $aboveElement = $class['elements'][$elementIndex + 1] ?? null;
 
-            if ($aboveElement['type'] !== $type) {
+            if (null === $aboveElement || $aboveElement['type'] !== $type) {
                 return 2;
             }
 

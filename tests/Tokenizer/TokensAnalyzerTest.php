@@ -288,6 +288,16 @@ final class TokensAnalyzerTest extends TestCase
                 PHP,
         ];
 
+        yield 'interface in constructor arguments of an anonymous class' => [
+            [
+                22 => ['classIndex' => 16, 'type' => 'method'],
+                36 => ['classIndex' => 7, 'type' => 'method'],
+            ],
+            <<<'PHP'
+                <?php $a = new class(function () { interface I { function a(); } }) { function b() {} };
+                PHP,
+        ];
+
         yield 'code in constructor arguments of an anonymous class is not an element of it' => [
             [],
             <<<'PHP'
