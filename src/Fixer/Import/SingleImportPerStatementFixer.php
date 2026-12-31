@@ -24,6 +24,7 @@ use PhpCsFixer\FixerConfiguration\FixerOptionBuilder;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Analyzer\WhitespacesAnalyzer;
 use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
@@ -157,8 +158,11 @@ final class SingleImportPerStatementFixer extends AbstractFixer implements Confi
             $groupPrefix .= $tokens[$i]->getContent();
         }
 
+        // whitespace is not allowed inside of a name, `Foo\Bar \{ A }` is the same as `Foo\Bar\{ A }`
+        $groupPrefix = Preg::replace('/(?<=\w)\s+\\\$/', '\\\\', rtrim($groupPrefix, TrimCharacters::PRE_8_6_DEFAULT));
+
         return [
-            rtrim($groupPrefix, TrimCharacters::PRE_8_6_DEFAULT),
+            $groupPrefix,
             $groupOpenIndex,
             $tokens->findBlockEnd(Tokens::BLOCK_TYPE_GROUP_IMPORT_BRACE, $groupOpenIndex),
             $comment,
