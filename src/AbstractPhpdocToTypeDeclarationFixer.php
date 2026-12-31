@@ -135,6 +135,11 @@ abstract class AbstractPhpdocToTypeDeclarationFixer extends AbstractFixer implem
      */
     protected function getAnnotationsFromDocComment(string $name, Tokens $tokens, int $docCommentIndex): array
     {
+        $content = $tokens[$docCommentIndex]->getContent();
+        if (!str_contains($content, '@'.$name)) {
+            return [];
+        }
+
         $namespacesAnalyzer = new NamespacesAnalyzer();
         $namespace = $namespacesAnalyzer->getNamespaceAt($tokens, $docCommentIndex);
 
@@ -142,7 +147,7 @@ abstract class AbstractPhpdocToTypeDeclarationFixer extends AbstractFixer implem
         $namespaceUses = $namespaceUsesAnalyzer->getDeclarationsInNamespace($tokens, $namespace);
 
         $doc = new DocBlock(
-            $tokens[$docCommentIndex]->getContent(),
+            $content,
             $namespace,
             $namespaceUses,
         );
