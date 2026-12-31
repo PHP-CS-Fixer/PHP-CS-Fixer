@@ -1659,6 +1659,19 @@ function foo() {
                 PHP,
         ];
 
+        yield 'two closures capture different variables by reference' => [
+            <<<'PHP'
+                <?php
+                function foo()
+                {
+                    bar(function () use (& $a) {});
+                    $a = new Baz(function () use (&$b) {});
+
+                    return $a;
+                }
+                PHP,
+        ];
+
         yield 'closure captures the variable by value and another one by reference' => [
             <<<'PHP'
                 <?php
