@@ -152,6 +152,23 @@ final class PhpdocToReturnTypeFixerTest extends AbstractFixerTestCase
             '<?php /** @return void */ function my_foo() { if (bar()) { return; } baz(); }',
         ];
 
+        yield 'void in another case' => [
+            '<?php class Foo {
+                    /** @return Void */
+                    public function bar() { return $this->baz(); }
+
+                    /** @return Void */
+                    public function baz(): Void { if ($this->a) { return; } qux(); }
+                }',
+            '<?php class Foo {
+                    /** @return Void */
+                    public function bar() { return $this->baz(); }
+
+                    /** @return Void */
+                    public function baz() { if ($this->a) { return; } qux(); }
+                }',
+        ];
+
         yield 'skip other types when there is a `return` without a value' => [
             '<?php class Foo {
                     /** @return string */
@@ -890,6 +907,29 @@ final class PhpdocToReturnTypeFixerTest extends AbstractFixerTestCase
 
         yield 'skip nullable never in different case' => [
             '<?php /** @return Never|null */ function bar() {}',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix84Cases
+     *
+     * @requires PHP >= 8.4.0
+     */
+    #[DataProvider('provideFix84Cases')]
+    #[RequiresPhp('>= 8.4.0')]
+    public function testFix84(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix84Cases(): iterable
+    {
+        yield 'ignore `return` in property hooks of an anonymous class' => [
+            '<?php /** @return void */ function foo(): void { bar(new class { public int $baz { get { return 1; } } }); }',
+            '<?php /** @return void */ function foo() { bar(new class { public int $baz { get { return 1; } } }); }',
         ];
     }
 }
