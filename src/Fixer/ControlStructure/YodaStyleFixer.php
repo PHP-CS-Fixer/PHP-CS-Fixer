@@ -221,9 +221,7 @@ final class YodaStyleFixer extends AbstractFixer implements ConfigurableFixerInt
             $index = $tokens->findBlockEnd($block['type'], $index) + 1;
         }
 
-        $prev = $tokens->getPrevMeaningfulToken($index);
-
-        return $tokens[$prev]->isGivenKind(\T_CLOSE_TAG) ? $tokens->getPrevMeaningfulToken($prev) : $prev;
+        return $tokens->getPrevMeaningfulToken($index);
     }
 
     /**
@@ -460,6 +458,7 @@ final class YodaStyleFixer extends AbstractFixer implements ConfigurableFixerInt
                 \T_BOOLEAN_AND,  // &&
                 \T_BOOLEAN_OR,   // ||
                 \T_CASE,         // case
+                \T_CLOSE_TAG,
                 \T_DOUBLE_ARROW, // =>
                 \T_ECHO,         // echo
                 \T_ELLIPSIS,     // ...

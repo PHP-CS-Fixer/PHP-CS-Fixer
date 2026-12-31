@@ -749,5 +749,82 @@ try {
                 PHP,
             ['sort_algorithm' => 'alpha'],
         ];
+
+        yield 'final property' => [
+            '<?php class Foo { final int|string $a = 1; }',
+            '<?php class Foo { final string|int $a = 1; }',
+        ];
+
+        yield 'final property after another property' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public int $a;
+                    final int|string $b = 1;
+                    final public A|B $c;
+                    public final A|B $d;
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public int $a;
+                    final string|int $b = 1;
+                    final public B|A $c;
+                    public final B|A $d;
+                }
+                PHP,
+        ];
+
+        yield 'final property after a constant' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public const BAR = 2|1;
+                    final A|B $b;
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public const BAR = 2|1;
+                    final B|A $b;
+                }
+                PHP,
+        ];
+
+        yield 'abstract property' => [
+            '<?php abstract class Foo { abstract int|string $a { get; } }',
+            '<?php abstract class Foo { abstract string|int $a { get; } }',
+        ];
+
+        yield 'abstract properties with complex types and other modifiers' => [
+            <<<'PHP'
+                <?php
+                abstract class Foo
+                {
+                    abstract ?int $a { get; }
+                    abstract null|(A&B) $b { get; }
+                    abstract protected int|string $c { get; }
+                    public abstract int|string $d { get; }
+                    abstract function bar(int|string $e): int|string;
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                abstract class Foo
+                {
+                    abstract ?int $a { get; }
+                    abstract (B&A)|null $b { get; }
+                    abstract protected string|int $c { get; }
+                    public abstract string|int $d { get; }
+                    abstract function bar(string|int $e): string|int;
+                }
+                PHP,
+        ];
     }
 }
