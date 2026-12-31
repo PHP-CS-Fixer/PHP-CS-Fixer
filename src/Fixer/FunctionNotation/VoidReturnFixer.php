@@ -127,6 +127,7 @@ final class VoidReturnFixer extends AbstractFixer implements ConfigurableFixerIn
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
+        $slices = [];
         $this->tokensAnalyzer = new TokensAnalyzer($tokens);
 
         for ($index = $tokens->count() - 1; 0 <= $index; --$index) {
@@ -166,7 +167,7 @@ final class VoidReturnFixer extends AbstractFixer implements ConfigurableFixerIn
             if ($tokens[$startIndex]->equals(';')) {
                 // No function body defined, fallback to PHPDoc.
                 if ($this->hasVoidReturnAnnotation($tokens, $index)) {
-                    $this->fixFunctionDefinition($tokens, $startIndex);
+                    $this->collectReturnType($tokens, $startIndex, $slices);
                 }
 
                 continue;
@@ -179,9 +180,11 @@ final class VoidReturnFixer extends AbstractFixer implements ConfigurableFixerIn
             $endIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $startIndex);
 
             if ($this->hasVoidReturn($tokens, $startIndex, $endIndex)) {
-                $this->fixFunctionDefinition($tokens, $startIndex);
+                $this->collectReturnType($tokens, $startIndex, $slices);
             }
         }
+
+        $tokens->insertSlices($slices);
     }
 
     /**
@@ -268,16 +271,17 @@ final class VoidReturnFixer extends AbstractFixer implements ConfigurableFixerIn
     }
 
     /**
-     * @param int $index The index of the end of the function definition line, EG at { or ;
+     * @param int                     $index  The index of the end of the function definition line, EG at { or ;
+     * @param array<int, list<Token>> $slices
      */
-    private function fixFunctionDefinition(Tokens $tokens, int $index): void
+    private function collectReturnType(Tokens $tokens, int $index, array &$slices): void
     {
         $endFuncIndex = $tokens->getPrevTokenOfKind($index, [')']);
-        $tokens->insertAt($endFuncIndex + 1, [
+        $slices[$endFuncIndex + 1] = [
             new Token([CT::T_TYPE_COLON, ':']),
             new Token([\T_WHITESPACE, ' ']),
             new Token([\T_STRING, 'void']),
-        ]);
+        ];
     }
 
     /**
