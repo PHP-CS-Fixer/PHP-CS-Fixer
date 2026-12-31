@@ -911,10 +911,8 @@ final class ConfigurationResolver
 
         $fixers = [];
 
-        foreach ($rules as $name => $value) {
-            if (null !== $value && $fixerFactory->hasRule($name)) {
-                $fixers[] = $fixerFactory->getFixer($name);
-            }
+        foreach (array_keys(array_intersect_key($ruleSet->getRules(), $rules)) as $name) {
+            $fixers[] = $fixerFactory->getFixer($name);
         }
 
         foreach (Utils::sortFixers($fixers) as $fixer) {

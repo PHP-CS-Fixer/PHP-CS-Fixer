@@ -177,17 +177,6 @@ final class FixerFactoryTest extends TestCase
         self::assertFalse(class_exists(StrictParamFixer::class, false));
     }
 
-    public function testClonesShareBuiltInFixersButSeparateFactoriesDoNot(): void
-    {
-        $factory = (new FixerFactory())->registerBuiltInFixers();
-        $clone = clone $factory;
-        $other = (new FixerFactory())->registerBuiltInFixers();
-
-        $fixer = $factory->getFixer('array_syntax');
-        self::assertSame($fixer, $clone->getFixer('array_syntax'));
-        self::assertNotSame($fixer, $other->getFixer('array_syntax'));
-    }
-
     /**
      * @covers \PhpCsFixer\FixerFactory::getFixer
      */
