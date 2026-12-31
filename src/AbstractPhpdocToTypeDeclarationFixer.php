@@ -157,7 +157,7 @@ abstract class AbstractPhpdocToTypeDeclarationFixer extends AbstractFixer implem
     {
         $newTokens = [];
 
-        if (true === $isNullable && 'mixed' !== $type) {
+        if (true === $isNullable && 'mixed' !== strtolower($type)) {
             $newTokens[] = new Token([CT::T_NULLABLE_TYPE, '?']);
         }
 
