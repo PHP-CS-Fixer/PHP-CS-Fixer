@@ -84,6 +84,6 @@ final class ClassyAnalyzer
             $prev = $tokens->getPrevMeaningfulToken($prev);
         } while ($tokens[$prev]->equalsAny([',', [\T_NS_SEPARATOR], [\T_STRING], [CT::T_NAMESPACE_OPERATOR]]));
 
-        return $tokens[$prev]->isGivenKind([\T_IMPLEMENTS, CT::T_USE_TRAIT]);
+        return $tokens[$prev]->isGivenKind([\T_EXTENDS, \T_IMPLEMENTS, \T_INSTEADOF, CT::T_USE_TRAIT]);
     }
 }
