@@ -20,6 +20,7 @@ use PhpCsFixer\Tests\Test\CiReader;
 use PhpCsFixer\Tests\TestCase;
 use PhpCsFixer\Tokenizer\Tokens;
 use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Constraint\TraversableContainsIdentical;
 use Symfony\Component\Yaml\Yaml;
@@ -164,15 +165,34 @@ final class CiConfigurationTest extends TestCase
         self::fail(\sprintf('Expects workflow to contain "%s" in job conditions.', $expectedPhpVersion));
     }
 
-    public function testPhpVersionInSCAWorkflow(): void
+    /**
+     * @dataProvider providePhpVersionInSinglePhpWorkflowCases
+     */
+    #[DataProvider('providePhpVersionInSinglePhpWorkflowCases')]
+    public function testPhpVersionInSinglePhpWorkflow(string $file): void
     {
         $expectedPhpVersion = $this->getMaxPhpVersionFromEntryFile();
-        $yaml = Yaml::parseFile(__DIR__.'/../../.github/workflows/sca.yml');
+        $yaml = Yaml::parseFile(__DIR__."/../../.github/workflows/{$file}");
 
+        $usedVersions = array_values(array_unique(array_column(array_column($yaml['jobs'], 'env'), 'php-version')));
+
+        self::assertCount(1, $usedVersions);
         self::assertSame(
-            $yaml['jobs']['checks']['env']['php-version'],
+            $usedVersions[0],
             $expectedPhpVersion,
         );
+    }
+
+    /**
+     * @return iterable<int, array{string}>
+     */
+    public static function providePhpVersionInSinglePhpWorkflowCases(): iterable
+    {
+        return [
+            ['bc_check.yml'],
+            ['perf.yml'],
+            ['sca.yml'],
+        ];
     }
 
     public function testPhpVersionInSCAComposerFile(): void

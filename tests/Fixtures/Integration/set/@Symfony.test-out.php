@@ -110,6 +110,13 @@ class FooBarTest extends \PHPUnit_Framework_TestCase implements Test1Interface, 
     }
 }
 
+function makeHandler($id)
+{
+    return static function () use ($id) {
+        return 1;
+    };
+}
+
 final class FinalClass
 {
     final public function finalMethod()

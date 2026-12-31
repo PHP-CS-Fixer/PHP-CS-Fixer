@@ -621,6 +621,7 @@ final class TokensAnalyzer
                 \T_SPACESHIP,            // <=>
                 \T_COALESCE,             // ??
                 \T_COALESCE_EQUAL,       // ??=
+                FCT::T_PIPE,             // |>
             ], true);
         }
 

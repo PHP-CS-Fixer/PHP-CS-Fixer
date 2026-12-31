@@ -2674,6 +2674,31 @@ $b;',
     }
 
     /**
+     * @param list<int> $expected
+     *
+     * @dataProvider provideIsBinaryOperator85Cases
+     *
+     * @requires PHP >= 8.5.0
+     */
+    #[DataProvider('provideIsBinaryOperator85Cases')]
+    #[RequiresPhp('>= 8.5.0')]
+    public function testIsBinaryOperator85(array $expected, string $source): void
+    {
+        $this->testIsBinaryOperator($expected, $source);
+    }
+
+    /**
+     * @return iterable<string, array{list<int>, string}>
+     */
+    public static function provideIsBinaryOperator85Cases(): iterable
+    {
+        yield 'pipe operator' => [
+            [3, 7, 11],
+            '<?php $a = $b |> $c |> $d;',
+        ];
+    }
+
+    /**
      * @dataProvider provideArrayExceptionsCases
      */
     #[DataProvider('provideArrayExceptionsCases')]
