@@ -205,6 +205,7 @@ jobs:
           CANDIDATE_REF: ${{ needs.setup.outputs.CANDIDATE_REF }}
           HYPERFINE_PARAM__REPORT_ID: ${{ matrix.HYPERFINE_PARAM__REPORT_ID }}
           HYPERFINE_PARAM__REPORT_DESC: ${{ matrix.HYPERFINE_PARAM__REPORT_DESC }}
+          HYPERFINE_PARAM__RUNS: ${{ matrix.HYPERFINE_PARAM__RUNS }}
         run: |
           php -r '
             [$reportId, $baseRef, $candidateRef] = [$argv[1], getenv("BASE_REF"), getenv("CANDIDATE_REF")];
@@ -244,6 +245,7 @@ jobs:
             echo "- Benchmarked on: PHP CS Fixer"
             echo "- Runtime: PHP ${{ env.php-version }}"
             echo "- Files count: ${FILES_COUNT}"
+            echo "- Runs: ${HYPERFINE_PARAM__RUNS}"
             echo ""
             echo "### Comparing"
             echo ""
