@@ -11,7 +11,8 @@ This rule is RISKY
 ~~~~~~~~~~~~~~~~~~
 
 Risky because removing the last captured variable from a static closure can
-cause PHP 8.6 and later to reuse the same closure object.
+cause PHP 8.6 and later to reuse the same closure object. If closures are used
+as ``WeakMap`` keys, a second assignment can then overwrite the first value.
 
 Examples
 --------

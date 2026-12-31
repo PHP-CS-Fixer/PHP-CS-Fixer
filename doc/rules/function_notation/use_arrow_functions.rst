@@ -20,7 +20,8 @@ This rule is RISKY
 
 Risky when using ``isset()`` on outside variables that are not imported with
 ``use ()``. Dropping the last unused capture from a static closure can cause PHP
-8.6 and later to reuse the same closure object.
+8.6 and later to reuse the same closure object. If closures are used as
+``WeakMap`` keys, a second assignment can then overwrite the first value.
 
 Examples
 --------

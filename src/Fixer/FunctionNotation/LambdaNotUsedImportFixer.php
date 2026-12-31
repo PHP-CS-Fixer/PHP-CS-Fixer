@@ -41,7 +41,7 @@ final class LambdaNotUsedImportFixer extends AbstractFixer
             'Lambda must not import variables it doesn\'t use.',
             [new CodeSample("<?php\n\$foo = function() use (\$bar) {};\n")],
             null,
-            'Risky because removing the last captured variable from a static closure can cause PHP 8.6 and later to reuse the same closure object.',
+            'Risky because removing the last captured variable from a static closure can cause PHP 8.6 and later to reuse the same closure object. If closures are used as `WeakMap` keys, a second assignment can then overwrite the first value.',
         );
     }
 
