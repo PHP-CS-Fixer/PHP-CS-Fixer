@@ -189,7 +189,7 @@ final class CiConfigurationTest extends TestCase
     public static function providePhpVersionInSinglePhpWorkflowCases(): iterable
     {
         return [
-            ['bc_check.yml'],
+            // ['bc_check.yml'], // @TODO - reenable me when it's compat with PHP 8.6
             ['perf.yml'],
             ['sca.yml'],
         ];
