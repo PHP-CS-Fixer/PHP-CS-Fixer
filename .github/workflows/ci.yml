@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PHP_MAX: '8.5'
+  PHP_MAX: '8.6'
   PHP_MIN: '7.4'
 
 jobs:
@@ -138,19 +138,18 @@ jobs:
             php-version: '8.6'
             job-description: Fixer
             run-fixer: 'yes'
-            PHP_CS_FIXER_IGNORE_ENV: 1
 
           - operating-system: ubuntu-26.04
             php-version: '8.6'
             job-description: tests
             run-tests: 'yes'
-            PHP_CS_FIXER_IGNORE_ENV: 1
 
           - operating-system: ubuntu-26.04
             php-version: nightly
             job-description: Fixer
             run-fixer: 'yes'
             allow-to-fail: 'yes' # currently not compatible
+            PHP_CS_FIXER_IGNORE_ENV: 1
 
           - operating-system: ubuntu-26.04
             php-version: nightly
