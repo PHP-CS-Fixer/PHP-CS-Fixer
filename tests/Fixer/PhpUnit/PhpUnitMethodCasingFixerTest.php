@@ -735,6 +735,54 @@ final class PhpUnitMethodCasingFixerTest extends AbstractFixerTestCase
             ['case' => 'snake_case'],
         ];
 
+        yield 'calls in the constructor arguments of an anonymous class' => [
+            <<<'PHP'
+                <?php class MyTest extends BaseTestCase {
+                    public function test_connection() {
+                        $connection = new class($this->test_connection_again()) extends Connection {};
+                    }
+
+                    public function test_connection_again() {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php class MyTest extends BaseTestCase {
+                    public function testConnection() {
+                        $connection = new class($this->testConnectionAgain()) extends Connection {};
+                    }
+
+                    public function testConnectionAgain() {}
+                }
+                PHP,
+            ['case' => 'snake_case'],
+        ];
+
+        yield 'calls in a closure in the constructor arguments of an anonymous class' => [
+            <<<'PHP'
+                <?php class MyTest extends BaseTestCase {
+                    public function test_connection() {
+                        $connection = new class(function () { return $this->test_connection_again(); }) extends Connection {
+                            public function connect() { return $this->testConnection(); }
+                        };
+                    }
+
+                    public function test_connection_again() {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php class MyTest extends BaseTestCase {
+                    public function testConnection() {
+                        $connection = new class(function () { return $this->testConnectionAgain(); }) extends Connection {
+                            public function connect() { return $this->testConnection(); }
+                        };
+                    }
+
+                    public function testConnectionAgain() {}
+                }
+                PHP,
+            ['case' => 'snake_case'],
+        ];
+
         yield 'calls of something else than a renamed test method' => [
             <<<'PHP'
                 <?php class MyTest extends BaseTestCase {
