@@ -12,8 +12,9 @@ This rule is RISKY
 
 Risky when using ``->bindTo`` on lambdas without referencing ``$this``. Making a
 closure without captured variables static can cause PHP 8.6 and later to reuse
-the same closure object. If closures are used as ``WeakMap`` keys, a second
-assignment can then overwrite the first value.
+the same closure object. This can break code that relies on distinct closure
+instances, for example when comparing closures with ``===`` or using them as
+keys in ``WeakMap`` or ``SplObjectStorage``.
 
 Examples
 --------
