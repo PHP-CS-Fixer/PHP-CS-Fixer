@@ -141,6 +141,56 @@ final class MbStrFunctionsFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'import is kept when the multibyte function is imported already' => [
+            <<<'PHP'
+                <?php
+                use function mb_substr;
+                use function substr;
+                use function strlen;
+                return mb_substr($x, 1) . mb_substr($y, 2);
+                PHP,
+            <<<'PHP'
+                <?php
+                use function mb_substr;
+                use function substr;
+                use function strlen;
+                return substr($x, 1) . mb_substr($y, 2);
+                PHP,
+            ['functions' => ['substr']],
+        ];
+
+        yield 'import is kept when the multibyte function is imported later' => [
+            <<<'PHP'
+                <?php
+                use function substr;
+                use function mb_strlen;
+                use function mb_substr;
+                return mb_strlen($x) + mb_substr($y, 2);
+                PHP,
+            <<<'PHP'
+                <?php
+                use function substr;
+                use function strlen;
+                use function mb_substr;
+                return strlen($x) + mb_substr($y, 2);
+                PHP,
+        ];
+
+        yield 'aliased import is renamed even when the multibyte function is imported' => [
+            <<<'PHP'
+                <?php
+                use function mb_substr;
+                use function mb_substr as sub;
+                return sub($x, 1) . mb_substr($y, 2);
+                PHP,
+            <<<'PHP'
+                <?php
+                use function mb_substr;
+                use function substr as sub;
+                return sub($x, 1) . mb_substr($y, 2);
+                PHP,
+        ];
+
         yield 'only configured functions' => [
             '<?php $a = mb_strlen($a); $b = strpos($a, $b); $c = str_split($a);',
             '<?php $a = strlen($a); $b = strpos($a, $b); $c = str_split($a);',
