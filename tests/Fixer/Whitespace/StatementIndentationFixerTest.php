@@ -1250,6 +1250,282 @@ if ($foo) {
             ['stick_comment_to_next_continuous_control_statement' => true],
         ];
 
+        yield 'comments before next case/default WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        // about one
+        // still about one
+        echo "one";
+        // no break
+    // about two
+    // still about two
+    case 2:
+        # No break
+    case 3:
+        // NO BREAK
+    // about default
+    default:
+        echo "other";
+}',
+            '<?php
+switch ($foo) {
+    case 1:
+            // about one
+  // still about one
+        echo "one";
+          // no break
+    // about two
+  // still about two
+    case 2:
+  # No break
+    case 3:
+        // NO BREAK
+   // about default
+    default:
+        echo "other";
+}',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comments at the end of a case body WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        echo "one";
+        // about the end of one
+    case 2:
+        echo "two";
+        break;
+        // after break
+    case 3:
+        echo "three";
+        // about the end of three
+    // about four
+    case 4:
+        echo "four";
+        break;
+        // before default
+    default:
+        echo "other";
+}',
+            '<?php
+switch ($foo) {
+    case 1:
+        echo "one";
+          // about the end of one
+    case 2:
+        echo "two";
+        break;
+            // after break
+    case 3:
+        echo "three";
+        // about the end of three
+    // about four
+    case 4:
+        echo "four";
+        break;
+      // before default
+    default:
+        echo "other";
+}',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comments before next case after a blank line WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        break;
+
+    // about two
+    case 2:
+        break;
+
+        // about the end of two
+
+    // about three
+
+    case 3:
+        break;
+}',
+            '<?php
+switch ($foo) {
+    case 1:
+        break;
+
+  // about two
+    case 2:
+        break;
+
+          // about the end of two
+
+   // about three
+
+    case 3:
+        break;
+}',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'block comments and PHPDoc before next case WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        break;
+    /* about two */
+    case 2:
+        break;
+    /*
+     * about three
+     */
+    case 3:
+        break;
+        /*
+         * about the end of three
+         */
+    case 4:
+        break;
+        /** about the end of four */
+    default:
+}',
+            '<?php
+switch ($foo) {
+    case 1:
+        break;
+  /* about two */
+    case 2:
+        break;
+  /*
+   * about three
+   */
+    case 3:
+        break;
+      /*
+       * about the end of three
+       */
+    case 4:
+        break;
+    /** about the end of four */
+    default:
+}',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comments before next case in nested switch WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        switch ($bar) {
+            case 1:
+                break;
+            // about nested two
+            case 2:
+                break;
+                // about the end of nested two
+        }
+        // about the end of one
+    // about two
+    case 2:
+        break;
+}',
+            '<?php
+switch ($foo) {
+    case 1:
+        switch ($bar) {
+        case 1:
+            break;
+        // about nested two
+        case 2:
+            break;
+        // about the end of nested two
+        }
+      // about the end of one
+    // about two
+    case 2:
+        break;
+}',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comments before next case and endswitch WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo):
+    case 1:
+        break;
+        // about the end of one
+    // about two
+    case 2:
+        break;
+        // about the end of two
+endswitch;',
+            '<?php
+switch ($foo):
+    case 1:
+        break;
+      // about the end of one
+  // about two
+    case 2:
+        break;
+// about the end of two
+endswitch;',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comments before next case indented with tabs WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        break;
+        // about the end of one
+    // about two
+    case 2:
+        break;
+}',
+            '<?php
+switch ($foo) {
+	case 1:
+		break;
+		// about the end of one
+	// about two
+	case 2:
+		break;
+}',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comment before closing parenthesis WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+foo(
+    $bar,
+    // about the arguments
+);',
+            '<?php
+foo(
+    $bar,
+// about the arguments
+);',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comment before next case WITHOUT stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        // about the body of one
+    case 2:
+        echo "two";
+}',
+            '<?php
+switch ($foo) {
+    case 1:
+    // about the body of one
+    case 2:
+        echo "two";
+}',
+            ['stick_comment_to_next_continuous_control_statement' => false],
+        ];
+
         yield 'if-elseif-else without braces' => [
             '<?php
 if ($foo)
