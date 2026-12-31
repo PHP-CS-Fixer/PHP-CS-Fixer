@@ -91,15 +91,19 @@ final class ArraySyntaxFixer extends AbstractFixer implements ConfigurableFixerI
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
+        $slices = [];
         for ($index = $tokens->count() - 1; 0 <= $index; --$index) {
             if ($tokens[$index]->isGivenKind($this->candidateTokenKind)) {
                 if ('short' === $this->configuration['syntax']) {
                     $this->fixToShortArraySyntax($tokens, $index);
                 } else {
-                    $this->fixToLongArraySyntax($tokens, $index);
+                    $this->replaceArrayBracketsWithParentheses($tokens, $index);
+                    $slices[$index] = new Token([\T_ARRAY, 'array']);
                 }
             }
         }
+
+        $tokens->insertSlices($slices);
     }
 
     protected function createConfigurationDefinition(): FixerConfigurationResolverInterface
@@ -112,14 +116,12 @@ final class ArraySyntaxFixer extends AbstractFixer implements ConfigurableFixerI
         ]);
     }
 
-    private function fixToLongArraySyntax(Tokens $tokens, int $index): void
+    private function replaceArrayBracketsWithParentheses(Tokens $tokens, int $index): void
     {
         $closeIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_ARRAY_BRACKET, $index);
 
         $tokens[$index] = new Token('(');
         $tokens[$closeIndex] = new Token(')');
-
-        $tokens->insertAt($index, new Token([\T_ARRAY, 'array']));
     }
 
     private function fixToShortArraySyntax(Tokens $tokens, int $index): void
