@@ -44,7 +44,7 @@ final class NoNullPropertyInitializationFixerTest extends AbstractFixerTestCase
     }
 
     /**
-     * @return iterable<int, array{0: string, 1?: string}>
+     * @return iterable<array{0: string, 1?: string}>
      */
     public static function provideFixCases(): iterable
     {
@@ -359,6 +359,18 @@ null;#13
         yield [
             '<?php class Foo { protected static ? array $bar = null; }',
         ];
+
+        yield 'null coalescing' => ['<?php class Foo { public $bar = null ?? Baz::QUX; }'];
+
+        yield 'null coalescing chain' => ['<?php class Foo { public $bar = null ?? Baz::QUX[1] ?? 2; }'];
+
+        yield 'short ternary' => ['<?php class Foo { public $bar = null ?: Baz::QUX; }'];
+
+        yield 'concatenation' => ['<?php class Foo { public $bar = null . \'a\'; }'];
+
+        yield 'static with null coalescing' => ['<?php class Foo { public static $bar = null ?? 1; }'];
+
+        yield 'null coalescing in an anonymous class' => ['<?php var_dump((new class { public $var = null ?? Baz::QUX; })->var);'];
     }
 
     /**

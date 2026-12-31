@@ -29,6 +29,7 @@ use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
+use PhpCsFixer\TrimCharacters;
 
 /**
  * Fixer for rules defined in PSR2 ¶3.
@@ -157,7 +158,7 @@ final class SingleImportPerStatementFixer extends AbstractFixer implements Confi
         }
 
         return [
-            rtrim($groupPrefix),
+            rtrim($groupPrefix, TrimCharacters::PRE_8_6_DEFAULT),
             $groupOpenIndex,
             $tokens->findBlockEnd(Tokens::BLOCK_TYPE_GROUP_IMPORT_BRACE, $groupOpenIndex),
             $comment,
