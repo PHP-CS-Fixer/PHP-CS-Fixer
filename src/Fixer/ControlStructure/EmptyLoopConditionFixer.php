@@ -23,6 +23,7 @@ use PhpCsFixer\FixerConfiguration\FixerOptionBuilder;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Tokenizer\Analyzer\AlternativeSyntaxAnalyzer;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -83,13 +84,14 @@ final class EmptyLoopConditionFixer extends AbstractFixer implements Configurabl
 
             $fixLoop = static function (int $index, int $openIndex, int $endIndex) use ($tokens, $replacement): void {
                 if (self::isForLoopWithEmptyCondition($tokens, $index, $openIndex, $endIndex)) {
+                    self::replaceAlternativeSyntaxEnd($tokens, $index, $endIndex, new Token([\T_ENDWHILE, 'endwhile']));
                     self::clearNotCommentsInRange($tokens, $index, $endIndex);
                     self::cloneAndInsert($tokens, $index, $replacement);
                 } elseif (self::isWhileLoopWithEmptyCondition($tokens, $index, $openIndex, $endIndex)) {
                     $doIndex = self::getDoIndex($tokens, $index);
 
                     if (null !== $doIndex) {
-                        self::clearNotCommentsInRange($tokens, $index, $tokens->getNextMeaningfulToken($endIndex)); // clear including `;`
+                        self::clearDoWhileCondition($tokens, $index, $endIndex);
                         $tokens->clearAt($doIndex);
                         self::cloneAndInsert($tokens, $doIndex, $replacement);
                     }
@@ -107,10 +109,15 @@ final class EmptyLoopConditionFixer extends AbstractFixer implements Configurabl
                 $doIndex = self::getDoIndex($tokens, $index);
 
                 if (null === $doIndex) {
+                    if ($tokens[$tokens->getNextMeaningfulToken($endIndex)]->equalsAny([';', [\T_CLOSE_TAG]])) {
+                        return; // might be the end of `do while` without braces
+                    }
+
+                    self::replaceAlternativeSyntaxEnd($tokens, $index, $endIndex, new Token([\T_ENDFOR, 'endfor']));
                     self::clearNotCommentsInRange($tokens, $index, $endIndex);
                     self::cloneAndInsert($tokens, $index, $replacement);
                 } else {
-                    self::clearNotCommentsInRange($tokens, $index, $tokens->getNextMeaningfulToken($endIndex)); // clear including `;`
+                    self::clearDoWhileCondition($tokens, $index, $endIndex);
                     $tokens->clearAt($doIndex);
                     self::cloneAndInsert($tokens, $doIndex, $replacement);
                 }
@@ -144,6 +151,22 @@ final class EmptyLoopConditionFixer extends AbstractFixer implements Configurabl
                 $tokens->clearTokenAndMergeSurroundingWhitespace($i);
             }
         }
+    }
+
+    private static function clearDoWhileCondition(Tokens $tokens, int $index, int $endIndex): void
+    {
+        $nextIndex = $tokens->getNextMeaningfulToken($endIndex);
+
+        self::clearNotCommentsInRange($tokens, $index, $tokens[$nextIndex]->equals(';') ? $nextIndex : $endIndex);
+    }
+
+    private static function replaceAlternativeSyntaxEnd(Tokens $tokens, int $index, int $endIndex, Token $replacement): void
+    {
+        if (!$tokens[$tokens->getNextMeaningfulToken($endIndex)]->equals(':')) {
+            return;
+        }
+
+        $tokens[(new AlternativeSyntaxAnalyzer())->findAlternativeSyntaxBlockEnd($tokens, $index)] = $replacement;
     }
 
     /**

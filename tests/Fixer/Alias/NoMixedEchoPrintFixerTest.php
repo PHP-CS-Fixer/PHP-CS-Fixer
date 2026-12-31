@@ -108,6 +108,32 @@ final class NoMixedEchoPrintFixerTest extends AbstractFixerTestCase
         ];
 
         yield [
+            '<?php echo render(static function () { return "a"; }), PHP_EOL;',
+            null,
+            ['use' => 'print'],
+        ];
+
+        yield [
+            '<?php print render(static function () { return "a"; });',
+            '<?php echo render(static function () { return "a"; });',
+            ['use' => 'print'],
+        ];
+
+        yield [
+            '<?php print new class {
+                private const A = "a", B = "b";
+
+                public function __toString(): string { return self::A.self::B; }
+            };',
+            '<?php echo new class {
+                private const A = "a", B = "b";
+
+                public function __toString(): string { return self::A.self::B; }
+            };',
+            ['use' => 'print'],
+        ];
+
+        yield [
             '<?php
                 print "test";
                 ',

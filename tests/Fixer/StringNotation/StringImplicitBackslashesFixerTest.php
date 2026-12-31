@@ -947,6 +947,47 @@ final class StringImplicitBackslashesFixerTest extends AbstractFixerTestCase
                 EOD_,
         ];
 
+        yield 'uppercase hexadecimal escape sequences' => [
+            <<<'EOD'
+                <?php
+                $a = "\X41 \Xa \\Xyz \\X";
+                $b = "\X41 $c \\Xyz";
+                $d = `\X41 \\Xyz`;
+                $e = <<<HEREDOC
+                    \X41 \\Xyz
+                    HEREDOC;
+                EOD,
+            <<<'EOD'
+                <?php
+                $a = "\X41 \Xa \Xyz \X";
+                $b = "\X41 $c \Xyz";
+                $d = `\X41 \Xyz`;
+                $e = <<<HEREDOC
+                    \X41 \Xyz
+                    HEREDOC;
+                EOD,
+        ];
+
+        yield 'uppercase hexadecimal escape sequences and unescaping' => [
+            <<<'EOD'
+                <?php
+                $a = "\\X41 \Xyz";
+                $b = `\\X41 \Xyz`;
+                $c = <<<HEREDOC
+                    \\X41 \Xyz
+                    HEREDOC;
+                EOD,
+            <<<'EOD'
+                <?php
+                $a = "\\X41 \\Xyz";
+                $b = `\\X41 \\Xyz`;
+                $c = <<<HEREDOC
+                    \\X41 \\Xyz
+                    HEREDOC;
+                EOD,
+            ['double_quoted' => 'unescape', 'heredoc' => 'unescape'],
+        ];
+
         yield 'ignored mixed implicit backslashes in single quoted string' => [
             <<<'EOD'
                 <?php
@@ -979,6 +1020,39 @@ final class StringImplicitBackslashesFixerTest extends AbstractFixerTestCase
         yield 'execution operator' => [
             '<?php $var = `ls a\\\b`;',
             '<?php $var = `ls a\b`;',
+        ];
+
+        yield 'execution operator with escaped backticks' => [
+            <<<'EOD'
+                <?php
+                $a = `echo \`ls a\\b\``;
+                $b = `echo \`ls $c\` \`ls a\\b\``;
+                <<<HEREDOC
+                    a\\`b\\`
+                    HEREDOC;
+                EOD,
+            <<<'EOD'
+                <?php
+                $a = `echo \`ls a\b\``;
+                $b = `echo \`ls $c\` \`ls a\b\``;
+                <<<HEREDOC
+                    a\`b\`
+                    HEREDOC;
+                EOD,
+        ];
+
+        yield 'execution operator with escaped backticks and unescaping' => [
+            <<<'EOD'
+                <?php
+                $a = `echo \`ls a\b\``;
+                $b = `echo \\\`ls $c\\\``;
+                EOD,
+            <<<'EOD'
+                <?php
+                $a = `echo \`ls a\\b\``;
+                $b = `echo \\\`ls $c\\\``;
+                EOD,
+            ['heredoc' => 'unescape'],
         ];
     }
 }

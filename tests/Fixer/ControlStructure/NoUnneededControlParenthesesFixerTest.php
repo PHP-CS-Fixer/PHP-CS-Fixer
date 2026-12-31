@@ -1691,6 +1691,46 @@ final class NoUnneededControlParenthesesFixerTest extends AbstractFixerTestCase
 
         $configuration = ['statements' => ['ternary_condition']];
 
+        yield 'low precedence logical operator in the argument of print' => [
+            '<?php
+                print ($a and $b);
+                $x = print ($a or $b);
+                if (print ($a xor $b)) {}
+                print ($a and $b);
+                print foo($a and $b);
+                print $a && $b;
+            ',
+            '<?php
+                print ($a and $b);
+                $x = print ($a or $b);
+                if (print ($a xor $b)) {}
+                print (($a and $b));
+                print (foo($a and $b));
+                print ($a && $b);
+            ',
+        ];
+
+        yield 'low precedence logical operator in the argument of yield' => [
+            '<?php
+                function foo() {
+                    yield ($a and $b);
+                    $x = yield ($a or $b);
+                    bar(yield ($a xor $b));
+                    yield from ($a or $b);
+                    yield bar($a and $b);
+                }
+            ',
+            '<?php
+                function foo() {
+                    yield ($a and $b);
+                    $x = yield ($a or $b);
+                    bar(yield ($a xor $b));
+                    yield from ($a or $b);
+                    yield (bar($a and $b));
+                }
+            ',
+        ];
+
         yield 'ternary_condition - isset() after assignment' => [
             '<?php $x = isset($a) ? $a : $b;',
             '<?php $x = (isset($a)) ? $a : $b;',

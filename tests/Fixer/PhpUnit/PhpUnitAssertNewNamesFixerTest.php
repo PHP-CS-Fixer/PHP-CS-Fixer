@@ -53,9 +53,9 @@ final class PhpUnitAssertNewNamesFixerTest extends AbstractFixerTestCase
                     $this->assertIsNotWritable($a);
                     $this->assertDirectoryDoesNotExist($a);
                     $this->assertDirectoryIsNotReadable($a);
-                    $this->assertDirectoryIsNotWriteable($a);
+                    $this->assertDirectoryIsNotWritable($a);
                     $this->assertFileIsNotReadable($a);
-                    $this->assertFileIsNotWriteable($a);
+                    $this->assertFileIsNotWritable($a);
                     $this->assertMatchesRegularExpression($a);
                     $this->assertDoesNotMatchRegularExpression($a);
                 ',

@@ -407,6 +407,45 @@ final class CommentToPhpdocFixerTest extends AbstractFixerTestCase
                 };
                 EOT,
         ];
+
+        yield [
+            <<<'EOT'
+                <?php
+                $foo = 1; // @codeCoverageIgnore
+                //@codeCoverageIgnoreStart
+                class Foo
+                {
+                    // the comment
+                    // @codeCoverageIgnoreStart
+                    private $a;
+                    // @codeCoverageIgnoreEnd
+
+                    // @codeCoverageIgnore
+                    private $b;
+                }
+                EOT,
+        ];
+
+        yield [
+            <<<'EOT'
+                <?php
+                $foo = 1; // @codeCoverageIgnore
+                /** @var int $bar */
+                // @codeCoverageIgnoreStart
+                /** @see Bar */
+                $bar = 2;
+                // @codeCoverageIgnoreEnd
+                EOT,
+            <<<'EOT'
+                <?php
+                $foo = 1; // @codeCoverageIgnore
+                // @var int $bar
+                // @codeCoverageIgnoreStart
+                // @see Bar
+                $bar = 2;
+                // @codeCoverageIgnoreEnd
+                EOT,
+        ];
     }
 
     /**

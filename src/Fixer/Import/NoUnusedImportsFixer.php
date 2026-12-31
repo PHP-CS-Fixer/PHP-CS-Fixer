@@ -417,7 +417,17 @@ final class NoUnusedImportsFixer extends AbstractFixer
             && \is_int($hasNonEmptyTokenAfter[0])
             && !$hasNonEmptyTokenAfter[1]
         ) {
-            $tokens->clearRange($hasNonEmptyTokenBefore[0], $hasNonEmptyTokenAfter[0] - 1);
+            $lineEndIndex = $hasNonEmptyTokenAfter[0];
+
+            if ($lineEndIndex > $useAnalysis->getEndIndex()) {
+                if ($tokens[$tokens->getPrevNonWhitespace($hasNonEmptyTokenBefore[0])]->isComment()) {
+                    return; // semicolon must not become a part of the comment
+                }
+
+                $lineEndIndex = $useAnalysis->getEndIndex(); // semicolon must not be removed
+            }
+
+            $tokens->clearRange($hasNonEmptyTokenBefore[0], $lineEndIndex - 1);
         }
     }
 

@@ -30,6 +30,7 @@ use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
+use PhpCsFixer\TrimCharacters;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Options;
 
@@ -122,7 +123,7 @@ final class NoBreakCommentFixer extends AbstractFixer implements ConfigurableFix
                         return true;
                     },
                 ])
-                ->setNormalizer(static fn (Options $options, string $value): string => rtrim($value))
+                ->setNormalizer(static fn (Options $options, string $value): string => rtrim($value, TrimCharacters::PRE_8_6_DEFAULT))
                 ->setDefault('no break')
                 ->getOption(),
         ]);
