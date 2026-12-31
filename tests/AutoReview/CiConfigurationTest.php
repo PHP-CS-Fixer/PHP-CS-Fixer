@@ -190,6 +190,7 @@ final class CiConfigurationTest extends TestCase
     {
         return [
             ['bc_check.yml'],
+            ['perf.yml'],
             ['sca.yml'],
         ];
     }

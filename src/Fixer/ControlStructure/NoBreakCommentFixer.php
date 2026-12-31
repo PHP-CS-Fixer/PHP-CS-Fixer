@@ -123,7 +123,7 @@ final class NoBreakCommentFixer extends AbstractFixer implements ConfigurableFix
                         return true;
                     },
                 ])
-                ->setNormalizer(static fn (Options $options, string $value): string => rtrim($value, TrimCharacters::PRE_8_6_DEFAULT))
+                ->setNormalizer(static fn (Options $options, string $value): string => rtrim($value, TrimCharacters::DEFAULT))
                 ->setDefault('no break')
                 ->getOption(),
         ]);

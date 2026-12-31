@@ -158,7 +158,7 @@ final class SingleImportPerStatementFixer extends AbstractFixer implements Confi
         }
 
         return [
-            rtrim($groupPrefix, TrimCharacters::PRE_8_6_DEFAULT),
+            rtrim($groupPrefix, TrimCharacters::DEFAULT),
             $groupOpenIndex,
             $tokens->findBlockEnd(Tokens::BLOCK_TYPE_GROUP_IMPORT_BRACE, $groupOpenIndex),
             $comment,

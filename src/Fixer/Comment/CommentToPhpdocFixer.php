@@ -191,11 +191,11 @@ final class CommentToPhpdocFixer extends AbstractFixer implements ConfigurableFi
     {
         $message = $this->getMessage($tokens[$index]->getContent());
 
-        if ('' !== trim(substr($message, 0, 1), TrimCharacters::PRE_8_6_DEFAULT)) {
+        if ('' !== trim(substr($message, 0, 1), TrimCharacters::PRESERVE_FORM_FEED)) {
             $message = ' '.$message;
         }
 
-        if ('' !== trim(substr($message, -1), TrimCharacters::PRE_8_6_DEFAULT)) {
+        if ('' !== trim(substr($message, -1), TrimCharacters::PRESERVE_FORM_FEED)) {
             $message .= ' ';
         }
 
@@ -221,7 +221,7 @@ final class CommentToPhpdocFixer extends AbstractFixer implements ConfigurableFi
                 return;
             }
             $message = $this->getMessage($tokens[$index]->getContent());
-            if ('' !== trim(substr($message, 0, 1), TrimCharacters::PRE_8_6_DEFAULT)) {
+            if ('' !== trim(substr($message, 0, 1), TrimCharacters::PRESERVE_FORM_FEED)) {
                 $message = ' '.$message;
             }
             $newContent .= $indent.' *'.$message.$this->whitespacesConfig->getLineEnding();
