@@ -706,6 +706,48 @@ final class PhpUnitMethodCasingFixerTest extends AbstractFixerTestCase
             null,
             ['case' => 'snake_case'],
         ];
+
+        yield 'calls of something else than a renamed test method' => [
+            <<<'PHP'
+                <?php class MyTest extends BaseTestCase {
+                    private $testFoo;
+
+                    public function test_foo() {
+                        parent::testFoo();
+                        Foo::testFoo();
+                        testFoo();
+                        $this->testFoo;
+                        $this->testFoo->testFoo();
+                        $this->testInherited();
+                        $this->testBar();
+                    }
+
+                    public function testBar() {}
+
+                    public function test_bar() {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php class MyTest extends BaseTestCase {
+                    private $testFoo;
+
+                    public function testFoo() {
+                        parent::testFoo();
+                        Foo::testFoo();
+                        testFoo();
+                        $this->testFoo;
+                        $this->testFoo->testFoo();
+                        $this->testInherited();
+                        $this->testBar();
+                    }
+
+                    public function testBar() {}
+
+                    public function test_bar() {}
+                }
+                PHP,
+            ['case' => 'snake_case'],
+        ];
     }
 
     /**
@@ -740,6 +782,33 @@ final class PhpUnitMethodCasingFixerTest extends AbstractFixerTestCase
                      */
                     public function test_my_app_too() {}
                 }',
+        ];
+
+        yield 'calls of test methods' => [
+            <<<'PHP'
+                <?php class MyTest extends \PHPUnit\Framework\TestCase {
+                    public function testMyApp ($foo = null) {}
+
+                    public function testMyAppAgain() {
+                        $this->testMyApp();
+                        $this -> testMyApp(1);
+                        self::testMyApp(2);
+                        static::testMyApp(3);
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php class MyTest extends \PHPUnit\Framework\TestCase {
+                    public function test_my_app ($foo = null) {}
+
+                    public function test_my_app_again() {
+                        $this->test_my_app();
+                        $this -> test_my_app(1);
+                        self::test_my_app(2);
+                        static::test_my_app(3);
+                    }
+                }
+                PHP,
         ];
 
         yield '@depends annotation with class name in PascalCase' => [
