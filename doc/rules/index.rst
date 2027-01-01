@@ -324,6 +324,9 @@ Control Structure
 - `include <./control_structure/include.rst>`_
 
   Include/Require and file path should be divided with a single space. File path should not be placed within parentheses.
+- `multiline_control_structure_condition <./control_structure/multiline_control_structure_condition.rst>`_ *(configurable)*
+
+  A control structure condition with multiple predicates must have each predicate on its own line, with the opening parenthesis at the end of its line and the closing parenthesis on a line of its own.
 - `no_alternative_syntax <./control_structure/no_alternative_syntax.rst>`_ *(configurable)*
 
   Replace control structure alternative syntax to use braces.
