@@ -415,7 +415,7 @@ final class PhpdocMultilineShapeFixer extends AbstractFixer implements Configura
             foreach ($items as $itemIndex => $item) {
                 $result .= $newLine.str_repeat($indentation, $level + 1).$this->splitShapes($item, $level + 1, $newLine);
 
-                if ($itemIndex < $lastItemIndex || str_ends_with(rtrim($content), ',')) {
+                if ($itemIndex < $lastItemIndex || str_ends_with(rtrim($content, TrimCharacters::DEFAULT), ',')) {
                     $result .= ',';
                 }
             }
