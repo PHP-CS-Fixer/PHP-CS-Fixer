@@ -182,6 +182,10 @@ The rule is part of the following rule sets:
 
   ``['target' => '5.6']``
 
+- `@PHPUnit7x0Migration:risky <./../../ruleSets/PHPUnit7x0MigrationRisky.rst>`_ with config:
+
+  ``['target' => '5.6']``
+
 - `@PHPUnit7x2Migration:risky <./../../ruleSets/PHPUnit7x2MigrationRisky.rst>`_ with config:
 
   ``['target' => '5.6']``

@@ -742,6 +742,9 @@ PHPUnit
 - `php_unit_no_expectation_annotation <./php_unit/php_unit_no_expectation_annotation.rst>`_ *(risky, configurable)*
 
   Usages of ``@expectedException*`` annotations MUST be replaced by ``->setExpectedException*`` methods.
+- `php_unit_scenario_annotation <./php_unit/php_unit_scenario_annotation.rst>`_ *(risky)*
+
+  Replace legacy PHPUnit ``@scenario`` annotations with ``@test``.
 - `php_unit_set_up_tear_down_visibility <./php_unit/php_unit_set_up_tear_down_visibility.rst>`_ *(risky)*
 
   Changes the visibility of the ``setUp()`` and ``tearDown()`` functions of PHPUnit to ``protected``, to match the PHPUnit TestCase.
