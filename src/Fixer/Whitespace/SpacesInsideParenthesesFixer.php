@@ -164,7 +164,7 @@ final class SpacesInsideParenthesesFixer extends AbstractFixer implements Config
 
                 // don't process if the next token is `)`
                 $nextMeaningfulTokenIndex = $tokens->getNextMeaningfulToken($index);
-                if (')' === $tokens[$nextMeaningfulTokenIndex]->getContent()) {
+                if (')' === $tokens[$nextMeaningfulTokenIndex]->content) {
                     continue;
                 }
 
@@ -204,7 +204,7 @@ final class SpacesInsideParenthesesFixer extends AbstractFixer implements Config
     {
         $token = $tokens[$index];
 
-        if ($token->isWhitespace() && !str_contains($token->getContent(), "\n")) {
+        if ($token->isWhitespace() && !str_contains($token->content, "\n")) {
             $tokens->clearAt($index);
         }
     }
@@ -216,7 +216,7 @@ final class SpacesInsideParenthesesFixer extends AbstractFixer implements Config
     {
         // fix white space before ')'
         if ($tokens[$end - 1]->isWhitespace()) {
-            $content = $tokens[$end - 1]->getContent();
+            $content = $tokens[$end - 1]->content;
             if (' ' !== $content && !str_contains($content, "\n") && !$tokens[$tokens->getPrevNonWhitespace($end - 1)]->isComment()) {
                 $tokens[$end - 1] = new Token([\T_WHITESPACE, ' ']);
             }
@@ -226,7 +226,7 @@ final class SpacesInsideParenthesesFixer extends AbstractFixer implements Config
 
         // fix white space after '('
         if ($tokens[$start + 1]->isWhitespace()) {
-            $content = $tokens[$start + 1]->getContent();
+            $content = $tokens[$start + 1]->content;
             if (' ' !== $content && !str_contains($content, "\n") && !$tokens[$tokens->getNextNonWhitespace($start + 1)]->isComment()) {
                 $tokens[$start + 1] = new Token([\T_WHITESPACE, ' ']);
             }
@@ -243,7 +243,7 @@ final class SpacesInsideParenthesesFixer extends AbstractFixer implements Config
         // + 1 for (
         $contents = [];
         for ($i = $startIndex + 1; $i < $endIndex; ++$i) {
-            $contents[] = $tokens[$i]->getContent();
+            $contents[] = $tokens[$i]->content;
         }
 
         return $contents;

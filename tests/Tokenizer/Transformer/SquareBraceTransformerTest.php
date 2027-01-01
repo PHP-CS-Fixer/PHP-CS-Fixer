@@ -53,9 +53,9 @@ final class SquareBraceTransformerTest extends AbstractTransformerTestCase
 
         foreach ($tokens as $index => $token) {
             if (\in_array($index, $inspectIndexes, true)) {
-                self::assertSame('[', $token->getContent(), \sprintf('Token @ index %d must have content \']\'', $index));
+                self::assertSame('[', $token->content, \sprintf('Token @ index %d must have content \']\'', $index));
                 $exp = $expected;
-            } elseif ('[' === $token->getContent()) {
+            } elseif ('[' === $token->content) {
                 $exp = !$expected;
             } else {
                 continue;

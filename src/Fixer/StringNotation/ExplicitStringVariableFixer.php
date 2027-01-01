@@ -92,8 +92,8 @@ final class ExplicitStringVariableFixer extends AbstractFixer
             }
 
             // a dollar sign before the opening brace would start a variable variable
-            if ($prevToken->isGivenKind(\T_ENCAPSED_AND_WHITESPACE) && Preg::match('/(?<!\\\)(?:\\\\\\\)*\$\z/', $prevToken->getContent())) {
-                $tokens[$index - 1] = new Token([\T_ENCAPSED_AND_WHITESPACE, substr($prevToken->getContent(), 0, -1).'\$']);
+            if ($prevToken->isGivenKind(\T_ENCAPSED_AND_WHITESPACE) && Preg::match('/(?<!\\\)(?:\\\\\\\)*\$\z/', $prevToken->content)) {
+                $tokens[$index - 1] = new Token([\T_ENCAPSED_AND_WHITESPACE, substr($prevToken->content, 0, -1).'\$']);
             }
 
             $distinctVariableIndex = $index;
@@ -134,7 +134,7 @@ final class ExplicitStringVariableFixer extends AbstractFixer
                 if (1 !== \count($distinctVariableSet['tokens'])) {
                     foreach ($distinctVariableSet['tokens'] as $variablePartIndex => $variablePartToken) {
                         if ($variablePartToken->isGivenKind(\T_NUM_STRING)) {
-                            $content = $variablePartToken->getContent();
+                            $content = $variablePartToken->content;
                             $isNegative = $tokens[$variablePartIndex - 1]->equals('-');
 
                             if ((string) (int) $content === $content && !($isNegative && '0' === $content)) {
@@ -155,7 +155,7 @@ final class ExplicitStringVariableFixer extends AbstractFixer
                         }
 
                         if ($variablePartToken->isGivenKind(\T_STRING) && $tokens[$variablePartIndex + 1]->equals(']')) {
-                            $tokens[$variablePartIndex] = new Token([\T_CONSTANT_ENCAPSED_STRING, "'".$variablePartToken->getContent()."'"]);
+                            $tokens[$variablePartIndex] = new Token([\T_CONSTANT_ENCAPSED_STRING, "'".$variablePartToken->content."'"]);
                         }
                     }
                 }
@@ -174,7 +174,7 @@ final class ExplicitStringVariableFixer extends AbstractFixer
     {
         return $token->isGivenKind(\T_ENCAPSED_AND_WHITESPACE)
             || $token->isGivenKind(\T_START_HEREDOC)
-            || '"' === $token->getContent()
-            || 'b"' === strtolower($token->getContent());
+            || '"' === $token->content
+            || 'b"' === strtolower($token->content);
     }
 }

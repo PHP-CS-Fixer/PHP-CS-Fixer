@@ -272,7 +272,7 @@ final class NativeConstantInvocationFixer extends AbstractFixer implements Confi
                 continue;
             }
 
-            $tokenContent = $token->getContent();
+            $tokenContent = $token->content;
             $prevIndex = $tokens->getPrevMeaningfulToken($index);
 
             if (!isset($this->constantsToEscape[$tokenContent]) && !isset($this->caseInsensitiveConstantsToEscape[strtolower($tokenContent)])) {

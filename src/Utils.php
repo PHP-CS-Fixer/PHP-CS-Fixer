@@ -61,7 +61,7 @@ final class Utils
         }
 
         $str = strrchr(
-            str_replace(["\r\n", "\r"], "\n", $token->getContent()),
+            str_replace(["\r\n", "\r"], "\n", $token->content),
             "\n",
         );
 

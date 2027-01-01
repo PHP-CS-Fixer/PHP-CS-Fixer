@@ -183,7 +183,7 @@ final class ControlStructureBracesFixer extends AbstractFixer
             $endIndex = $this->findStatementEnd($tokens, $parenthesisEndIndex);
 
             if ($nextToken->isGivenKind([\T_IF, \T_TRY, \T_DO])) {
-                $openingTokenKind = $nextToken->getId();
+                $openingTokenKind = $nextToken->id;
 
                 while (true) {
                     $nextIndex = $tokens->getNextMeaningfulToken($endIndex);

@@ -199,7 +199,7 @@ final class TokensAnalyzer
             if (
                 $token->isWhitespace()
                 && !$tokens[$index - 1]->isGivenKind(\T_END_HEREDOC)
-                && str_contains($token->getContent(), "\n")
+                && str_contains($token->content, "\n")
             ) {
                 return true;
             }
@@ -585,12 +585,12 @@ final class TokensAnalyzer
         }
 
         // potential unary predecessor operator
-        if (\in_array($token->getContent(), ['+', '-', '&'], true)) {
+        if (\in_array($token->content, ['+', '-', '&'], true)) {
             return !$this->isUnaryPredecessorOperator($index);
         }
 
         if ($token->isArray()) {
-            return \in_array($token->getId(), [
+            return \in_array($token->id, [
                 \T_AND_EQUAL,            // &=
                 \T_BOOLEAN_AND,          // &&
                 \T_BOOLEAN_OR,           // ||
@@ -625,7 +625,7 @@ final class TokensAnalyzer
             ], true);
         }
 
-        if (\in_array($token->getContent(), ['=', '*', '/', '%', '<', '>', '|', '^', '.'], true)) {
+        if (\in_array($token->content, ['=', '*', '/', '%', '<', '>', '|', '^', '.'], true)) {
             return true;
         }
 
@@ -668,7 +668,7 @@ final class TokensAnalyzer
             throw new \LogicException(\sprintf(
                 'No T_CASE given at index %d, got %s instead.',
                 $caseIndex,
-                $token->getName() ?? $token->getContent(),
+                $token->getName() ?? $token->content,
             ));
         }
 
@@ -701,7 +701,7 @@ final class TokensAnalyzer
             return false;
         }
 
-        return \in_array(strtoupper($token->getContent()), [
+        return \in_array(strtoupper($token->content), [
             '$_COOKIE',
             '$_ENV',
             '$_FILES',
@@ -826,7 +826,7 @@ final class TokensAnalyzer
                     'token' => $token,
                     'type' => 'method',
                 ];
-                if ('__construct' === $this->tokens[$functionNameIndex]->getContent()) {
+                if ('__construct' === $this->tokens[$functionNameIndex]->content) {
                     $openParenthesis = $this->tokens->getNextMeaningfulToken($functionNameIndex);
                     $closeParenthesis = $this->tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openParenthesis);
                     for ($parameterIndex = $openParenthesis + 1; $parameterIndex < $closeParenthesis; ++$parameterIndex) {

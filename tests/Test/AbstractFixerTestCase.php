@@ -307,7 +307,7 @@ abstract class AbstractFixerTestCase extends TestCase
         $usedMethods = array_unique(\array_map(static function (array $sequence): string {
             $last = end($sequence);
 
-            return $last->getContent();
+            return $last->content;
         }, $sequences));
 
         // if there is no `insertAt`, it's not a candidate

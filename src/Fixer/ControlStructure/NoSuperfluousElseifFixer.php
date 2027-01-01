@@ -81,7 +81,7 @@ final class NoSuperfluousElseifFixer extends AbstractNoUselessElseFixer
 
         for ($previous = $index - 1; $previous > 0; --$previous) {
             $token = $tokens[$previous];
-            if ($token->isWhitespace() && Preg::match('/(\R\N*)$/', $token->getContent(), $matches)) {
+            if ($token->isWhitespace() && Preg::match('/(\R\N*)$/', $token->content, $matches)) {
                 $whitespace = $matches[1];
 
                 break;
@@ -96,7 +96,7 @@ final class NoSuperfluousElseifFixer extends AbstractNoUselessElseFixer
 
         if (!$previousToken->isWhitespace()) {
             $tokens->insertAt($index, new Token([\T_WHITESPACE, $whitespace]));
-        } elseif (!Preg::match('/\R/', $previousToken->getContent())) {
+        } elseif (!Preg::match('/\R/', $previousToken->content)) {
             $tokens[$index - 1] = new Token([\T_WHITESPACE, $whitespace]);
         }
     }

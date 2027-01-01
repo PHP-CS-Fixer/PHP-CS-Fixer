@@ -118,7 +118,7 @@ final class GeneralAttributeRemoveFixer extends AbstractFixer implements Configu
                 $siblingIndex = $tokens->getNonEmptySibling($element['end'], 1);
 
                 // Clear element comma
-                if (',' === $tokens[$siblingIndex]->getContent()) {
+                if (',' === $tokens[$siblingIndex]->content) {
                     $tokens->clearAt($siblingIndex);
                 }
             }
@@ -130,7 +130,7 @@ final class GeneralAttributeRemoveFixer extends AbstractFixer implements Configu
 
             // Clear trailing comma
             $tokenIndex = $tokens->getMeaningfulTokenSibling($attributeAnalysis->getClosingBracketIndex(), -1);
-            if (',' === $tokens[$tokenIndex]->getContent()) {
+            if (',' === $tokens[$tokenIndex]->content) {
                 $tokens->clearAt($tokenIndex);
             }
 

@@ -52,7 +52,7 @@ final class DescribeFixtureFixer extends AbstractFixer
                 continue;
             }
 
-            if ('\'describe fixture\'' !== strtolower($tokens[$index]->getContent())) {
+            if ('\'describe fixture\'' !== strtolower($tokens[$index]->content)) {
                 continue;
             }
 

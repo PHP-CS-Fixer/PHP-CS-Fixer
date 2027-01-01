@@ -86,7 +86,7 @@ final class NoMultipleStatementsPerLineFixer extends AbstractFixer implements Wh
                 $token = $tokens[$nextIndex];
 
                 if ($token->isWhitespace() || $token->isComment()) {
-                    if (Preg::match('/\R/', $token->getContent())) {
+                    if (Preg::match('/\R/', $token->content)) {
                         break;
                     }
 

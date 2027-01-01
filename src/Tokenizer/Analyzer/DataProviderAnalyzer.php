@@ -55,7 +55,7 @@ final class DataProviderAnalyzer
                         if (null === $dataProviderNameIndex) {
                             continue;
                         }
-                        $dataProviders[substr($tokens[$dataProviderNameIndex]->getContent(), 1, -1)][] = [$dataProviderNameIndex, 0];
+                        $dataProviders[substr($tokens[$dataProviderNameIndex]->content, 1, -1)][] = [$dataProviderNameIndex, 0];
                     }
                 }
             }
@@ -63,7 +63,7 @@ final class DataProviderAnalyzer
             if (null !== $docCommentIndex) {
                 Preg::matchAll(
                     '/@dataProvider\h+(('.self::REGEX_CLASS.'::)?'.TypeExpression::REGEX_IDENTIFIER.')/',
-                    $tokens[$docCommentIndex]->getContent(),
+                    $tokens[$docCommentIndex]->content,
                     $matches,
                     \PREG_OFFSET_CAPTURE,
                 );
@@ -83,7 +83,7 @@ final class DataProviderAnalyzer
                 continue;
             }
             $dataProviderAnalyses[$methods[$lowercaseDataProviderName]] = new DataProviderAnalysis(
-                $tokens[$methods[$lowercaseDataProviderName]]->getContent(),
+                $tokens[$methods[$lowercaseDataProviderName]]->content,
                 $methods[$lowercaseDataProviderName],
                 $dataProviderUsages,
             );
@@ -111,7 +111,7 @@ final class DataProviderAnalyzer
                 continue;
             }
 
-            $functions[strtolower($tokens[$functionNameIndex]->getContent())] = $functionNameIndex;
+            $functions[strtolower($tokens[$functionNameIndex]->content)] = $functionNameIndex;
         }
 
         return $functions;

@@ -78,7 +78,7 @@ final class PhpdocAnnotationWithoutDotFixer extends AbstractFixer
                 continue;
             }
 
-            $doc = new DocBlock($token->getContent());
+            $doc = new DocBlock($token->content);
             $annotations = $doc->getAnnotations();
 
             if (0 === \count($annotations)) {
