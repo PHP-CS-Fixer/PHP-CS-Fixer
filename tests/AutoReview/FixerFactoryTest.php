@@ -893,6 +893,9 @@ final class FixerFactoryTest extends TestCase
                 'phpdoc_no_duplicate_types',
                 'phpdoc_types_order',
             ],
+            'phpdoc_multiline_shape' => [
+                'phpdoc_trailing_comma_in_multiline_shape',
+            ],
             'phpdoc_no_access' => [
                 'no_empty_phpdoc',
                 'phpdoc_separation',
