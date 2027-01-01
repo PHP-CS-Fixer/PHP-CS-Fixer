@@ -43,19 +43,19 @@ final class ClassyAnalyzer
             return false;
         }
 
-        if ($nextToken->isGivenKind([\T_DOUBLE_COLON, \T_ELLIPSIS, CT::T_TYPE_ALTERNATION, CT::T_TYPE_INTERSECTION, \T_VARIABLE])) {
+        if ($nextToken->isAnyKind([\T_DOUBLE_COLON, \T_ELLIPSIS, CT::T_TYPE_ALTERNATION, CT::T_TYPE_INTERSECTION, \T_VARIABLE])) {
             return true;
         }
 
         $prev = $tokens->getPrevMeaningfulToken($index);
 
-        while ($tokens[$prev]->isGivenKind([CT::T_NAMESPACE_OPERATOR, \T_NS_SEPARATOR, \T_STRING])) {
+        while ($tokens[$prev]->isAnyKind([CT::T_NAMESPACE_OPERATOR, \T_NS_SEPARATOR, \T_STRING])) {
             $prev = $tokens->getPrevMeaningfulToken($prev);
         }
 
         $prevToken = $tokens[$prev];
 
-        if ($prevToken->isGivenKind([\T_EXTENDS, \T_INSTANCEOF, \T_INSTEADOF, \T_IMPLEMENTS, \T_NEW, CT::T_NULLABLE_TYPE, CT::T_TYPE_ALTERNATION, CT::T_TYPE_INTERSECTION, CT::T_TYPE_COLON, CT::T_USE_TRAIT])) {
+        if ($prevToken->isAnyKind([\T_EXTENDS, \T_INSTANCEOF, \T_INSTEADOF, \T_IMPLEMENTS, \T_NEW, CT::T_NULLABLE_TYPE, CT::T_TYPE_ALTERNATION, CT::T_TYPE_INTERSECTION, CT::T_TYPE_COLON, CT::T_USE_TRAIT])) {
             return true;
         }
 
@@ -82,8 +82,8 @@ final class ClassyAnalyzer
 
         do {
             $prev = $tokens->getPrevMeaningfulToken($prev);
-        } while ($tokens[$prev]->equalsAny([',', [\T_NS_SEPARATOR], [\T_STRING], [CT::T_NAMESPACE_OPERATOR]]));
+        } while ($tokens[$prev]->isAnyKind([',', \T_NS_SEPARATOR, \T_STRING, CT::T_NAMESPACE_OPERATOR]));
 
-        return $tokens[$prev]->isGivenKind([\T_EXTENDS, \T_IMPLEMENTS, \T_INSTEADOF, CT::T_USE_TRAIT]);
+        return $tokens[$prev]->isAnyKind([\T_EXTENDS, \T_IMPLEMENTS, \T_INSTEADOF, CT::T_USE_TRAIT]);
     }
 }
