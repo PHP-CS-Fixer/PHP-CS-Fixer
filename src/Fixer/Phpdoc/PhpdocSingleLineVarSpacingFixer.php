@@ -83,7 +83,7 @@ final class PhpdocSingleLineVarSpacingFixer extends AbstractFixer
                     }
                 }
 
-                return rtrim($content, TrimCharacters::PRESERVE_FORM_FEED).' */';
+                return rtrim($content, TrimCharacters::DEFAULT).' */';
             },
             $content,
         );

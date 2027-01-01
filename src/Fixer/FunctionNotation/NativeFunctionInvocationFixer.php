@@ -239,7 +239,7 @@ final class NativeFunctionInvocationFixer extends AbstractFixer implements Confi
                 ->setAllowedTypes(['string[]'])
                 ->setAllowedValues([static function (array $value): bool {
                     foreach ($value as $functionName) {
-                        if ('' === $functionName || trim($functionName, TrimCharacters::PRESERVE_FORM_FEED) !== $functionName) {
+                        if ('' === $functionName || trim($functionName, TrimCharacters::DEFAULT) !== $functionName) {
                             throw new InvalidOptionsException(\sprintf(
                                 'Each element must be a non-empty, trimmed string, got "%s" instead.',
                                 get_debug_type($functionName),
@@ -255,7 +255,7 @@ final class NativeFunctionInvocationFixer extends AbstractFixer implements Confi
                 ->setAllowedTypes(['string[]'])
                 ->setAllowedValues([static function (array $value): bool {
                     foreach ($value as $functionName) {
-                        if ('' === $functionName || trim($functionName, TrimCharacters::PRESERVE_FORM_FEED) !== $functionName) {
+                        if ('' === $functionName || trim($functionName, TrimCharacters::DEFAULT) !== $functionName) {
                             throw new InvalidOptionsException(\sprintf(
                                 'Each element must be a non-empty, trimmed string, got "%s" instead.',
                                 get_debug_type($functionName),
