@@ -33,15 +33,17 @@ final class SetTypeToCastFixer extends AbstractFunctionReferenceFixer
             'Cast shall be used, not `settype`.',
             [
                 new CodeSample(
-                    '<?php
-settype($foo, "integer");
-settype($bar, "string");
-settype($bar, "null");
-'
+                    <<<'PHP'
+                        <?php
+                        settype($foo, "integer");
+                        settype($bar, "string");
+                        settype($bar, "null");
+
+                        PHP,
                 ),
             ],
             null,
-            'Risky when the `settype` function is overridden or when used as the 2nd or 3rd expression in a `for` loop .'
+            'Risky when the `settype` function is overridden or when used as the 2nd or 3rd expression in a `for` loop .',
         );
     }
 
@@ -129,7 +131,7 @@ settype($bar, "null");
 
             // --- Test type ------------------------------
 
-            $type = strtolower(trim($tokens[$secondArgumentStart]->getContent(), '"\''));
+            $type = strtolower(trim($tokens[$secondArgumentStart]->content, '"\''));
 
             if ('null' !== $type && !isset($map[$type])) {
                 continue; // we don't know how to map
@@ -146,7 +148,7 @@ settype($bar, "null");
                 $firstArgumentStart,
                 $commaIndex,
                 $secondArgumentStart,
-                $candidate[2]
+                $candidate[2],
             );
 
             if ('null' === $type) {
@@ -216,7 +218,7 @@ settype($bar, "null");
                 $castToken,
                 new Token([\T_WHITESPACE, ' ']),
                 clone $argumentToken,
-            ]
+            ],
         );
 
         $tokens->removeTrailingWhitespace($functionNameIndex + 6); // 6 = number of inserted tokens -1 for offset correction
@@ -235,7 +237,7 @@ settype($bar, "null");
                 new Token('='),
                 new Token([\T_WHITESPACE, ' ']),
                 new Token([\T_STRING, 'null']),
-            ]
+            ],
         );
 
         $tokens->removeTrailingWhitespace($functionNameIndex + 4); // 4 = number of inserted tokens -1 for offset correction

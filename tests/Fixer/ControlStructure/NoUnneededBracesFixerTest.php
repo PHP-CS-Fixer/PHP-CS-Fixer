@@ -14,7 +14,11 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Fixer\ControlStructure;
 
+use PhpCsFixer\Fixer\ControlStructure\NoUnneededBracesFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -27,6 +31,7 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(NoUnneededBracesFixer::class)]
 final class NoUnneededBracesFixerTest extends AbstractFixerTestCase
 {
     /**
@@ -34,6 +39,7 @@ final class NoUnneededBracesFixerTest extends AbstractFixerTestCase
      *
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null, array $configuration = []): void
     {
         $this->fixer->configure($configuration);
@@ -212,13 +218,86 @@ namespace Foo {
             null,
             ['namespaces' => true],
         ];
+
+        yield 'imports with single class in braces' => [
+            <<<'PHP'
+                <?php
+                use Foo1\Bar1;
+                use Foo2\Bar2\Baz2;
+                use NotFoo3\{Bar3, Baz3};
+                use NotFoo4\{Bar4\Baz4, Qux4};
+                use NotFoo5\{
+                    Baz5
+                };
+                PHP,
+            <<<'PHP'
+                <?php
+                use Foo1\{Bar1};
+                use Foo2\{Bar2\Baz2};
+                use NotFoo3\{Bar3, Baz3};
+                use NotFoo4\{Bar4\Baz4, Qux4};
+                use NotFoo5\{
+                    Baz5
+                };
+                PHP,
+        ];
+
+        yield 'imports with single class in braces and whitespace around it' => [
+            <<<'PHP'
+                <?php
+                use Foo1\Bar1;
+                use Foo2\Bar2\Baz2 as Qux2;
+                use Foo3\Bar3;
+                use function Foo4\bar4;
+                use const Foo5\BAR5;
+                use function Foo6\bar6;
+                use function Foo7\Bar7\bar7 as baz7;
+                use const Foo8\BAR8;
+                PHP,
+            <<<'PHP'
+                <?php
+                use Foo1\{ Bar1 };
+                use Foo2\{ Bar2\Baz2 as Qux2 };
+                use Foo3\ {Bar3};
+                use function Foo4\{ bar4 };
+                use const Foo5\{	BAR5  };
+                use Foo6\{function bar6};
+                use Foo7\{ function Bar7\bar7 as baz7 };
+                use Foo8\{const  BAR8};
+                PHP,
+        ];
+
+        yield 'imports with single class in braces and comment that would be inside of the name' => [
+            <<<'PHP'
+                <?php
+                use Foo1\{/* comment */ Bar1};
+                use Foo2\ /* comment */ {Bar2};
+                use Foo3\{function /* comment */ bar3};
+                PHP,
+        ];
+
+        yield 'imports with single class in braces and whitespace before the namespace separator' => [
+            "<?php\nuse Foo1\\Bar1\\Baz1;\nuse Foo2\\Bar2\\Baz2;\nuse Foo3\\Bar3\\Baz3;\nuse function Foo4\\Bar4\\baz4;\n",
+            "<?php\nuse Foo1\\Bar1     \\{ Baz1 };\nuse Foo2\\Bar2\t\\ {Baz2};\nuse Foo3\\Bar3\n\\{Baz3};\nuse Foo4\\Bar4  \\{function baz4};\n",
+        ];
+
+        yield 'imports with single class in braces and comment before the namespace separator' => [
+            <<<'PHP'
+                <?php
+                use Foo1\Bar1 /* comment */ \{Baz1};
+                use Foo2\Bar2 // comment
+                \{Baz2};
+                PHP,
+        ];
     }
 
     /**
      * @dataProvider provideFixPre80Cases
      *
-     * @requires PHP <8.0
+     * @requires PHP < 8.0.0
      */
+    #[DataProvider('provideFixPre80Cases')]
+    #[RequiresPhp('< 8.0.0')]
     public function testFixPre80(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);

@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Runner\Parallel;
 
+use PhpCsFixer\Config\FixerAnnotationMode;
 use PhpCsFixer\Console\Command\FixCommand;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
@@ -23,6 +24,9 @@ use PhpCsFixer\Runner\Parallel\ProcessIdentifier;
 use PhpCsFixer\Runner\RunnerConfig;
 use PhpCsFixer\Tests\TestCase;
 use PhpCsFixer\ToolInfo;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
 use React\EventLoop\StreamSelectLoop;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Input\ArrayInput;
@@ -37,6 +41,7 @@ use Symfony\Component\Console\Input\InputDefinition;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(ProcessFactory::class)]
 final class ProcessFactoryTest extends TestCase
 {
     public const IS_WINDOWS = '\\' === \DIRECTORY_SEPARATOR;
@@ -45,12 +50,14 @@ final class ProcessFactoryTest extends TestCase
 
     protected function setUp(): void
     {
+        parent::setUp();
+
         $fixCommand = new FixCommand(new ToolInfo());
         $application = new Application();
         $application->addCommands([$fixCommand]);
 
         // In order to have full list of options supported by the command (e.g. `--verbose`)
-        $fixCommand->mergeApplicationDefinition(false);
+        $fixCommand->mergeApplicationDefinition(false); // @phpstan-ignore method.internal
 
         $this->inputDefinition = $fixCommand->getDefinition();
     }
@@ -66,6 +73,8 @@ final class ProcessFactoryTest extends TestCase
      *
      * @dataProvider provideCreateCases
      */
+    #[RequiresOperatingSystem('Linux|Darwin')]
+    #[DataProvider('provideCreateCases')]
     public function testCreate(array $input, RunnerConfig $config, string $expectedAdditionalArgs): void
     {
         $factory = new ProcessFactory();
@@ -80,13 +89,13 @@ final class ProcessFactoryTest extends TestCase
 
         self::assertSame(
             \sprintf(
-                'worker --port 1234 --identifier %s%s',
+                'worker --port=1234 --identifier=%s%s',
                 self::IS_WINDOWS
                     ? '"'.$identifier->toString().'"'
                     : '\''.$identifier->toString().'\'',
                 '' !== $expectedAdditionalArgs ? ' '.$expectedAdditionalArgs : '',
             ),
-            $command
+            $command,
         );
 
         $timeoutSeconds = \Closure::bind(static fn (Process $process): int => $process->timeoutSeconds, null, Process::class)($process);
@@ -108,8 +117,8 @@ final class ProcessFactoryTest extends TestCase
             ],
             self::createRunnerConfig(true),
             self::IS_WINDOWS
-                ? '--dry-run --diff --stop-on-violation --config "conf.php" --using-cache "yes"'
-                : '--dry-run --diff --stop-on-violation --config \'conf.php\' --using-cache \'yes\'',
+                ? '--dry-run --diff --stop-on-violation --config="conf.php" --using-cache="yes"'
+                : '--dry-run --diff --stop-on-violation --config=\'conf.php\' --using-cache=\'yes\'',
         ];
     }
 
@@ -118,6 +127,7 @@ final class ProcessFactoryTest extends TestCase
      *
      * @dataProvider provideGetCommandArgsCases
      */
+    #[DataProvider('provideGetCommandArgsCases')]
     public function testGetCommandArgs(array $input, RunnerConfig $config, string $expectedAdditionalArgs): void
     {
         $factory = new ProcessFactory();
@@ -131,13 +141,13 @@ final class ProcessFactoryTest extends TestCase
 
         self::assertSame(
             \sprintf(
-                'worker --port 1234 --identifier %s%s',
+                'worker --port=1234 --identifier=%s%s',
                 self::IS_WINDOWS
                     ? '"'.$identifier->toString().'"'
                     : '\''.$identifier->toString().'\'',
                 '' !== $expectedAdditionalArgs ? ' '.$expectedAdditionalArgs : '',
             ),
-            $command
+            $command,
         );
     }
 
@@ -158,32 +168,40 @@ final class ProcessFactoryTest extends TestCase
             ['--allow-risky' => 'yes'],
             self::createRunnerConfig(false),
             self::IS_WINDOWS
-                ? '--allow-risky "yes"'
-                : '--allow-risky \'yes\'',
+                ? '--allow-risky="yes"'
+                : '--allow-risky=\'yes\'',
+        ];
+
+        yield 'fixer annotation mode' => [
+            ['--fixer-annotation-mode' => FixerAnnotationMode::FORBIDDEN],
+            self::createRunnerConfig(false),
+            self::IS_WINDOWS
+                ? '--fixer-annotation-mode="forbidden"'
+                : '--fixer-annotation-mode=\'forbidden\'',
         ];
 
         yield 'config' => [
             ['--config' => 'foo.php'],
             self::createRunnerConfig(false),
             self::IS_WINDOWS
-                ? '--config "foo.php"'
-                : '--config \'foo.php\'',
+                ? '--config="foo.php"'
+                : '--config=\'foo.php\'',
         ];
 
         yield 'using-cache' => [
             ['--using-cache' => 'no'],
             self::createRunnerConfig(false),
             self::IS_WINDOWS
-                ? '--using-cache "no"'
-                : '--using-cache \'no\'',
+                ? '--using-cache="no"'
+                : '--using-cache=\'no\'',
         ];
 
         yield 'cache-file' => [
             ['--cache-file' => 'cache.json'],
             self::createRunnerConfig(false),
             self::IS_WINDOWS
-                ? '--cache-file "cache.json"'
-                : '--cache-file \'cache.json\'',
+                ? '--cache-file="cache.json"'
+                : '--cache-file=\'cache.json\'',
         ];
 
         yield 'dry run with other options' => [
@@ -195,24 +213,24 @@ final class ProcessFactoryTest extends TestCase
             ],
             self::createRunnerConfig(true),
             self::IS_WINDOWS
-                ? '--dry-run --diff --stop-on-violation --config "conf.php" --using-cache "yes"'
-                : '--dry-run --diff --stop-on-violation --config \'conf.php\' --using-cache \'yes\'',
+                ? '--dry-run --diff --stop-on-violation --config="conf.php" --using-cache="yes"'
+                : '--dry-run --diff --stop-on-violation --config=\'conf.php\' --using-cache=\'yes\'',
         ];
 
         yield 'rules' => [
             ['--rules' => '@PhpCsFixer'],
             self::createRunnerConfig(false),
             self::IS_WINDOWS
-                ? '--rules "@PhpCsFixer"'
-                : '--rules \'@PhpCsFixer\'',
+                ? '--rules="@PhpCsFixer"'
+                : '--rules=\'@PhpCsFixer\'',
         ];
 
         yield 'rules (complex)' => [
             ['--rules' => '{"array_syntax":{"syntax":"short"},"binary_operator_spaces":{"operators":{"=>":"single_space"}}}'],
             self::createRunnerConfig(false),
             self::IS_WINDOWS
-                ? '--rules "{\"array_syntax\":{\"syntax\":\"short\"},\"binary_operator_spaces\":{\"operators\":{\"=>\":\"single_space\"}}}"'
-                : '--rules \'{"array_syntax":{"syntax":"short"},"binary_operator_spaces":{"operators":{"=>":"single_space"}}}\'',
+                ? '--rules="{\"array_syntax\":{\"syntax\":\"short\"},\"binary_operator_spaces\":{\"operators\":{\"=>\":\"single_space\"}}}"'
+                : '--rules=\'{"array_syntax":{"syntax":"short"},"binary_operator_spaces":{"operators":{"=>":"single_space"}}}\'',
         ];
     }
 

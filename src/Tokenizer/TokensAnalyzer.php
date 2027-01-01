@@ -20,7 +20,7 @@ use PhpCsFixer\Tokenizer\Analyzer\GotoLabelAnalyzer;
 /**
  * Analyzer of Tokens collection.
  *
- * Its role is to provide the ability to analyze collection.
+ * Its role is to provide the ability to analyse collection.
  *
  * @internal
  *
@@ -60,7 +60,7 @@ final class TokensAnalyzer
 
         for ($index = 1, $count = \count($this->tokens) - 2; $index < $count; ++$index) {
             if ($this->tokens[$index]->isClassy()) {
-                [$index, $newElements] = $this->findClassyElements($index, $index);
+                [$index, $newElements] = $this->findClassyElements($index);
                 $elements += $newElements;
             }
         }
@@ -115,6 +115,10 @@ final class TokensAnalyzer
     {
         $tokens = $this->tokens;
 
+        if (!$perNamespace) {
+            return array_keys($tokens->findGivenKind(\T_USE));
+        }
+
         $uses = [];
         $namespaceIndex = 0;
 
@@ -122,16 +126,14 @@ final class TokensAnalyzer
             $token = $tokens[$index];
 
             if ($token->isGivenKind(\T_NAMESPACE)) {
-                $nextTokenIndex = $tokens->getNextTokenOfKind($index, [';', '{']);
+                $nextTokenIndex = $tokens->getNextTokenOfKind($index, [';', '{', [\T_CLOSE_TAG]]);
                 $nextToken = $tokens[$nextTokenIndex];
 
                 if ($nextToken->equals('{')) {
                     $index = $nextTokenIndex;
                 }
 
-                if ($perNamespace) {
-                    ++$namespaceIndex;
-                }
+                ++$namespaceIndex;
 
                 continue;
             }
@@ -139,10 +141,6 @@ final class TokensAnalyzer
             if ($token->isGivenKind(\T_USE)) {
                 $uses[$namespaceIndex][] = $index;
             }
-        }
-
-        if (!$perNamespace && isset($uses[$namespaceIndex])) {
-            return $uses[$namespaceIndex];
         }
 
         return $uses;
@@ -153,7 +151,7 @@ final class TokensAnalyzer
      */
     public function isArray(int $index): bool
     {
-        return $this->tokens[$index]->isGivenKind([\T_ARRAY, CT::T_ARRAY_SQUARE_BRACE_OPEN]);
+        return $this->tokens[$index]->isAnyKind([\T_ARRAY, CT::T_ARRAY_BRACKET_OPEN]);
     }
 
     /**
@@ -201,7 +199,7 @@ final class TokensAnalyzer
             if (
                 $token->isWhitespace()
                 && !$tokens[$index - 1]->isGivenKind(\T_END_HEREDOC)
-                && str_contains($token->getContent(), "\n")
+                && str_contains($token->content, "\n")
             ) {
                 return true;
             }
@@ -310,7 +308,7 @@ final class TokensAnalyzer
      */
     public function isLambda(int $index): bool
     {
-        if (!$this->tokens[$index]->isGivenKind([\T_FUNCTION, \T_FN])) {
+        if (!$this->tokens[$index]->isAnyKind([\T_FUNCTION, \T_FN])) {
             throw new \LogicException(\sprintf('No T_FUNCTION or T_FN at given index %d, got "%s".', $index, $this->tokens[$index]->getName()));
         }
 
@@ -332,13 +330,13 @@ final class TokensAnalyzer
             throw new \InvalidArgumentException(\sprintf('Not an "arrow function" at given index %d.', $index));
         }
 
-        $stopTokens = [')', ']', ',', ';', [\T_CLOSE_TAG]];
+        $stopTokens = [')', ']', ',', ';', \T_CLOSE_TAG];
         $index = $this->tokens->getNextTokenOfKind($index, [[\T_DOUBLE_ARROW]]);
 
         while (true) {
             $index = $this->tokens->getNextMeaningfulToken($index);
 
-            if ($this->tokens[$index]->equalsAny($stopTokens)) {
+            if ($this->tokens[$index]->isAnyKind($stopTokens)) {
                 break;
             }
 
@@ -372,8 +370,8 @@ final class TokensAnalyzer
         $nextIndex = $this->tokens->getNextMeaningfulToken($index);
 
         if (
-            $this->tokens[$nextIndex]->equalsAny(['(', '{'])
-            || $this->tokens[$nextIndex]->isGivenKind([\T_DOUBLE_COLON, \T_ELLIPSIS, \T_NS_SEPARATOR, CT::T_RETURN_REF, CT::T_TYPE_ALTERNATION, CT::T_TYPE_INTERSECTION, \T_VARIABLE])
+            $this->tokens[$nextIndex]->isAnyKind(['(', '{'])
+            || $this->tokens[$nextIndex]->isAnyKind([\T_DOUBLE_COLON, \T_ELLIPSIS, \T_NS_SEPARATOR, CT::T_RETURN_REF, CT::T_TYPE_ALTERNATION, CT::T_TYPE_INTERSECTION, \T_VARIABLE])
         ) {
             return false;
         }
@@ -393,7 +391,7 @@ final class TokensAnalyzer
             return false;
         }
 
-        if ($this->tokens[$prevIndex]->isGivenKind([\T_AS, \T_CONST, \T_DOUBLE_COLON, \T_FUNCTION, \T_GOTO, CT::T_GROUP_IMPORT_BRACE_OPEN, CT::T_TYPE_COLON, CT::T_TYPE_ALTERNATION, CT::T_TYPE_INTERSECTION]) || $this->tokens[$prevIndex]->isObjectOperator()) {
+        if ($this->tokens[$prevIndex]->isAnyKind([\T_AS, \T_CONST, \T_DOUBLE_COLON, \T_FUNCTION, \T_GOTO, CT::T_GROUP_IMPORT_BRACE_OPEN, CT::T_TYPE_COLON, CT::T_TYPE_ALTERNATION, CT::T_TYPE_INTERSECTION]) || $this->tokens[$prevIndex]->isObjectOperator()) {
             return false;
         }
 
@@ -408,11 +406,11 @@ final class TokensAnalyzer
             }
         }
 
-        while ($this->tokens[$prevIndex]->isGivenKind([CT::T_NAMESPACE_OPERATOR, \T_NS_SEPARATOR, \T_STRING, CT::T_ARRAY_TYPEHINT])) {
+        while ($this->tokens[$prevIndex]->isAnyKind([CT::T_NAMESPACE_OPERATOR, \T_NS_SEPARATOR, \T_STRING, CT::T_ARRAY_TYPEHINT])) {
             $prevIndex = $this->tokens->getPrevMeaningfulToken($prevIndex);
         }
 
-        if ($this->tokens[$prevIndex]->isGivenKind([CT::T_CONST_IMPORT, \T_EXTENDS, CT::T_FUNCTION_IMPORT, \T_IMPLEMENTS, \T_INSTANCEOF, \T_INSTEADOF, \T_NAMESPACE, \T_NEW, CT::T_NULLABLE_TYPE, CT::T_TYPE_COLON, \T_USE, CT::T_USE_TRAIT, CT::T_TYPE_INTERSECTION, CT::T_TYPE_ALTERNATION, \T_CONST, CT::T_DISJUNCTIVE_NORMAL_FORM_TYPE_PARENTHESIS_CLOSE])) {
+        if ($this->tokens[$prevIndex]->isAnyKind([CT::T_CONST_IMPORT, \T_EXTENDS, CT::T_FUNCTION_IMPORT, \T_IMPLEMENTS, \T_INSTANCEOF, \T_INSTEADOF, \T_NAMESPACE, \T_NEW, CT::T_NULLABLE_TYPE, CT::T_TYPE_COLON, \T_USE, CT::T_USE_TRAIT, CT::T_TYPE_INTERSECTION, CT::T_TYPE_ALTERNATION, \T_CONST, CT::T_DISJUNCTIVE_NORMAL_FORM_TYPE_PARENTHESIS_CLOSE])) {
             return false;
         }
 
@@ -431,11 +429,11 @@ final class TokensAnalyzer
         if ($this->tokens[$prevIndex]->equals(',')) {
             $checkIndex = $prevIndex;
 
-            while ($this->tokens[$checkIndex]->equalsAny([',', [\T_AS], [CT::T_NAMESPACE_OPERATOR], [\T_NS_SEPARATOR], [\T_STRING]])) {
+            while ($this->tokens[$checkIndex]->isAnyKind([',', \T_AS, CT::T_NAMESPACE_OPERATOR, \T_NS_SEPARATOR, \T_STRING])) {
                 $checkIndex = $this->tokens->getPrevMeaningfulToken($checkIndex);
             }
 
-            if ($this->tokens[$checkIndex]->isGivenKind([\T_EXTENDS, CT::T_GROUP_IMPORT_BRACE_OPEN, \T_IMPLEMENTS, \T_USE, CT::T_USE_TRAIT])) {
+            if ($this->tokens[$checkIndex]->isAnyKind([\T_EXTENDS, CT::T_GROUP_IMPORT_BRACE_OPEN, \T_IMPLEMENTS, \T_USE, CT::T_USE_TRAIT])) {
                 return false;
             }
         }
@@ -444,7 +442,7 @@ final class TokensAnalyzer
         if ($this->tokens[$prevIndex]->equals('[') && $this->tokens[$nextIndex]->equals(']')) {
             $checkToken = $this->tokens[$this->tokens->getNextMeaningfulToken($nextIndex)];
 
-            if ($checkToken->equals('"') || $checkToken->isGivenKind([\T_CURLY_OPEN, \T_DOLLAR_OPEN_CURLY_BRACES, \T_ENCAPSED_AND_WHITESPACE, \T_VARIABLE])) {
+            if ($checkToken->equals('"') || $checkToken->isAnyKind([\T_CURLY_OPEN, \T_DOLLAR_OPEN_CURLY_BRACES, \T_ENCAPSED_AND_WHITESPACE, \T_VARIABLE])) {
                 return false;
             }
         }
@@ -463,7 +461,7 @@ final class TokensAnalyzer
 
         // check for non-capturing catches
 
-        while ($this->tokens[$prevIndex]->isGivenKind([CT::T_NAMESPACE_OPERATOR, \T_NS_SEPARATOR, \T_STRING, CT::T_TYPE_ALTERNATION])) {
+        while ($this->tokens[$prevIndex]->isAnyKind([CT::T_NAMESPACE_OPERATOR, \T_NS_SEPARATOR, \T_STRING, CT::T_TYPE_ALTERNATION])) {
             $prevIndex = $this->tokens->getPrevMeaningfulToken($prevIndex);
         }
 
@@ -486,19 +484,19 @@ final class TokensAnalyzer
         $tokens = $this->tokens;
         $token = $tokens[$index];
 
-        if (!$token->isGivenKind([\T_INC, \T_DEC])) {
+        if (!$token->isAnyKind([\T_INC, \T_DEC])) {
             return false;
         }
 
         $prevToken = $tokens[$tokens->getPrevMeaningfulToken($index)];
 
-        return $prevToken->equalsAny([
+        return $prevToken->isAnyKind([
             ']',
-            [\T_STRING],
-            [\T_VARIABLE],
-            [CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE],
-            [CT::T_DYNAMIC_PROP_BRACE_CLOSE],
-            [CT::T_DYNAMIC_VAR_BRACE_CLOSE],
+            \T_STRING,
+            \T_VARIABLE,
+            CT::T_ARRAY_INDEX_BRACE_CLOSE,
+            CT::T_DYNAMIC_PROP_BRACE_CLOSE,
+            CT::T_DYNAMIC_VAR_BRACE_CLOSE,
         ]);
     }
 
@@ -511,12 +509,12 @@ final class TokensAnalyzer
         $token = $tokens[$index];
 
         // potential unary successor operator
-        if ($token->isGivenKind([\T_INC, \T_DEC])) {
+        if ($token->isAnyKind([\T_INC, \T_DEC])) {
             return !$this->isUnarySuccessorOperator($index);
         }
 
         // always unary predecessor operator
-        if ($token->equalsAny(['!', '~', '@', [\T_ELLIPSIS]])) {
+        if ($token->isAnyKind(['!', '~', '@', \T_ELLIPSIS])) {
             return true;
         }
 
@@ -527,31 +525,31 @@ final class TokensAnalyzer
 
         $prevToken = $tokens[$tokens->getPrevMeaningfulToken($index)];
 
-        if (!$prevToken->equalsAny([
+        if (!$prevToken->isAnyKind([
             ']',
             '}',
             ')',
             '"',
             '`',
-            [CT::T_ARRAY_SQUARE_BRACE_CLOSE],
-            [CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE],
-            [CT::T_DYNAMIC_PROP_BRACE_CLOSE],
-            [CT::T_DYNAMIC_VAR_BRACE_CLOSE],
-            [\T_CLASS_C],
-            [\T_CONSTANT_ENCAPSED_STRING],
-            [\T_DEC],
-            [\T_DIR],
-            [\T_DNUMBER],
-            [\T_FILE],
-            [\T_FUNC_C],
-            [\T_INC],
-            [\T_LINE],
-            [\T_LNUMBER],
-            [\T_METHOD_C],
-            [\T_NS_C],
-            [\T_STRING],
-            [\T_TRAIT_C],
-            [\T_VARIABLE],
+            CT::T_ARRAY_BRACKET_CLOSE,
+            CT::T_ARRAY_INDEX_BRACE_CLOSE,
+            CT::T_DYNAMIC_PROP_BRACE_CLOSE,
+            CT::T_DYNAMIC_VAR_BRACE_CLOSE,
+            \T_CLASS_C,
+            \T_CONSTANT_ENCAPSED_STRING,
+            \T_DEC,
+            \T_DIR,
+            \T_DNUMBER,
+            \T_FILE,
+            \T_FUNC_C,
+            \T_INC,
+            \T_LINE,
+            \T_LNUMBER,
+            \T_METHOD_C,
+            \T_NS_C,
+            \T_STRING,
+            \T_TRAIT_C,
+            \T_VARIABLE,
         ])) {
             return true;
         }
@@ -571,7 +569,7 @@ final class TokensAnalyzer
             [\T_OPEN_TAG_WITH_ECHO],
         ])];
 
-        return $prevToken->isGivenKind([\T_FN, \T_FUNCTION]);
+        return $prevToken->isAnyKind([\T_FN, \T_FUNCTION]);
     }
 
     /**
@@ -582,17 +580,17 @@ final class TokensAnalyzer
         $tokens = $this->tokens;
         $token = $tokens[$index];
 
-        if ($token->isGivenKind([\T_INLINE_HTML, \T_ENCAPSED_AND_WHITESPACE, CT::T_TYPE_INTERSECTION])) {
+        if ($token->isAnyKind([\T_INLINE_HTML, \T_ENCAPSED_AND_WHITESPACE, CT::T_TYPE_INTERSECTION])) {
             return false;
         }
 
         // potential unary predecessor operator
-        if (\in_array($token->getContent(), ['+', '-', '&'], true)) {
+        if (\in_array($token->content, ['+', '-', '&'], true)) {
             return !$this->isUnaryPredecessorOperator($index);
         }
 
         if ($token->isArray()) {
-            return \in_array($token->getId(), [
+            return \in_array($token->id, [
                 \T_AND_EQUAL,            // &=
                 \T_BOOLEAN_AND,          // &&
                 \T_BOOLEAN_OR,           // ||
@@ -623,10 +621,11 @@ final class TokensAnalyzer
                 \T_SPACESHIP,            // <=>
                 \T_COALESCE,             // ??
                 \T_COALESCE_EQUAL,       // ??=
+                FCT::T_PIPE,             // |>
             ], true);
         }
 
-        if (\in_array($token->getContent(), ['=', '*', '/', '%', '<', '>', '|', '^', '.'], true)) {
+        if (\in_array($token->content, ['=', '*', '/', '%', '<', '>', '|', '^', '.'], true)) {
             return true;
         }
 
@@ -651,7 +650,7 @@ final class TokensAnalyzer
             return false;
         }
 
-        $startIndex = $tokens->findBlockStart(Tokens::BLOCK_TYPE_CURLY_BRACE, $endIndex);
+        $startIndex = $tokens->findBlockStart(Tokens::BLOCK_TYPE_BRACE, $endIndex);
         $beforeStartIndex = $tokens->getPrevMeaningfulToken($startIndex);
 
         return $tokens[$beforeStartIndex]->isGivenKind(\T_DO);
@@ -669,7 +668,7 @@ final class TokensAnalyzer
             throw new \LogicException(\sprintf(
                 'No T_CASE given at index %d, got %s instead.',
                 $caseIndex,
-                $token->getName() ?? $token->getContent()
+                $token->getName() ?? $token->content,
             ));
         }
 
@@ -677,9 +676,21 @@ final class TokensAnalyzer
             return false;
         }
 
-        $prevIndex = $tokens->getPrevTokenOfKind($caseIndex, [[\T_ENUM], [\T_SWITCH]]);
+        $prevIndex = $caseIndex;
 
-        return null !== $prevIndex && $tokens[$prevIndex]->isGivenKind(\T_ENUM);
+        // get the T_ENUM or T_SWITCH that is matching the T_CASE, detecting and skipping the {...} blocks in between, as they may have nested switch-case
+        while (true) {
+            $prevIndex = $tokens->getPrevTokenOfKind($prevIndex, ['}', [\T_ENUM], [\T_SWITCH]]);
+            \assert(null !== $prevIndex);
+
+            if ($tokens[$prevIndex]->equals('}')) {
+                $prevIndex = $tokens->findBlockStart(Tokens::BLOCK_TYPE_BRACE, $prevIndex);
+            } else {
+                break;
+            }
+        }
+
+        return $tokens[$prevIndex]->isGivenKind(\T_ENUM);
     }
 
     public function isSuperGlobal(int $index): bool
@@ -690,7 +701,7 @@ final class TokensAnalyzer
             return false;
         }
 
-        return \in_array(strtoupper($token->getContent()), [
+        return \in_array(strtoupper($token->content), [
             '$_COOKIE',
             '$_ENV',
             '$_FILES',
@@ -713,12 +724,29 @@ final class TokensAnalyzer
      *
      * @return array{int, array<int, array{classIndex: int, token: Token, type: _ClassyElementType}>}
      */
-    private function findClassyElements(int $classIndex, int $index): array
+    private function findClassyElements(int $classIndex): array
     {
         $elements = [];
         $curlyBracesLevel = 0;
         $bracesLevel = 0;
-        ++$index; // skip the classy index itself
+        $index = $classIndex + 1; // skip the classy index itself
+
+        // constructor arguments of an anonymous class are not part of its body, so they must not affect the brace levels,
+        // but they can contain other classes, e.g. `new class(new class(function () {}) {}) {}`
+        $openParenthesisIndex = $this->tokens->getNextMeaningfulToken($classIndex);
+
+        if ($this->tokens[$openParenthesisIndex]->equals('(')) {
+            $closeParenthesisIndex = $this->tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openParenthesisIndex);
+
+            for ($argumentIndex = $openParenthesisIndex + 1; $argumentIndex < $closeParenthesisIndex; ++$argumentIndex) {
+                if ($this->tokens[$argumentIndex]->isClassy()) {
+                    [$argumentIndex, $newElements] = $this->findClassyElements($argumentIndex);
+                    $elements += $newElements;
+                }
+            }
+
+            $index = $closeParenthesisIndex + 1;
+        }
 
         for ($count = \count($this->tokens); $index < $count; ++$index) {
             $token = $this->tokens[$index];
@@ -728,47 +756,8 @@ final class TokensAnalyzer
             }
 
             if ($token->isGivenKind(\T_CLASS)) { // anonymous class in class
-                // check for nested anonymous classes inside the new call of an anonymous class,
-                // for example `new class(function (){new class(function (){new class(function (){}){};}){};}){};` etc.
-                // if class(XYZ) {} skip till `(` as XYZ might contain functions etc.
-
-                $nestedClassIndex = $index;
-                $index = $this->tokens->getNextMeaningfulToken($index);
-
-                if ($this->tokens[$index]->equals('(')) {
-                    ++$index; // move after `(`
-
-                    for ($nestedBracesLevel = 1; $index < $count; ++$index) {
-                        $token = $this->tokens[$index];
-
-                        if ($token->equals('(')) {
-                            ++$nestedBracesLevel;
-
-                            continue;
-                        }
-
-                        if ($token->equals(')')) {
-                            --$nestedBracesLevel;
-
-                            if (0 === $nestedBracesLevel) {
-                                [$index, $newElements] = $this->findClassyElements($nestedClassIndex, $index);
-                                $elements += $newElements;
-
-                                break;
-                            }
-
-                            continue;
-                        }
-
-                        if ($token->isGivenKind(\T_CLASS)) { // anonymous class in class
-                            [$index, $newElements] = $this->findClassyElements($index, $index);
-                            $elements += $newElements;
-                        }
-                    }
-                } else {
-                    [$index, $newElements] = $this->findClassyElements($nestedClassIndex, $nestedClassIndex);
-                    $elements += $newElements;
-                }
+                [$index, $newElements] = $this->findClassyElements($index);
+                $elements += $newElements;
 
                 continue;
             }
@@ -821,26 +810,44 @@ final class TokensAnalyzer
                 continue;
             }
 
+            if ($token->isGivenKind(FCT::T_ATTRIBUTE)) {
+                $index = $this->tokens->findBlockEnd(Tokens::BLOCK_TYPE_ATTRIBUTE, $index);
+
+                continue;
+            }
+
             if ($token->isGivenKind(\T_FUNCTION)) {
+                if ($this->isLambda($index)) {
+                    continue;
+                }
+                $functionNameIndex = $this->tokens->getNextMeaningfulToken($index);
                 $elements[$index] = [
                     'classIndex' => $classIndex,
                     'token' => $token,
                     'type' => 'method',
                 ];
-                $functionNameIndex = $this->tokens->getNextMeaningfulToken($index);
-                if ('__construct' === $this->tokens[$functionNameIndex]->getContent()) {
+                if ('__construct' === $this->tokens[$functionNameIndex]->content) {
                     $openParenthesis = $this->tokens->getNextMeaningfulToken($functionNameIndex);
-                    $closeParenthesis = $this->tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $openParenthesis);
-                    foreach ($this->tokens->findGivenKind([CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PUBLIC, CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PROTECTED, CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PRIVATE, FCT::T_READONLY, \T_FINAL], $openParenthesis, $closeParenthesis) as $kindElements) {
-                        foreach (array_keys($kindElements) as $promotedPropertyModifierIndex) {
-                            /** @var int $promotedPropertyVariableIndex */
-                            $promotedPropertyVariableIndex = $this->tokens->getNextTokenOfKind($promotedPropertyModifierIndex, [[\T_VARIABLE]]);
-                            $elements[$promotedPropertyVariableIndex] = [
-                                'classIndex' => $classIndex,
-                                'token' => $this->tokens[$promotedPropertyVariableIndex],
-                                'type' => 'promoted_property',
-                            ];
+                    $closeParenthesis = $this->tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openParenthesis);
+                    for ($parameterIndex = $openParenthesis + 1; $parameterIndex < $closeParenthesis; ++$parameterIndex) {
+                        if ($this->tokens[$parameterIndex]->isGivenKind(CT::T_PROPERTY_HOOK_BRACE_OPEN)) {
+                            // modifiers in here are the ones of the hooks
+                            $parameterIndex = $this->tokens->findBlockEnd(Tokens::BLOCK_TYPE_PROPERTY_HOOK, $parameterIndex);
+
+                            continue;
                         }
+
+                        if (!$this->tokens[$parameterIndex]->isAnyKind([CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PUBLIC, CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PROTECTED, CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PRIVATE, FCT::T_PRIVATE_SET, FCT::T_PROTECTED_SET, FCT::T_PUBLIC_SET, FCT::T_READONLY, \T_FINAL])) {
+                            continue;
+                        }
+
+                        /** @var int $parameterIndex */
+                        $parameterIndex = $this->tokens->getNextTokenOfKind($parameterIndex, [[\T_VARIABLE]]);
+                        $elements[$parameterIndex] = [
+                            'classIndex' => $classIndex,
+                            'token' => $this->tokens[$parameterIndex],
+                            'type' => 'promoted_property',
+                        ];
                     }
                 }
             } elseif ($token->isGivenKind(\T_CONST)) {

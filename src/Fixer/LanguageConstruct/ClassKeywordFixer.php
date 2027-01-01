@@ -34,15 +34,17 @@ final class ClassKeywordFixer extends AbstractFixer implements ExperimentalFixer
             'Converts FQCN strings to `*::class` keywords.',
             [
                 new CodeSample(
-                    '<?php
+                    <<<'PHP'
+                        <?php
 
-$foo = \'PhpCsFixer\Tokenizer\Tokens\';
-$bar = "\PhpCsFixer\Tokenizer\Tokens";
-'
+                        $foo = 'PhpCsFixer\Tokenizer\Tokens';
+                        $bar = "\PhpCsFixer\Tokenizer\Tokens";
+
+                        PHP,
                 ),
             ],
             'This rule does not have an understanding of whether a class exists in the scope of the codebase or not, relying on run-time and autoloaded classes to determine it, which makes the rule useless when running on a single file out of codebase context.',
-            'Do not use it, unless you know what you are doing.'
+            'Do not use it, unless you know what you are doing.',
         );
     }
 
@@ -72,7 +74,7 @@ $bar = "\PhpCsFixer\Tokenizer\Tokens";
             $token = $tokens[$index];
 
             if ($token->isGivenKind(\T_CONSTANT_ENCAPSED_STRING)) {
-                $name = substr($token->getContent(), 1, -1);
+                $name = substr($token->content, 1, -1);
                 $name = ltrim($name, '\\');
                 $name = str_replace('\\\\', '\\', $name);
 

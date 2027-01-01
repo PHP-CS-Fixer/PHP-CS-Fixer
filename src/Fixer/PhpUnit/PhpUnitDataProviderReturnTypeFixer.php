@@ -37,26 +37,30 @@ final class PhpUnitDataProviderReturnTypeFixer extends AbstractPhpUnitFixer
             'The return type of PHPUnit data provider must be `iterable`.',
             [
                 new CodeSample(
-                    '<?php
-class FooTest extends TestCase {
-    /**
-     * @dataProvider provideSomethingCases
-     */
-    public function testSomething($expected, $actual) {}
-    public function provideSomethingCases(): array {}
-}
-',
+                    <<<'PHP'
+                        <?php
+                        class FooTest extends TestCase {
+                            /**
+                             * @dataProvider provideSomethingCases
+                             */
+                            public function testSomething($expected, $actual) {}
+                            public function provideSomethingCases(): array {}
+                        }
+
+                        PHP,
                 ),
                 new CodeSample(
-                    '<?php
-class FooTest extends TestCase {
-    /**
-     * @dataProvider provideSomethingCases
-     */
-    public function testSomething($expected, $actual) {}
-    public function provideSomethingCases() {}
-}
-',
+                    <<<'PHP'
+                        <?php
+                        class FooTest extends TestCase {
+                            /**
+                             * @dataProvider provideSomethingCases
+                             */
+                            public function testSomething($expected, $actual) {}
+                            public function provideSomethingCases() {}
+                        }
+
+                        PHP,
                 ),
             ],
             'Data provider must return `iterable`, either an array of arrays or an object that implements the `Traversable` interface.',
@@ -67,7 +71,7 @@ class FooTest extends TestCase {
     /**
      * {@inheritdoc}
      *
-     * Must run before ReturnToYieldFromFixer, ReturnTypeDeclarationFixer.
+     * Must run before ColonSpaceFixer, ReturnToYieldFromFixer.
      * Must run after CleanNamespaceFixer.
      */
     public function getPriority(): int
@@ -90,7 +94,7 @@ class FooTest extends TestCase {
 
             if (null === $typeAnalysis) {
                 $argumentsStart = $tokens->getNextTokenOfKind($dataProviderAnalysis->getNameIndex(), ['(']);
-                $argumentsEnd = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $argumentsStart);
+                $argumentsEnd = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $argumentsStart);
 
                 $tokens->insertAt(
                     $argumentsEnd + 1,

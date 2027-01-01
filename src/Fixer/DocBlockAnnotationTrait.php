@@ -28,6 +28,8 @@ use PhpCsFixer\Tokenizer\Tokens;
 /**
  * @internal
  *
+ * @phpstan-require-implements FixerInterface
+ *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 trait DocBlockAnnotationTrait
@@ -46,8 +48,8 @@ trait DocBlockAnnotationTrait
     }
 
     /**
-     * @param list<string>       $preventingAnnotations
-     * @param list<class-string> $preventingAttributes
+     * @param list<string>                     $preventingAnnotations
+     * @param list<non-empty-lowercase-string> $preventingAttributes
      */
     final protected function ensureIsDocBlockWithAnnotation(
         Tokens $tokens,
@@ -102,7 +104,7 @@ trait DocBlockAnnotationTrait
         string $annotation,
         array $preventingAnnotations
     ): void {
-        $doc = new DocBlock($tokens[$docBlockIndex]->getContent());
+        $doc = new DocBlock($tokens[$docBlockIndex]->content);
         foreach ($preventingAnnotations as $preventingAnnotation) {
             if ([] !== $doc->getAnnotationsOfType($preventingAnnotation)) {
                 return;
@@ -118,7 +120,7 @@ trait DocBlockAnnotationTrait
     }
 
     /**
-     * @param list<class-string> $preventingAttributes
+     * @param list<lowercase-string> $preventingAttributes
      */
     private function isPreventedByAttribute(Tokens $tokens, int $index, array $preventingAttributes): bool
     {

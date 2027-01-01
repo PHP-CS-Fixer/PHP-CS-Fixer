@@ -22,6 +22,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 
 /**
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
@@ -39,12 +40,18 @@ final class PhpdocAnnotationWithoutDotFixer extends AbstractFixer
     {
         return new FixerDefinition(
             'PHPDoc annotation descriptions should not be a sentence.',
-            [new CodeSample('<?php
-/**
- * @param string $bar Some string.
- */
-function foo ($bar) {}
-')]
+            [
+                new CodeSample(
+                    <<<'PHP'
+                        <?php
+                        /**
+                         * @param string $bar Some string.
+                         */
+                        function foo ($bar) {}
+
+                        PHP,
+                ),
+            ],
         );
     }
 
@@ -71,7 +78,7 @@ function foo ($bar) {}
                 continue;
             }
 
-            $doc = new DocBlock($token->getContent());
+            $doc = new DocBlock($token->content);
             $annotations = $doc->getAnnotations();
 
             if (0 === \count($annotations)) {
@@ -87,7 +94,7 @@ function foo ($bar) {}
 
                 $lineAfterAnnotation = $doc->getLine($annotation->getEnd() + 1);
                 if (null !== $lineAfterAnnotation) {
-                    $lineAfterAnnotationTrimmed = ltrim($lineAfterAnnotation->getContent());
+                    $lineAfterAnnotationTrimmed = ltrim($lineAfterAnnotation->getContent(), TrimCharacters::DEFAULT);
                     if ('' === $lineAfterAnnotationTrimmed || !str_starts_with($lineAfterAnnotationTrimmed, '*')) {
                         // malformed PHPDoc, missing asterisk !
                         continue;
@@ -97,8 +104,8 @@ function foo ($bar) {}
                 $content = $annotation->getContent();
 
                 if (
-                    !Preg::match('/[.。]\h*$/u', $content)
-                    || Preg::match('/[.。](?!\h*$)/u', $content, $matches)
+                    !Preg::match('/[.。]\h*\r?$/u', $content)
+                    || Preg::match('/[.。](?!\h*\r?$)/u', $content, $matches)
                 ) {
                     continue;
                 }
@@ -108,13 +115,13 @@ function foo ($bar) {}
 
                 $startLine = $doc->getLine($annotation->getStart());
                 $optionalTypeRegEx = $annotation->supportTypes()
-                    ? \sprintf('(?:%s\s+(?:\$\w+\s+)?)?', preg_quote(implode('|', $annotation->getTypes()), '/'))
+                    ? \sprintf('(?:%s\s+(?:\$\w+\s+)?)', preg_quote(implode('|', $annotation->getTypes()), '/'))
                     : '';
                 $content = Preg::replaceCallback(
                     '/^(\s*\*\s*@\w+\s+'.$optionalTypeRegEx.')(\p{Lu}?(?=\p{Ll}|\p{Zs}))(.*)$/',
                     static fn (array $matches): string => $matches[1].mb_strtolower($matches[2]).$matches[3],
                     $startLine->getContent(),
-                    1
+                    1,
                 );
                 $startLine->setContent($content);
             }

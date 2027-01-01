@@ -14,7 +14,10 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Fixer\ControlStructure;
 
+use PhpCsFixer\Fixer\ControlStructure\SwitchContinueToBreakFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @internal
@@ -25,11 +28,13 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(SwitchContinueToBreakFixer::class)]
 final class SwitchContinueToBreakFixerTest extends AbstractFixerTestCase
 {
     /**
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -294,6 +299,33 @@ switch(foo()) {
     case 1: while(bar($i)){ --$i; echo 1; continue;}continue;
     default: echo 8;
 }',
+        ];
+
+        yield 'nested for with parentheses in condition' => [
+            '<?php
+switch ($a) {
+    case 1:
+        for ($i = 1; ($n + 1) > $i; ++$i) {
+            if ($b) {
+                continue;
+            }
+        }
+
+        break;
+}
+',
+            '<?php
+switch ($a) {
+    case 1:
+        for ($i = 1; ($n + 1) > $i; ++$i) {
+            if ($b) {
+                continue;
+            }
+        }
+
+        continue;
+}
+',
         ];
 
         yield 'do not fix cases' => [

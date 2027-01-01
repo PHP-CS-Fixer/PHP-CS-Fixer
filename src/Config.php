@@ -14,7 +14,12 @@ declare(strict_types=1);
 
 namespace PhpCsFixer;
 
+use PhpCsFixer\Config\FixerAnnotationAwareConfigInterface;
+use PhpCsFixer\Config\FixerAnnotationMode;
+use PhpCsFixer\Config\RuleCustomisationPolicyAwareConfigInterface;
+use PhpCsFixer\Config\RuleCustomisationPolicyInterface;
 use PhpCsFixer\Fixer\FixerInterface;
+use PhpCsFixer\RuleSet\RuleSetDefinitionInterface;
 use PhpCsFixer\Runner\Parallel\ParallelConfig;
 use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
 
@@ -24,8 +29,10 @@ use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
+ *
+ * @api-extendable
  */
-class Config implements ConfigInterface, ParallelAwareConfigInterface, UnsupportedPhpVersionAllowedConfigInterface
+class Config implements ConfigInterface, ParallelAwareConfigInterface, UnsupportedPhpVersionAllowedConfigInterface, CustomRulesetsAwareConfigInterface, RuleCustomisationPolicyAwareConfigInterface, FixerAnnotationAwareConfigInterface
 {
     /**
      * @var non-empty-string
@@ -36,6 +43,11 @@ class Config implements ConfigInterface, ParallelAwareConfigInterface, Unsupport
      * @var list<FixerInterface>
      */
     private array $customFixers = [];
+
+    /**
+     * @var array<string, RuleSetDefinitionInterface>
+     */
+    private array $customRuleSets = [];
 
     /**
      * @var null|iterable<\SplFileInfo>
@@ -75,25 +87,20 @@ class Config implements ConfigInterface, ParallelAwareConfigInterface, Unsupport
 
     private bool $isUnsupportedPhpVersionAllowed = false;
 
+    private ?RuleCustomisationPolicyInterface $ruleCustomisationPolicy = null;
+
+    /**
+     * @var FixerAnnotationMode::ALL|FixerAnnotationMode::FORBIDDEN|FixerAnnotationMode::MATCHING
+     */
+    private string $fixerAnnotationMode;
+
     public function __construct(string $name = 'default')
     {
-        // @TODO 4.0 cleanup
-        if (Utils::isFutureModeEnabled()) {
-            $this->name = $name.' (future mode)';
-            $this->rules = ['@PER-CS' => true];
-            $this->format = '@auto';
-        } else {
-            $this->name = $name;
-            $this->rules = ['@PSR12' => true];
-            $this->format = 'txt';
-        }
-
-        // @TODO 4.0 cleanup
-        if (Utils::isFutureModeEnabled() || filter_var(getenv('PHP_CS_FIXER_PARALLEL'), \FILTER_VALIDATE_BOOL)) {
-            $this->parallelConfig = ParallelConfigFactory::detect();
-        } else {
-            $this->parallelConfig = ParallelConfigFactory::sequential();
-        }
+        $this->name = $name.(Future::isFutureModeEnabled() ? ' (future mode)' : '');
+        $this->rules = Future::getV4OrV3(['@PER-CS' => true], ['@PSR12' => true]); // @TODO 4.0 | 3.x switch to '@auto' for v4
+        $this->format = Future::getV4OrV3('@auto', 'txt');
+        $this->parallelConfig = ParallelConfigFactory::detect();
+        $this->fixerAnnotationMode = FixerAnnotationMode::getDefault();
 
         // @TODO 4.0 cleanup
         if (false !== getenv('PHP_CS_FIXER_IGNORE_ENV')) {
@@ -114,8 +121,13 @@ class Config implements ConfigInterface, ParallelAwareConfigInterface, Unsupport
         return $this->customFixers;
     }
 
+    public function getCustomRuleSets(): array
+    {
+        return array_values($this->customRuleSets);
+    }
+
     /**
-     * @return Finder
+     * @return iterable<\SplFileInfo>
      */
     public function getFinder(): iterable
     {
@@ -127,6 +139,14 @@ class Config implements ConfigInterface, ParallelAwareConfigInterface, Unsupport
     public function getFormat(): string
     {
         return $this->format;
+    }
+
+    /**
+     * @return FixerAnnotationMode::ALL|FixerAnnotationMode::FORBIDDEN|FixerAnnotationMode::MATCHING
+     */
+    public function getFixerAnnotationMode(): string
+    {
+        return $this->fixerAnnotationMode;
     }
 
     public function getHideProgress(): bool
@@ -179,10 +199,27 @@ class Config implements ConfigInterface, ParallelAwareConfigInterface, Unsupport
         return $this->isUnsupportedPhpVersionAllowed;
     }
 
+    public function getRuleCustomisationPolicy(): ?RuleCustomisationPolicyInterface
+    {
+        return $this->ruleCustomisationPolicy;
+    }
+
     public function registerCustomFixers(iterable $fixers): ConfigInterface
     {
         foreach ($fixers as $fixer) {
             $this->addCustomFixer($fixer);
+        }
+
+        return $this;
+    }
+
+    /**
+     * @param list<RuleSetDefinitionInterface> $ruleSets
+     */
+    public function registerCustomRuleSets(array $ruleSets): ConfigInterface
+    {
+        foreach ($ruleSets as $ruleset) {
+            $this->customRuleSets[$ruleset->getName()] = $ruleset;
         }
 
         return $this;
@@ -208,6 +245,22 @@ class Config implements ConfigInterface, ParallelAwareConfigInterface, Unsupport
     public function setFormat(string $format): ConfigInterface
     {
         $this->format = $format;
+
+        return $this;
+    }
+
+    /**
+     * @param FixerAnnotationMode::ALL|FixerAnnotationMode::FORBIDDEN|FixerAnnotationMode::MATCHING $fixerAnnotationMode
+     *
+     * @return $this
+     */
+    public function setFixerAnnotationMode(string $fixerAnnotationMode): ConfigInterface
+    {
+        if (!\in_array($fixerAnnotationMode, FixerAnnotationMode::all(), true)) {
+            throw new \InvalidArgumentException(\sprintf('Unknown fixer annotation mode "%s".', $fixerAnnotationMode));
+        }
+
+        $this->fixerAnnotationMode = $fixerAnnotationMode;
 
         return $this;
     }
@@ -277,6 +330,18 @@ class Config implements ConfigInterface, ParallelAwareConfigInterface, Unsupport
     public function setUnsupportedPhpVersionAllowed(bool $isUnsupportedPhpVersionAllowed): ConfigInterface
     {
         $this->isUnsupportedPhpVersionAllowed = $isUnsupportedPhpVersionAllowed;
+
+        return $this;
+    }
+
+    public function setRuleCustomisationPolicy(?RuleCustomisationPolicyInterface $ruleCustomisationPolicy): ConfigInterface
+    {
+        // explicitly prevent policy with no proper version defined
+        if (null !== $ruleCustomisationPolicy && '' === $ruleCustomisationPolicy->getPolicyVersionForCache()) {
+            throw new \InvalidArgumentException('The Rule Customisation Policy version cannot be an empty string.');
+        }
+
+        $this->ruleCustomisationPolicy = $ruleCustomisationPolicy;
 
         return $this;
     }

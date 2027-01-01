@@ -16,9 +16,11 @@ namespace PhpCsFixer\Tests\Console\Command;
 
 use Clue\React\NDJson\Decoder;
 use Clue\React\NDJson\Encoder;
+use PhpCsFixer\Config\FixerAnnotationMode;
 use PhpCsFixer\Console\Application;
 use PhpCsFixer\Console\Command\FixCommand;
 use PhpCsFixer\Console\Command\WorkerCommand;
+use PhpCsFixer\Console\ConfigurationResolver;
 use PhpCsFixer\Runner\Event\FileProcessed;
 use PhpCsFixer\Runner\Parallel\ParallelAction;
 use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
@@ -28,6 +30,8 @@ use PhpCsFixer\Runner\Parallel\ProcessIdentifier;
 use PhpCsFixer\Runner\RunnerConfig;
 use PhpCsFixer\Tests\TestCase;
 use PhpCsFixer\ToolInfo;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
 use React\ChildProcess\Process;
 use React\EventLoop\StreamSelectLoop;
 use React\Socket\ConnectionInterface;
@@ -35,6 +39,7 @@ use React\Socket\TcpServer;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Tester\ApplicationTester;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
@@ -46,6 +51,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(WorkerCommand::class)]
 final class WorkerCommandTest extends TestCase
 {
     public function testMissingIdentifierCausesFailure(): void
@@ -64,17 +70,39 @@ final class WorkerCommandTest extends TestCase
         $this->doTestExecute(['--identifier' => ProcessIdentifier::create()->toString()]);
     }
 
-    public function testWorkerCantConnectToServerWhenExecutedDirectly(): void
+    public function testWorkerReportsFailureToCreateRunner(): void
     {
-        $commandTester = $this->doTestExecute([
+        self::expectException(ParallelisationException::class);
+        self::expectExceptionMessage('Unable to create runner: Passing both `--config` and `--rules` options is not allowed');
+
+        $this->doTestExecute([
             '--identifier' => ProcessIdentifier::create()->toString(),
             '--port' => 12_345,
+            '--rules' => 'single_quote',
+        ]);
+    }
+
+    public function testWorkerCantConnectToServerWhenExecutedDirectly(): void
+    {
+        $server = new TcpServer('127.0.0.1:0', new StreamSelectLoop());
+        $port = parse_url($server->getAddress() ?? '', \PHP_URL_PORT);
+        $server->close();
+        self::assertIsInt($port);
+
+        $application = new Application();
+        $application->setAutoExit(false);
+
+        $tester = new ApplicationTester($application);
+        $tester->run([
+            'command' => 'worker',
+            '--config' => __DIR__.'/../../Fixtures/.php-cs-fixer.parallel.php',
+            '--identifier' => ProcessIdentifier::create()->toString(),
+            '--port' => $port,
         ]);
 
-        self::assertStringContainsString(
-            'Connection refused',
-            $commandTester->getErrorOutput()
-        );
+        self::assertSame(Command::FAILURE, $tester->getStatusCode());
+        self::assertStringContainsString(WorkerCommand::ERROR_PREFIX, $tester->getDisplay());
+        self::assertStringContainsString('Connection refused', $tester->getDisplay());
     }
 
     /**
@@ -84,6 +112,7 @@ final class WorkerCommandTest extends TestCase
      *
      * @requires OS Linux|Darwin
      */
+    #[RequiresOperatingSystem('Linux|Darwin')]
     public function testWorkerCommunicatesWithTheServer(): void
     {
         $streamSelectLoop = new StreamSelectLoop();
@@ -94,8 +123,16 @@ final class WorkerCommandTest extends TestCase
         $process = new Process(implode(' ', $processFactory->getCommandArgs(
             $serverPort, // @phpstan-ignore-line
             $processIdentifier,
-            new ArrayInput([], (new FixCommand(new ToolInfo()))->getDefinition()),
-            new RunnerConfig(true, false, ParallelConfigFactory::sequential())
+            new ArrayInput(
+                [
+                    '--allow-risky' => 'yes',
+                    '--config' => ConfigurationResolver::IGNORE_CONFIG_FILE,
+                    '--rules' => 'native_function_invocation',
+                    '--fixer-annotation-mode' => FixerAnnotationMode::ALL,
+                ],
+                (new FixCommand(new ToolInfo()))->getDefinition(),
+            ),
+            new RunnerConfig(true, false, ParallelConfigFactory::sequential()),
         )));
 
         /**
@@ -130,7 +167,7 @@ final class WorkerCommandTest extends TestCase
                         \assert(\array_key_exists('action', $data));
                         if (ParallelAction::WORKER_HELLO === $data['action']) {
                             $encoder->write(['action' => ParallelAction::RUNNER_REQUEST_ANALYSIS, 'files' => [
-                                realpath(__DIR__.$ds.'..'.$ds.'..').$ds.'Fixtures'.$ds.'FixerTest'.$ds.'fix'.$ds.'somefile.php',
+                                realpath(__DIR__.$ds.'..'.$ds.'..').$ds.'Fixtures'.$ds.'FixerTest'.$ds.'rule-ignored-by-tag'.$ds.'B-with-ignore-tag.php',
                             ]]);
 
                             return;
@@ -139,9 +176,9 @@ final class WorkerCommandTest extends TestCase
                         if (3 === \count($workerScope['messages'])) {
                             $encoder->write(['action' => ParallelAction::RUNNER_THANK_YOU]);
                         }
-                    }
+                    },
                 );
-            }
+            },
         );
         $process->on('exit', static function () use ($streamSelectLoop): void {
             $streamSelectLoop->stop();
@@ -149,20 +186,113 @@ final class WorkerCommandTest extends TestCase
 
         // Start worker in the async process, handle communication with server and wait for it to exit
         $process->start($streamSelectLoop);
+        $processOutput = '';
+        $process->stdout->on('data', static function (string $chunk) use (&$processOutput): void {
+            $processOutput .= $chunk;
+        });
+        $process->stderr->on('data', static function (string $chunk) use (&$processOutput): void {
+            $processOutput .= $chunk;
+        });
         $streamSelectLoop->run();
 
-        self::assertSame(Command::SUCCESS, $process->getExitCode());
+        self::assertSame(Command::SUCCESS, $process->getExitCode(), $processOutput);
         self::assertCount(3, $workerScope['messages']);
+
         self::assertArrayHasKey('action', $workerScope['messages'][0]);
         self::assertSame(ParallelAction::WORKER_HELLO, $workerScope['messages'][0]['action']);
+
         self::assertArrayHasKey('action', $workerScope['messages'][1]);
         self::assertSame(ParallelAction::WORKER_RESULT, $workerScope['messages'][1]['action']);
         self::assertArrayHasKey('status', $workerScope['messages'][1]);
         self::assertSame(FileProcessed::STATUS_FIXED, $workerScope['messages'][1]['status']);
+        self::assertArrayHasKey('memoryUsage', $workerScope['messages'][1]);
+        self::assertIsInt($workerScope['messages'][1]['memoryUsage']);
+        self::assertGreaterThanOrEqual(0, $workerScope['messages'][1]['memoryUsage']);
+
         self::assertArrayHasKey('action', $workerScope['messages'][2]);
         self::assertSame(ParallelAction::WORKER_GET_FILE_CHUNK, $workerScope['messages'][2]['action']);
 
         $server->close();
+    }
+
+    /**
+     * @requires OS Linux|Darwin
+     */
+    #[RequiresOperatingSystem('Linux|Darwin')]
+    public function testWorkerStopsWhenRunnerIsGoneBeforeAcceptingTheConnection(): void
+    {
+        $streamSelectLoop = new StreamSelectLoop();
+        $server = new TcpServer('127.0.0.1:0', $streamSelectLoop);
+        $server->pause(); // the worker can connect, but nobody accepts the connection
+        $process = new Process(implode(' ', (new ProcessFactory())->getCommandArgs(
+            parse_url($server->getAddress() ?? '', \PHP_URL_PORT), // @phpstan-ignore-line
+            ProcessIdentifier::create(),
+            new ArrayInput(
+                [
+                    '--config' => __DIR__.'/../../Fixtures/.php-cs-fixer.parallel.php',
+                ],
+                (new FixCommand(new ToolInfo()))->getDefinition(),
+            ),
+            new RunnerConfig(true, false, ParallelConfigFactory::sequential()),
+        )));
+        $process->on('exit', static function () use ($streamSelectLoop): void {
+            $streamSelectLoop->stop();
+        });
+        $process->start($streamSelectLoop);
+
+        // happens when the runner exits or is killed
+        self::assertNotNull($process->stdin);
+        $process->stdin->close();
+
+        $timeout = $streamSelectLoop->addTimer(5, static function () use ($process): void {
+            $process->terminate();
+        });
+        $streamSelectLoop->run();
+        $streamSelectLoop->cancelTimer($timeout);
+        $server->close();
+
+        self::assertNull($process->getTermSignal());
+        self::assertSame(Command::SUCCESS, $process->getExitCode());
+    }
+
+    /**
+     * @requires OS Linux|Darwin
+     */
+    #[RequiresOperatingSystem('Linux|Darwin')]
+    public function testWorkerStopsWhenRunnerClosesTheConnection(): void
+    {
+        $streamSelectLoop = new StreamSelectLoop();
+        $server = new TcpServer('127.0.0.1:0', $streamSelectLoop);
+        $server->on('connection', static function (ConnectionInterface $connection): void {
+            $connection->on('data', static function () use ($connection): void {
+                $connection->close(); // the pipe to STDIN of the worker stays open
+            });
+        });
+        $process = new Process(implode(' ', (new ProcessFactory())->getCommandArgs(
+            parse_url($server->getAddress() ?? '', \PHP_URL_PORT), // @phpstan-ignore-line
+            ProcessIdentifier::create(),
+            new ArrayInput(
+                [
+                    '--config' => __DIR__.'/../../Fixtures/.php-cs-fixer.parallel.php',
+                ],
+                (new FixCommand(new ToolInfo()))->getDefinition(),
+            ),
+            new RunnerConfig(true, false, ParallelConfigFactory::sequential()),
+        )));
+        $process->on('exit', static function () use ($streamSelectLoop): void {
+            $streamSelectLoop->stop();
+        });
+        $process->start($streamSelectLoop);
+
+        $timeout = $streamSelectLoop->addTimer(5, static function () use ($process): void {
+            $process->terminate();
+        });
+        $streamSelectLoop->run();
+        $streamSelectLoop->cancelTimer($timeout);
+        $server->close();
+
+        self::assertNull($process->getTermSignal());
+        self::assertSame(Command::SUCCESS, $process->getExitCode());
     }
 
     /**
@@ -178,15 +308,18 @@ final class WorkerCommandTest extends TestCase
 
         $commandTester->execute(
             array_merge(
-                ['command' => $command->getName()],
-                $arguments
+                [
+                    'command' => $command->getName(),
+                    '--config' => __DIR__.'/../../Fixtures/.php-cs-fixer.parallel.php',
+                ],
+                $arguments,
             ),
             [
                 'capture_stderr_separately' => true,
                 'interactive' => false,
                 'decorated' => false,
                 'verbosity' => OutputInterface::VERBOSITY_DEBUG,
-            ]
+            ],
         );
 
         return $commandTester;

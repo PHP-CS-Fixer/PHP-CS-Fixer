@@ -2,9 +2,14 @@
 
 $ignoreErrors = [];
 $ignoreErrors[] = [
-    'message' => '#^Property PhpCsFixer\\\\Fixer\\\\Import\\\\FullyQualifiedStrictTypesFixer\\:\\:\\$reservedIdentifiersByLevel \\(array\\<int\\<0, max\\>, array\\<string, true\\>\\>\\) does not accept non\\-empty\\-array\\<int, array\\<string, true\\>\\>\\.$#',
+    'rawMessage' => 'Static property PhpCsFixer\\Tests\\AutoReview\\ProjectCodeTest::$srcClassCases (array<string, array{class-string}>|null) does not accept array<class-string, array{class-string}>|false.',
     'count' => 1,
-    'path' => __DIR__ . '/../../../src/Fixer/Import/FullyQualifiedStrictTypesFixer.php',
+    'path' => __DIR__ . '/../../../tests/AutoReview/ProjectCodeTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Static property PhpCsFixer\\Tests\\AutoReview\\ProjectCodeTest::$testClassCases (array<string, array{class-string<PhpCsFixer\\Tests\\TestCase>}>|null) does not accept array<class-string<PhpCsFixer\\Tests\\TestCase>, array{class-string<PhpCsFixer\\Tests\\TestCase>}>|false.',
+    'count' => 1,
+    'path' => __DIR__ . '/../../../tests/AutoReview/ProjectCodeTest.php',
 ];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];

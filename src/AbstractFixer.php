@@ -31,8 +31,22 @@ abstract class AbstractFixer implements FixerInterface
 {
     protected WhitespacesFixerConfig $whitespacesConfig;
 
+    /**
+     * @readonly
+     *
+     * @var non-empty-string
+     */
+    private string $name;
+
     public function __construct()
     {
+        $nameParts = explode('\\', static::class);
+        $name = Utils::camelCaseToUnderscore(
+            substr(end($nameParts), 0, -\strlen('Fixer')),
+        );
+        \assert('' !== $name);
+        $this->name = $name;
+
         if ($this instanceof ConfigurableFixerInterface) {
             try {
                 $this->configure([]);
@@ -64,10 +78,7 @@ abstract class AbstractFixer implements FixerInterface
 
     public function getName(): string
     {
-        $nameParts = explode('\\', static::class);
-        $name = substr(end($nameParts), 0, -\strlen('Fixer'));
-
-        return Utils::camelCaseToUnderscore($name);
+        return $this->name;
     }
 
     public function getPriority(): int

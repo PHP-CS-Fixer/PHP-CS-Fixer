@@ -42,9 +42,9 @@ final class ExplicitIndirectVariableFixer extends AbstractFixer
                         echo $foo->$bar['baz'];
                         echo $foo->$callback($baz);
 
-                        EOT
+                        EOT,
                 ),
-            ]
+            ],
         );
     }
 
@@ -76,7 +76,7 @@ final class ExplicitIndirectVariableFixer extends AbstractFixer
 
             $tokens->overrideRange($index, $index, [
                 new Token([$openingBrace, '{']),
-                new Token([\T_VARIABLE, $token->getContent()]),
+                new Token([\T_VARIABLE, $token->content]),
                 new Token([$closingBrace, '}']),
             ]);
         }

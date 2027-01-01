@@ -37,22 +37,24 @@ final class SelfAccessorFixer extends AbstractFixer
             'Inside class or interface element `self` should be preferred to the class name itself.',
             [
                 new CodeSample(
-                    '<?php
-class Sample
-{
-    const BAZ = 1;
-    const BAR = Sample::BAZ;
+                    <<<'PHP'
+                        <?php
+                        class Sample
+                        {
+                            const BAZ = 1;
+                            const BAR = Sample::BAZ;
 
-    public function getBar()
-    {
-        return Sample::BAR;
-    }
-}
-'
+                            public function getBar()
+                            {
+                                return Sample::BAR;
+                            }
+                        }
+
+                        PHP,
                 ),
             ],
             null,
-            'Risky when using dynamic calls like get_called_class() or late static binding.'
+            'Risky when using dynamic calls like get_called_class() or late static binding.',
         );
     }
 
@@ -88,9 +90,9 @@ class Sample
 
                 $nameIndex = $tokens->getNextTokenOfKind($index, [[\T_STRING]]);
                 $startIndex = $tokens->getNextTokenOfKind($nameIndex, ['{']);
-                $endIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_CURLY_BRACE, $startIndex);
+                $endIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $startIndex);
 
-                $name = $tokens[$nameIndex]->getContent();
+                $name = $tokens[$nameIndex]->content;
 
                 $this->replaceNameOccurrences($tokens, $namespace->getFullName(), $name, $startIndex, $endIndex);
 
@@ -117,7 +119,7 @@ class Sample
             // skip anonymous classes
             if ($token->isGivenKind(\T_CLASS) && $tokensAnalyzer->isAnonymousClass($i)) {
                 $i = $tokens->getNextTokenOfKind($i, ['{']);
-                $i = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_CURLY_BRACE, $i);
+                $i = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $i);
 
                 continue;
             }
@@ -132,7 +134,7 @@ class Sample
             if ($token->isGivenKind(\T_FUNCTION)) {
                 if ($tokensAnalyzer->isLambda($i)) {
                     $i = $tokens->getNextTokenOfKind($i, ['{']);
-                    $i = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_CURLY_BRACE, $i);
+                    $i = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $i);
 
                     continue;
                 }
@@ -161,7 +163,7 @@ class Sample
                 }
                 $prevToken = $tokens[$tokens->getPrevMeaningfulToken($classStartIndex)];
             }
-            if ($prevToken->isGivenKind(\T_STRING) || $prevToken->isObjectOperator()) {
+            if ($prevToken->isGivenKind([\T_STRING, \T_PAAMAYIM_NEKUDOTAYIM]) || $prevToken->isObjectOperator()) {
                 continue;
             }
 

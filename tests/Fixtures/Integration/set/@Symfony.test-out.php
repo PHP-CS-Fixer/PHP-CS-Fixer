@@ -18,6 +18,9 @@ declare(ticks=1);
  */
 class FooBar
 {
+    /**
+     * @var int
+     */
     public const SOME_CONST = 42;
 
     private $fooBar;
@@ -105,6 +108,13 @@ class FooBarTest extends \PHPUnit_Framework_TestCase implements Test1Interface, 
         $b = 1 === $a ? 'a' : 'b';
         echo $b;
     }
+}
+
+function makeHandler($id)
+{
+    return static function () use ($id) {
+        return 1;
+    };
 }
 
 final class FinalClass

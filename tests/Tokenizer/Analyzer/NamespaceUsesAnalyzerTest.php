@@ -19,6 +19,8 @@ use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceUseAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\NamespaceUsesAnalyzer;
 use PhpCsFixer\Tokenizer\Tokens;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @author VeeWee <toonverwerft@gmail.com>
@@ -29,6 +31,7 @@ use PhpCsFixer\Tokenizer\Tokens;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(NamespaceUsesAnalyzer::class)]
 final class NamespaceUsesAnalyzerTest extends TestCase
 {
     /**
@@ -36,6 +39,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
      *
      * @dataProvider provideUsesFromTokensCases
      */
+    #[DataProvider('provideUsesFromTokensCases')]
     public function testUsesFromTokens(string $code, array $expected, bool $allowMulti = false): void
     {
         $tokens = Tokens::fromCode($code);
@@ -43,7 +47,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
 
         self::assertSame(
             serialize($expected),
-            serialize($analyzer->getDeclarationsFromTokens($tokens, $allowMulti))
+            serialize($analyzer->getDeclarationsFromTokens($tokens, $allowMulti)),
         );
     }
 
@@ -62,7 +66,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                 false,
                 false,
                 1,
-                6
+                6,
             ),
         ]];
 
@@ -74,7 +78,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                 false,
                 false,
                 1,
-                6
+                6,
             ),
             new NamespaceUseAnalysis(
                 NamespaceUseAnalysis::TYPE_CLASS,
@@ -182,7 +186,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                 1,
                 11,
                 3,
-                5
+                5,
             ),
             new NamespaceUseAnalysis(
                 NamespaceUseAnalysis::TYPE_CLASS,
@@ -193,7 +197,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                 1,
                 11,
                 8,
-                10
+                10,
             ),
         ], true];
 
@@ -207,7 +211,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                 1,
                 11,
                 6,
-                6
+                6,
             ),
             new NamespaceUseAnalysis(
                 NamespaceUseAnalysis::TYPE_CLASS,
@@ -218,7 +222,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                 1,
                 11,
                 9,
-                9
+                9,
             ),
         ], true];
 
@@ -232,7 +236,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                 1,
                 13,
                 5,
-                7
+                7,
             ),
             new NamespaceUseAnalysis(
                 NamespaceUseAnalysis::TYPE_FUNCTION,
@@ -243,7 +247,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                 1,
                 13,
                 10,
-                12
+                12,
             ),
         ], true];
 
@@ -257,7 +261,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                 1,
                 13,
                 8,
-                8
+                8,
             ),
             new NamespaceUseAnalysis(
                 NamespaceUseAnalysis::TYPE_FUNCTION,
@@ -268,7 +272,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                 1,
                 13,
                 11,
-                11
+                11,
             ),
         ], true];
 
@@ -282,7 +286,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                 1,
                 13,
                 5,
-                7
+                7,
             ),
             new NamespaceUseAnalysis(
                 NamespaceUseAnalysis::TYPE_CONSTANT,
@@ -293,7 +297,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                 1,
                 13,
                 10,
-                12
+                12,
             ),
         ], true];
 
@@ -307,7 +311,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                 1,
                 13,
                 8,
-                8
+                8,
             ),
             new NamespaceUseAnalysis(
                 NamespaceUseAnalysis::TYPE_CONSTANT,
@@ -318,7 +322,43 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                 1,
                 13,
                 11,
-                11
+                11,
+            ),
+        ], true];
+
+        yield 'group import of class, function and constant' => ['<?php use Foo\{Bar, function baz, const QUX as Q};', [
+            new NamespaceUseAnalysis(
+                NamespaceUseAnalysis::TYPE_CLASS,
+                'Foo\Bar',
+                'Bar',
+                false,
+                true,
+                1,
+                22,
+                6,
+                6,
+            ),
+            new NamespaceUseAnalysis(
+                NamespaceUseAnalysis::TYPE_FUNCTION,
+                'Foo\baz',
+                'baz',
+                false,
+                true,
+                1,
+                22,
+                9,
+                11,
+            ),
+            new NamespaceUseAnalysis(
+                NamespaceUseAnalysis::TYPE_CONSTANT,
+                'Foo\QUX',
+                'Q',
+                true,
+                true,
+                1,
+                22,
+                14,
+                20,
             ),
         ], true];
 
@@ -339,7 +379,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                     1,
                     20,
                     3,
-                    5
+                    5,
                 ),
                 new NamespaceUseAnalysis(
                     NamespaceUseAnalysis::TYPE_CLASS,
@@ -350,7 +390,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                     1,
                     20,
                     10,
-                    12
+                    12,
                 ),
                 new NamespaceUseAnalysis(
                     NamespaceUseAnalysis::TYPE_CLASS,
@@ -361,7 +401,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                     1,
                     20,
                     17,
-                    19
+                    19,
                 ),
                 new NamespaceUseAnalysis(
                     NamespaceUseAnalysis::TYPE_FUNCTION,
@@ -372,7 +412,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                     22,
                     43,
                     26,
-                    28
+                    28,
                 ),
                 new NamespaceUseAnalysis(
                     NamespaceUseAnalysis::TYPE_FUNCTION,
@@ -383,7 +423,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                     22,
                     43,
                     33,
-                    35
+                    35,
                 ),
                 new NamespaceUseAnalysis(
                     NamespaceUseAnalysis::TYPE_FUNCTION,
@@ -394,7 +434,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                     22,
                     43,
                     40,
-                    42
+                    42,
                 ),
                 new NamespaceUseAnalysis(
                     NamespaceUseAnalysis::TYPE_CONSTANT,
@@ -405,7 +445,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                     45,
                     66,
                     49,
-                    51
+                    51,
                 ),
                 new NamespaceUseAnalysis(
                     NamespaceUseAnalysis::TYPE_CONSTANT,
@@ -416,7 +456,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                     45,
                     66,
                     56,
-                    58
+                    58,
                 ),
                 new NamespaceUseAnalysis(
                     NamespaceUseAnalysis::TYPE_CONSTANT,
@@ -427,7 +467,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                     45,
                     66,
                     63,
-                    65
+                    65,
                 ),
             ],
             true,
@@ -450,7 +490,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                     1,
                     15,
                     3,
-                    5
+                    5,
                 ),
                 new NamespaceUseAnalysis(
                     NamespaceUseAnalysis::TYPE_CLASS,
@@ -461,7 +501,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                     1,
                     15,
                     8,
-                    14
+                    14,
                 ),
                 new NamespaceUseAnalysis(
                     NamespaceUseAnalysis::TYPE_FUNCTION,
@@ -472,7 +512,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                     17,
                     33,
                     21,
-                    23
+                    23,
                 ),
                 new NamespaceUseAnalysis(
                     NamespaceUseAnalysis::TYPE_FUNCTION,
@@ -483,7 +523,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                     17,
                     33,
                     26,
-                    32
+                    32,
                 ),
                 new NamespaceUseAnalysis(
                     NamespaceUseAnalysis::TYPE_CONSTANT,
@@ -494,7 +534,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                     35,
                     51,
                     39,
-                    41
+                    41,
                 ),
                 new NamespaceUseAnalysis(
                     NamespaceUseAnalysis::TYPE_CONSTANT,
@@ -505,7 +545,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                     35,
                     51,
                     44,
-                    50
+                    50,
                 ),
             ],
             true,
@@ -529,7 +569,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                     1,
                     14,
                     7,
-                    7
+                    7,
                 ),
                 new NamespaceUseAnalysis(
                     NamespaceUseAnalysis::TYPE_CLASS,
@@ -540,7 +580,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
                     1,
                     14,
                     10,
-                    10
+                    10,
                 ),
             ],
             true,
@@ -552,6 +592,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
      *
      * @dataProvider provideGetDeclarationsInNamespaceCases
      */
+    #[DataProvider('provideGetDeclarationsInNamespaceCases')]
     public function testGetDeclarationsInNamespace(string $code, NamespaceAnalysis $namespace, array $expected): void
     {
         $tokens = Tokens::fromCode($code);
@@ -559,7 +600,7 @@ final class NamespaceUsesAnalyzerTest extends TestCase
 
         self::assertSame(
             serialize($expected),
-            serialize($analyzer->getDeclarationsInNamespace($tokens, $namespace))
+            serialize($analyzer->getDeclarationsInNamespace($tokens, $namespace)),
         );
     }
 

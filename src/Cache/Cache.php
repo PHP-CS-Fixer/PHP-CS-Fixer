@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Cache;
 
+use PhpCsFixer\Config\NullRuleCustomisationPolicy;
 use PhpCsFixer\Utils;
 
 /**
@@ -49,11 +50,7 @@ final class Cache implements CacheInterface
 
     public function get(string $file): ?string
     {
-        if (!$this->has($file)) {
-            return null;
-        }
-
-        return $this->hashes[$file];
+        return $this->hashes[$file] ?? null;
     }
 
     public function set(string $file, string $hash): void
@@ -76,14 +73,16 @@ final class Cache implements CacheInterface
                     'indent' => $this->getSignature()->getIndent(),
                     'lineEnding' => $this->getSignature()->getLineEnding(),
                     'rules' => $this->getSignature()->getRules(),
+                    'ruleCustomisationPolicyVersion' => $this->getSignature()->getRuleCustomisationPolicyVersion(),
+                    'fixerAnnotationMode' => $this->getSignature()->getFixerAnnotationMode(),
                     'hashes' => $this->hashes,
                 ],
-                \JSON_THROW_ON_ERROR
+                \JSON_THROW_ON_ERROR,
             );
         } catch (\JsonException $e) {
             throw new \UnexpectedValueException(\sprintf(
                 'Cannot encode cache signature to JSON, error: "%s". If you have non-UTF8 chars in your signature, like in license for `header_comment`, consider enabling `ext-mbstring` or install `symfony/polyfill-mbstring`.',
-                $e->getMessage()
+                $e->getMessage(),
             ));
         }
     }
@@ -99,7 +98,7 @@ final class Cache implements CacheInterface
             throw new \InvalidArgumentException(\sprintf(
                 'Value needs to be a valid JSON string, got "%s", error: "%s".',
                 $json,
-                $e->getMessage()
+                $e->getMessage(),
             ));
         }
 
@@ -109,6 +108,8 @@ final class Cache implements CacheInterface
             'indent',
             'lineEnding',
             'rules',
+            // 'ruleCustomisationPolicyVersion', // @TODO v4: require me
+            'fixerAnnotationMode',
             'hashes',
         ];
 
@@ -117,8 +118,29 @@ final class Cache implements CacheInterface
         if (\count($missingKeys) > 0) {
             throw new \InvalidArgumentException(\sprintf(
                 'JSON data is missing keys %s',
-                Utils::naturalLanguageJoin(array_keys($missingKeys))
+                Utils::naturalLanguageJoin(array_keys($missingKeys)),
             ));
+        }
+
+        // Validate value types too, not just key presence: a syntactically-valid cache with a
+        // wrong-typed field must be treated as corrupt (rebuild) rather than crashing the process
+        // with an uncaught TypeError from the strictly-typed Signature constructor / hash mapping.
+        foreach (['php', 'version', 'indent', 'lineEnding'] as $stringKey) {
+            if (!\is_string($data[$stringKey])) {
+                throw new \InvalidArgumentException(\sprintf('JSON data key "%s" is expected to be a string.', $stringKey));
+            }
+        }
+
+        if (!\is_array($data['rules'])) {
+            throw new \InvalidArgumentException('JSON data key "rules" is expected to be an array.');
+        }
+
+        if (!\is_array($data['hashes'])) {
+            throw new \InvalidArgumentException('JSON data key "hashes" is expected to be an array.');
+        }
+
+        if (isset($data['ruleCustomisationPolicyVersion']) && !\is_string($data['ruleCustomisationPolicyVersion'])) {
+            throw new \InvalidArgumentException('JSON data key "ruleCustomisationPolicyVersion" is expected to be a string.');
         }
 
         $signature = new Signature(
@@ -126,14 +148,16 @@ final class Cache implements CacheInterface
             $data['version'],
             $data['indent'],
             $data['lineEnding'],
-            $data['rules']
+            $data['rules'],
+            $data['ruleCustomisationPolicyVersion'] ?? NullRuleCustomisationPolicy::VERSION_FOR_CACHE,
+            $data['fixerAnnotationMode'],
         );
 
         $cache = new self($signature);
 
         // before v3.11.1 the hashes were crc32 encoded and saved as integers
-        // @TODO: remove the to string cast/array_map in v4.0
-        $cache->hashes = array_map(static fn ($v): string => \is_int($v) ? (string) $v : $v, $data['hashes']);
+        // @TODO v4: remove the to string cast/array_map
+        $cache->hashes = \array_map(static fn ($v): string => \is_int($v) ? (string) $v : $v, $data['hashes']);
 
         return $cache;
     }

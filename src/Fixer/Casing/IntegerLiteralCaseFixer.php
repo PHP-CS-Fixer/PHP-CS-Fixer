@@ -33,9 +33,9 @@ final class IntegerLiteralCaseFixer extends AbstractFixer
             'Integer literals must be in correct case.',
             [
                 new CodeSample(
-                    "<?php\n\$foo = 0Xff;\n\$bar = 0B11111111;\n"
+                    "<?php\n\$foo = 0Xff;\n\$bar = 0B11111111;\n",
                 ),
-            ]
+            ],
         );
     }
 
@@ -51,9 +51,13 @@ final class IntegerLiteralCaseFixer extends AbstractFixer
                 continue;
             }
 
-            $content = $token->getContent();
+            $content = $token->content;
 
-            $newContent = Preg::replaceCallback('#^0([boxBOX])([0-9a-fA-F_]+)$#', static fn ($matches) => '0'.strtolower($matches[1]).strtoupper($matches[2]), $content);
+            $newContent = Preg::replaceCallback(
+                '#^0([boxBOX])([0-9a-fA-F_]+)$#',
+                static fn (array $matches): string => '0'.strtolower($matches[1]).strtoupper($matches[2]),
+                $content,
+            );
 
             if ($content === $newContent) {
                 continue;

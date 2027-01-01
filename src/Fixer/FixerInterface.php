@@ -39,7 +39,7 @@ interface FixerInterface
     /**
      * Check if fixer is risky or not.
      *
-     * Risky fixer could change code behavior!
+     * Risky fixer could change code behaviour!
      */
     public function isRisky(): bool;
 
@@ -61,7 +61,7 @@ interface FixerInterface
      *
      * The name must be all lowercase and without any spaces.
      *
-     * @return string The name of the fixer
+     * @return non-empty-string The name of the fixer
      */
     public function getName(): string;
 

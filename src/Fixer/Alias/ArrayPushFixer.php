@@ -18,6 +18,7 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Tokenizer\Analyzer\ArgumentsAnalyzer;
 use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
 use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
@@ -34,7 +35,7 @@ final class ArrayPushFixer extends AbstractFixer
             'Converts simple usages of `array_push($x, $y);` to `$x[] = $y;`.',
             [new CodeSample("<?php\narray_push(\$x, \$y);\n")],
             null,
-            'Risky when the function `array_push` is overridden.'
+            'Risky when the function `array_push` is overridden.',
         );
     }
 
@@ -51,6 +52,7 @@ final class ArrayPushFixer extends AbstractFixer
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         $functionsAnalyzer = new FunctionsAnalyzer();
+        $argumentsAnalyzer = new ArgumentsAnalyzer();
 
         for ($index = $tokens->count() - 7; $index > 0; --$index) {
             if (!$tokens[$index]->equals([\T_STRING, 'array_push'], false)) {
@@ -77,20 +79,12 @@ final class ArrayPushFixer extends AbstractFixer
             }
 
             // figure out where the arguments list opens
-
             $openBraceIndex = $tokens->getNextMeaningfulToken($callIndex);
-            $blockType = Tokens::detectBlockType($tokens[$openBraceIndex]);
-
-            if (null === $blockType || Tokens::BLOCK_TYPE_PARENTHESIS_BRACE !== $blockType['type']) {
-                continue;
-            }
 
             // figure out where the arguments list closes
-
-            $closeBraceIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $openBraceIndex);
+            $closeBraceIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openBraceIndex);
 
             // meaningful after `)` must be `;`, `? >` or nothing
-
             $afterCloseBraceIndex = $tokens->getNextMeaningfulToken($closeBraceIndex);
 
             if (null !== $afterCloseBraceIndex && !$tokens[$afterCloseBraceIndex]->equalsAny([';', [\T_CLOSE_TAG]])) {
@@ -107,22 +101,44 @@ final class ArrayPushFixer extends AbstractFixer
             $firstArgumentStop = $tokens->getNextMeaningfulToken($firstArgumentStop);
 
             if (!$tokens[$firstArgumentStop]->equals(',')) {
-                return;
+                continue;
             }
 
             // second argument can be about anything but ellipsis, we must make sure there is not
             // a third argument (or more) passed to `array_push`
 
             $secondArgumentStart = $tokens->getNextMeaningfulToken($firstArgumentStop);
-            $secondArgumentStop = $this->getSecondArgumentEnd($tokens, $secondArgumentStart, $closeBraceIndex);
+            if ($secondArgumentStart === $closeBraceIndex) {
+                continue; // trailing comma after the array
+            }
+
+            $argumentsEndIndex = $closeBraceIndex;
+            $beforeCloseBraceIndex = $tokens->getPrevMeaningfulToken($closeBraceIndex);
+
+            if ($tokens[$beforeCloseBraceIndex]->equals(',')) {
+                $argumentsEndIndex = $beforeCloseBraceIndex; // trailing comma after the second argument
+            }
+
+            $secondArgumentStop = $this->getSecondArgumentEnd($tokens, $secondArgumentStart, $argumentsEndIndex);
 
             if (null === $secondArgumentStop) {
+                continue;
+            }
+
+            $secondArgument = [$firstArgumentStop + 1 => $secondArgumentStop - 1];
+
+            if ($argumentsAnalyzer->hasPartialFunctionApplicationPlaceholder($tokens, $secondArgument)) {
                 continue;
             }
 
             // candidate is valid, replace tokens
 
             $tokens->clearTokenAndMergeSurroundingWhitespace($closeBraceIndex);
+
+            if ($argumentsEndIndex !== $closeBraceIndex) {
+                $tokens->clearTokenAndMergeSurroundingWhitespace($argumentsEndIndex);
+            }
+
             $tokens->clearTokenAndMergeSurroundingWhitespace($firstArgumentStop);
             $tokens->insertAt(
                 $firstArgumentStop,
@@ -131,7 +147,7 @@ final class ArrayPushFixer extends AbstractFixer
                     new Token(']'),
                     new Token([\T_WHITESPACE, ' ']),
                     new Token('='),
-                ]
+                ],
             );
             $tokens->clearTokenAndMergeSurroundingWhitespace($openBraceIndex);
             $tokens->clearTokenAndMergeSurroundingWhitespace($callIndex);
@@ -151,7 +167,7 @@ final class ArrayPushFixer extends AbstractFixer
             '$',
             '[',
             '(',
-            [CT::T_ARRAY_INDEX_CURLY_BRACE_OPEN],
+            [CT::T_ARRAY_INDEX_BRACE_OPEN],
             [CT::T_DYNAMIC_PROP_BRACE_OPEN],
             [CT::T_DYNAMIC_VAR_BRACE_OPEN],
             [CT::T_NAMESPACE_OPERATOR],
@@ -198,6 +214,10 @@ final class ArrayPushFixer extends AbstractFixer
                 $index = $tokens->findBlockEnd($blockType['type'], $index);
                 $index = $tokens->getNextMeaningfulToken($index);
                 $blockType = Tokens::detectBlockType($tokens[$index]);
+            }
+
+            if ($index === $endIndex) {
+                break;
             }
 
             if ($tokens[$index]->equals(',') || $tokens[$index]->isGivenKind([\T_YIELD, \T_YIELD_FROM, \T_LOGICAL_AND, \T_LOGICAL_OR, \T_LOGICAL_XOR])) {

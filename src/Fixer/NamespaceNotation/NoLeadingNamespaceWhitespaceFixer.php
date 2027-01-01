@@ -21,6 +21,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 
 /**
  * @author Bram Gotink <bram@gotink.me>
@@ -41,12 +42,14 @@ final class NoLeadingNamespaceWhitespaceFixer extends AbstractFixer implements W
             'The namespace declaration line shouldn\'t contain leading whitespace.',
             [
                 new CodeSample(
-                    '<?php
- namespace Test8a;
-    namespace Test8b;
-'
+                    <<<'PHP'
+                        <?php
+                         namespace Test8a;
+                            namespace Test8b;
+
+                        PHP,
                 ),
-            ]
+            ],
         );
     }
 
@@ -63,25 +66,25 @@ final class NoLeadingNamespaceWhitespaceFixer extends AbstractFixer implements W
             $beforeNamespace = $tokens[$beforeNamespaceIndex];
 
             if (!$beforeNamespace->isWhitespace()) {
-                if (!self::endsWithWhitespace($beforeNamespace->getContent())) {
+                if (!self::endsWithWhitespace($beforeNamespace->content)) {
                     $tokens->insertAt($index, new Token([\T_WHITESPACE, $this->whitespacesConfig->getLineEnding()]));
                 }
 
                 continue;
             }
 
-            $lastNewline = strrpos($beforeNamespace->getContent(), "\n");
+            $lastNewline = strrpos($beforeNamespace->content, "\n");
 
             if (false === $lastNewline) {
                 $beforeBeforeNamespace = $tokens[$index - 2];
 
-                if (self::endsWithWhitespace($beforeBeforeNamespace->getContent())) {
+                if (self::endsWithWhitespace($beforeBeforeNamespace->content)) {
                     $tokens->clearAt($beforeNamespaceIndex);
                 } else {
                     $tokens[$beforeNamespaceIndex] = new Token([\T_WHITESPACE, ' ']);
                 }
             } else {
-                $tokens[$beforeNamespaceIndex] = new Token([\T_WHITESPACE, substr($beforeNamespace->getContent(), 0, $lastNewline + 1)]);
+                $tokens[$beforeNamespaceIndex] = new Token([\T_WHITESPACE, substr($beforeNamespace->content, 0, $lastNewline + 1)]);
             }
         }
     }
@@ -92,6 +95,6 @@ final class NoLeadingNamespaceWhitespaceFixer extends AbstractFixer implements W
             return false;
         }
 
-        return '' === trim(substr($str, -1));
+        return '' === trim(substr($str, -1), TrimCharacters::DEFAULT);
     }
 }

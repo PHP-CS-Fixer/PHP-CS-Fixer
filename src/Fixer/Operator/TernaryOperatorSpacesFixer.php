@@ -35,7 +35,7 @@ final class TernaryOperatorSpacesFixer extends AbstractFixer
     {
         return new FixerDefinition(
             'Standardize spaces around ternary operator.',
-            [new CodeSample("<?php \$a = \$a   ?1 :0;\n")]
+            [new CodeSample("<?php \$a = \$a   ?1 :0;\n")],
         );
     }
 
@@ -118,7 +118,7 @@ final class TernaryOperatorSpacesFixer extends AbstractFixer
     {
         if ($tokens[$index]->isWhitespace()) {
             if (
-                !str_contains($tokens[$index]->getContent(), "\n")
+                !str_contains($tokens[$index]->content, "\n")
                 && !$tokens[$index - 1]->isComment()
             ) {
                 $tokens[$index] = new Token([\T_WHITESPACE, ' ']);

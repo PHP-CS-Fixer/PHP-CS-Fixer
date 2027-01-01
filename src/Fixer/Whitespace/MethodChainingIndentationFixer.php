@@ -34,7 +34,7 @@ final class MethodChainingIndentationFixer extends AbstractFixer implements Whit
     {
         return new FixerDefinition(
             'Method chaining MUST be properly indented. Method chaining with different levels of indentation is not supported.',
-            [new CodeSample("<?php\n\$user->setEmail('voff.web@gmail.com')\n         ->setPassword('233434');\n")]
+            [new CodeSample("<?php\n\$user->setEmail('voff.web@gmail.com')\n         ->setPassword('233434');\n")],
         );
     }
 
@@ -100,7 +100,7 @@ final class MethodChainingIndentationFixer extends AbstractFixer implements Whit
                 continue;
             }
 
-            $endParenthesisIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $endParenthesisIndex);
+            $endParenthesisIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $endParenthesisIndex);
 
             for ($searchIndex = $index + 1; $searchIndex < $endParenthesisIndex; ++$searchIndex) {
                 $searchToken = $tokens[$searchIndex];
@@ -109,7 +109,7 @@ final class MethodChainingIndentationFixer extends AbstractFixer implements Whit
                     continue;
                 }
 
-                $content = $searchToken->getContent();
+                $content = $searchToken->content;
 
                 if (!Preg::match('/\R/', $content)) {
                     continue;
@@ -118,10 +118,10 @@ final class MethodChainingIndentationFixer extends AbstractFixer implements Whit
                 $content = Preg::replace(
                     '/(\R)'.$currentIndent.'(\h*)$/D',
                     '$1'.$expectedIndent.'$2',
-                    $content
+                    $content,
                 );
 
-                $tokens[$searchIndex] = new Token([$searchToken->getId(), $content]);
+                $tokens[$searchIndex] = new Token([$searchToken->id, $content]);
             }
         }
     }
@@ -136,7 +136,7 @@ final class MethodChainingIndentationFixer extends AbstractFixer implements Whit
 
         for ($i = $index; $i >= 0; --$i) {
             if ($tokens[$i]->equals(')')) {
-                $i = $tokens->findBlockStart(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $i);
+                $i = $tokens->findBlockStart(Tokens::BLOCK_TYPE_PARENTHESIS, $i);
             }
 
             $currentIndent = $this->getIndentAt($tokens, $i);
@@ -169,7 +169,7 @@ final class MethodChainingIndentationFixer extends AbstractFixer implements Whit
                 continue;
             }
 
-            if ($tokens[$i]->isWhitespace() && Preg::match('/\R/', $tokens[$i]->getContent())) {
+            if ($tokens[$i]->isWhitespace() && Preg::match('/\R/', $tokens[$i]->content)) {
                 return $hasCommentBefore;
             }
         }
@@ -195,10 +195,10 @@ final class MethodChainingIndentationFixer extends AbstractFixer implements Whit
             return '';
         }
 
-        $content = $tokens[$index]->getContent();
+        $content = $tokens[$index]->content;
 
         if ($tokens[$index]->isWhitespace() && $tokens[$index - 1]->isGivenKind(\T_OPEN_TAG)) {
-            $content = $tokens[$index - 1]->getContent().$content;
+            $content = $tokens[$index - 1]->content.$content;
         }
 
         if (Preg::match('/\R/', $content)) {
@@ -221,11 +221,11 @@ final class MethodChainingIndentationFixer extends AbstractFixer implements Whit
 
             return
                 $tokens[$thirdMeaningful]->equals('(')
-                && $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $thirdMeaningful) > $end;
+                && $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $thirdMeaningful) > $end;
         }
 
         return
             !$tokens[$end]->equals(')')
-            || $tokens->findBlockStart(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $end) >= $start;
+            || $tokens->findBlockStart(Tokens::BLOCK_TYPE_PARENTHESIS, $end) >= $start;
     }
 }

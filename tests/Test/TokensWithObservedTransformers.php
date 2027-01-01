@@ -24,7 +24,7 @@ use PhpCsFixer\Tokenizer\Transformers;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
-class TokensWithObservedTransformers extends Tokens
+final class TokensWithObservedTransformers extends Tokens
 {
     public ?string $currentTransformer = null;
 
@@ -54,17 +54,17 @@ class TokensWithObservedTransformers extends Tokens
         $items = \Closure::bind(
             static fn (Transformers $transformers): array => $transformers->items,
             null,
-            Transformers::class
+            Transformers::class,
         )($transformers);
 
         foreach ($items as $transformer) {
             $this->currentTransformer = $transformer->getName();
             $this->observedModificationsPerTransformer[$this->currentTransformer] = [];
 
-            foreach ($this as $index => $token) {
-                $transformer->process($this, $token, $index);
-            }
+            $transformer->process($this);
         }
+
+        $this->clearEmptyTokens();
 
         $this->currentTransformer = null;
     }
@@ -77,7 +77,7 @@ class TokensWithObservedTransformers extends Tokens
     private function extractTokenKind($token)
     {
         return $token instanceof Token
-            ? ($token->isArray() ? $token->getId() : $token->getContent())
+            ? ($token->isArray() ? $token->id : $token->content)
             : (\is_array($token) ? $token[0] : $token);
     }
 }

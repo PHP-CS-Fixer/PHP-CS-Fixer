@@ -33,16 +33,22 @@ final class ReturnToYieldFromFixer extends AbstractFixer
     {
         return new FixerDefinition(
             'If the function explicitly returns an array, and has the return type `iterable`, then `yield from` must be used instead of `return`.',
-            [new CodeSample('<?php function giveMeData(): iterable {
-    return [1, 2, 3];
-}
-')],
+            [
+                new CodeSample(
+                    <<<'PHP'
+                        <?php function giveMeData(): iterable {
+                            return [1, 2, 3];
+                        }
+
+                        PHP,
+                ),
+            ],
         );
     }
 
     public function isCandidate(Tokens $tokens): bool
     {
-        return $tokens->isAllTokenKindsFound([\T_FUNCTION, \T_RETURN]) && $tokens->isAnyTokenKindsFound([\T_ARRAY, CT::T_ARRAY_SQUARE_BRACE_OPEN]);
+        return $tokens->isAllTokenKindsFound([\T_FUNCTION, \T_RETURN]) && $tokens->isAnyTokenKindsFound([\T_ARRAY, CT::T_ARRAY_BRACKET_OPEN]);
     }
 
     /**
@@ -70,15 +76,15 @@ final class ReturnToYieldFromFixer extends AbstractFixer
     private function shouldBeFixed(Tokens $tokens, int $returnIndex): bool
     {
         $arrayStartIndex = $tokens->getNextMeaningfulToken($returnIndex);
-        if (!$tokens[$arrayStartIndex]->isGivenKind([\T_ARRAY, CT::T_ARRAY_SQUARE_BRACE_OPEN])) {
+        if (!$tokens[$arrayStartIndex]->isGivenKind([\T_ARRAY, CT::T_ARRAY_BRACKET_OPEN])) {
             return false;
         }
 
-        if ($tokens[$arrayStartIndex]->isGivenKind(CT::T_ARRAY_SQUARE_BRACE_OPEN)) {
-            $arrayEndIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_ARRAY_SQUARE_BRACE, $arrayStartIndex);
+        if ($tokens[$arrayStartIndex]->isGivenKind(CT::T_ARRAY_BRACKET_OPEN)) {
+            $arrayEndIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_ARRAY_BRACKET, $arrayStartIndex);
         } else {
             $arrayOpenParenthesisIndex = $tokens->getNextTokenOfKind($arrayStartIndex, ['(']);
-            $arrayEndIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $arrayOpenParenthesisIndex);
+            $arrayEndIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $arrayOpenParenthesisIndex);
         }
 
         $functionEndIndex = $arrayEndIndex;
@@ -89,19 +95,44 @@ final class ReturnToYieldFromFixer extends AbstractFixer
             return false;
         }
 
-        $functionStartIndex = $tokens->findBlockStart(Tokens::BLOCK_TYPE_CURLY_BRACE, $functionEndIndex);
+        $functionStartIndex = $tokens->findBlockStart(Tokens::BLOCK_TYPE_BRACE, $functionEndIndex);
 
         $returnTypeIndex = $tokens->getPrevMeaningfulToken($functionStartIndex);
         if (!$tokens[$returnTypeIndex]->isGivenKind(\T_STRING)) {
             return false;
         }
 
-        if ('iterable' !== strtolower($tokens[$returnTypeIndex]->getContent())) {
+        if ('iterable' !== strtolower($tokens[$returnTypeIndex]->content)) {
             return false;
         }
 
         $beforeReturnTypeIndex = $tokens->getPrevMeaningfulToken($returnTypeIndex);
 
-        return $tokens[$beforeReturnTypeIndex]->isGivenKind(CT::T_TYPE_COLON);
+        return $tokens[$beforeReturnTypeIndex]->isGivenKind(CT::T_TYPE_COLON)
+            && !$this->hasOtherReturnOrYield($tokens, $functionStartIndex, $returnIndex);
+    }
+
+    /**
+     * With `yield from` the function becomes a generator, values of its other `return` statements would be lost.
+     */
+    private function hasOtherReturnOrYield(Tokens $tokens, int $functionStartIndex, int $returnIndex): bool
+    {
+        for ($index = $functionStartIndex + 1; $index < $returnIndex; ++$index) {
+            if ($tokens[$index]->isGivenKind(\T_FUNCTION)) {
+                $index = $tokens->getNextTokenOfKind($index, ['{', ';']);
+
+                if ($tokens[$index]->equals('{')) {
+                    $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $index);
+                }
+
+                continue;
+            }
+
+            if ($tokens[$index]->isGivenKind([\T_RETURN, \T_YIELD, \T_YIELD_FROM])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

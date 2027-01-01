@@ -14,8 +14,11 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Fixer\Whitespace;
 
+use PhpCsFixer\Fixer\Whitespace\LineEndingFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
 use PhpCsFixer\WhitespacesFixerConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @internal
@@ -28,11 +31,13 @@ use PhpCsFixer\WhitespacesFixerConfig;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(LineEndingFixer::class)]
 final class LineEndingFixerTest extends AbstractFixerTestCase
 {
     /**
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -77,11 +82,17 @@ final class LineEndingFixerTest extends AbstractFixerTestCase
             "<?php\n?>\n<?php\n?>\n<?php\n",
             "<?php\n?>\r\n<?php\n?>\r\n<?php\n",
         ];
+
+        yield 'strings inside of interpolations in a heredoc' => [
+            "<?php \$a = <<<FOO\nA\n{\$b[\"c\r\n\$d\r\n\"]}\n{\$e[<<<BAR\n\$f\nBAR]}\nB\nFOO;\n",
+            "<?php \$a = <<<FOO\r\nA\r\n{\$b[\"c\r\n\$d\r\n\"]}\r\n{\$e[<<<BAR\r\n\$f\r\nBAR]}\r\nB\r\nFOO;\r\n",
+        ];
     }
 
     /**
      * @dataProvider provideWithWhitespacesConfigCases
      */
+    #[DataProvider('provideWithWhitespacesConfigCases')]
     public function testWithWhitespacesConfig(string $expected, ?string $input = null): void
     {
         $this->fixer->setWhitespacesConfig(new WhitespacesFixerConfig("\t", "\r\n"));
@@ -94,7 +105,7 @@ final class LineEndingFixerTest extends AbstractFixerTestCase
      */
     public static function provideWithWhitespacesConfigCases(): iterable
     {
-        yield from array_map(static fn (array $case): array => array_reverse($case), self::provideCommonCases());
+        yield from \array_map(static fn (array $case): array => array_reverse($case), self::provideCommonCases());
 
         yield [
             "<?php \$b = \" \$a \r\n 123\"; \$a = <<<TEST\r\nAAAAA \r\n |\r\nTEST;\r\n",
@@ -144,6 +155,10 @@ final class LineEndingFixerTest extends AbstractFixerTestCase
             [
                 "<?php \$b = \" \$a \r\n 123\"; \$a = <<<TEST\nAAAAA \n |\nTEST;\n",
                 "<?php \$b = \" \$a \r\n 123\"; \$a = <<<TEST\r\nAAAAA \r\n |\r\nTEST;\r\n",
+            ],
+            'heredoc with interpolations' => [
+                "<?php \$a = <<<TEST\nA\n\$b\nB {\$c[1]}\n\${d}\nC\nTEST;\n",
+                "<?php \$a = <<<TEST\r\nA\r\n\$b\r\nB {\$c[1]}\r\n\${d}\r\nC\r\nTEST;\r\n",
             ],
         ];
     }

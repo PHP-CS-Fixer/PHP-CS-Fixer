@@ -15,9 +15,12 @@ declare(strict_types=1);
 namespace PhpCsFixer\Tests\Test\Assert;
 
 use JsonSchema\Validator;
+use PhpCsFixer\Tests\TestCase;
 
 /**
  * @internal
+ *
+ * @phpstan-require-extends TestCase
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
@@ -36,11 +39,11 @@ trait AssertJsonSchemaTrait
             $validator->isValid(),
             implode(
                 "\n",
-                array_map(
+                \array_map(
                     static fn (array $item): string => \sprintf('Property `%s`: %s.', $item['property'], $item['message']),
                     $errors,
-                )
-            )
+                ),
+            ),
         );
     }
 }

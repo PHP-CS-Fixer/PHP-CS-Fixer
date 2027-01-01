@@ -16,6 +16,10 @@ namespace PhpCsFixer\Tests\Tokenizer\Transformer;
 
 use PhpCsFixer\Tests\Test\AbstractTransformerTestCase;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\Tokenizer\Transformer\ClassConstantTransformer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
@@ -28,13 +32,20 @@ use PhpCsFixer\Tokenizer\CT;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(ClassConstantTransformer::class)]
 final class ClassConstantTransformerTest extends AbstractTransformerTestCase
 {
+    public function testIsNotCandidateWithoutDoubleColon(): void
+    {
+        self::assertFalse($this->transformer->isCandidate(Tokens::fromCode('<?php class Foo {}')));
+    }
+
     /**
      * @param _TransformerTestExpectedKindsUnderIndex $expectedTokens
      *
      * @dataProvider provideProcessCases
      */
+    #[DataProvider('provideProcessCases')]
     public function testProcess(string $source, array $expectedTokens = []): void
     {
         $this->doTest(
@@ -42,7 +53,7 @@ final class ClassConstantTransformerTest extends AbstractTransformerTestCase
             $expectedTokens,
             [
                 CT::T_CLASS_CONSTANT,
-            ]
+            ],
         );
     }
 

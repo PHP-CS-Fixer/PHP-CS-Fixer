@@ -35,9 +35,9 @@ final class OctalNotationFixer extends AbstractFixer
             [
                 new VersionSpecificCodeSample(
                     "<?php \$foo = 0123;\n",
-                    new VersionSpecification(8_01_00)
+                    new VersionSpecification(8_01_00),
                 ),
-            ]
+            ],
         );
     }
 
@@ -53,7 +53,7 @@ final class OctalNotationFixer extends AbstractFixer
                 continue;
             }
 
-            $content = $token->getContent();
+            $content = $token->content;
 
             $newContent = Preg::replace('#^0_*+([0-7_]+)$#', '0o$1', $content);
 

@@ -21,6 +21,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 
 /**
  * Fixer for part of rule defined in PSR5 ¶7.22.
@@ -33,7 +34,7 @@ final class PhpdocSingleLineVarSpacingFixer extends AbstractFixer
     {
         return new FixerDefinition(
             'Single line `@var` PHPDoc should have proper spacing.',
-            [new CodeSample("<?php /**@var   MyClass   \$a   */\n\$a = test();\n")]
+            [new CodeSample("<?php /**@var   MyClass   \$a   */\n\$a = test();\n")],
         );
     }
 
@@ -60,7 +61,7 @@ final class PhpdocSingleLineVarSpacingFixer extends AbstractFixer
                 continue;
             }
 
-            $content = $token->getContent();
+            $content = $token->content;
             $fixedContent = $this->fixTokenContent($content);
 
             if ($content !== $fixedContent) {
@@ -73,7 +74,7 @@ final class PhpdocSingleLineVarSpacingFixer extends AbstractFixer
     {
         return Preg::replaceCallback(
             '#^/\*\*\h*@var\h+(\S+)\h*(\$\S+)?\h*([^\n]*)\*/$#',
-            static function (array $matches) {
+            static function (array $matches): string {
                 $content = '/** @var';
 
                 for ($i = 1, $m = \count($matches); $i < $m; ++$i) {
@@ -82,9 +83,9 @@ final class PhpdocSingleLineVarSpacingFixer extends AbstractFixer
                     }
                 }
 
-                return rtrim($content).' */';
+                return rtrim($content, TrimCharacters::PRESERVE_FORM_FEED).' */';
             },
-            $content
+            $content,
         );
     }
 }

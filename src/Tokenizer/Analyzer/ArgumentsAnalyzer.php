@@ -90,6 +90,39 @@ final class ArgumentsAnalyzer
         return $arguments;
     }
 
+    /**
+     * @param array<int, int> $arguments Argument ranges returned by getArguments()
+     */
+    public function hasNamedArgument(Tokens $tokens, array $arguments): bool
+    {
+        return $this->hasArgumentStartingWith($tokens, $arguments, CT::T_NAMED_ARGUMENT_NAME);
+    }
+
+    /**
+     * @param array<int, int> $arguments Argument ranges returned by getArguments()
+     */
+    public function hasUnpackedArgument(Tokens $tokens, array $arguments): bool
+    {
+        return $this->hasArgumentStartingWith($tokens, $arguments, \T_ELLIPSIS);
+    }
+
+    /**
+     * @param array<int, int> $arguments Argument ranges returned by getArguments()
+     */
+    public function hasPartialFunctionApplicationPlaceholder(Tokens $tokens, array $arguments): bool
+    {
+        foreach ($arguments as $argumentEnd) {
+            // A direct placeholder ends the argument, even when named. A nested call ends with ")".
+            $index = $tokens->getPrevMeaningfulToken($argumentEnd + 1);
+
+            if ($tokens[$index]->isAnyKind([CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER, CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function getArgumentInfo(Tokens $tokens, int $argumentStart, int $argumentEnd): ArgumentAnalysis
     {
         $info = [
@@ -112,6 +145,12 @@ final class ArgumentsAnalyzer
                 continue;
             }
 
+            if ($token->isGivenKind(CT::T_PROPERTY_HOOK_BRACE_OPEN)) {
+                $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PROPERTY_HOOK, $index);
+
+                continue;
+            }
+
             if (
                 $token->isComment()
                 || $token->isWhitespace()
@@ -122,9 +161,12 @@ final class ArgumentsAnalyzer
             }
 
             if ($token->isGivenKind(\T_VARIABLE)) {
+                if ($sawName) {
+                    continue;
+                }
                 $sawName = true;
                 $info['name_index'] = $index;
-                $info['name'] = $token->getContent();
+                $info['name'] = $token->content;
 
                 continue;
             }
@@ -134,11 +176,11 @@ final class ArgumentsAnalyzer
             }
 
             if ($sawName) {
-                $info['default'] .= $token->getContent();
+                $info['default'] .= $token->content;
             } else {
                 $info['type_index_start'] = ($info['type_index_start'] > 0) ? $info['type_index_start'] : $index;
                 $info['type_index_end'] = $index;
-                $info['type'] .= $token->getContent();
+                $info['type'] .= $token->content;
             }
         }
 
@@ -150,7 +192,21 @@ final class ArgumentsAnalyzer
             $info['name'],
             $info['name_index'],
             $info['default'],
-            null !== $info['type'] ? new TypeAnalysis($info['type'], $info['type_index_start'], $info['type_index_end']) : null
+            null !== $info['type'] ? new TypeAnalysis($info['type'], $info['type_index_start'], $info['type_index_end']) : null,
         );
+    }
+
+    /**
+     * @param array<int, int> $arguments
+     */
+    private function hasArgumentStartingWith(Tokens $tokens, array $arguments, int $kind): bool
+    {
+        foreach (array_keys($arguments) as $start) {
+            if ($tokens[$tokens->getNextMeaningfulToken($start - 1)]->kind === $kind) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

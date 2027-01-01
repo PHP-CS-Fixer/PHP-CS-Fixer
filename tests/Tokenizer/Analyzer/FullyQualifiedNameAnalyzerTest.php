@@ -18,6 +18,8 @@ use PhpCsFixer\Tests\TestCase;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceUseAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\FullyQualifiedNameAnalyzer;
 use PhpCsFixer\Tokenizer\Tokens;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @internal
@@ -26,6 +28,7 @@ use PhpCsFixer\Tokenizer\Tokens;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(FullyQualifiedNameAnalyzer::class)]
 final class FullyQualifiedNameAnalyzerTest extends TestCase
 {
     /**
@@ -33,17 +36,18 @@ final class FullyQualifiedNameAnalyzerTest extends TestCase
      *
      * @param NamespaceUseAnalysis::TYPE_* $importType
      */
+    #[DataProvider('provideGetFullyQualifiedNameCases')]
     public function testGetFullyQualifiedName(string $fullyQualifiedName, string $code, string $name, int $indexInNamespace, int $importType): void
     {
         $analyzer = new FullyQualifiedNameAnalyzer(Tokens::fromCode($code));
         self::assertSame(
             $fullyQualifiedName,
-            $analyzer->getFullyQualifiedName($name, $indexInNamespace, $importType)
+            $analyzer->getFullyQualifiedName($name, $indexInNamespace, $importType),
         );
     }
 
     /**
-     * @return iterable<string, array{string, string, string, int}>
+     * @return iterable<string, array{string, string, string, int, NamespaceUseAnalysis::TYPE_*}>
      */
     public static function provideGetFullyQualifiedNameCases(): iterable
     {
@@ -143,6 +147,30 @@ final class FullyQualifiedNameAnalyzerTest extends TestCase
             NamespaceUseAnalysis::TYPE_CLASS,
         ];
 
+        yield 'no namespace and relative name' => [
+            'Foo\Bar',
+            '<?php function f(namespace\Foo\Bar $x) {}',
+            'namespace\Foo\Bar',
+            5,
+            NamespaceUseAnalysis::TYPE_CLASS,
+        ];
+
+        yield 'namespaced with relative name' => [
+            'N\Foo\Bar',
+            '<?php namespace N; function f(namespace\Foo\Bar $x) {}',
+            'namespace\Foo\Bar',
+            10,
+            NamespaceUseAnalysis::TYPE_CLASS,
+        ];
+
+        yield 'namespaced with relative name and import with same short name' => [
+            'N\Foo',
+            '<?php namespace N; use A\Foo; function f(namespace\Foo $x) {}',
+            'namespace\Foo',
+            17,
+            NamespaceUseAnalysis::TYPE_CLASS,
+        ];
+
         yield 'multiple imports' => [
             'FooClass\Bar',
             <<<'PHP'
@@ -233,7 +261,7 @@ final class FullyQualifiedNameAnalyzerTest extends TestCase
                 namespace Namespace1 { use Vendor1\Foo; function f(Foo $x) {} }
                 namespace Namespace2 { use Vendor1\Bar; function f(Bar $x) {} }
                 namespace Namespace1 { use Vendor2\Foo; function f(Foo $x) {} }
-                PHP
+                PHP,
         ));
 
         self::assertSame('Vendor1\Foo', $analyzer->getFullyQualifiedName('Foo', 18, NamespaceUseAnalysis::TYPE_CLASS));

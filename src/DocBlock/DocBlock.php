@@ -17,6 +17,7 @@ namespace PhpCsFixer\DocBlock;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceUseAnalysis;
+use PhpCsFixer\TrimCharacters;
 
 /**
  * This class represents a docblock.
@@ -27,7 +28,7 @@ use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceUseAnalysis;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
-final class DocBlock
+final class DocBlock implements \Stringable
 {
     /**
      * @var list<Line>
@@ -97,6 +98,7 @@ final class DocBlock
         $total = \count($this->lines);
 
         for ($index = 0; $index < $total; ++$index) {
+            \assert(isset($this->lines[$index]));
             if ($this->lines[$index]->containsATag()) {
                 // get all the lines that make up the annotation
                 $lines = \array_slice($this->lines, $index, $this->findAnnotationLength($index), true);
@@ -128,6 +130,7 @@ final class DocBlock
             return;
         }
 
+        \assert(isset($this->lines[0]));
         $lineContent = $this->getSingleLineDocBlockEntry($this->lines[0]);
 
         if ('' === $lineContent) {
@@ -155,7 +158,7 @@ final class DocBlock
 
         $usefulLines = array_filter(
             $this->lines,
-            static fn (Line $line): bool => $line->containsUsefulContent()
+            static fn (Line $line): bool => $line->containsUsefulContent(),
         );
 
         if (1 < \count($usefulLines)) {
@@ -240,7 +243,7 @@ final class DocBlock
         }
 
         $lineString = str_replace('*/', '', $lineString);
-        $lineString = trim($lineString);
+        $lineString = trim($lineString, TrimCharacters::PRESERVE_FORM_FEED);
 
         if (str_starts_with($lineString, '/**')) {
             $lineString = substr($lineString, 3);
@@ -248,6 +251,6 @@ final class DocBlock
             $lineString = substr($lineString, 1);
         }
 
-        return trim($lineString);
+        return trim($lineString, TrimCharacters::PRESERVE_FORM_FEED);
     }
 }

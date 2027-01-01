@@ -1,0 +1,25 @@
+--TEST--
+Integration of fixers: fully_multiline_array,array_indentation.
+--RULESET--
+{"array_indentation": true, "fully_multiline_array": true}
+--EXPECT--
+<?php
+function foo()
+{
+    return [
+        'bar' => [
+            1,
+            2
+        ],
+        'baz' => 3
+    ];
+}
+
+--INPUT--
+<?php
+function foo()
+{
+    return ['bar' => [1,
+          2],
+    'baz' => 3];
+}

@@ -14,8 +14,11 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Fixer\Phpdoc;
 
+use PhpCsFixer\Fixer\Phpdoc\PhpdocSummaryFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
 use PhpCsFixer\WhitespacesFixerConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @internal
@@ -28,24 +31,33 @@ use PhpCsFixer\WhitespacesFixerConfig;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(PhpdocSummaryFixer::class)]
 final class PhpdocSummaryFixerTest extends AbstractFixerTestCase
 {
     /**
      * @dataProvider provideFixCases
      */
-    public function testFix(string $expected, ?string $input = null, bool $useTabsAndWindowsNewlines = false): void
+    #[DataProvider('provideFixCases')]
+    public function testFix(string $expected, ?string $input = null, ?WhitespacesFixerConfig $whitespacesConfig = null): void
     {
-        if ($useTabsAndWindowsNewlines) {
-            $this->fixer->setWhitespacesConfig(new WhitespacesFixerConfig("\t", "\r\n"));
-        }
+        $this->fixer->setWhitespacesConfig($whitespacesConfig ?? new WhitespacesFixerConfig());
         $this->doTest($expected, $input);
     }
 
     /**
-     * @return iterable<string, array{0: string, 1?: string, 2?: true}>
+     * @return iterable<string, array{0: string, 1?: string, 2?: WhitespacesFixerConfig}>
      */
     public static function provideFixCases(): iterable
     {
+        yield 'form feed after punctuation' => [
+            "<?php\n/**\n * Ready?\f\n */",
+        ];
+
+        yield 'keep a form feed when adding a period' => [
+            "<?php\n/**\n * Ready\f.\n */",
+            "<?php\n/**\n * Ready\f\n */",
+        ];
+
         yield 'with trailing space' => [
             '<?php
 /**
@@ -351,7 +363,7 @@ final class PhpdocSummaryFixerTest extends AbstractFixerTestCase
         yield 'tabs and windows line endings' => [
             "<?php\r\n\t/**\r\n\t * Hello there.\r\n\t */",
             "<?php\r\n\t/**\r\n\t * Hello there\r\n\t */",
-            true,
+            new WhitespacesFixerConfig("\t", "\r\n"),
         ];
     }
 }

@@ -55,21 +55,25 @@ final class MagicMethodCasingFixer extends AbstractFixer
             'Magic method definitions and calls must be using the correct casing.',
             [
                 new CodeSample(
-                    '<?php
-class Foo
-{
-    public function __Sleep()
-    {
-    }
-}
-'
+                    <<<'PHP'
+                        <?php
+                        class Foo
+                        {
+                            public function __Sleep()
+                            {
+                            }
+                        }
+
+                        PHP,
                 ),
                 new CodeSample(
-                    '<?php
-$foo->__INVOKE(1);
-'
+                    <<<'PHP'
+                        <?php
+                        $foo->__INVOKE(1);
+
+                        PHP,
                 ),
-            ]
+            ],
         );
     }
 
@@ -109,7 +113,7 @@ $foo->__INVOKE(1);
                 continue; // wrong type
             }
 
-            $content = $tokens[$index]->getContent();
+            $content = $tokens[$index]->content;
 
             if (!str_starts_with($content, '__')) {
                 continue; // cheap look ahead

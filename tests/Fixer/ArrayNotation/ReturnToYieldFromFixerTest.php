@@ -14,7 +14,11 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Fixer\ArrayNotation;
 
+use PhpCsFixer\Fixer\ArrayNotation\ReturnToYieldFromFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -25,11 +29,13 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(ReturnToYieldFromFixer::class)]
 final class ReturnToYieldFromFixerTest extends AbstractFixerTestCase
 {
     /**
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -58,6 +64,14 @@ final class ReturnToYieldFromFixerTest extends AbstractFixerTestCase
         yield ['<?php function foo(): iterable { if (true) { return [1]; } else { return [2]; } }'];
 
         yield ['<?php function foo(): ?iterable { return [1, 2, 3]; }'];
+
+        yield ['<?php function foo(): iterable { if (bar()) { return baz(); } return []; }'];
+
+        yield ['<?php function foo(): iterable { foreach (bar() as $x) { if ($x) { return [$x]; } } return []; }'];
+
+        yield ['<?php function foo(): iterable { yield 1; return [2]; }'];
+
+        yield ['<?php function foo(): iterable { yield from bar(); return [2]; }'];
 
         yield ['<?php
             abstract class Foo {
@@ -122,13 +136,20 @@ final class ReturnToYieldFromFixerTest extends AbstractFixerTestCase
                 function baz(): int { return 5; }
             ',
         ];
+
+        yield [
+            '<?php function foo(): iterable { $f = function () { return 1; }; $g = new class { public function bar() { yield 2; } }; yield from [$f, $g]; }',
+            '<?php function foo(): iterable { $f = function () { return 1; }; $g = new class { public function bar() { yield 2; } }; return [$f, $g]; }',
+        ];
     }
 
     /**
      * @dataProvider provideFix80Cases
      *
-     * @requires PHP 8.0
+     * @requires PHP >= 8.0.0
      */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
     public function testFix80(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);

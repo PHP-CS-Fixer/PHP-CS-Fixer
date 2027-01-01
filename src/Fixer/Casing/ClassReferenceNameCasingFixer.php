@@ -19,11 +19,13 @@ use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceAnalysis;
+use PhpCsFixer\Tokenizer\Analyzer\GotoLabelAnalyzer;
 use PhpCsFixer\Tokenizer\Analyzer\NamespaceUsesAnalyzer;
 use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\Tokenizer\TokensAnalyzer;
 
 /**
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
@@ -52,7 +54,7 @@ final class ClassReferenceNameCasingFixer extends AbstractFixer
             'When referencing an internal class it must be written using the correct casing.',
             [
                 new CodeSample("<?php\nthrow new \\exception();\n"),
-            ]
+            ],
         );
     }
 
@@ -64,6 +66,8 @@ final class ClassReferenceNameCasingFixer extends AbstractFixer
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         $namespaceUsesAnalyzer = new NamespaceUsesAnalyzer();
+        $gotoLabelAnalyzer = new GotoLabelAnalyzer();
+        $tokensAnalyzer = new TokensAnalyzer($tokens);
         $classNames = $this->getClassNames();
 
         foreach ($tokens->getNamespaceDeclarations() as $namespace) {
@@ -74,17 +78,26 @@ final class ClassReferenceNameCasingFixer extends AbstractFixer
             }
 
             foreach ($this->getClassReference($tokens, $namespace) as $reference) {
-                $currentContent = $tokens[$reference]->getContent();
+                $currentContent = $tokens[$reference]->content;
                 $lowerCurrentContent = strtolower($currentContent);
 
-                if (isset($classNames[$lowerCurrentContent]) && $currentContent !== $classNames[$lowerCurrentContent] && !isset($uses[$lowerCurrentContent])) {
+                if (
+                    isset($classNames[$lowerCurrentContent])
+                    && $currentContent !== $classNames[$lowerCurrentContent]
+                    && !isset($uses[$lowerCurrentContent])
+                    && !$tokensAnalyzer->isConstantInvocation($reference)
+                    && !$gotoLabelAnalyzer->belongsToGoToLabel($tokens, $tokens->getNextMeaningfulToken($reference))
+                ) {
                     $tokens[$reference] = new Token([\T_STRING, $classNames[$lowerCurrentContent]]);
                 }
             }
         }
     }
 
-    private function getClassReference(Tokens $tokens, NamespaceAnalysis $namespace): \Generator
+    /**
+     * @return iterable<int>
+     */
+    private function getClassReference(Tokens $tokens, NamespaceAnalysis $namespace): iterable
     {
         static $blockKinds;
 
@@ -133,7 +146,7 @@ final class ClassReferenceNameCasingFixer extends AbstractFixer
                 continue;
             }
 
-            if (!$tokens[$prevIndex]->isGivenKind(\T_NEW) && $tokens[$nextIndex]->equalsAny(['(', ';', [\T_CLOSE_TAG]])) {
+            if (!$tokens[$prevIndex]->isGivenKind(\T_NEW) && $tokens[$nextIndex]->equalsAny(['(', ';', '=', [\T_CLOSE_TAG]])) {
                 continue;
             }
 

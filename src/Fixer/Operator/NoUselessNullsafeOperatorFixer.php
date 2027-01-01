@@ -33,17 +33,19 @@ final class NoUselessNullsafeOperatorFixer extends AbstractFixer
             'There should not be useless Null-safe operator `?->` used.',
             [
                 new VersionSpecificCodeSample(
-                    '<?php
-class Foo extends Bar
-{
-    public function test() {
-        echo $this?->parentMethod();
-    }
-}
-',
-                    new VersionSpecification(8_00_00)
+                    <<<'PHP'
+                        <?php
+                        class Foo extends Bar
+                        {
+                            public function test() {
+                                echo $this?->parentMethod();
+                            }
+                        }
+
+                        PHP,
+                    new VersionSpecification(8_00_00),
                 ),
-            ]
+            ],
         );
     }
 
@@ -66,7 +68,7 @@ class Foo extends Bar
                 continue;
             }
 
-            if ('$this' !== strtolower($tokens[$index]->getContent())) {
+            if ('$this' !== strtolower($tokens[$index]->content)) {
                 continue;
             }
 

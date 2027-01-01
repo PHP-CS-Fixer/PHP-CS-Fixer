@@ -16,8 +16,9 @@ namespace PhpCsFixer\Documentation;
 
 use PhpCsFixer\Fixer\FixerInterface;
 use PhpCsFixer\Preg;
-use PhpCsFixer\RuleSet\DeprecatedRuleSetDescriptionInterface;
-use PhpCsFixer\RuleSet\RuleSetDescriptionInterface;
+use PhpCsFixer\RuleSet\AutomaticRuleSetDefinitionInterface;
+use PhpCsFixer\RuleSet\DeprecatedRuleSetDefinitionInterface;
+use PhpCsFixer\RuleSet\RuleSetDefinitionInterface;
 use PhpCsFixer\Utils;
 
 /**
@@ -29,6 +30,16 @@ use PhpCsFixer\Utils;
  */
 final class RuleSetDocumentationGenerator
 {
+    /**
+     * It is used solely to control the timing of the ruleset announcement, so it can be worked on in advance and published when officially ready.
+     * This allows the documentation generation to skip these rule sets until they are officially announced.
+     *
+     * @internal
+     *
+     * @TODO add ruleset for PHP 8.7 or PHP 9.0 when we start working on them
+     */
+    public const HIDDEN_RULE_SETS = [];
+
     private DocumentationLocator $locator;
 
     public function __construct(DocumentationLocator $locator)
@@ -39,7 +50,7 @@ final class RuleSetDocumentationGenerator
     /**
      * @param list<FixerInterface> $fixers
      */
-    public function generateRuleSetsDocumentation(RuleSetDescriptionInterface $definition, array $fixers): string
+    public function generateRuleSetsDocumentation(RuleSetDefinitionInterface $definition, array $fixers): string
     {
         $fixerNames = [];
 
@@ -51,74 +62,63 @@ final class RuleSetDocumentationGenerator
         $titleLine = str_repeat('=', \strlen($title));
         $doc = "{$titleLine}\n{$title}\n{$titleLine}\n\n".$definition->getDescription();
 
-        $warnings = [];
-        if ($definition instanceof DeprecatedRuleSetDescriptionInterface) {
-            $deprecationDescription = <<<'RST'
+        $header = static function (string $message, string $underline = '-'): string {
+            $line = str_repeat($underline, \strlen($message));
 
-                This rule set is deprecated and will be removed in the next major version
-                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                RST;
-            $alternatives = $definition->getSuccessorsNames();
+            return "{$message}\n{$line}\n";
+        };
 
-            if (0 !== \count($alternatives)) {
-                $deprecationDescription .= RstUtils::toRst(
-                    \sprintf(
-                        "\n\nYou should use %s instead.",
-                        Utils::naturalLanguageJoinWithBackticks($alternatives)
-                    ),
-                    0
+        $tags = DocumentationTagGenerator::analyseRuleSet($definition);
+        $warnings = \array_map(
+            static function (DocumentationTag $tag): string {
+                $titleLine = str_repeat('~', \strlen($tag->title));
+
+                return \sprintf(
+                    "\n%s\n%s\n\n%s",
+                    $tag->title,
+                    $titleLine,
+                    null === $tag->description ? '' : RstUtils::toRst($tag->description, 0),
                 );
-            } else {
-                $deprecationDescription .= 'No replacement available.';
-            }
-
-            $warnings[] = $deprecationDescription;
-        }
-
-        if ($definition->isRisky()) {
-            $warnings[] = <<<'RST'
-
-                This set contains rules that are risky
-                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-                Using this rule set may lead to changes in your code's logic and behaviour. Use it with caution and review changes before incorporating them into your code base.
-                RST;
-        }
+            },
+            $tags,
+        );
 
         if ([] !== $warnings) {
             $warningsHeader = 1 === \count($warnings) ? 'Warning' : 'Warnings';
 
-            $warningsHeaderLine = str_repeat('-', \strlen($warningsHeader));
-            $doc .= "\n\n".implode(
-                "\n",
-                [
-                    $warningsHeader,
-                    $warningsHeaderLine,
-                    ...$warnings,
-                ]
-            );
+            $doc .= "\n\n".$header($warningsHeader).implode("\n", $warnings);
         }
 
-        $rules = $definition->getRules();
+        $rules = $definition instanceof AutomaticRuleSetDefinitionInterface
+            ? $definition->getRulesCandidates()
+            : $definition->getRules();
+
+        if ([] !== self::HIDDEN_RULE_SETS) { // @phpstan-ignore-line
+            foreach (self::HIDDEN_RULE_SETS as $hiddenRuleSet) {
+                unset($rules[$hiddenRuleSet]);
+            }
+        }
 
         if ([] === $rules) {
             $doc .= "\n\nThis is an empty set.";
         } else {
-            $enabledRules = array_filter($rules, static fn ($config) => false !== $config);
-            $disabledRules = array_filter($rules, static fn ($config) => false === $config);
+            $enabledRules = array_filter($rules, static fn ($config): bool => false !== $config);
+            $disabledRules = array_filter($rules, static fn ($config): bool => false === $config);
 
             $listRules = function (array $rules) use (&$doc, $fixerNames): void {
                 foreach ($rules as $rule => $config) {
                     if (str_starts_with($rule, '@')) {
                         $ruleSetPath = $this->locator->getRuleSetsDocumentationFilePath($rule);
+                        \assert(false !== strrpos($ruleSetPath, '/'));
                         $ruleSetPath = substr($ruleSetPath, strrpos($ruleSetPath, '/'));
 
                         $doc .= "\n- `{$rule} <.{$ruleSetPath}>`_";
                     } else {
+                        \assert(isset($fixerNames[$rule]));
                         $path = Preg::replace(
                             '#^'.preg_quote($this->locator->getFixersDocumentationDirectoryPath(), '#').'/#',
                             './../rules/',
-                            $this->locator->getFixerDocumentationFilePath($fixerNames[$rule])
+                            $this->locator->getFixerDocumentationFilePath($fixerNames[$rule]),
                         );
 
                         $doc .= "\n- `{$rule} <{$path}>`_";
@@ -130,13 +130,18 @@ final class RuleSetDocumentationGenerator
                 }
             };
 
+            $rulesCandidatesDescriptionHeader = $definition instanceof AutomaticRuleSetDefinitionInterface
+                ? ' candidates'
+                : '';
+
             if ([] !== $enabledRules) {
-                $doc .= "\n\nRules\n-----\n";
+                $doc .= "\n\n".$header("Rules{$rulesCandidatesDescriptionHeader}");
                 $listRules($enabledRules);
             }
 
             if ([] !== $disabledRules) {
-                $doc .= "\n\nDisabled rules\n--------------\n";
+                $doc .= "\n\n".$header("Disabled rules{$rulesCandidatesDescriptionHeader}");
+
                 $listRules($disabledRules);
             }
         }
@@ -145,7 +150,7 @@ final class RuleSetDocumentationGenerator
     }
 
     /**
-     * @param array<string, RuleSetDescriptionInterface> $setDefinitions
+     * @param array<string, RuleSetDefinitionInterface> $setDefinitions
      */
     public function generateRuleSetsDocumentationIndex(array $setDefinitions): string
     {
@@ -156,11 +161,12 @@ final class RuleSetDocumentationGenerator
             RST;
 
         foreach ($setDefinitions as $path => $definition) {
+            \assert(false !== strrpos($path, '/'));
             $path = substr($path, strrpos($path, '/'));
 
             $attributes = [];
 
-            if ($definition instanceof DeprecatedRuleSetDescriptionInterface) {
+            if ($definition instanceof DeprecatedRuleSetDefinitionInterface) {
                 $attributes[] = 'deprecated';
             }
 

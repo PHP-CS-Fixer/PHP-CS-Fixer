@@ -15,19 +15,19 @@ declare(strict_types=1);
 namespace PhpCsFixer\RuleSet\Sets;
 
 use PhpCsFixer\Fixer\Phpdoc\PhpdocSeparationFixer;
-use PhpCsFixer\RuleSet\AbstractRuleSetDescription;
+use PhpCsFixer\RuleSet\AbstractRuleSetDefinition;
 
 /**
  * @internal
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
-final class SymfonySet extends AbstractRuleSetDescription
+final class SymfonySet extends AbstractRuleSetDefinition
 {
     public function getRules(): array
     {
         return [
-            '@PER-CS3.0' => true,
+            '@PER-CS3x0' => true,
             'align_multiline_comment' => true,
             'backtick_to_shell_exec' => true,
             'binary_operator_spaces' => true,
@@ -56,7 +56,9 @@ final class SymfonySet extends AbstractRuleSetDescription
             'empty_loop_body' => ['style' => 'braces'],
             'empty_loop_condition' => true,
             'fully_qualified_strict_types' => true,
-            'function_declaration' => true, // overrides @PER-CS2.0
+            'function_declaration' => [ // overrides @PER-CS2.0
+                'closure_fn_spacing' => 'one', // @TODO: default value of this option changed, consider to switch to new default
+            ],
             'general_phpdoc_tag_rename' => [
                 'replacements' => [
                     'inheritDocs' => 'inheritDoc',
@@ -70,8 +72,8 @@ final class SymfonySet extends AbstractRuleSetDescription
             'include' => true,
             'increment_style' => true,
             'integer_literal_case' => true,
-            'lambda_not_used_import' => true,
             'linebreak_after_opening_tag' => true,
+            'long_to_shorthand_operator' => true,
             'magic_constant_casing' => true,
             'magic_method_casing' => true,
             'method_argument_space' => [ // overrides @PER-CS2.0
@@ -108,12 +110,10 @@ final class SymfonySet extends AbstractRuleSetDescription
             'no_null_property_initialization' => true,
             'no_short_bool_cast' => true,
             'no_singleline_whitespace_before_semicolons' => true,
-            'no_spaces_around_offset' => true,
             'no_superfluous_phpdoc_tags' => [
                 'allow_hidden_params' => true,
                 'remove_inheritdoc' => true,
             ],
-            'no_trailing_comma_in_singleline' => true,
             'no_unneeded_braces' => [
                 'namespaces' => true,
             ],
@@ -123,6 +123,7 @@ final class SymfonySet extends AbstractRuleSetDescription
                     'clone',
                     'continue',
                     'echo_print',
+                    'negative_instanceof',
                     'others',
                     'return',
                     'switch_case',
@@ -134,7 +135,9 @@ final class SymfonySet extends AbstractRuleSetDescription
             'no_unset_cast' => true,
             'no_unused_imports' => true,
             'no_useless_concat_operator' => true,
+            'no_useless_else' => true,
             'no_useless_nullsafe_operator' => true,
+            'no_useless_return' => true,
             'no_whitespace_before_comma_in_array' => ['after_heredoc' => true],
             'normalize_index_brace' => true,
             'nullable_type_declaration_for_default_null_value' => true,
@@ -156,8 +159,17 @@ final class SymfonySet extends AbstractRuleSetDescription
             'phpdoc_annotation_without_dot' => true,
             'phpdoc_indent' => true,
             'phpdoc_inline_tag_normalizer' => true,
+            'phpdoc_multiline_throws' => true,
             'phpdoc_no_access' => true,
-            'phpdoc_no_alias_tag' => true,
+            'phpdoc_no_alias_tag' => [
+                'replacements' => [
+                    'const' => 'var', // @TODO 4.0 add to @PhpdocNoAliasTagFixer defaults
+                    'link' => 'see',
+                    'property-read' => 'property',
+                    'property-write' => 'property',
+                    'type' => 'var',
+                ],
+            ],
             'phpdoc_no_package' => true,
             'phpdoc_no_useless_inheritdoc' => true,
             'phpdoc_order' => [
@@ -168,12 +180,25 @@ final class SymfonySet extends AbstractRuleSetDescription
                 ],
             ],
             'phpdoc_return_self_reference' => true,
-            'phpdoc_scalar' => true,
+            'phpdoc_scalar' => [
+                'types' => [ // @TODO v4 drop custom config with => true, as v4 defaults are same
+                    'boolean',
+                    'callback',
+                    'double',
+                    'integer',
+                    'never-return',
+                    'never-returns',
+                    'no-return',
+                    'real',
+                    'str',
+                ],
+            ],
             'phpdoc_separation' => [
                 'groups' => [
                     ['Annotation', 'NamedArgumentConstructor', 'Target'],
                     ...PhpdocSeparationFixer::OPTION_GROUPS_DEFAULT,
                 ],
+                'skip_unlisted_annotations' => false, // @TODO: default value of this option changed, consider to switch to new default
             ],
             'phpdoc_single_line_var_spacing' => true,
             'phpdoc_summary' => true,
@@ -182,7 +207,9 @@ final class SymfonySet extends AbstractRuleSetDescription
                     'inheritDoc' => 'inline',
                 ],
             ],
-            'phpdoc_to_comment' => true,
+            'phpdoc_to_comment' => [
+                'allow_before_return_statement' => false, // @TODO: default value of this option changed, consider to switch to new default
+            ],
             'phpdoc_trim' => true,
             'phpdoc_trim_consecutive_blank_line_separation' => true,
             'phpdoc_types' => true,
@@ -192,6 +219,7 @@ final class SymfonySet extends AbstractRuleSetDescription
             ],
             'phpdoc_var_annotation_correct_order' => true,
             'phpdoc_var_without_name' => true,
+            'protected_to_private' => true,
             'semicolon_after_instruction' => true,
             'simple_to_complex_string_variable' => true,
             'single_import_per_statement' => true,
@@ -208,6 +236,7 @@ final class SymfonySet extends AbstractRuleSetDescription
             'space_after_semicolon' => [
                 'remove_in_empty_for_expressions' => true,
             ],
+            'spaces_around_offset' => true,
             'standardize_increment' => true,
             'standardize_not_equals' => true,
             'statement_indentation' => [
@@ -224,7 +253,9 @@ final class SymfonySet extends AbstractRuleSetDescription
                 ],
             ],
             'trim_array_spaces' => true,
-            'type_declaration_spaces' => true,
+            'type_declaration_spaces' => [
+                'elements' => ['function', 'property'], // @TODO v4.0 and before consider to add 'constant' (default value)
+            ],
             'unary_operator_spaces' => true,
             'whitespace_after_comma_in_array' => true,
             'yoda_style' => true,
@@ -233,6 +264,6 @@ final class SymfonySet extends AbstractRuleSetDescription
 
     public function getDescription(): string
     {
-        return 'Rules that follow the official `Symfony Coding Standards <https://symfony.com/doc/current/contributing/code/standards.html>`_.';
+        return 'Rules that follow the official `Symfony Coding Standards <https://symfony.com/doc/current/contributing/code/standards.html>`_. Extends ``@PER-CS``.';
     }
 }

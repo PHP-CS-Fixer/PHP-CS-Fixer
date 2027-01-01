@@ -42,7 +42,7 @@ final class ProcessFactory
         return new Process(
             implode(' ', $commandArgs),
             $loop,
-            $runnerConfig->getParallelConfig()->getProcessTimeout()
+            $runnerConfig->getParallelConfig()->getProcessTimeout(),
         );
     }
 
@@ -67,7 +67,7 @@ final class ProcessFactory
             $mainScript = $_SERVER['argv'][0];
         }
 
-        if (!is_file($mainScript)) {
+        if (false === $mainScript || !is_file($mainScript)) {
             throw new ParallelisationException('Cannot determine Fixer executable.');
         }
 
@@ -75,10 +75,8 @@ final class ProcessFactory
             ProcessUtils::escapeArgument($phpBinary),
             ProcessUtils::escapeArgument($mainScript),
             'worker',
-            '--port',
-            (string) $serverPort,
-            '--identifier',
-            ProcessUtils::escapeArgument($identifier->toString()),
+            \sprintf('--port=%s', (string) $serverPort),
+            \sprintf('--identifier=%s', ProcessUtils::escapeArgument($identifier->toString())),
         ];
 
         if ($runnerConfig->isDryRun()) {
@@ -93,12 +91,11 @@ final class ProcessFactory
             $commandArgs[] = '--stop-on-violation';
         }
 
-        foreach (['allow-risky', 'config', 'rules', 'using-cache', 'cache-file'] as $option) {
+        foreach (['allow-risky', 'fixer-annotation-mode', 'config', 'rules', 'using-cache', 'cache-file'] as $option) {
             $optionValue = $input->getOption($option);
 
             if (null !== $optionValue) {
-                $commandArgs[] = "--{$option}";
-                $commandArgs[] = ProcessUtils::escapeArgument($optionValue);
+                $commandArgs[] = \sprintf('--%s=%s', $option, ProcessUtils::escapeArgument($optionValue));
             }
         }
 

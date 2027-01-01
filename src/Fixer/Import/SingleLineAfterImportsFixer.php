@@ -22,6 +22,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
+use PhpCsFixer\TrimCharacters;
 use PhpCsFixer\Utils;
 
 /**
@@ -45,30 +46,34 @@ final class SingleLineAfterImportsFixer extends AbstractFixer implements Whitesp
             'Each namespace use MUST go on its own line and there MUST be one blank line after the use statements block.',
             [
                 new CodeSample(
-                    '<?php
-namespace Foo;
+                    <<<'PHP'
+                        <?php
+                        namespace Foo;
 
-use Bar;
-use Baz;
-final class Example
-{
-}
-'
+                        use Bar;
+                        use Baz;
+                        final class Example
+                        {
+                        }
+
+                        PHP,
                 ),
                 new CodeSample(
-                    '<?php
-namespace Foo;
+                    <<<'PHP'
+                        <?php
+                        namespace Foo;
 
-use Bar;
-use Baz;
+                        use Bar;
+                        use Baz;
 
 
-final class Example
-{
-}
-'
+                        final class Example
+                        {
+                        }
+
+                        PHP,
                 ),
-            ]
+            ],
         );
     }
 
@@ -94,7 +99,7 @@ final class Example
 
             // if previous line ends with comment and current line starts with whitespace, use current indent
             if ($tokens[$index - 1]->isWhitespace(" \t") && $tokens[$index - 2]->isGivenKind(\T_COMMENT)) {
-                $indent = $tokens[$index - 1]->getContent();
+                $indent = $tokens[$index - 1]->content;
             } elseif ($tokens[$index - 1]->isWhitespace()) {
                 $indent = Utils::calculateTrailingWhitespaceIndent($tokens[$index - 1]);
             }
@@ -133,16 +138,16 @@ final class Example
 
                 if ($tokens[$insertIndex]->isWhitespace()) {
                     $nextToken = $tokens[$insertIndex];
-                    if (2 === substr_count($nextToken->getContent(), "\n")) {
+                    if (2 === substr_count($nextToken->content, "\n")) {
                         continue;
                     }
                     $nextMeaningfulAfterUseIndex = $tokens->getNextMeaningfulToken($insertIndex);
                     if (null !== $nextMeaningfulAfterUseIndex && $tokens[$nextMeaningfulAfterUseIndex]->isGivenKind(\T_USE)) {
-                        if (substr_count($nextToken->getContent(), "\n") < 1) {
-                            $tokens[$insertIndex] = new Token([\T_WHITESPACE, $newline.$indent.ltrim($nextToken->getContent())]);
+                        if (substr_count($nextToken->content, "\n") < 1) {
+                            $tokens[$insertIndex] = new Token([\T_WHITESPACE, $newline.$indent.ltrim($nextToken->content, TrimCharacters::DEFAULT)]);
                         }
                     } else {
-                        $tokens[$insertIndex] = new Token([\T_WHITESPACE, $newline.$indent.ltrim($nextToken->getContent())]);
+                        $tokens[$insertIndex] = new Token([\T_WHITESPACE, $newline.$indent.ltrim($nextToken->content, TrimCharacters::DEFAULT)]);
                     }
                 } else {
                     $tokens->insertAt($insertIndex, new Token([\T_WHITESPACE, $newline.$indent]));

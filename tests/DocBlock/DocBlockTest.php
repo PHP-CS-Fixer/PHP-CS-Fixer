@@ -16,6 +16,8 @@ namespace PhpCsFixer\Tests\DocBlock;
 
 use PhpCsFixer\DocBlock\DocBlock;
 use PhpCsFixer\Tests\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @author Graham Campbell <hello@gjcampbell.co.uk>
@@ -26,6 +28,7 @@ use PhpCsFixer\Tests\TestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(DocBlock::class)]
 final class DocBlockTest extends TestCase
 {
     /**
@@ -73,7 +76,7 @@ final class DocBlockTest extends TestCase
             self::assertSame($doc->getLine($index), $line);
         }
 
-        self::assertEmpty($doc->getLine(15));
+        self::assertNull($doc->getLine(15));
     }
 
     public function testGetAnnotations(): void
@@ -87,7 +90,7 @@ final class DocBlockTest extends TestCase
             self::assertSame($doc->getAnnotation($index), $annotation);
         }
 
-        self::assertEmpty($doc->getAnnotation(5));
+        self::assertNull($doc->getAnnotation(5));
     }
 
     public function testGetAnnotationsOfTypeParam(): void
@@ -146,7 +149,7 @@ final class DocBlockTest extends TestCase
         self::assertCount(0, $annotations);
     }
 
-    public function testIsMultiLIne(): void
+    public function testIsMultiLine(): void
     {
         $doc = new DocBlock(self::$sample);
 
@@ -154,9 +157,10 @@ final class DocBlockTest extends TestCase
     }
 
     /**
-     * @dataProvider provideMakeMultiLIneCases
+     * @dataProvider provideMakeMultiLineCases
      */
-    public function testMakeMultiLIne(string $inputDocBlock, ?string $outputDocBlock = null, string $indent = '', string $newLine = "\n"): void
+    #[DataProvider('provideMakeMultiLineCases')]
+    public function testMakeMultiLine(string $inputDocBlock, ?string $outputDocBlock = null, string $indent = '', string $newLine = "\n"): void
     {
         $doc = new DocBlock($inputDocBlock);
         $doc->makeMultiLine($indent, $newLine);
@@ -171,8 +175,13 @@ final class DocBlockTest extends TestCase
     /**
      * @return iterable<string, array{0: string, 1?: string, 2?: string, 3?: string}>
      */
-    public static function provideMakeMultiLIneCases(): iterable
+    public static function provideMakeMultiLineCases(): iterable
     {
+        yield 'It preserves form feeds in the description' => [
+            "/** \fHello\f */",
+            "/**\n * \fHello\f\n */",
+        ];
+
         yield 'It keeps a multi line doc block as is' => [
             "/**\n * Hello\n */",
         ];
@@ -183,6 +192,10 @@ final class DocBlockTest extends TestCase
 
         yield 'It keeps a multi line doc block with indentation' => [
             "/**\n\t *@foo\n\t */",
+        ];
+
+        yield 'It leaves delimiter lines with annotations unchanged in a multi line doc block' => [
+            "/** @param string \$first\n * @param string \$second */",
         ];
 
         yield 'It Converts a single line to multi line with no indentation' => [
@@ -207,6 +220,7 @@ final class DocBlockTest extends TestCase
     /**
      * @dataProvider provideMakeSingleLineCases
      */
+    #[DataProvider('provideMakeSingleLineCases')]
     public function testMakeSingleLine(string $inputDocBlock, ?string $outputDocBlock = null): void
     {
         $doc = new DocBlock($inputDocBlock);

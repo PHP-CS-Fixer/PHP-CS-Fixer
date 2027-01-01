@@ -41,22 +41,26 @@ final class PhpdocNoEmptyReturnFixer extends AbstractFixer
             '`@return void` and `@return null` annotations must be removed from PHPDoc.',
             [
                 new CodeSample(
-                    '<?php
-/**
- * @return null
-*/
-function foo() {}
-'
+                    <<<'PHP'
+                        <?php
+                        /**
+                         * @return null
+                        */
+                        function foo() {}
+
+                        PHP,
                 ),
                 new CodeSample(
-                    '<?php
-/**
- * @return void
-*/
-function foo() {}
-'
+                    <<<'PHP'
+                        <?php
+                        /**
+                         * @return void
+                        */
+                        function foo() {}
+
+                        PHP,
                 ),
-            ]
+            ],
         );
     }
 
@@ -78,7 +82,7 @@ function foo() {}
                 continue;
             }
 
-            $doc = new DocBlock($token->getContent());
+            $doc = new DocBlock($token->content);
             $annotations = $doc->getAnnotationsOfType('return');
 
             if (0 === \count($annotations)) {
@@ -91,7 +95,7 @@ function foo() {}
 
             $newContent = $doc->getContent();
 
-            if ($newContent === $token->getContent()) {
+            if ($newContent === $token->content) {
                 continue;
             }
 

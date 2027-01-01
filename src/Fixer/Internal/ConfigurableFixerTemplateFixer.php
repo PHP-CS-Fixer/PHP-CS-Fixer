@@ -20,6 +20,7 @@ use PhpCsFixer\AbstractPhpdocToTypeDeclarationFixer;
 use PhpCsFixer\Console\Command\HelpCommand;
 use PhpCsFixer\DocBlock\DocBlock;
 use PhpCsFixer\Doctrine\Annotation\Tokens as DoctrineAnnotationTokens;
+use PhpCsFixer\Fixer\AttributeNotation\GeneralAttributeRemoveFixer;
 use PhpCsFixer\Fixer\AttributeNotation\OrderedAttributesFixer;
 use PhpCsFixer\Fixer\Casing\ConstantCaseFixer;
 use PhpCsFixer\Fixer\ClassNotation\FinalInternalClassFixer;
@@ -36,9 +37,10 @@ use PhpCsFixer\Fixer\Phpdoc\GeneralPhpdocTagRenameFixer;
 use PhpCsFixer\Fixer\Phpdoc\PhpdocOrderByValueFixer;
 use PhpCsFixer\Fixer\Phpdoc\PhpdocReturnSelfReferenceFixer;
 use PhpCsFixer\Fixer\Phpdoc\PhpdocTagTypeFixer;
+use PhpCsFixer\Fixer\Strict\DeclareStrictTypesFixer;
 use PhpCsFixer\FixerConfiguration\AllowedValueSubset;
 use PhpCsFixer\FixerConfiguration\FixerConfigurationResolverInterface;
-use PhpCsFixer\FixerDefinition\CodeSample;
+use PhpCsFixer\FixerDefinition\FileSpecificCodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Preg;
@@ -46,6 +48,7 @@ use PhpCsFixer\StdinFileInfo;
 use PhpCsFixer\Tests\AbstractDoctrineAnnotationFixerTestCase;
 use PhpCsFixer\Tests\AbstractFixerTest;
 use PhpCsFixer\Tests\AbstractFunctionReferenceFixerTest;
+use PhpCsFixer\Tests\AbstractNoUselessElseFixerTest;
 use PhpCsFixer\Tests\AbstractProxyFixerTest;
 use PhpCsFixer\Tests\Fixer\Whitespace\AbstractNullableTypeDeclarationFixerTestCase;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
@@ -53,6 +56,7 @@ use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 use PhpCsFixer\Utils;
 
 /**
@@ -95,12 +99,13 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
         return new FixerDefinition(
             'Configurable Fixers must declare Template type.',
             [
-                new CodeSample(
-                    $tokens->generateCode()
+                new FileSpecificCodeSample(
+                    $tokens->generateCode(),
+                    $fileInfo,
                 ),
             ],
             null,
-            'This rule auto-adjust @implements and @phpstan-type, which heavily change information for SCA.'
+            'This rule auto-adjust @implements and @phpstan-type, which heavily change information for SCA.',
         );
     }
 
@@ -137,22 +142,22 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
             ]);
         }
 
-        $doc = new DocBlock($tokens[$docBlockIndex]->getContent());
+        $doc = new DocBlock($tokens[$docBlockIndex]->content);
         if (!$doc->isMultiLine()) {
             throw new \RuntimeException('Non-multiline docblock not expected, please convert it manually!');
         }
 
-        $covers = array_map(
+        $covers = \array_map(
             static function ($annotation): string {
                 $parts = explode(' ', $annotation->getContent());
 
-                return trim(array_pop($parts));
+                return trim(array_pop($parts), TrimCharacters::DEFAULT);
             },
-            $doc->getAnnotationsOfType(['covers'])
+            $doc->getAnnotationsOfType(['covers']),
         );
         $covers = array_filter(
             $covers,
-            static fn ($className): bool => !str_contains($className, '\Abstract') && str_ends_with($className, 'Fixer')
+            static fn (string $className): bool => !str_contains($className, '\Abstract') && str_ends_with($className, 'Fixer'),
         );
 
         if (1 !== \count($covers)) {
@@ -228,9 +233,9 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
 
             $lastLine->setContent(
                 ''
-                .(!$expectedAnnotationPresent ? ' * @'.$expectedAnnotation."\n" : '')
-                .(!$expectedTypeImportPresent ? ' * @'.$expectedTypeImport."\n" : '')
-                .$lastLine->getContent()
+                    .(!$expectedAnnotationPresent ? ' * @'.$expectedAnnotation."\n" : '')
+                    .(!$expectedTypeImportPresent ? ' * @'.$expectedTypeImport."\n" : '')
+                    .$lastLine->getContent(),
             );
         }
 
@@ -240,7 +245,8 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
     private function applyFixForSrc(\SplFileInfo $file, Tokens $tokens): void
     {
         if ($file instanceof StdinFileInfo) {
-            $file = $this->getExampleFixerFile();
+            // we do not know the actual path, skip
+            return;
         }
 
         $fixer = $this->getFixerForSrcFile($file);
@@ -255,6 +261,7 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
         $configurationDefinition = $fixer->getConfigurationDefinition();
         foreach ($configurationDefinition->getOptions() as $option) {
             $optionName = $option->getName();
+            $optionExistsAfterNormalization = true;
             $allowed = HelpCommand::getDisplayableAllowedValues($option);
             $allowedAfterNormalization = null;
 
@@ -264,10 +271,10 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
                     $allowedAfterNormalization = 'array{'
                         .implode(
                             ', ',
-                            array_map(
+                            \array_map(
                                 static fn ($value): string => \sprintf("'%s'?: '%s'", $value, strtolower($value)),
-                                $allowed[0]->getAllowedValues()
-                            )
+                                $allowed[0]->getAllowedValues(),
+                            ),
                         )
                         .'}';
                 } elseif ($fixer instanceof HeaderCommentFixer && \in_array($optionName, ['header', 'validator'], true)) {
@@ -282,34 +289,38 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
                     // nothing to do
                 } elseif ($fixer instanceof TrailingCommaInMultilineFixer && 'elements' === $optionName) {
                     // nothing to do
+                } elseif ($fixer instanceof GeneralAttributeRemoveFixer && 'attributes' === $optionName) {
+                    // nothing to do
                 } elseif ($fixer instanceof OrderedAttributesFixer && 'sort_algorithm' === $optionName) {
                     // nothing to do
                 } elseif ($fixer instanceof OrderedAttributesFixer && 'order' === $optionName) {
-                    $allowedAfterNormalization = 'array<string, int>';
+                    $allowedAfterNormalization = 'array{fixed: array<string, int>, wildcard: array<string, int>}';
                 } elseif ($fixer instanceof FinalInternalClassFixer && \in_array($optionName, ['annotation_include', 'annotation_exclude', 'include', 'exclude'], true)) {
                     $allowedAfterNormalization = 'array<string, string>';
                 } elseif ($fixer instanceof PhpdocTagTypeFixer && 'tags' === $optionName) {
                     // nothing to do
                 } elseif ($fixer instanceof OrderedImportsFixer && 'sort_algorithm' === $optionName) {
                     // nothing to do
+                } elseif ($fixer instanceof DeclareStrictTypesFixer && 'preserve_existing_declaration' === $optionName) {
+                    $optionExistsAfterNormalization = false;
                 } else {
-                    throw new \LogicException(\sprintf('How to handle normalized types of "%s.%s"? Explicit instructions needed!', $fixer->getName(), $optionName));
+                    throw new \LogicException(\sprintf('How to handle normalized types of "%s.%s" [`%s`]? Explicit instructions needed!', $fixer->getName(), $optionName, \get_class($fixer)));
                 }
             }
 
             if (\is_array($allowed)) {
                 // $allowed are allowed values
-                $allowed = array_map(
+                $allowed = \array_map(
                     static fn ($value): string => $value instanceof AllowedValueSubset
-                        ? \sprintf('list<%s>', implode('|', array_map(static fn ($val) => "'".$val."'", $value->getAllowedValues())))
+                        ? \sprintf('list<%s>', implode('|', \array_map(static fn ($val): string => "'".$val."'", $value->getAllowedValues())))
                         : Utils::toString($value),
-                    $allowed
+                    $allowed,
                 );
             } else {
                 // $allowed will be allowed types
-                $allowed = array_map(
+                $allowed = \array_map(
                     static fn ($value): string => Utils::convertArrayTypeToList($value),
-                    $option->getAllowedTypes()
+                    $option->getAllowedTypes(),
                 );
             }
 
@@ -318,25 +329,27 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
 
             if ('array' === $allowed) {
                 $default = $option->getDefault();
-                $getTypes = static fn ($values): array => array_unique(array_map(
-                    static fn ($val) => \gettype($val),
-                    $values
+                $getTypes = static fn ($values): array => array_unique(\array_map(
+                    static fn ($val): string => \gettype($val),
+                    $values,
                 ));
                 $defaultKeyTypes = $getTypes(array_keys($default));
                 $defaultValueTypes = $getTypes(array_values($default));
                 $allowed = \sprintf(
                     'array<%s, %s>',
                     [] !== $defaultKeyTypes ? implode('|', $defaultKeyTypes) : 'array-key',
-                    [] !== $defaultValueTypes ? implode('|', $defaultValueTypes) : 'mixed'
+                    [] !== $defaultValueTypes ? implode('|', $defaultValueTypes) : 'mixed',
                 );
             }
 
             $optionTypeInput[] = \sprintf('%s%s: %s', $optionName, $option->hasDefault() ? '?' : '', $allowed);
-            $optionTypeComputed[] = \sprintf('%s: %s', $optionName, $allowedAfterNormalization ?? $allowed);
+            if (true === $optionExistsAfterNormalization) {
+                $optionTypeComputed[] = \sprintf('%s: %s', $optionName, $allowedAfterNormalization ?? $allowed);
+            }
         }
 
-        $expectedTemplateTypeInputAnnotation = \sprintf("phpstan-type _AutogeneratedInputConfiguration array{\n *  %s,\n * }", implode(",\n *  ", $optionTypeInput));
-        $expectedTemplateTypeComputedAnnotation = \sprintf("phpstan-type _AutogeneratedComputedConfiguration array{\n *  %s,\n * }", implode(",\n *  ", $optionTypeComputed));
+        $expectedTemplateTypeInputAnnotation = \sprintf("phpstan-type _AutogeneratedInputConfiguration array{\n *     %s,\n * }", implode(",\n *     ", $optionTypeInput));
+        $expectedTemplateTypeComputedAnnotation = \sprintf("phpstan-type _AutogeneratedComputedConfiguration array{\n *     %s,\n * }", implode(",\n *     ", $optionTypeComputed));
         $expectedImplementsWithTypesAnnotation = 'implements ConfigurableFixerInterface<_AutogeneratedInputConfiguration, _AutogeneratedComputedConfiguration>';
 
         $classIndex = $tokens->getNextTokenOfKind(0, [[\T_CLASS]]);
@@ -350,7 +363,7 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
             ]);
         }
 
-        $doc = new DocBlock($tokens[$docBlockIndex]->getContent());
+        $doc = new DocBlock($tokens[$docBlockIndex]->content);
         if (!$doc->isMultiLine()) {
             throw new \RuntimeException('Non-multiline docblock not expected, please convert it manually!');
         }
@@ -418,10 +431,10 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
 
             $lastLine->setContent(
                 ''
-                .(!$templateTypeInputPresent ? ' * @'.$expectedTemplateTypeInputAnnotation."\n" : '')
-                .(!$templateTypeComputedPresent ? ' * @'.$expectedTemplateTypeComputedAnnotation."\n" : '')
-                .(!$implementsWithTypesPresent ? ' * @'.$expectedImplementsWithTypesAnnotation."\n" : '')
-                .$lastLine->getContent()
+                    .(!$templateTypeInputPresent ? ' * @'.$expectedTemplateTypeInputAnnotation."\n" : '')
+                    .(!$templateTypeComputedPresent ? ' * @'.$expectedTemplateTypeComputedAnnotation."\n" : '')
+                    .(!$implementsWithTypesPresent ? ' * @'.$expectedImplementsWithTypesAnnotation."\n" : '')
+                    .$lastLine->getContent(),
             );
         }
 
@@ -466,6 +479,7 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
                 self::getShortClassName(AbstractFunctionReferenceFixerTest::class),
                 self::getShortClassName(AbstractFixerTest::class),
                 self::getShortClassName(AbstractProxyFixerTest::class),
+                self::getShortClassName(AbstractNoUselessElseFixerTest::class),
             ], true);
     }
 
@@ -491,22 +505,7 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
 
         if (AbstractPhpdocToTypeDeclarationFixer::class === $className) {
             return new class extends AbstractPhpdocToTypeDeclarationFixer {
-                protected function isSkippedType(string $type): bool
-                {
-                    throw new \LogicException('Not implemented.');
-                }
-
-                protected function createTokensFromRawType(string $type): Tokens
-                {
-                    throw new \LogicException('Not implemented.');
-                }
-
                 public function getDefinition(): FixerDefinitionInterface
-                {
-                    throw new \LogicException('Not implemented.');
-                }
-
-                protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
                 {
                     throw new \LogicException('Not implemented.');
                 }
@@ -515,9 +514,7 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
                 {
                     throw new \LogicException('Not implemented.');
                 }
-            };
-        } elseif (AbstractDoctrineAnnotationFixer::class === $className) {
-            return new class extends AbstractDoctrineAnnotationFixer {
+
                 protected function isSkippedType(string $type): bool
                 {
                     throw new \LogicException('Not implemented.');
@@ -528,12 +525,14 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
                     throw new \LogicException('Not implemented.');
                 }
 
-                public function getDefinition(): FixerDefinitionInterface
+                protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
                 {
                     throw new \LogicException('Not implemented.');
                 }
-
-                protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
+            };
+        } elseif (AbstractDoctrineAnnotationFixer::class === $className) {
+            return new class extends AbstractDoctrineAnnotationFixer {
+                public function getDefinition(): FixerDefinitionInterface
                 {
                     throw new \LogicException('Not implemented.');
                 }
@@ -548,14 +547,29 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
                     // void
                 }
 
-                protected function fixAnnotations(DoctrineAnnotationTokens $doctrineAnnotationTokens): void
+                public function getConfigurationDefinition(): FixerConfigurationResolverInterface
+                {
+                    return $this->createConfigurationDefinition();
+                }
+
+                protected function isSkippedType(string $type): bool
                 {
                     throw new \LogicException('Not implemented.');
                 }
 
-                public function getConfigurationDefinition(): FixerConfigurationResolverInterface
+                protected function createTokensFromRawType(string $type): Tokens
                 {
-                    return $this->createConfigurationDefinition();
+                    throw new \LogicException('Not implemented.');
+                }
+
+                protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
+                {
+                    throw new \LogicException('Not implemented.');
+                }
+
+                protected function fixAnnotations(DoctrineAnnotationTokens $doctrineAnnotationTokens): void
+                {
+                    throw new \LogicException('Not implemented.');
                 }
             };
         }

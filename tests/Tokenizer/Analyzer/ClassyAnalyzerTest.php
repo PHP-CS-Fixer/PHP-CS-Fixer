@@ -17,6 +17,9 @@ namespace PhpCsFixer\Tests\Tokenizer\Analyzer;
 use PhpCsFixer\Tests\TestCase;
 use PhpCsFixer\Tokenizer\Analyzer\ClassyAnalyzer;
 use PhpCsFixer\Tokenizer\Tokens;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -25,6 +28,7 @@ use PhpCsFixer\Tokenizer\Tokens;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(ClassyAnalyzer::class)]
 final class ClassyAnalyzerTest extends TestCase
 {
     /**
@@ -32,6 +36,7 @@ final class ClassyAnalyzerTest extends TestCase
      *
      * @dataProvider provideIsClassyInvocationCases
      */
+    #[DataProvider('provideIsClassyInvocationCases')]
     public function testIsClassyInvocation(string $source, array $expected): void
     {
         self::assertClassyInvocation($source, $expected);
@@ -95,6 +100,16 @@ final class ClassyAnalyzerTest extends TestCase
         yield [
             '<?php class Foo { use A, B\C, \D, E { A::bar insteadof \E; } }',
             [3 => false, 9 => true, 12 => false, 14 => true, 18 => true, 21 => true, 25 => true, 32 => true],
+        ];
+
+        yield [
+            '<?php interface Foo extends A, B\C, \D, E {}',
+            [3 => false, 7 => true, 10 => false, 12 => true, 16 => true, 19 => true],
+        ];
+
+        yield [
+            '<?php class Foo { use A, B, C { A::bar insteadof B, \C; } }',
+            [3 => false, 9 => true, 12 => true, 15 => true, 19 => true, 25 => true, 29 => true],
         ];
 
         yield 'with reference' => [
@@ -185,8 +200,10 @@ final class ClassyAnalyzerTest extends TestCase
      *
      * @dataProvider provideIsClassyInvocation80Cases
      *
-     * @requires PHP 8.0
+     * @requires PHP >= 8.0.0
      */
+    #[DataProvider('provideIsClassyInvocation80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
     public function testIsClassyInvocation80(string $source, array $expected): void
     {
         self::assertClassyInvocation($source, $expected);
@@ -248,8 +265,10 @@ final class ClassyAnalyzerTest extends TestCase
      *
      * @dataProvider provideIsClassyInvocation81Cases
      *
-     * @requires PHP 8.1
+     * @requires PHP >= 8.1.0
      */
+    #[DataProvider('provideIsClassyInvocation81Cases')]
+    #[RequiresPhp('>= 8.1.0')]
     public function testIsClassyInvocation81(string $source, array $expected): void
     {
         self::assertClassyInvocation($source, $expected);

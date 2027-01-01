@@ -20,6 +20,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 
 /**
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
@@ -34,7 +35,7 @@ final class ShortScalarCastFixer extends AbstractFixer
                 new CodeSample(
                     "<?php\n\$a = (boolean) \$b;\n\$a = (integer) \$b;\n\$a = (double) \$b;\n\n\$a = (binary) \$b;\n",
                 ),
-            ]
+            ],
         );
     }
 
@@ -50,7 +51,7 @@ final class ShortScalarCastFixer extends AbstractFixer
                 continue;
             }
 
-            $castFrom = trim(substr($tokens[$index]->getContent(), 1, -1));
+            $castFrom = trim(substr($tokens[$index]->content, 1, -1), TrimCharacters::DEFAULT);
             $castFromLowered = strtolower($castFrom);
 
             $castTo = [
@@ -66,8 +67,8 @@ final class ShortScalarCastFixer extends AbstractFixer
             }
 
             $tokens[$index] = new Token([
-                $tokens[$index]->getId(),
-                str_replace($castFrom, $castTo, $tokens[$index]->getContent()),
+                $tokens[$index]->id,
+                str_replace($castFrom, $castTo, $tokens[$index]->content),
             ]);
         }
     }

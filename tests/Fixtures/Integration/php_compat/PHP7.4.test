@@ -1,0 +1,82 @@
+--TEST--
+PHP 7.4 test.
+--RULESET--
+{
+    "@PHP7x4Migration": true,
+    "@PHP7x4Migration:risky": true,
+    "@PhpCsFixer": true,
+    "@PhpCsFixer:risky": true
+}
+--REQUIREMENTS--
+{"php": 70400}
+--EXPECT--
+<?php
+
+declare(strict_types=1);
+
+use Foo\Bar;
+
+// https://wiki.php.net/rfc/numeric_literal_separator
+echo 10_0 ** 2;
+if (1_000 === $b);
+// https://wiki.php.net/rfc/null_coalesce_equal_operator
+$a ??= 1;
+$a ??= $b;
+// https://wiki.php.net/rfc/spread_operator_for_array
+$x = [...$foo];
+$x = [...$foo];
+$x = [...$foo, ...$bar];
+$x = [...$foo, ...$bar];
+$x = [
+    ...$foo,
+    ...$bar,
+];
+$x = [
+    ...$foo,
+    ...$bar,
+];
+$x = [...$foo, ...$bar];
+$x = [...$foo, ...$bar];
+// https://wiki.php.net/rfc/typed_properties_v2
+class MyClass
+{
+    public iterable $baz;
+    public ?Bar $qux;
+    protected string $bar;
+    private ?int $foo;
+}
+// https://wiki.php.net/rfc/arrow_functions_v2
+$foo = static fn ($v) => (string) $v;
+
+--INPUT--
+<?php
+// https://wiki.php.net/rfc/numeric_literal_separator
+echo pow(10_0, 2);
+if ($b === 1_000);
+// https://wiki.php.net/rfc/null_coalesce_equal_operator
+$a??=1;
+$a ??= $b;
+// https://wiki.php.net/rfc/spread_operator_for_array
+$x = array(...$foo, );
+$x = [...$foo, ];
+$x = array(...$foo , ...$bar);
+$x = [...$foo , ...$bar];
+$x = array(
+    ...$foo,
+    ...$bar
+);
+$x = [
+    ...$foo,
+    ...$bar
+];
+$x = array(...$foo,...$bar);
+$x = [...$foo,...$bar];
+// https://wiki.php.net/rfc/typed_properties_v2
+class MyClass {
+    private ?int $foo;
+    protected string $bar;
+    public iterable $baz;
+    var ? Foo\Bar $qux;
+}
+// https://wiki.php.net/rfc/arrow_functions_v2
+$foo = fn ($v)=> (string)$v;

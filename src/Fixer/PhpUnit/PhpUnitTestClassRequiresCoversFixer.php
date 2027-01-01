@@ -35,17 +35,19 @@ final class PhpUnitTestClassRequiresCoversFixer extends AbstractPhpUnitFixer imp
             'Adds a default `@coversNothing` annotation to PHPUnit test classes that have no `@covers*` annotation.',
             [
                 new CodeSample(
-                    '<?php
-final class MyTest extends \PHPUnit_Framework_TestCase
-{
-    public function testSomeTest()
-    {
-        $this->assertSame(a(), b());
-    }
-}
-'
+                    <<<'PHP'
+                        <?php
+                        final class MyTest extends \PHPUnit_Framework_TestCase
+                        {
+                            public function testSomeTest()
+                            {
+                                $this->assertSame(a(), b());
+                            }
+                        }
+
+                        PHP,
                 ),
-            ]
+            ],
         );
     }
 
@@ -64,6 +66,11 @@ final class MyTest extends \PHPUnit_Framework_TestCase
         $classIndex = $tokens->getPrevTokenOfKind($startIndex, [[\T_CLASS]]);
 
         $tokensAnalyzer = new TokensAnalyzer($tokens);
+
+        if ($tokensAnalyzer->isAnonymousClass($classIndex)) {
+            return;
+        }
+
         $modifiers = $tokensAnalyzer->getClassyModifiers($classIndex);
 
         if (isset($modifiers['abstract'])) {

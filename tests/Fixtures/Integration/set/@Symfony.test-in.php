@@ -20,6 +20,9 @@ class FooBar
 {
 
 
+    /**
+     * @const int
+     */
     const SOME_CONST = 42;
 
     private $fooBar;
@@ -109,6 +112,13 @@ implements
         $b = $a === 1 ? 'a' : 'b';
         echo $b;;
     }
+}
+
+function makeHandler($id)
+{
+    return static function () use ($id) {
+        return 1;
+    };
 }
 
 final class FinalClass

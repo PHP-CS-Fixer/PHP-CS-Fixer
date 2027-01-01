@@ -18,6 +18,7 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Tokens;
 
 /**
@@ -30,25 +31,29 @@ final class NoNullPropertyInitializationFixer extends AbstractFixer
     public function getDefinition(): FixerDefinitionInterface
     {
         return new FixerDefinition(
-            'Properties MUST not be explicitly initialized with `null` except when they have a type declaration (PHP 7.4).',
+            'Properties MUST not be explicitly initialised with `null` except when they have a type declaration (PHP 7.4).',
             [
                 new CodeSample(
-                    '<?php
-class Foo {
-    public $bar = null;
-    public ?string $baz = null;
-    public ?string $baux;
-}
-'
+                    <<<'PHP'
+                        <?php
+                        class Foo {
+                            public $bar = null;
+                            public ?string $baz = null;
+                            public ?string $baux;
+                        }
+
+                        PHP,
                 ),
                 new CodeSample(
-                    '<?php
-class Foo {
-    public static $foo = null;
-}
-'
+                    <<<'PHP'
+                        <?php
+                        class Foo {
+                            public static $foo = null;
+                        }
+
+                        PHP,
                 ),
-            ]
+            ],
         );
     }
 
@@ -75,6 +80,8 @@ class Foo {
             if (0 === $classLevel) {
                 continue;
             }
+
+            \assert(isset($inClass[$classLevel]));
 
             if ($tokens[$index]->equals('{')) {
                 ++$inClass[$classLevel];
@@ -122,10 +129,17 @@ class Foo {
                         $index = $tokens->getNextMeaningfulToken($index);
                     }
 
-                    if ($tokens[$index]->equals([\T_STRING, 'null'], false)) {
+                    $nextIndex = $tokens->getNextMeaningfulToken($index);
+
+                    // `null` has to be the whole value, `null ?? Foo::BAR` is not the same as no value
+                    if (
+                        $tokens[$index]->equals([\T_STRING, 'null'], false)
+                        && null !== $nextIndex
+                        && ($tokens[$nextIndex]->equalsAny([',', ';']) || $tokens[$nextIndex]->isGivenKind(CT::T_PROPERTY_HOOK_BRACE_OPEN))
+                    ) {
                         for ($i = $varTokenIndex + 1; $i <= $index; ++$i) {
                             if (
-                                !($tokens[$i]->isWhitespace() && str_contains($tokens[$i]->getContent(), "\n"))
+                                !($tokens[$i]->isWhitespace() && str_contains($tokens[$i]->content, "\n"))
                                 && !$tokens[$i]->isComment()
                             ) {
                                 $tokens->clearAt($i);

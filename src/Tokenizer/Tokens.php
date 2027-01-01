@@ -15,11 +15,12 @@ declare(strict_types=1);
 namespace PhpCsFixer\Tokenizer;
 
 use PhpCsFixer\Console\Application;
+use PhpCsFixer\Future;
 use PhpCsFixer\Hasher;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\NamespacesAnalyzer;
-use PhpCsFixer\Utils;
+use PhpCsFixer\TrimCharacters;
 
 /**
  * Collection of code tokens.
@@ -30,7 +31,12 @@ use PhpCsFixer\Utils;
  *
  * @extends \SplFixedArray<Token>
  *
- * @method Token offsetGet($offset)
+ * `SplFixedArray` uses `T|null` in return types because value can be null if an offset is unset or if the size does not match the number of elements.
+ * But our class takes care of it and always ensures correct size and indexes, so that these methods never return `null` instead of `Token`.
+ *
+ * @method Token                 offsetGet($offset)
+ * @method \Iterator<int, Token> getIterator()
+ * @method array<int, Token>     toArray()
  *
  * @phpstan-import-type _PhpTokenKind from Token
  * @phpstan-import-type _PhpTokenArray from Token
@@ -42,24 +48,56 @@ use PhpCsFixer\Utils;
  *
  * @final
  *
+ * @TODO 4.0: mark as final
+ *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
 class Tokens extends \SplFixedArray
 {
-    public const BLOCK_TYPE_PARENTHESIS_BRACE = 1;
-    public const BLOCK_TYPE_CURLY_BRACE = 2;
-    public const BLOCK_TYPE_INDEX_SQUARE_BRACE = 3;
-    public const BLOCK_TYPE_ARRAY_SQUARE_BRACE = 4;
+    /** @deprecated use BLOCK_TYPE_PARENTHESIS instead */
+    public const BLOCK_TYPE_PARENTHESIS_BRACE = self::BLOCK_TYPE_PARENTHESIS; // @phpstan-ignore shipmonk.deadConstant
+    public const BLOCK_TYPE_PARENTHESIS = 1;
+
+    /** @deprecated use BLOCK_TYPE_BRACE instead */
+    public const BLOCK_TYPE_CURLY_BRACE = self::BLOCK_TYPE_BRACE; // @phpstan-ignore shipmonk.deadConstant
+    public const BLOCK_TYPE_BRACE = 2;
+
+    /** @deprecated use BLOCK_TYPE_INDEX_BRACKET instead */
+    public const BLOCK_TYPE_INDEX_SQUARE_BRACE = self::BLOCK_TYPE_INDEX_BRACKET; // @phpstan-ignore shipmonk.deadConstant
+    public const BLOCK_TYPE_INDEX_BRACKET = 3;
+
+    /** @deprecated use BLOCK_TYPE_ARRAY_BRACKET instead */
+    public const BLOCK_TYPE_ARRAY_SQUARE_BRACE = self::BLOCK_TYPE_ARRAY_BRACKET; // @phpstan-ignore shipmonk.deadConstant
+    public const BLOCK_TYPE_ARRAY_BRACKET = 4;
+
     public const BLOCK_TYPE_DYNAMIC_PROP_BRACE = 5;
+
     public const BLOCK_TYPE_DYNAMIC_VAR_BRACE = 6;
-    public const BLOCK_TYPE_ARRAY_INDEX_CURLY_BRACE = 7;
+
+    /** @deprecated use BLOCK_TYPE_INDEX_BRACE instead */
+    public const BLOCK_TYPE_ARRAY_INDEX_CURLY_BRACE = self::BLOCK_TYPE_INDEX_BRACE; // @phpstan-ignore shipmonk.deadConstant
+    public const BLOCK_TYPE_INDEX_BRACE = 7;
+
     public const BLOCK_TYPE_GROUP_IMPORT_BRACE = 8;
-    public const BLOCK_TYPE_DESTRUCTURING_SQUARE_BRACE = 9;
-    public const BLOCK_TYPE_BRACE_CLASS_INSTANTIATION = 10;
+
+    /** @deprecated use BLOCK_TYPE_DESTRUCTURING_BRACKET instead */
+    public const BLOCK_TYPE_DESTRUCTURING_SQUARE_BRACE = self::BLOCK_TYPE_DESTRUCTURING_BRACKET; // @phpstan-ignore shipmonk.deadConstant
+    public const BLOCK_TYPE_DESTRUCTURING_BRACKET = 9;
+
+    /** @deprecated use BLOCK_TYPE_CLASS_INSTANTIATION_PARENTHESIS instead */
+    public const BLOCK_TYPE_BRACE_CLASS_INSTANTIATION = self::BLOCK_TYPE_CLASS_INSTANTIATION_PARENTHESIS; // @phpstan-ignore shipmonk.deadConstant
+    public const BLOCK_TYPE_CLASS_INSTANTIATION_PARENTHESIS = 10;
+
     public const BLOCK_TYPE_ATTRIBUTE = 11;
+
     public const BLOCK_TYPE_DISJUNCTIVE_NORMAL_FORM_TYPE_PARENTHESIS = 12;
-    public const BLOCK_TYPE_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE = 13;
+
+    /** @deprecated use BLOCK_TYPE_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE instead */
+    public const BLOCK_TYPE_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE = self::BLOCK_TYPE_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE; // @phpstan-ignore shipmonk.deadConstant
+    public const BLOCK_TYPE_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE = 13;
+
     public const BLOCK_TYPE_COMPLEX_STRING_VARIABLE = 14;
+
     public const BLOCK_TYPE_PROPERTY_HOOK = 15;
 
     /**
@@ -160,17 +198,14 @@ class Tokens extends \SplFixedArray
             foreach (self::getBlockEdgeDefinitions() as $type => $definition) {
                 $blockEdgeKinds[
                     \is_string($definition['start']) ? $definition['start'] : $definition['start'][0]
-                ] = ['type' => $type, 'isStart' => true];
+                    ] = ['type' => $type, 'isStart' => true];
                 $blockEdgeKinds[
                     \is_string($definition['end']) ? $definition['end'] : $definition['end'][0]
-                ] = ['type' => $type, 'isStart' => false];
+                    ] = ['type' => $type, 'isStart' => false];
             }
         }
 
-        // inlined extractTokenKind() call on the hot path
-        $tokenKind = $token->isArray() ? $token->getId() : $token->getContent();
-
-        return $blockEdgeKinds[$tokenKind] ?? null;
+        return $blockEdgeKinds[$token->kind] ?? null;
     }
 
     /**
@@ -184,9 +219,9 @@ class Tokens extends \SplFixedArray
         $tokens = new self(\count($array));
 
         if (false !== $saveIndices && !array_is_list($array)) {
-            Utils::triggerDeprecation(new \InvalidArgumentException(\sprintf(
+            Future::triggerDeprecation(new \InvalidArgumentException(\sprintf(
                 'Parameter "array" should be a list. This will be enforced in version %d.0.',
-                Application::getMajorVersion() + 1
+                Application::getMajorVersion() + 1,
             )));
 
             foreach ($array as $key => $val) {
@@ -237,22 +272,23 @@ class Tokens extends \SplFixedArray
      */
     public static function getBlockEdgeDefinitions(): array
     {
+        // @FRS TODO sprawdzic spojnosc na koniec
         return [
-            self::BLOCK_TYPE_CURLY_BRACE => [
+            self::BLOCK_TYPE_BRACE => [
                 'start' => '{',
                 'end' => '}',
             ],
-            self::BLOCK_TYPE_PARENTHESIS_BRACE => [
+            self::BLOCK_TYPE_PARENTHESIS => [
                 'start' => '(',
                 'end' => ')',
             ],
-            self::BLOCK_TYPE_INDEX_SQUARE_BRACE => [
+            self::BLOCK_TYPE_INDEX_BRACKET => [
                 'start' => '[',
                 'end' => ']',
             ],
-            self::BLOCK_TYPE_ARRAY_SQUARE_BRACE => [
-                'start' => [CT::T_ARRAY_SQUARE_BRACE_OPEN, '['],
-                'end' => [CT::T_ARRAY_SQUARE_BRACE_CLOSE, ']'],
+            self::BLOCK_TYPE_ARRAY_BRACKET => [
+                'start' => [CT::T_ARRAY_BRACKET_OPEN, '['],
+                'end' => [CT::T_ARRAY_BRACKET_CLOSE, ']'],
             ],
             self::BLOCK_TYPE_DYNAMIC_PROP_BRACE => [
                 'start' => [CT::T_DYNAMIC_PROP_BRACE_OPEN, '{'],
@@ -262,29 +298,29 @@ class Tokens extends \SplFixedArray
                 'start' => [CT::T_DYNAMIC_VAR_BRACE_OPEN, '{'],
                 'end' => [CT::T_DYNAMIC_VAR_BRACE_CLOSE, '}'],
             ],
-            self::BLOCK_TYPE_ARRAY_INDEX_CURLY_BRACE => [
-                'start' => [CT::T_ARRAY_INDEX_CURLY_BRACE_OPEN, '{'],
-                'end' => [CT::T_ARRAY_INDEX_CURLY_BRACE_CLOSE, '}'],
+            self::BLOCK_TYPE_INDEX_BRACE => [
+                'start' => [CT::T_ARRAY_INDEX_BRACE_OPEN, '{'],
+                'end' => [CT::T_ARRAY_INDEX_BRACE_CLOSE, '}'],
             ],
             self::BLOCK_TYPE_GROUP_IMPORT_BRACE => [
                 'start' => [CT::T_GROUP_IMPORT_BRACE_OPEN, '{'],
                 'end' => [CT::T_GROUP_IMPORT_BRACE_CLOSE, '}'],
             ],
-            self::BLOCK_TYPE_DESTRUCTURING_SQUARE_BRACE => [
-                'start' => [CT::T_DESTRUCTURING_SQUARE_BRACE_OPEN, '['],
-                'end' => [CT::T_DESTRUCTURING_SQUARE_BRACE_CLOSE, ']'],
+            self::BLOCK_TYPE_DESTRUCTURING_BRACKET => [
+                'start' => [CT::T_DESTRUCTURING_BRACKET_OPEN, '['],
+                'end' => [CT::T_DESTRUCTURING_BRACKET_CLOSE, ']'],
             ],
-            self::BLOCK_TYPE_BRACE_CLASS_INSTANTIATION => [
-                'start' => [CT::T_BRACE_CLASS_INSTANTIATION_OPEN, '('],
-                'end' => [CT::T_BRACE_CLASS_INSTANTIATION_CLOSE, ')'],
+            self::BLOCK_TYPE_CLASS_INSTANTIATION_PARENTHESIS => [
+                'start' => [CT::T_CLASS_INSTANTIATION_PARENTHESIS_OPEN, '('],
+                'end' => [CT::T_CLASS_INSTANTIATION_PARENTHESIS_CLOSE, ')'],
             ],
             self::BLOCK_TYPE_DISJUNCTIVE_NORMAL_FORM_TYPE_PARENTHESIS => [
                 'start' => [CT::T_DISJUNCTIVE_NORMAL_FORM_TYPE_PARENTHESIS_OPEN, '('],
                 'end' => [CT::T_DISJUNCTIVE_NORMAL_FORM_TYPE_PARENTHESIS_CLOSE, ')'],
             ],
-            self::BLOCK_TYPE_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE => [
-                'start' => [CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_OPEN, '{'],
-                'end' => [CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_CURLY_BRACE_CLOSE, '}'],
+            self::BLOCK_TYPE_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE => [
+                'start' => [CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_OPEN, '{'],
+                'end' => [CT::T_DYNAMIC_CLASS_CONSTANT_FETCH_BRACE_CLOSE, '}'],
             ],
             self::BLOCK_TYPE_COMPLEX_STRING_VARIABLE => [
                 'start' => [\T_DOLLAR_OPEN_CURLY_BRACES, '${'],
@@ -305,6 +341,8 @@ class Tokens extends \SplFixedArray
      * Set new size of collection.
      *
      * @param int $size
+     *
+     * @throws \RuntimeException
      */
     #[\ReturnTypeWillChange]
     public function setSize($size): bool
@@ -320,9 +358,9 @@ class Tokens extends \SplFixedArray
     public function offsetUnset($index): void
     {
         if (\count($this) - 1 !== $index) {
-            Utils::triggerDeprecation(new \InvalidArgumentException(\sprintf(
+            Future::triggerDeprecation(new \InvalidArgumentException(\sprintf(
                 'Tokens should be a list - only the last index can be unset. This will be enforced in version %d.0.',
-                Application::getMajorVersion() + 1
+                Application::getMajorVersion() + 1,
             )));
         }
 
@@ -357,10 +395,18 @@ class Tokens extends \SplFixedArray
     public function offsetSet($index, $newval): void
     {
         if (0 > $index || \count($this) <= $index) {
-            Utils::triggerDeprecation(new \InvalidArgumentException(\sprintf(
+            Future::triggerDeprecation(new \InvalidArgumentException(\sprintf(
                 'Tokens should be a list - index must be within the existing range. This will be enforced in version %d.0.',
-                Application::getMajorVersion() + 1
+                Application::getMajorVersion() + 1,
             )));
+        }
+
+        if (!$newval instanceof Token) {
+            Future::triggerDeprecation(new \InvalidArgumentException(\sprintf(
+                'Tokens should be a list of Token instances - newval must be a Token. This will be enforced in version %d.0.',
+                Application::getMajorVersion() + 1,
+            )));
+            $newval = new Token($newval);
         }
 
         if (isset($this[$index])) {
@@ -372,7 +418,13 @@ class Tokens extends \SplFixedArray
             }
         }
 
-        if (!isset($this[$index]) || !$this[$index]->equals($newval)) {
+        /**
+         * @TODO v4: convert to `(!isset($this[$index]) || !$this[$index]->equals($newval))` @MARKER_AMPERSAND_HANDLING
+         *
+         * Token::equals() matches a literal ampersand to an id-based one.
+         * The found token collection tracks these as distinct token kinds.
+         */
+        if (!isset($this[$index]) || $this[$index]->id !== $newval->id || $this[$index]->content !== $newval->content) {
             if (isset($this[$index])) {
                 $this->unregisterFoundToken($this[$index]);
             }
@@ -468,16 +520,16 @@ class Tokens extends \SplFixedArray
         $removeLastCommentLine = static function (self $tokens, int $index, int $indexOffset, string $whitespace): string {
             $token = $tokens[$index];
 
-            if (1 === $indexOffset && $token->isGivenKind(\T_OPEN_TAG)) {
+            if (1 === $indexOffset && \T_OPEN_TAG === $token->kind) {
                 if (str_starts_with($whitespace, "\r\n")) {
-                    $tokens[$index] = new Token([\T_OPEN_TAG, rtrim($token->getContent())."\r\n"]);
+                    $tokens[$index] = new Token([\T_OPEN_TAG, rtrim($token->content, TrimCharacters::DEFAULT)."\r\n"]);
 
                     return \strlen($whitespace) > 2 // @TODO: can be removed on PHP 8; https://php.net/manual/en/function.substr.php
                         ? substr($whitespace, 2)
                         : '';
                 }
 
-                $tokens[$index] = new Token([\T_OPEN_TAG, rtrim($token->getContent()).$whitespace[0]]);
+                $tokens[$index] = new Token([\T_OPEN_TAG, rtrim($token->content, TrimCharacters::DEFAULT).$whitespace[0]]);
 
                 return \strlen($whitespace) > 1 // @TODO: can be removed on PHP 8; https://php.net/manual/en/function.substr.php
                     ? substr($whitespace, 1)
@@ -507,7 +559,7 @@ class Tokens extends \SplFixedArray
 
         $this->insertAt(
             $index + $indexOffset,
-            [new Token([\T_WHITESPACE, $whitespace])]
+            [new Token([\T_WHITESPACE, $whitespace])],
         );
 
         return true;
@@ -541,6 +593,8 @@ class Tokens extends \SplFixedArray
      * @param null|int                $end          optional limit
      *
      * @return ($possibleKind is int ? array<int<0, max>, Token> : array<int, array<int<0, max>, Token>>)
+     *
+     * @TODO v3.99+|v4.0: @MARKER_KIND_CLEANUP deprecate me as "kind===id" here and introduce new method to check against kind===->kind"
      */
     public function findGivenKind($possibleKind, int $start = 0, ?int $end = null): array
     {
@@ -548,21 +602,19 @@ class Tokens extends \SplFixedArray
             $end = \count($this);
         }
 
-        $elements = [];
-        $possibleKinds = (array) $possibleKind;
-
-        foreach ($possibleKinds as $kind) {
-            $elements[$kind] = [];
+        $elements = array_fill_keys((array) $possibleKind, []);
+        $remaining = 0;
+        foreach ($elements as $kind => $dummy) {
+            $remaining += $this->foundTokenKinds[$kind] ?? 0;
         }
 
-        $possibleKinds = array_filter($possibleKinds, fn ($kind): bool => $this->isTokenKindFound($kind));
+        for ($i = $start; $remaining > 0 && $i < $end; ++$i) {
+            $token = $this[$i];
+            $id = $token->id;
 
-        if (\count($possibleKinds) > 0) {
-            for ($i = $start; $i < $end; ++$i) {
-                $token = $this[$i];
-                if ($token->isGivenKind($possibleKinds)) {
-                    $elements[$token->getId()][$i] = $token;
-                }
+            if (null !== $id && isset($elements[$id])) {
+                $elements[$id][$i] = $token;
+                --$remaining;
             }
         }
 
@@ -590,7 +642,7 @@ class Tokens extends \SplFixedArray
         $code = '';
 
         for ($i = $start; $i <= $end; ++$i) {
-            $code .= $this[$i]->getContent();
+            $code .= $this[$i]->content;
         }
 
         return $code;
@@ -619,13 +671,13 @@ class Tokens extends \SplFixedArray
         if (null === $this->collectionHash) {
             $this->collectionHash = self::calculateHash(
                 $this->getCodeHash()
-                .'#'
-                .\count($this)
-                .'#'
-                .implode(
-                    '',
-                    array_map(static fn (?Token $token): ?int => null !== $token ? $token->getId() : null, $this->toArray())
-                )
+                    .'#'
+                    .\count($this)
+                    .'#'
+                    .implode(
+                        '',
+                        \array_map(static fn (?Token $token): ?int => null !== $token ? $token->id : null, $this->toArray()),
+                    ),
             );
         }
 
@@ -653,6 +705,8 @@ class Tokens extends \SplFixedArray
      * @param int                                   $index         token index
      * @param list<_PhpTokenPrototypePartial|Token> $tokens        possible tokens
      * @param bool                                  $caseSensitive perform a case sensitive comparison
+     *
+     * @TODO v3.99+|v4.0: @MARKER_KIND_CLEANUP deprecate me as "kind===id" here and introduce new method to check against kind===->kind"
      */
     public function getNextTokenOfKind(int $index, array $tokens = [], bool $caseSensitive = true): ?int
     {
@@ -700,6 +754,8 @@ class Tokens extends \SplFixedArray
      * @param int                                   $index         token index
      * @param list<_PhpTokenPrototypePartial|Token> $tokens        possible tokens
      * @param bool                                  $caseSensitive perform a case sensitive comparison
+     *
+     * @TODO v3.99+|v4.0: @MARKER_KIND_CLEANUP deprecate me as "kind===id" here and introduce new method to check against kind===->kind"
      */
     public function getPrevTokenOfKind(int $index, array $tokens = [], bool $caseSensitive = true): ?int
     {
@@ -713,14 +769,16 @@ class Tokens extends \SplFixedArray
      * @param -1|1                                  $direction
      * @param list<_PhpTokenPrototypePartial|Token> $tokens        possible tokens
      * @param bool                                  $caseSensitive perform a case sensitive comparison
+     *
+     * @TODO v3.99+|v4.0: @MARKER_KIND_CLEANUP deprecate me as "kind===id" here and introduce new method to check against kind===->kind"
      */
     public function getTokenOfKindSibling(int $index, int $direction, array $tokens = [], bool $caseSensitive = true): ?int
     {
         $tokens = array_values(
             array_filter(
                 $tokens,
-                fn ($token): bool => $this->isTokenKindFound($this->extractTokenKind($token))
-            )
+                fn ($token): bool => $this->isTokenKindFound($this->extractTokenKind($token)),
+            ),
         );
 
         if (0 === \count($tokens)) {
@@ -745,6 +803,8 @@ class Tokens extends \SplFixedArray
      * @param int                                   $index     token index
      * @param -1|1                                  $direction
      * @param list<_PhpTokenPrototypePartial|Token> $tokens    possible tokens
+     *
+     * @TODO v3.99+|v4.0: @MARKER_KIND_CLEANUP deprecate me as "kind===id" here and introduce new method to check against kind===->kind"
      */
     public function getTokenNotOfKindSibling(int $index, int $direction, array $tokens = []): ?int
     {
@@ -761,6 +821,8 @@ class Tokens extends \SplFixedArray
      * @param int       $index     token index
      * @param -1|1      $direction
      * @param list<int> $kinds     possible tokens kinds
+     *
+     * @TODO v3.99+|v4.0: @MARKER_KIND_CLEANUP deprecate me as "kind===id" here and introduce new method to check against kind===->kind"
      */
     public function getTokenNotOfKindsSibling(int $index, int $direction, array $kinds = []): ?int
     {
@@ -779,11 +841,17 @@ class Tokens extends \SplFixedArray
      */
     public function getMeaningfulTokenSibling(int $index, int $direction): ?int
     {
-        return $this->getTokenNotOfKindsSibling(
-            $index,
-            $direction,
-            [\T_WHITESPACE, \T_COMMENT, \T_DOC_COMMENT]
-        );
+        while (true) {
+            $index += $direction;
+            if (!$this->offsetExists($index)) {
+                return null;
+            }
+
+            $token = $this[$index];
+            if ('' !== $token->content && !$token->isAnyKind([\T_WHITESPACE, \T_COMMENT, \T_DOC_COMMENT])) {
+                return $index;
+            }
+        }
     }
 
     /**
@@ -829,7 +897,7 @@ class Tokens extends \SplFixedArray
     /**
      * Find a sequence of meaningful tokens and returns the array of their locations.
      *
-     * @param non-empty-list<_PhpTokenPrototypePartial|Token> $sequence      an array of token (kinds)
+     * @param non-empty-list<_PhpTokenPrototypePartial|Token> $sequence      an array of token
      * @param int                                             $start         start index, defaulting to the start of the file
      * @param null|int                                        $end           end index, defaulting to the end of the file
      * @param array<int, bool>|bool                           $caseSensitive global case sensitiveness or a list of booleans, whose keys should match
@@ -848,11 +916,11 @@ class Tokens extends \SplFixedArray
         // $end defaults to the end of the collection
         $end = null === $end ? \count($this) - 1 : min($end, \count($this) - 1);
 
+        \assert($start >= 0);
+
         if ($start + $sequenceCount - 1 > $end) {
             return null;
         }
-
-        $nonMeaningFullKind = [\T_COMMENT, \T_DOC_COMMENT, \T_WHITESPACE];
 
         // make sure the sequence content is "meaningful"
         foreach ($sequence as $key => $token) {
@@ -867,11 +935,11 @@ class Tokens extends \SplFixedArray
                 $token = new Token($token);
             }
 
-            if ($token->isGivenKind($nonMeaningFullKind)) {
+            if ($token->isAnyKind([\T_COMMENT, \T_DOC_COMMENT, \T_WHITESPACE])) {
                 throw new \InvalidArgumentException(\sprintf('Non-meaningful token at position: "%s".', $key));
             }
 
-            if ('' === $token->getContent()) {
+            if ('' === $token->content) {
                 throw new \InvalidArgumentException(\sprintf('Non-meaningful (empty) token at position: "%s".', $key));
             }
         }
@@ -890,17 +958,15 @@ class Tokens extends \SplFixedArray
         unset($sequence[$firstKey]);
 
         // begin searching for the first token in the sequence (start included)
-        $index = $start - 1;
-        while ($index <= $end) {
-            $index = $this->getNextTokenOfKind($index, [$firstToken], $firstCs);
+        for ($index = $start; $index <= $end; ++$index) {
+            $current = $this[$index];
 
-            // ensure we found a match and didn't get past the end index
-            if (null === $index || $index > $end) {
-                return null;
+            if (!$current->equals($firstToken, $firstCs)) {
+                continue;
             }
 
             // initialise the result array with the current index
-            $result = [$index => $this[$index]];
+            $result = [$index => $current];
 
             // advance cursor to the current position
             $currIdx = $index;
@@ -911,16 +977,20 @@ class Tokens extends \SplFixedArray
 
                 // ensure we didn't go too far
                 if (null === $currIdx || $currIdx > $end) {
-                    return null;
+                    continue 2;
                 }
 
-                if (!$this[$currIdx]->equals($token, self::isKeyCaseSensitive($caseSensitive, $key))) {
+                \assert($currIdx >= 0);
+
+                $current = $this[$currIdx];
+
+                if (!$current->equals($token, self::isKeyCaseSensitive($caseSensitive, $key))) {
                     // not a match, restart the outer loop
                     continue 2;
                 }
 
                 // append index to the result array
-                $result[$currIdx] = $this[$currIdx];
+                $result[$currIdx] = $current;
             }
 
             // do we have a complete match?
@@ -1014,7 +1084,7 @@ class Tokens extends \SplFixedArray
             $itemsCount -= $sliceCount;
 
             foreach ($slice as $indexItem => $item) {
-                if ('' === $item->getContent()) {
+                if ('' === $item->content) {
                     throw new \InvalidArgumentException('Must not add empty token to collection.');
                 }
 
@@ -1037,7 +1107,7 @@ class Tokens extends \SplFixedArray
     {
         $token = $this[$index];
 
-        return null === $token->getId() && '' === $token->getContent();
+        return null === $token->id && '' === $token->content;
     }
 
     public function clearAt(int $index): void
@@ -1138,7 +1208,7 @@ class Tokens extends \SplFixedArray
         $this->applyTransformers();
 
         if (\PHP_VERSION_ID < 8_00_00) {
-            $this->rewind();
+            $this->rewind(); // @phpstan-ignore method.notFound
         }
 
         $this->changed = true;
@@ -1161,7 +1231,7 @@ class Tokens extends \SplFixedArray
         }
 
         if (\PHP_VERSION_ID < 8_00_00) {
-            $this->rewind();
+            $this->rewind(); // @phpstan-ignore method.notFound
         }
 
         return json_encode($output, \JSON_THROW_ON_ERROR | \JSON_PRETTY_PRINT | \JSON_NUMERIC_CHECK);
@@ -1240,7 +1310,7 @@ class Tokens extends \SplFixedArray
         }
 
         return 0 === $this->countTokenKind(\T_INLINE_HTML)
-            || (1 === $this->countTokenKind(\T_INLINE_HTML) && Preg::match('/^#!.+$/', $this[0]->getContent()));
+            || (1 === $this->countTokenKind(\T_INLINE_HTML) && Preg::match('/^#!.+$/', $this[0]->content));
     }
 
     /**
@@ -1250,7 +1320,7 @@ class Tokens extends \SplFixedArray
     public function isPartialCodeMultiline(int $start, int $end): bool
     {
         for ($i = $start; $i <= $end; ++$i) {
-            if (str_contains($this[$i]->getContent(), "\n")) {
+            if (str_contains($this[$i]->content, "\n")) {
                 return true;
             }
         }
@@ -1288,9 +1358,9 @@ class Tokens extends \SplFixedArray
         $prevIndex = $this->getNonEmptySibling($index, -1);
 
         if ($this[$prevIndex]->isWhitespace()) {
-            $this[$prevIndex] = new Token([\T_WHITESPACE, $this[$prevIndex]->getContent().$this[$nextIndex]->getContent()]);
+            $this[$prevIndex] = new Token([\T_WHITESPACE, $this[$prevIndex]->content.$this[$nextIndex]->content]);
         } elseif ($this->isEmptyAt($prevIndex + 1)) {
-            $this[$prevIndex + 1] = new Token([\T_WHITESPACE, $this[$nextIndex]->getContent()]);
+            $this[$prevIndex + 1] = new Token([\T_WHITESPACE, $this[$nextIndex]->content]);
         }
 
         $this->clearAt($nextIndex);
@@ -1342,6 +1412,7 @@ class Tokens extends \SplFixedArray
         $this->namespaceDeclarations = null;
         $this->blockStartCache = [];
         $this->blockEndCache = [];
+        $this->foundTokenKinds = [];
 
         parent::setSize(0);
     }
@@ -1374,8 +1445,8 @@ class Tokens extends \SplFixedArray
             $tokenToCheck = $this[$whitespaceIndex];
 
             // if the token candidate to remove is preceded by single line comment we do not consider the new line after this comment as part of T_WHITESPACE
-            if (isset($this[$whitespaceIndex - 1]) && $this[$whitespaceIndex - 1]->isComment() && !str_starts_with($this[$whitespaceIndex - 1]->getContent(), '/*')) {
-                [, $newContent, $whitespacesToCheck] = Preg::split('/^(\R)/', $this[$whitespaceIndex]->getContent(), -1, \PREG_SPLIT_DELIM_CAPTURE);
+            if (isset($this[$whitespaceIndex - 1]) && $this[$whitespaceIndex - 1]->isComment() && !str_starts_with($this[$whitespaceIndex - 1]->content, '/*')) {
+                [, $newContent, $whitespacesToCheck] = Preg::split('/^(\R)/', $this[$whitespaceIndex]->content, -1, \PREG_SPLIT_DELIM_CAPTURE);
 
                 if ('' === $whitespacesToCheck) {
                     return;
@@ -1412,10 +1483,14 @@ class Tokens extends \SplFixedArray
         }
 
         if ($findEnd && isset($this->blockStartCache[$searchIndex])) {
+            \assert($this->blockStartCache[$searchIndex] >= 0);
+
             return $this->blockStartCache[$searchIndex];
         }
 
         if (!$findEnd && isset($this->blockEndCache[$searchIndex])) {
+            \assert($this->blockEndCache[$searchIndex] >= 0);
+
             return $this->blockEndCache[$searchIndex];
         }
 
@@ -1459,6 +1534,8 @@ class Tokens extends \SplFixedArray
             throw new \UnexpectedValueException(\sprintf('Missing block "%s".', $findEnd ? 'end' : 'start'));
         }
 
+        \assert($index >= 0 && $startIndex >= 0);
+
         if ($startIndex < $index) {
             $this->blockStartCache[$startIndex] = $index;
             $this->blockEndCache[$index] = $startIndex;
@@ -1488,6 +1565,8 @@ class Tokens extends \SplFixedArray
         if (!self::hasCache($key)) {
             throw new \OutOfBoundsException(\sprintf('Unknown cache key: "%s".', $key));
         }
+
+        \assert(isset(self::$cache[$key]));
 
         return self::$cache[$key];
     }
@@ -1533,8 +1612,7 @@ class Tokens extends \SplFixedArray
      */
     private function registerFoundToken(Token $token): void
     {
-        // inlined extractTokenKind() call on the hot path
-        $tokenKind = $token->isArray() ? $token->getId() : $token->getContent();
+        $tokenKind = $token->kind;
 
         $this->foundTokenKinds[$tokenKind] ??= 0;
         ++$this->foundTokenKinds[$tokenKind];
@@ -1545,8 +1623,7 @@ class Tokens extends \SplFixedArray
      */
     private function unregisterFoundToken(Token $token): void
     {
-        // inlined extractTokenKind() call on the hot path
-        $tokenKind = $token->isArray() ? $token->getId() : $token->getContent();
+        $tokenKind = $token->kind;
 
         \assert(($this->foundTokenKinds[$tokenKind] ?? 0) > 0);
         --$this->foundTokenKinds[$tokenKind];
@@ -1560,7 +1637,7 @@ class Tokens extends \SplFixedArray
     private function extractTokenKind($token)
     {
         return $token instanceof Token
-            ? ($token->isArray() ? $token->getId() : $token->getContent())
+            ? $token->kind
             : (\is_array($token) ? $token[0] : $token);
     }
 
@@ -1568,6 +1645,8 @@ class Tokens extends \SplFixedArray
      * @param int                 $index     token index
      * @param -1|1                $direction
      * @param callable(int): bool $filter
+     *
+     * @TODO v3.99+|v4.0: @MARKER_KIND_CLEANUP clean me, we claim "of kind" but take any callback
      */
     private function getTokenNotOfKind(int $index, int $direction, callable $filter): ?int
     {

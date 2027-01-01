@@ -45,10 +45,10 @@ final class BacktickToShellExecFixer extends AbstractFixer
                         $plain = `ls -lah`;
                         $withVar = `ls -lah $var1 ${var2} {$var3} {$var4[0]} {$var5->call()}`;
 
-                        EOT
+                        EOT,
                 ),
             ],
-            'Conversion is done only when it is non risky, so when special chars like single-quotes, double-quotes and backticks are not used inside the command.'
+            'Conversion is done only when it is non risky, so when special chars like single-quotes, double-quotes and backticks are not used inside the command.',
         );
     }
 
@@ -124,7 +124,7 @@ final class BacktickToShellExecFixer extends AbstractFixer
                 continue;
             }
 
-            $content = $token->getContent();
+            $content = $token->content;
             // Escaping special chars depends on the context: too tricky
             if (Preg::match('/[`"\']/u', $content)) {
                 return;

@@ -15,16 +15,21 @@ declare(strict_types=1);
 namespace PhpCsFixer\Tests\Console;
 
 use PhpCsFixer\AbstractFixer;
+use PhpCsFixer\Cache\FileCacheManager;
+use PhpCsFixer\Cache\FileHandler;
 use PhpCsFixer\Cache\NullCacheManager;
 use PhpCsFixer\Config;
+use PhpCsFixer\Config\FixerAnnotationMode;
 use PhpCsFixer\ConfigInterface;
 use PhpCsFixer\ConfigurationException\InvalidConfigurationException;
 use PhpCsFixer\Console\Command\FixCommand;
 use PhpCsFixer\Console\ConfigurationResolver;
 use PhpCsFixer\Console\Output\Progress\ProgressOutputType;
+use PhpCsFixer\Console\Report\FixReport\AiReporter;
 use PhpCsFixer\Console\Report\FixReport\CheckstyleReporter;
 use PhpCsFixer\Console\Report\FixReport\GitlabReporter;
 use PhpCsFixer\Console\Report\FixReport\JsonReporter;
+use PhpCsFixer\Console\Report\FixReport\RawReporter;
 use PhpCsFixer\Console\Report\FixReport\TextReporter;
 use PhpCsFixer\Differ\NullDiffer;
 use PhpCsFixer\Differ\UnifiedDiffer;
@@ -32,16 +37,24 @@ use PhpCsFixer\Finder;
 use PhpCsFixer\Fixer\ConfigurableFixerInterface;
 use PhpCsFixer\Fixer\ConfigurableFixerTrait;
 use PhpCsFixer\Fixer\DeprecatedFixerInterface;
+use PhpCsFixer\Fixer\Strict\StrictComparisonFixer;
 use PhpCsFixer\FixerConfiguration\FixerConfigurationResolver;
 use PhpCsFixer\FixerConfiguration\FixerConfigurationResolverInterface;
 use PhpCsFixer\FixerConfiguration\FixerOptionBuilder;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\RuleSet\RuleSets;
 use PhpCsFixer\Runner\Parallel\ParallelConfig;
 use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
+use PhpCsFixer\Tests\Fixtures\ExternalRuleSet\ExampleRuleSet;
 use PhpCsFixer\Tests\TestCase;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\ToolInfoInterface;
 use PhpCsFixer\Utils;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
@@ -54,8 +67,13 @@ use Symfony\Component\Console\Output\OutputInterface;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(ConfigurationResolver::class)]
 final class ConfigurationResolverTest extends TestCase
 {
+    private const CACHE_FILE_PREFIX = 'php-cs-fixer-cache-';
+    private const LEGACY_FIXER_ANNOTATION_ENV_VAR = 'PHP_CS_FIXER_IGNORE_MISMATCHED_RULES_EXCEPTIONS';
+    private const TEST_TOOL_VERSION = 'test-version';
+
     public function testResolveParallelConfig(): void
     {
         $parallelConfig = new ParallelConfig();
@@ -65,10 +83,55 @@ final class ConfigurationResolverTest extends TestCase
         self::assertSame($parallelConfig, $resolver->getParallelConfig());
     }
 
-    public function testDefaultParallelConfigFallbacksToSequential(): void
+    public function testResolveFixerAnnotationModeFromConfig(): void
+    {
+        $config = (new Config())->setFixerAnnotationMode(FixerAnnotationMode::FORBIDDEN);
+
+        self::assertSame(
+            FixerAnnotationMode::FORBIDDEN,
+            $this->createConfigurationResolver([], $config)->getFixerAnnotationMode(),
+        );
+    }
+
+    public function testResolveDefaultFixerAnnotationModeForLegacyConfig(): void
+    {
+        $previousValue = getenv(self::LEGACY_FIXER_ANNOTATION_ENV_VAR);
+        putenv(self::LEGACY_FIXER_ANNOTATION_ENV_VAR);
+
+        try {
+            self::assertSame(
+                FixerAnnotationMode::MATCHING,
+                $this->createConfigurationResolver([], self::createStub(ConfigInterface::class))->getFixerAnnotationMode(),
+            );
+        } finally {
+            putenv(false === $previousValue ? self::LEGACY_FIXER_ANNOTATION_ENV_VAR : self::LEGACY_FIXER_ANNOTATION_ENV_VAR.'='.$previousValue);
+        }
+    }
+
+    public function testCliFixerAnnotationModeOverridesConfig(): void
+    {
+        $config = (new Config())->setFixerAnnotationMode(FixerAnnotationMode::FORBIDDEN);
+
+        self::assertSame(
+            FixerAnnotationMode::ALL,
+            $this->createConfigurationResolver(['fixer-annotation-mode' => FixerAnnotationMode::ALL], $config)->getFixerAnnotationMode(),
+        );
+    }
+
+    public function testInvalidCliFixerAnnotationMode(): void
+    {
+        $resolver = $this->createConfigurationResolver(['fixer-annotation-mode' => 'invalid']);
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage('The fixer annotation mode "invalid" is not defined, supported are "forbidden", "matching" and "all".');
+
+        $resolver->getFixerAnnotationMode();
+    }
+
+    public function testDefaultParallelConfigFallbacksToAutoDetect(): void
     {
         $parallelConfig = $this->createConfigurationResolver([])->getParallelConfig();
-        $defaultParallelConfig = ParallelConfigFactory::sequential();
+        $defaultParallelConfig = ParallelConfigFactory::detect();
 
         self::assertSame($defaultParallelConfig->getMaxProcesses(), $parallelConfig->getMaxProcesses());
         self::assertSame($defaultParallelConfig->getFilesPerProcess(), $parallelConfig->getFilesPerProcess());
@@ -146,6 +209,7 @@ final class ConfigurationResolverTest extends TestCase
     /**
      * @dataProvider provideProgressTypeCases
      */
+    #[DataProvider('provideProgressTypeCases')]
     public function testResolveProgressWithPositiveConfigAndExplicitProgress(string $progressType): void
     {
         $config = new Config();
@@ -163,6 +227,7 @@ final class ConfigurationResolverTest extends TestCase
     /**
      * @dataProvider provideProgressTypeCases
      */
+    #[DataProvider('provideProgressTypeCases')]
     public function testResolveProgressWithNegativeConfigAndExplicitProgress(string $progressType): void
     {
         $config = new Config();
@@ -230,18 +295,18 @@ final class ConfigurationResolverTest extends TestCase
 
     /**
      * @dataProvider provideResolveConfigFileChooseFileCases
-     *
-     * @param class-string<ConfigInterface> $expectedClass
      */
+    #[DataProvider('provideResolveConfigFileChooseFileCases')]
     public function testResolveConfigFileChooseFile(string $expectedFile, string $expectedClass, string $path, ?string $cwdPath = null): void
     {
         $resolver = $this->createConfigurationResolver(
             ['path' => [$path]],
             null,
-            $cwdPath ?? ''
+            $cwdPath ?? '',
         );
 
         self::assertSame($expectedFile, $resolver->getConfigFile());
+        self::assertTrue(is_a($expectedClass, ConfigInterface::class, true));
         self::assertInstanceOf($expectedClass, $resolver->getConfig());
     }
 
@@ -289,7 +354,7 @@ final class ConfigurationResolverTest extends TestCase
     {
         $this->expectException(InvalidConfigurationException::class);
         $this->expectExceptionMessageMatches(
-            '#^The config file: ".+[\/\\\]Fixtures[\/\\\]ConfigurationResolverConfigFile[\/\\\]case_5[\/\\\]\.php-cs-fixer\.dist\.php" does not return a "PhpCsFixer\\\ConfigInterface" instance\. Got: "string"\.$#'
+            '#^The config file: ".+[\/\\\]Fixtures[\/\\\]ConfigurationResolverConfigFile[\/\\\]case_5[\/\\\]\.php-cs-fixer\.dist\.php" does not return a "PhpCsFixer\\\ConfigInterface" instance\. Got: "string"\.$#',
         );
 
         $dirBase = self::getFixtureDir();
@@ -302,7 +367,7 @@ final class ConfigurationResolverTest extends TestCase
     public function testResolveConfigFileChooseFileWithInvalidFormat(): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessageMatches('/^The format "xls" is not defined, supported are "checkstyle", "gitlab", "json", "junit", "txt" and "xml"\.$/');
+        $this->expectExceptionMessageMatches('/^The format "xls" is not defined, supported are "ai", "checkstyle", "gitlab", "json", "json_v4", "junit", "raw", "txt" and "xml"\.$/');
 
         $dirBase = self::getFixtureDir();
 
@@ -342,12 +407,13 @@ final class ConfigurationResolverTest extends TestCase
      *
      * @dataProvider provideResolvePathCases
      */
+    #[DataProvider('provideResolvePathCases')]
     public function testResolvePath(array $paths, string $cwd, array $expectedPaths): void
     {
         $resolver = $this->createConfigurationResolver(
             ['path' => $paths],
             null,
-            $cwd
+            $cwd,
         );
 
         self::assertSame($expectedPaths, $resolver->getPath());
@@ -388,12 +454,13 @@ final class ConfigurationResolverTest extends TestCase
      *
      * @dataProvider provideRejectInvalidPathCases
      */
+    #[DataProvider('provideRejectInvalidPathCases')]
     public function testRejectInvalidPath(array $paths, string $expectedMessage): void
     {
         $resolver = $this->createConfigurationResolver(
             ['path' => $paths],
             null,
-            \dirname(__DIR__)
+            \dirname(__DIR__),
         );
 
         $this->expectException(InvalidConfigurationException::class);
@@ -407,6 +474,11 @@ final class ConfigurationResolverTest extends TestCase
      */
     public static function provideRejectInvalidPathCases(): iterable
     {
+        yield [
+            ["\fConsole"],
+            "The path \"\fConsole\" is not readable.",
+        ];
+
         yield [
             [''],
             'Invalid path: "".',
@@ -441,14 +513,18 @@ final class ConfigurationResolverTest extends TestCase
     public function testResolvePathWithFileThatIsExcludedDirectlyOverridePathMode(): void
     {
         $config = new Config();
-        $config->getFinder()
+        $finder = $config->getFinder();
+
+        \assert($finder instanceof Finder); // Config::getFinder() ensures only `iterable`
+
+        $finder
             ->in(__DIR__.'/../Fixtures')
             ->notPath('dummy-file.php')
         ;
 
         $resolver = $this->createConfigurationResolver(
             ['path' => [__DIR__.'/../Fixtures/dummy-file.php']],
-            $config
+            $config,
         );
 
         self::assertCount(1, $resolver->getFinder());
@@ -457,7 +533,11 @@ final class ConfigurationResolverTest extends TestCase
     public function testResolvePathWithFileThatIsExcludedDirectlyIntersectionPathMode(): void
     {
         $config = new Config();
-        $config->getFinder()
+        $finder = $config->getFinder();
+
+        \assert($finder instanceof Finder); // Config::getFinder() ensures only `iterable`
+
+        $finder
             ->in(__DIR__.'/../Fixtures')
             ->notPath('dummy-file.php')
         ;
@@ -474,14 +554,18 @@ final class ConfigurationResolverTest extends TestCase
     {
         $dir = __DIR__.'/..';
         $config = new Config();
-        $config->getFinder()
+        $finder = $config->getFinder();
+
+        \assert($finder instanceof Finder); // Config::getFinder() ensures only `iterable`
+
+        $finder
             ->in($dir)
             ->exclude('Fixtures')
         ;
 
         $resolver = $this->createConfigurationResolver(
             ['path' => [__DIR__.'/../Fixtures/dummy-file.php']],
-            $config
+            $config,
         );
 
         self::assertCount(1, $resolver->getFinder());
@@ -491,7 +575,11 @@ final class ConfigurationResolverTest extends TestCase
     {
         $dir = __DIR__.'/..';
         $config = new Config();
-        $config->getFinder()
+        $finder = $config->getFinder();
+
+        \assert($finder instanceof Finder); // Config::getFinder() ensures only `iterable`
+
+        $finder
             ->in($dir)
             ->exclude('Fixtures')
         ;
@@ -508,14 +596,18 @@ final class ConfigurationResolverTest extends TestCase
     {
         $dir = __DIR__;
         $config = new Config();
-        $config->getFinder()
+        $finder = $config->getFinder();
+
+        \assert($finder instanceof Finder); // Config::getFinder() ensures only `iterable`
+
+        $finder
             ->in($dir)
             ->notPath('foo-dummy-file.php')
         ;
 
         $resolver = $this->createConfigurationResolver(
             ['path' => [__DIR__.'/../Fixtures/dummy-file.php']],
-            $config
+            $config,
         );
 
         self::assertCount(1, $resolver->getFinder());
@@ -527,6 +619,7 @@ final class ConfigurationResolverTest extends TestCase
      *
      * @dataProvider provideResolveIntersectionOfPathsCases
      */
+    #[DataProvider('provideResolveIntersectionOfPathsCases')]
     public function testResolveIntersectionOfPaths($expected, ?Finder $configFinder, array $path, string $pathMode, ?string $configOption = null): void
     {
         if ($expected instanceof \Exception) {
@@ -546,9 +639,9 @@ final class ConfigurationResolverTest extends TestCase
             'path-mode' => $pathMode,
         ], $config);
 
-        $intersectionItems = array_map(
+        $intersectionItems = \array_map(
             static fn (\SplFileInfo $file): string => $file->getRealPath(),
-            iterator_to_array($resolver->getFinder(), false)
+            iterator_to_array($resolver->getFinder(), false),
         );
 
         self::assertIsArray($expected);
@@ -560,15 +653,15 @@ final class ConfigurationResolverTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{0: array<array-key, string>|\Exception, 1: null|Finder, 2: list<string>, 3: string, 4?: string}>
+     * @return iterable<string, array{0: \Exception|list<string>, 1: null|Finder, 2: list<string>, 3: string, 4?: string}>
      */
     public static function provideResolveIntersectionOfPathsCases(): iterable
     {
         $dir = __DIR__.'/../Fixtures/ConfigurationResolverPathsIntersection';
-        $cb = static fn (array $items): array => array_map(
+        $cb = static fn (array $items): array => array_values(\array_map(
             static fn (string $item): string => (string) realpath($dir.'/'.$item),
-            $items
-        );
+            $items,
+        ));
 
         yield 'no path at all' => [
             new \LogicException(),
@@ -730,6 +823,7 @@ final class ConfigurationResolverTest extends TestCase
      *
      * @dataProvider provideConfigFinderIsOverriddenCases
      */
+    #[DataProvider('provideConfigFinderIsOverriddenCases')]
     public function testConfigFinderIsOverridden(array $options, bool $expectedResult): void
     {
         $resolver = $this->createConfigurationResolver($options);
@@ -751,26 +845,29 @@ final class ConfigurationResolverTest extends TestCase
 
         yield [
             [
-                'config' => $root.'/.php-cs-fixer.dist.php',
+                'config' => __DIR__.'/../Fixtures/.php-cs-fixer.vanilla.php',
             ],
             false,
         ];
 
         yield [
             [
-                'config' => $root.'/.php-cs-fixer.dist.php',
+                'config' => __DIR__.'/../Fixtures/.php-cs-fixer.vanilla.php',
                 'path' => [$root.'/src'],
             ],
             true,
         ];
 
         yield [
-            [],
+            [
+                'config' => ConfigurationResolver::IGNORE_CONFIG_FILE,
+            ],
             false,
         ];
 
         yield [
             [
+                'config' => ConfigurationResolver::IGNORE_CONFIG_FILE,
                 'path' => [$root.'/src'],
             ],
             false,
@@ -778,7 +875,8 @@ final class ConfigurationResolverTest extends TestCase
 
         yield [
             [
-                'config' => $root.'/.php-cs-fixer.dist.php',
+                'config' => __DIR__.'/../Fixtures/.php-cs-fixer.vanilla.php',
+
                 'path' => [$root.'/src'],
                 'path-mode' => ConfigurationResolver::PATH_MODE_INTERSECTION,
             ],
@@ -831,6 +929,7 @@ final class ConfigurationResolverTest extends TestCase
     /**
      * @dataProvider provideResolveBooleanOptionCases
      */
+    #[DataProvider('provideResolveBooleanOptionCases')]
     public function testResolveUsingCacheWithConfigOption(bool $expected, bool $configValue, ?string $passed): void
     {
         $config = new Config();
@@ -838,7 +937,7 @@ final class ConfigurationResolverTest extends TestCase
 
         $resolver = $this->createConfigurationResolver(
             ['using-cache' => $passed],
-            $config
+            $config,
         );
 
         self::assertSame($expected, $resolver->getUsingCache());
@@ -869,7 +968,7 @@ final class ConfigurationResolverTest extends TestCase
 
         $resolver = $this->createConfigurationResolver(
             [],
-            $config
+            $config,
         );
 
         self::assertTrue($resolver->getUsingCache());
@@ -882,7 +981,7 @@ final class ConfigurationResolverTest extends TestCase
 
         $resolver = $this->createConfigurationResolver(
             [],
-            $config
+            $config,
         );
 
         self::assertFalse($resolver->getUsingCache());
@@ -891,6 +990,7 @@ final class ConfigurationResolverTest extends TestCase
     /**
      * @dataProvider provideResolveUsingCacheForRuntimesCases
      */
+    #[DataProvider('provideResolveUsingCacheForRuntimesCases')]
     public function testResolveUsingCacheForRuntimes(bool $cacheAllowed, bool $installedWithComposer, bool $asPhar, bool $inDocker): void
     {
         $config = new Config();
@@ -946,7 +1046,7 @@ final class ConfigurationResolverTest extends TestCase
                 {
                     throw new \BadMethodCallException();
                 }
-            }
+            },
         );
 
         self::assertSame($cacheAllowed, $resolver->getUsingCache());
@@ -973,7 +1073,7 @@ final class ConfigurationResolverTest extends TestCase
 
         $resolver = $this->createConfigurationResolver(
             [],
-            $config
+            $config,
         );
 
         self::assertSame($default, $resolver->getCacheFile());
@@ -991,7 +1091,7 @@ final class ConfigurationResolverTest extends TestCase
 
         $resolver = $this->createConfigurationResolver(
             [],
-            $config
+            $config,
         );
 
         self::assertNull($resolver->getCacheFile());
@@ -1003,6 +1103,46 @@ final class ConfigurationResolverTest extends TestCase
         self::assertFalse($resolver->getLinter()->isAsync());
     }
 
+    public function testCacheManagerSignatureIncludesFixerAnnotationMode(): void
+    {
+        $cacheFile = tempnam(sys_get_temp_dir(), self::CACHE_FILE_PREFIX);
+        if (false === $cacheFile) {
+            throw new \RuntimeException('Unable to create a temporary cache file.');
+        }
+
+        $toolInfo = self::createStub(ToolInfoInterface::class);
+        $toolInfo->method('getVersion')->willReturn(self::TEST_TOOL_VERSION);
+        $toolInfo->method('isInstalledAsPhar')->willReturn(true);
+
+        $config = (new Config())
+            ->setCacheFile($cacheFile)
+            ->setFixerAnnotationMode(FixerAnnotationMode::FORBIDDEN)
+        ;
+
+        try {
+            $resolver = $this->createConfigurationResolver(['dry-run' => false], $config, '', $toolInfo);
+
+            $cacheManager = $resolver->getCacheManager();
+            self::assertInstanceOf(FileCacheManager::class, $cacheManager);
+
+            for ($i = 0; $i < FileCacheManager::WRITE_FREQUENCY; ++$i) {
+                $cacheManager->setFileHash(__FILE__, self::TEST_TOOL_VERSION);
+            }
+
+            clearstatcache(true, $cacheFile);
+
+            $cache = (new FileHandler($cacheFile))->read();
+            self::assertNotNull($cache);
+            self::assertSame(FixerAnnotationMode::FORBIDDEN, $cache->getSignature()->getFixerAnnotationMode());
+        } finally {
+            unset($resolver, $cacheManager);
+
+            if (file_exists($cacheFile) && !unlink($cacheFile)) {
+                throw new \RuntimeException(\sprintf('Unable to remove temporary cache file "%s".', $cacheFile));
+            }
+        }
+    }
+
     public function testResolveCacheFileWithOption(): void
     {
         $cacheFile = 'bar.baz';
@@ -1012,7 +1152,7 @@ final class ConfigurationResolverTest extends TestCase
 
         $resolver = $this->createConfigurationResolver(
             ['cache-file' => $cacheFile],
-            $config
+            $config,
         );
 
         self::assertSame($cacheFile, $resolver->getCacheFile());
@@ -1028,7 +1168,7 @@ final class ConfigurationResolverTest extends TestCase
 
         $resolver = $this->createConfigurationResolver(
             ['cache-file' => $optionCacheFile],
-            $config
+            $config,
         );
 
         self::assertSame($optionCacheFile, $resolver->getCacheFile());
@@ -1037,6 +1177,7 @@ final class ConfigurationResolverTest extends TestCase
     /**
      * @dataProvider provideResolveBooleanOptionCases
      */
+    #[DataProvider('provideResolveBooleanOptionCases')]
     public function testResolveAllowRiskyWithConfigOption(bool $expected, bool $configValue, ?string $passed): void
     {
         $config = new Config();
@@ -1044,7 +1185,7 @@ final class ConfigurationResolverTest extends TestCase
 
         $resolver = $this->createConfigurationResolver(
             ['allow-risky' => $passed],
-            $config
+            $config,
         );
 
         self::assertSame($expected, $resolver->getRiskyAllowed());
@@ -1057,7 +1198,7 @@ final class ConfigurationResolverTest extends TestCase
 
         $resolver = $this->createConfigurationResolver(
             ['allow-risky' => 'yes'],
-            $config
+            $config,
         );
 
         self::assertTrue($resolver->getRiskyAllowed());
@@ -1070,7 +1211,7 @@ final class ConfigurationResolverTest extends TestCase
 
         $resolver = $this->createConfigurationResolver(
             ['allow-risky' => 'no'],
-            $config
+            $config,
         );
 
         self::assertFalse($resolver->getRiskyAllowed());
@@ -1083,7 +1224,7 @@ final class ConfigurationResolverTest extends TestCase
 
         $resolver = $this->createConfigurationResolver(
             [],
-            $config
+            $config,
         );
 
         self::assertTrue($resolver->getRiskyAllowed());
@@ -1096,10 +1237,26 @@ final class ConfigurationResolverTest extends TestCase
 
         $resolver = $this->createConfigurationResolver(
             [],
-            $config
+            $config,
         );
 
         self::assertFalse($resolver->getRiskyAllowed());
+    }
+
+    /**
+     * @runInSeparateProcess
+     *
+     * @preserveGlobalState disabled
+     */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testResolvingReporterAndRulesLeavesUnusedFixersUnloaded(): void
+    {
+        $resolver = $this->createConfigurationResolver(['format' => 'gitlab', 'rules' => 'line_ending']);
+
+        self::assertInstanceOf(GitlabReporter::class, $resolver->getReporter());
+        self::assertCount(1, $resolver->getFixers());
+        self::assertFalse(class_exists(StrictComparisonFixer::class, false));
     }
 
     public function testResolveRulesWithConfig(): void
@@ -1112,14 +1269,14 @@ final class ConfigurationResolverTest extends TestCase
 
         $resolver = $this->createConfigurationResolver(
             [],
-            $config
+            $config,
         );
 
         self::assertSameRules(
             [
                 'statement_indentation' => true,
             ],
-            $resolver->getRules()
+            $resolver->getRules(),
         );
     }
 
@@ -1131,8 +1288,22 @@ final class ConfigurationResolverTest extends TestCase
             [
                 'statement_indentation' => true,
             ],
-            $resolver->getRules()
+            $resolver->getRules(),
         );
+    }
+
+    public function testFormFeedsAroundRules(): void
+    {
+        $resolver = $this->createConfigurationResolver(['rules' => "\fstatement_indentation,\f-strict_comparison\f"]);
+
+        self::assertSameRules(['statement_indentation' => true], $resolver->getRules());
+    }
+
+    public function testFormFeedsAroundJsonRules(): void
+    {
+        $resolver = $this->createConfigurationResolver(['rules' => "\f{\"statement_indentation\":true}\f"]);
+
+        self::assertSameRules(['statement_indentation' => true], $resolver->getRules());
     }
 
     /**
@@ -1140,6 +1311,7 @@ final class ConfigurationResolverTest extends TestCase
      *
      * @dataProvider provideResolveRenamedRulesWithUnknownRulesCases
      */
+    #[DataProvider('provideResolveRenamedRulesWithUnknownRulesCases')]
     public function testResolveRenamedRulesWithUnknownRules(string $expectedMessage, array $rules): void
     {
         $this->expectException(InvalidConfigurationException::class);
@@ -1198,14 +1370,14 @@ For more info about updating see: https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/b
 
         $resolver = $this->createConfigurationResolver(
             ['rules' => 'blank_line_before_statement'],
-            $config
+            $config,
         );
 
         self::assertSameRules(
             [
                 'blank_line_before_statement' => true,
             ],
-            $resolver->getRules()
+            $resolver->getRules(),
         );
     }
 
@@ -1219,9 +1391,9 @@ For more info about updating see: https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/b
 
         $options = $definition->getOptions();
         self::assertSame(
-            ['path-mode', 'allow-risky', 'config', 'dry-run', 'rules', 'using-cache', 'allow-unsupported-php-version', 'cache-file', 'diff', 'format', 'stop-on-violation', 'show-progress', 'sequential'],
+            ['path-mode', 'allow-risky', 'fixer-annotation-mode', 'config', 'dry-run', 'rules', 'using-cache', 'allow-unsupported-php-version', 'cache-file', 'diff', 'format', 'stop-on-violation', 'show-progress', 'sequential'],
             array_keys($options),
-            'Expected options mismatch, possibly test needs updating.'
+            'Expected options mismatch, possibly test needs updating.',
         );
 
         $resolver = $this->createConfigurationResolver([
@@ -1253,6 +1425,7 @@ For more info about updating see: https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/b
      *
      * @dataProvider provideResolveDifferCases
      */
+    #[DataProvider('provideResolveDifferCases')]
     public function testResolveDiffer(string $expected, $diffConfig): void
     {
         $resolver = $this->createConfigurationResolver([
@@ -1324,6 +1497,8 @@ For more info about updating see: https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/b
      *
      * @group legacy
      */
+    #[DataProvider('provideDeprecatedFixerConfiguredCases')]
+    #[Group('legacy')]
     public function testDeprecatedFixerConfigured($ruleConfig): void
     {
         $this->expectDeprecation('Rule "Vendor4/foo" is deprecated. Use "testA" and "testB" instead.');
@@ -1348,6 +1523,20 @@ For more info about updating see: https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/b
         yield [false];
     }
 
+    public function testItCanRegisterCustomRuleSets(): void
+    {
+        $ruleSet = new ExampleRuleSet(__METHOD__);
+
+        $config = new Config();
+        $config->registerCustomRuleSets([$ruleSet]);
+        $this
+            ->createConfigurationResolver([], $config)
+            ->getConfig() // IMPORTANT! Triggers custom rule sets registration
+        ;
+
+        self::assertContains($ruleSet->getName(), RuleSets::getSetDefinitionNames());
+    }
+
     /**
      * @dataProvider provideDeprecatedRuleSetConfiguredCases
      *
@@ -1355,6 +1544,8 @@ For more info about updating see: https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/b
      *
      * @param list<string> $successors
      */
+    #[DataProvider('provideDeprecatedRuleSetConfiguredCases')]
+    #[Group('legacy')]
     public function testDeprecatedRuleSetConfigured(string $ruleSet, array $successors): void
     {
         $this->expectDeprecation(\sprintf(
@@ -1362,7 +1553,7 @@ For more info about updating see: https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/b
             $ruleSet,
             [] === $successors
                 ? 'No replacement available'
-                : \sprintf('Use %s instead', Utils::naturalLanguageJoin($successors))
+                : \sprintf('Use %s instead', Utils::naturalLanguageJoin($successors)),
         ));
 
         $config = new Config();
@@ -1390,6 +1581,7 @@ For more info about updating see: https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/b
      * @param non-empty-string  $file
      * @param non-empty-string  $expectedPathRelativeToFile
      */
+    #[DataProvider('provideGetDirectoryCases')]
     public function testGetDirectory(?string $cacheFile, string $file, string $expectedPathRelativeToFile): void
     {
         if (null !== $cacheFile) {
@@ -1422,9 +1614,11 @@ For more info about updating see: https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/b
 
         yield ['/my/path/.php-cs-fixer.cache', '/my/path/my/file', 'my/file'];
 
-        yield ['/my/path2/dir/.php-cs-fixer.cache', '/my/path2/dir/dir2/file', 'dir2/file'];
+        yield ['/my/path2/dir/.php-cs-fixer.cache', '/my/path2/dir/dir2/file', '/my/path2/dir/dir2/file'];
 
-        yield ['dir/.php-cs-fixer.cache', '/my/path/dir/dir3/file', 'dir3/file'];
+        yield ['dir/.php-cs-fixer.cache', '/my/path/dir/dir3/file', 'dir/dir3/file'];
+
+        yield ['var/.php-cs-fixer.cache', '/my/path/my/file', 'my/file'];
     }
 
     /**
@@ -1434,9 +1628,9 @@ For more info about updating see: https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/b
      * @dataProvider provideGetReporterCases
      *
      * @runInSeparateProcess
-     *
-     * @group sf-8-problematic
      */
+    #[DataProvider('provideGetReporterCases')]
+    #[RunInSeparateProcess]
     public function testGetReporter(string $expectedFormat, string $formatConfig, array $envs = []): void
     {
         foreach ($envs as $env => $val) {
@@ -1461,14 +1655,39 @@ For more info about updating see: https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/b
         ];
 
         yield [
+            CheckstyleReporter::class,
+            'checkstyle',
+            ['AI_AGENT' => 'true'],
+        ];
+
+        yield [
             TextReporter::class,
             'txt',
         ];
 
         yield [
             TextReporter::class,
+            'txt',
+            ['AI_AGENT' => 'true'],
+        ];
+
+        yield [
+            TextReporter::class,
             '@auto',
-            ['GITLAB_CI' => ''],
+            [
+                'AGENT_DETECTOR_DISABLE' => '1',
+                'GITLAB_CI' => '',
+            ],
+        ];
+
+        yield [
+            AiReporter::class,
+            '@auto',
+            [
+                'AGENT_DETECTOR_DISABLE' => '',
+                'AI_AGENT' => 'true',
+                'GITLAB_CI' => '',
+            ],
         ];
 
         yield [
@@ -1478,9 +1697,103 @@ For more info about updating see: https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/b
         ];
 
         yield [
+            GitlabReporter::class,
+            '@auto',
+            [
+                'AI_AGENT' => 'true',
+                'GITLAB_CI' => 'true',
+            ],
+        ];
+
+        yield [
             JsonReporter::class,
             '@auto,json',
+            ['GITLAB_CI' => ''],
         ];
+
+        yield [
+            AiReporter::class,
+            '@auto,json',
+            [
+                'AI_AGENT' => 'true',
+                'GITLAB_CI' => '',
+            ],
+        ];
+    }
+
+    public function testGetReporterForFormatWithTooManyParts(): void
+    {
+        $resolver = $this->createConfigurationResolver([
+            'format' => '@auto,json,txt',
+        ]);
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage('The format "@auto,json,txt" is invalid.');
+
+        $resolver->getReporter();
+    }
+
+    public function testGetReporterForRawFormatOnStdIn(): void
+    {
+        $resolver = $this->createConfigurationResolver([
+            'format' => 'raw',
+            'path' => ['-'],
+        ]);
+
+        self::assertInstanceOf(RawReporter::class, $resolver->getReporter());
+    }
+
+    public function testGetReporterForRawFormatOnRegularPath(): void
+    {
+        $resolver = $this->createConfigurationResolver([
+            'format' => 'raw',
+            'path' => [__FILE__],
+        ]);
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage('The format "raw" is available only when the input is read from STDIN.');
+
+        $resolver->getReporter();
+    }
+
+    public function testGetReporterForStdInWithoutFutureMode(): void
+    {
+        $resolver = $this->createConfigurationResolver([
+            'path' => ['-'],
+        ]);
+
+        self::assertInstanceOf(TextReporter::class, $resolver->getReporter());
+    }
+
+    /**
+     * @runInSeparateProcess
+     */
+    #[RunInSeparateProcess]
+    public function testGetReporterForStdInWithFutureMode(): void
+    {
+        putenv('PHP_CS_FIXER_FUTURE_MODE=1');
+
+        $resolver = $this->createConfigurationResolver([
+            'path' => ['-'],
+        ]);
+
+        self::assertInstanceOf(RawReporter::class, $resolver->getReporter());
+    }
+
+    /**
+     * @runInSeparateProcess
+     */
+    #[RunInSeparateProcess]
+    public function testGetReporterForStdInWithFutureModeAndExplicitFormat(): void
+    {
+        putenv('PHP_CS_FIXER_FUTURE_MODE=1');
+
+        $resolver = $this->createConfigurationResolver([
+            'format' => 'txt',
+            'path' => ['-'],
+        ]);
+
+        self::assertInstanceOf(TextReporter::class, $resolver->getReporter());
     }
 
     /**
@@ -1523,7 +1836,7 @@ For more info about updating see: https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/b
             $config ?? new Config(),
             $options,
             $cwdPath,
-            $toolInfo ?? $this->createToolInfoDouble()
+            $toolInfo ?? $this->createToolInfoDouble(),
         );
     }
 

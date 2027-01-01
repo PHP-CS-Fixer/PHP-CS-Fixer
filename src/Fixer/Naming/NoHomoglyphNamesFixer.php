@@ -201,7 +201,7 @@ final class NoHomoglyphNamesFixer extends AbstractFixer
             'Replace accidental usage of homoglyphs (non ascii characters) in names.',
             [new CodeSample("<?php \$nаmе = 'wrong \"a\" character';\n")],
             null,
-            'Renames classes and cannot rename the files. You might have string references to renamed code (`$$name`).'
+            'Renames classes and cannot rename the files. You might have string references to renamed code (`$$name`).',
         );
     }
 
@@ -222,10 +222,10 @@ final class NoHomoglyphNamesFixer extends AbstractFixer
                 continue;
             }
 
-            $replaced = Preg::replaceCallback('/[^[:ascii:]]/u', static fn (array $matches): string => self::REPLACEMENTS[$matches[0]] ?? $matches[0], $token->getContent(), -1, $count);
+            $replaced = Preg::replaceCallback('/[^[:ascii:]]/u', static fn (array $matches): string => self::REPLACEMENTS[$matches[0]] ?? $matches[0], $token->content, -1, $count);
 
             if ($count > 0) {
-                $tokens->offsetSet($index, new Token([$token->getId(), $replaced]));
+                $tokens->offsetSet($index, new Token([$token->id, $replaced]));
             }
         }
     }

@@ -30,7 +30,7 @@ final class NoUnneededImportAliasFixer extends AbstractFixer
     {
         return new FixerDefinition(
             'Imports should not be aliased as the same name.',
-            [new CodeSample("<?php\nuse A\\B\\Foo as Foo;\n")]
+            [new CodeSample("<?php\nuse A\\B\\Foo as Foo;\n")],
         );
     }
 
@@ -69,7 +69,7 @@ final class NoUnneededImportAliasFixer extends AbstractFixer
                 continue;
             }
 
-            if ($tokens[$importIndex]->getContent() !== $tokens[$aliasIndex]->getContent()) {
+            if ($tokens[$importIndex]->content !== $tokens[$aliasIndex]->content) {
                 continue;
             }
 

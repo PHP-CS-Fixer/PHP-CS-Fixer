@@ -15,8 +15,12 @@ declare(strict_types=1);
 namespace PhpCsFixer\Tests\Fixer\ControlStructure;
 
 use PhpCsFixer\AbstractNoUselessElseFixer;
+use PhpCsFixer\Fixer\ControlStructure\NoUselessElseFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
 use PhpCsFixer\Tokenizer\Tokens;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -28,11 +32,14 @@ use PhpCsFixer\Tokenizer\Tokens;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(AbstractNoUselessElseFixer::class)]
+#[CoversClass(NoUselessElseFixer::class)]
 final class NoUselessElseFixerTest extends AbstractFixerTestCase
 {
     /**
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -169,7 +176,7 @@ else?><?php echo 5;',
                         }
                     }
                 }
-            '
+            ',
         );
 
         yield from self::generateCases('<?php
@@ -261,7 +268,7 @@ else?><?php echo 5;',
                     }
                 }
             }
-        '
+        ',
         );
 
         yield [
@@ -307,6 +314,31 @@ else?><?php echo 5;',
                     } else {
                         return 3;
                     }
+                ',
+        ];
+
+        yield 'nested if without braces' => [
+            '<?php
+                    if ($x)
+                        if ($y) {
+                            return 1;
+                        } else {
+                            return 2;
+                        }
+
+                    return 3;
+                ',
+        ];
+
+        yield 'if without braces in do-while' => [
+            '<?php
+                    do
+                        if ($y) {
+                            return 1;
+                        } else {
+                            ++$x;
+                        }
+                    while ($x < 3);
                 ',
         ];
 
@@ -604,20 +636,70 @@ else?><?php echo 5;',
         yield from self::generateConditionsWithoutBracesCase('throw new class extends Exception{};');
 
         yield from self::generateConditionsWithoutBracesCase('throw new class ($a, 9) extends Exception{ public function z($a, $b){ echo 7;} };');
+
+        yield [
+            '<?php if ($a) {return null;}   return function () {}; ',
+            '<?php if ($a) {return null;} else { return function () {}; }',
+        ];
+
+        yield [
+            '<?php if ($a) {return null;}   return new class {}; ',
+            '<?php if ($a) {return null;} else { return new class {}; }',
+        ];
+
+        yield [
+            '<?php if ($a) {return;} else { foo(); function bar() {} }',
+        ];
+
+        yield [
+            '<?php if ($a) {return;} else { abstract class Foo {} }',
+        ];
+
+        yield [
+            '<?php if ($a) {return;} else { interface Foo {} }',
+        ];
+
+        foreach (['$a = $b or die;', '$a = $b["c"] or die("error");', '$a and exit(1);', '$a || exit;', '$a = $b ?? exit;'] as $statement) {
+            yield \sprintf('`exit` that depends on an expression: %s', $statement) => [
+                \sprintf('<?php if ($foo) { %s } else { echo 1; }', $statement),
+            ];
+        }
+
+        yield 'unconditional `exit` after a statement' => [
+            '<?php if ($foo) { bar() or baz(); exit; }   echo 1; ',
+            '<?php if ($foo) { bar() or baz(); exit; } else { echo 1; }',
+        ];
+
+        yield 'unconditional `exit` after an open tag' => [
+            '<?php if ($foo) { ?>foo<?php exit; }   echo 1; ',
+            '<?php if ($foo) { ?>foo<?php exit; } else { echo 1; }',
+        ];
+
+        yield 'unconditional `exit` after a block' => [
+            '<?php if ($foo) { if ($bar) { baz(); } exit; }   echo 1; ',
+            '<?php if ($foo) { if ($bar) { baz(); } exit; } else { echo 1; }',
+        ];
+
+        yield 'unconditional `exit` without braces' => [
+            '<?php if ($foo) exit;   echo 1; ',
+            '<?php if ($foo) exit; else { echo 1; }',
+        ];
     }
 
     /**
      * @dataProvider provideFix80Cases
      *
-     * @requires PHP 8.0
+     * @requires PHP >= 8.0.0
      */
-    public function testFix80(string $expected): void
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testFix80(string $expected, ?string $input = null): void
     {
-        $this->doTest($expected);
+        $this->doTest($expected, $input);
     }
 
     /**
-     * @return iterable<array{string}>
+     * @return iterable<array{0: string, 1?: string}>
      */
     public static function provideFix80Cases(): iterable
     {
@@ -654,6 +736,7 @@ else?><?php echo 5;',
      *
      * @dataProvider provideBlockDetectionCases
      */
+    #[DataProvider('provideBlockDetectionCases')]
     public function testBlockDetection(array $expected, string $source, int $index): void
     {
         Tokens::clearCache();
@@ -713,6 +796,7 @@ else?><?php echo 5;',
      *
      * @dataProvider provideIsInConditionWithoutBracesCases
      */
+    #[DataProvider('provideIsInConditionWithoutBracesCases')]
     public function testIsInConditionWithoutBraces(array $indexes, string $input): void
     {
         $tokens = Tokens::fromCode($input);
@@ -721,7 +805,7 @@ else?><?php echo 5;',
             self::assertSame(
                 $expected,
                 \Closure::bind(static fn (AbstractNoUselessElseFixer $fixer): bool => $fixer->isInConditionWithoutBraces($tokens, $index, 0), null, AbstractNoUselessElseFixer::class)($this->fixer),
-                \sprintf('Failed in condition without braces check for index %d', $index)
+                \sprintf('Failed in condition without braces check for index %d', $index),
             );
         }
     }

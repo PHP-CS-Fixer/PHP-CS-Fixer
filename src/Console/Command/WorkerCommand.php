@@ -18,6 +18,7 @@ use Clue\React\NDJson\Decoder;
 use Clue\React\NDJson\Encoder;
 use PhpCsFixer\Cache\NullCacheManager;
 use PhpCsFixer\Config;
+use PhpCsFixer\Config\FixerAnnotationMode;
 use PhpCsFixer\Console\ConfigurationResolver;
 use PhpCsFixer\Error\ErrorsManager;
 use PhpCsFixer\Runner\Event\FileProcessed;
@@ -33,7 +34,6 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
-use Symfony\Component\Console\Output\ConsoleOutputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -51,12 +51,6 @@ final class WorkerCommand extends Command
     /** @var string Prefix used before JSON-encoded error printed in the worker's process */
     public const ERROR_PREFIX = 'WORKER_ERROR::';
 
-    /** @TODO PHP 8.0 - remove the property */
-    protected static $defaultName = 'worker';
-
-    /** @TODO PHP 8.0 - remove the property */
-    protected static $defaultDescription = 'Internal command for running fixers in parallel';
-
     private ToolInfoInterface $toolInfo;
     private ConfigurationResolver $configurationResolver;
     private ErrorsManager $errorsManager;
@@ -67,7 +61,8 @@ final class WorkerCommand extends Command
 
     public function __construct(ToolInfoInterface $toolInfo)
     {
-        parent::__construct();
+        parent::__construct('worker');
+        $this->setDescription('Internal command for running fixers in parallel');
 
         $this->setHidden(true);
         $this->toolInfo = $toolInfo;
@@ -82,6 +77,7 @@ final class WorkerCommand extends Command
                 new InputOption('port', null, InputOption::VALUE_REQUIRED, 'Specifies parallelisation server\'s port.'),
                 new InputOption('identifier', null, InputOption::VALUE_REQUIRED, 'Specifies parallelisation process\' identifier.'),
                 new InputOption('allow-risky', '', InputOption::VALUE_REQUIRED, HelpCommand::getDescriptionWithAllowedValues('Are risky fixers allowed (%s).', ConfigurationResolver::BOOL_VALUES), null, ConfigurationResolver::BOOL_VALUES),
+                new InputOption('fixer-annotation-mode', '', InputOption::VALUE_REQUIRED, HelpCommand::getDescriptionWithAllowedValues('Control @php-cs-fixer-ignore annotations (%s).', FixerAnnotationMode::all()), null, FixerAnnotationMode::all()),
                 new InputOption('config', '', InputOption::VALUE_REQUIRED, 'The path to a config file.'),
                 new InputOption('dry-run', '', InputOption::VALUE_NONE, 'Only shows which files would have been modified.'),
                 new InputOption('rules', '', InputOption::VALUE_REQUIRED, 'List of rules that should be run against configured paths.'),
@@ -89,13 +85,12 @@ final class WorkerCommand extends Command
                 new InputOption('cache-file', '', InputOption::VALUE_REQUIRED, 'The path to the cache file.'),
                 new InputOption('diff', '', InputOption::VALUE_NONE, 'Prints diff for each file.'),
                 new InputOption('stop-on-violation', '', InputOption::VALUE_NONE, 'Stop execution on first violation.'),
-            ]
+            ],
         );
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $errorOutput = $output instanceof ConsoleOutputInterface ? $output->getErrorOutput() : $output;
         $identifier = $input->getOption('identifier');
         $port = $input->getOption('port');
 
@@ -109,15 +104,32 @@ final class WorkerCommand extends Command
             throw new ParallelisationException('Unable to create runner: '.$e->getMessage(), 0, $e);
         }
 
+        $connectionError = null;
         $loop = new StreamSelectLoop();
         $tcpConnector = new TcpConnector($loop);
         $tcpConnector
-            ->connect(\sprintf('127.0.0.1:%d', $port))
+            ->connect(\sprintf('127.0.0.1:%d', (int) $port))
+            // @codeCoverageIgnoreStart
             ->then(
-                /** @codeCoverageIgnore */
                 function (ConnectionInterface $connection) use ($loop, $runner, $identifier): void {
                     $out = new Encoder($connection, \JSON_INVALID_UTF8_IGNORE);
                     $in = new Decoder($connection, true, 512, \JSON_INVALID_UTF8_IGNORE);
+
+                    $connection->on('close', static function () use ($loop): void {
+                        $loop->stop();
+                    });
+
+                    // The connection stays open when the runner is gone before it accepted it, because the worker inherited
+                    // the listening socket. The pipe to STDIN is closed in such case.
+                    if ('\\' !== \DIRECTORY_SEPARATOR) {
+                        $loop->addReadStream(\STDIN, static function ($stdin) use ($loop): void {
+                            fread($stdin, 1);
+
+                            if (feof($stdin)) {
+                                $loop->stop();
+                            }
+                        });
+                    }
 
                     // [REACT] Initialise connection with the parallelisation operator
                     $out->write(['action' => ParallelAction::WORKER_HELLO, 'identifier' => $identifier]);
@@ -138,10 +150,14 @@ final class WorkerCommand extends Command
 
                     // [REACT] Listen for messages from the parallelisation operator (analysis requests)
                     $in->on('data', function (array $json) use ($loop, $runner, $out): void {
-                        $action = $json['action'] ?? null;
+                        \assert(isset($json['action']));
+
+                        $action = $json['action'];
 
                         // Parallelisation operator does not have more to do, let's close the connection
                         if (ParallelAction::RUNNER_THANK_YOU === $action) {
+                            // no payload to assert on
+
                             $loop->stop();
 
                             return;
@@ -151,6 +167,10 @@ final class WorkerCommand extends Command
                             // At this point we only expect analysis requests, if any other action happen, we need to fix the code.
                             throw new \LogicException(\sprintf('Unexpected action ParallelAction::%s.', $action));
                         }
+
+                        \assert(isset(
+                            $json['files'],
+                        ));
 
                         /** @var iterable<int, string> $files */
                         $files = $json['files'];
@@ -171,26 +191,31 @@ final class WorkerCommand extends Command
 
                             $out->write([
                                 'action' => ParallelAction::WORKER_RESULT,
+                                'errors' => $this->errorsManager->forPath($path),
                                 'file' => $path,
                                 'fileHash' => $this->events[0]->getFileHash(),
-                                'status' => $this->events[0]->getStatus(),
                                 'fixInfo' => array_pop($analysisResult),
-                                'errors' => $this->errorsManager->forPath($path),
+                                'memoryUsage' => memory_get_peak_usage(true),
+                                'status' => $this->events[0]->getStatus(),
                             ]);
                         }
 
                         // Request another file chunk (if available, the parallelisation operator will request new "run" action)
                         $out->write(['action' => ParallelAction::WORKER_GET_FILE_CHUNK]);
                     });
+                    // @codeCoverageIgnoreEnd
                 },
-                static function (\Throwable $error) use ($errorOutput): void {
-                    // @TODO Verify onRejected behaviour → https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/pull/7777#discussion_r1590399285
-                    $errorOutput->writeln($error->getMessage());
-                }
+                static function (\Throwable $error) use (&$connectionError): void {
+                    $connectionError = $error;
+                },
             )
         ;
 
         $loop->run();
+
+        if (null !== $connectionError) {
+            throw new ParallelisationException($connectionError->getMessage(), 0, $connectionError);
+        }
 
         return Command::SUCCESS;
     }
@@ -200,7 +225,7 @@ final class WorkerCommand extends Command
         $passedConfig = $input->getOption('config');
         $passedRules = $input->getOption('rules');
 
-        if (null !== $passedConfig && null !== $passedRules) {
+        if (null !== $passedConfig && ConfigurationResolver::IGNORE_CONFIG_FILE !== $passedConfig && null !== $passedRules) {
             throw new \RuntimeException('Passing both `--config` and `--rules` options is not allowed');
         }
 
@@ -213,6 +238,7 @@ final class WorkerCommand extends Command
             new Config(),
             [
                 'allow-risky' => $input->getOption('allow-risky'),
+                'fixer-annotation-mode' => $input->getOption('fixer-annotation-mode'),
                 'config' => $passedConfig,
                 'dry-run' => $input->getOption('dry-run'),
                 'rules' => $passedRules,
@@ -223,8 +249,8 @@ final class WorkerCommand extends Command
                 'diff' => $input->getOption('diff'),
                 'stop-on-violation' => $input->getOption('stop-on-violation'),
             ],
-            getcwd(), // @phpstan-ignore-line
-            $this->toolInfo
+            getcwd(), // @phpstan-ignore argument.type
+            $this->toolInfo,
         );
 
         return new Runner(
@@ -240,7 +266,9 @@ final class WorkerCommand extends Command
             $this->configurationResolver->shouldStopOnViolation(),
             ParallelConfigFactory::sequential(), // IMPORTANT! Worker must run in sequential mode.
             null,
-            $this->configurationResolver->getConfigFile()
+            $this->configurationResolver->getConfigFile(),
+            $this->configurationResolver->getRuleCustomisationPolicy(),
+            $this->configurationResolver->getFixerAnnotationMode(),
         );
     }
 }

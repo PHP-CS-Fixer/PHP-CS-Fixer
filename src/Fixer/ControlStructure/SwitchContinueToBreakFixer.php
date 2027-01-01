@@ -38,32 +38,36 @@ final class SwitchContinueToBreakFixer extends AbstractFixer
             'Switch case must not be ended with `continue` but with `break`.',
             [
                 new CodeSample(
-                    '<?php
-switch ($foo) {
-    case 1:
-        continue;
-}
-'
+                    <<<'PHP'
+                        <?php
+                        switch ($foo) {
+                            case 1:
+                                continue;
+                        }
+
+                        PHP,
                 ),
                 new CodeSample(
-                    '<?php
-switch ($foo) {
-    case 1:
-        while($bar) {
-            do {
-                continue 3;
-            } while(false);
+                    <<<'PHP'
+                        <?php
+                        switch ($foo) {
+                            case 1:
+                                while($bar) {
+                                    do {
+                                        continue 3;
+                                    } while(false);
 
-            if ($foo + 1 > 3) {
-                continue;
-            }
+                                    if ($foo + 1 > 3) {
+                                        continue;
+                                    }
 
-            continue 2;
-        }
-}
-'
+                                    continue 2;
+                                }
+                        }
+
+                        PHP,
                 ),
-            ]
+            ],
         );
     }
 
@@ -101,7 +105,7 @@ switch ($foo) {
         if ($token->isGivenKind([\T_FOREACH, \T_FOR, \T_WHILE])) {
             // go to first `(`, go to its close ')', go to first of '{', ';', '? >'
             $index = $tokens->getNextTokenOfKind($index, ['(']);
-            $index = $tokens->getNextTokenOfKind($index, [')']);
+            $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $index);
             $index = $tokens->getNextTokenOfKind($index, ['{', ';', [\T_CLOSE_TAG]]);
 
             if (!$tokens[$index]->equals('{')) {
@@ -134,7 +138,7 @@ switch ($foo) {
         $openIndex = $tokens->getNextTokenOfKind($switchIndex, ['{']);
 
         // figure out where the switch ends
-        $closeIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_CURLY_BRACE, $openIndex);
+        $closeIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $openIndex);
 
         for ($index = $openIndex + 1; $index < $closeIndex; ++$index) {
             $index = $this->doFix($tokens, $index, $depth, true);
@@ -198,7 +202,7 @@ switch ($foo) {
 
         // check if continue {jump} targets a switch statement and if so fix it
 
-        $jump = $followingContinueToken->getContent();
+        $jump = $followingContinueToken->content;
         $jump = str_replace('_', '', $jump); // support for numeric_literal_separator
 
         if (\strlen($jump) > 2 && 'x' === $jump[1]) {

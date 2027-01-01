@@ -35,17 +35,19 @@ final class ModernizeTypesCastingFixer extends AbstractFunctionReferenceFixer
             'Replaces `intval`, `floatval`, `doubleval`, `strval` and `boolval` function calls with according type casting operator.',
             [
                 new CodeSample(
-                    '<?php
-    $a = intval($b);
-    $a = floatval($b);
-    $a = doubleval($b);
-    $a = strval ($b);
-    $a = boolval($b);
-'
+                    <<<'PHP'
+                        <?php
+                            $a = intval($b);
+                            $a = floatval($b);
+                            $a = doubleval($b);
+                            $a = strval ($b);
+                            $a = boolval($b);
+
+                        PHP,
                 ),
             ],
             null,
-            'Risky if any of the functions `intval`, `floatval`, `doubleval`, `strval` or `boolval` are overridden.'
+            'Risky if any of the functions `intval`, `floatval`, `doubleval`, `strval` or `boolval` are overridden.',
         );
     }
 
@@ -72,7 +74,7 @@ final class ModernizeTypesCastingFixer extends AbstractFunctionReferenceFixer
         ] as $functionIdentity => $newToken) {
             $currIndex = 0;
 
-            do {
+            while (true) {
                 // try getting function reference and translate boundaries for humans
                 $boundaries = $this->find($functionIdentity, $tokens, $currIndex, $tokens->count() - 1);
 
@@ -86,8 +88,14 @@ final class ModernizeTypesCastingFixer extends AbstractFunctionReferenceFixer
                 // analysing cursor shift
                 $currIndex = $openParenthesis;
 
-                // indicator that the function is overridden
-                if (1 !== $argumentsAnalyzer->countArguments($tokens, $openParenthesis, $closeParenthesis)) {
+                $arguments = $argumentsAnalyzer->getArguments($tokens, $openParenthesis, $closeParenthesis);
+
+                if (
+                    1 !== \count($arguments)
+                    || $argumentsAnalyzer->hasNamedArgument($tokens, $arguments)
+                    || $argumentsAnalyzer->hasPartialFunctionApplicationPlaceholder($tokens, $arguments)
+                    || $argumentsAnalyzer->hasUnpackedArgument($tokens, $arguments)
+                ) {
                     continue;
                 }
 
@@ -157,7 +165,7 @@ final class ModernizeTypesCastingFixer extends AbstractFunctionReferenceFixer
 
                 // nested transformations support
                 $currIndex = $functionName;
-            } while (null !== $currIndex);
+            }
         }
     }
 }

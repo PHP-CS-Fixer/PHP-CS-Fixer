@@ -34,37 +34,43 @@ final class LowercaseStaticReferenceFixer extends AbstractFixer
         return new FixerDefinition(
             'Class static references `self`, `static` and `parent` MUST be in lower case.',
             [
-                new CodeSample('<?php
-class Foo extends Bar
-{
-    public function baz1()
-    {
-        return STATIC::baz2();
-    }
-
-    public function baz2($x)
-    {
-        return $x instanceof Self;
-    }
-
-    public function baz3(PaRent $x)
-    {
-        return true;
-    }
-}
-'),
                 new CodeSample(
-                    '<?php
-class Foo extends Bar
-{
-    public function baz(?self $x) : SELF
-    {
-        return false;
-    }
-}
-'
+                    <<<'PHP'
+                        <?php
+                        class Foo extends Bar
+                        {
+                            public function baz1()
+                            {
+                                return STATIC::baz2();
+                            }
+
+                            public function baz2($x)
+                            {
+                                return $x instanceof Self;
+                            }
+
+                            public function baz3(PaRent $x)
+                            {
+                                return true;
+                            }
+                        }
+
+                        PHP,
                 ),
-            ]
+                new CodeSample(
+                    <<<'PHP'
+                        <?php
+                        class Foo extends Bar
+                        {
+                            public function baz(?self $x) : SELF
+                            {
+                                return false;
+                            }
+                        }
+
+                        PHP,
+                ),
+            ],
         );
     }
 
@@ -84,13 +90,13 @@ class Foo extends Bar
                 continue;
             }
 
-            $tokens[$index] = new Token([$token->getId(), strtolower($token->getContent())]);
+            $tokens[$index] = new Token([$token->id, strtolower($token->content)]);
         }
     }
 
     private static function isTokenToFix(Tokens $tokens, int $index): bool
     {
-        if ($tokens[$index]->getContent() === strtolower($tokens[$index]->getContent())) {
+        if ($tokens[$index]->content === strtolower($tokens[$index]->content)) {
             return false; // case is already correct
         }
 
@@ -117,7 +123,7 @@ class Foo extends Bar
             return false;
         }
 
-        if ('static' === strtolower($tokens[$index]->getContent()) && $tokens[$nextIndex]->isGivenKind(\T_VARIABLE)) {
+        if ('static' === strtolower($tokens[$index]->content) && $tokens[$nextIndex]->isGivenKind(\T_VARIABLE)) {
             return false;
         }
 

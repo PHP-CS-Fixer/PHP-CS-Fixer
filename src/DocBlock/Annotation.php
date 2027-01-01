@@ -26,7 +26,7 @@ use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceUseAnalysis;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
-final class Annotation
+final class Annotation implements \Stringable
 {
     /**
      * All the annotation tag names with types.
@@ -39,13 +39,15 @@ final class Annotation
         'method',
         'param',
         'param-out',
-        'phpstan-type',
         'phpstan-import-type',
+        'phpstan-type',
+        'phpstan-var',
         'property',
         'property-read',
         'property-write',
-        'psalm-type',
         'psalm-import-type',
+        'psalm-type',
+        'psalm-var',
         'return',
         'throws',
         'type',
@@ -182,7 +184,7 @@ final class Annotation
             '/@%s\s+(%s\s*)?(&\s*)?(\.{3}\s*)?(?<variable>\$%s)(?:.*|$)/',
             $this->tag->getName(),
             $type,
-            TypeExpression::REGEX_IDENTIFIER
+            TypeExpression::REGEX_IDENTIFIER,
         );
 
         if (Preg::match($regex, $this->getContent(), $matches)) {
@@ -223,7 +225,7 @@ final class Annotation
             // Fallback to union type is provided for backward compatibility (previously glue was set to `|` by default even when type was not composite)
             // @TODO Better handling for cases where type is fixed (original type is not composite, but was made composite during fix)
             $this->getTypeExpression()->getTypesGlue() ?? '|',
-            $types
+            $types,
         );
 
         if ($origTypesContent === $newTypesContent) {
@@ -259,8 +261,8 @@ final class Annotation
         }
 
         $normalizedTypeExpression = $typeExpression
-            ->mapTypes(static fn (TypeExpression $v) => new TypeExpression(strtolower($v->toString()), null, []))
-            ->sortTypes(static fn (TypeExpression $a, TypeExpression $b) => $a->toString() <=> $b->toString())
+            ->mapTypes(static fn (TypeExpression $v): TypeExpression => new TypeExpression(strtolower($v->toString()), null, []))
+            ->sortTypes(static fn (TypeExpression $a, TypeExpression $b): int => $a->toString() <=> $b->toString())
         ;
 
         return $normalizedTypeExpression->getTypes();
@@ -271,11 +273,13 @@ final class Annotation
      */
     public function remove(): void
     {
-        foreach ($this->lines as $line) {
-            if ($line->isTheStart() && $line->isTheEnd()) {
+        foreach ($this->lines as $index => $line) {
+            $isOpeningLine = 0 === $index && $line->isTheStart();
+
+            if ($isOpeningLine && $line->isTheEnd()) {
                 // Single line doc block, remove entirely
                 $line->remove();
-            } elseif ($line->isTheStart()) {
+            } elseif ($isOpeningLine) {
                 // Multi line doc block, but start is on the same line as the first annotation, keep only the start
                 $content = Preg::replace('#(\s*/\*\*).*#', '$1', $line->getContent());
 
@@ -324,7 +328,7 @@ final class Annotation
             if (Preg::match(
                 '{^(?:\h*\*|/\*\*)[\h*]*@'.$name.'\h+'.TypeExpression::REGEX_TYPES.'(?:(?:[*\h\v]|\&?[\.\$\s]).*)?\r?$}is',
                 $this->getContent(),
-                $matches
+                $matches,
             )) {
                 \assert(isset($matches['types']));
                 $this->typesContent = $matches['types'];

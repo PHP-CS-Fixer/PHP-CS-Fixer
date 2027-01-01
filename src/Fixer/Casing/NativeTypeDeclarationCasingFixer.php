@@ -95,13 +95,13 @@ final class NativeTypeDeclarationCasingFixer extends AbstractFixer
             'Native type declarations should be used in the correct case.',
             [
                 new CodeSample(
-                    "<?php\nclass Bar {\n    public function Foo(CALLABLE \$bar): INT\n    {\n        return 1;\n    }\n}\n"
+                    "<?php\nclass Bar {\n    public function Foo(CALLABLE \$bar): INT\n    {\n        return 1;\n    }\n}\n",
                 ),
                 new VersionSpecificCodeSample(
                     "<?php\nclass Foo\n{\n    const INT BAR = 1;\n}\n",
                     new VersionSpecification(8_03_00),
                 ),
-            ]
+            ],
         );
     }
 
@@ -122,7 +122,7 @@ final class NativeTypeDeclarationCasingFixer extends AbstractFixer
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         foreach ($tokens as $index => $token) {
-            $content = $token->getContent();
+            $content = $token->content;
             $lowercaseContent = strtolower($content);
             if ($content === $lowercaseContent) {
                 continue;
@@ -148,7 +148,7 @@ final class NativeTypeDeclarationCasingFixer extends AbstractFixer
                 continue;
             }
 
-            $tokens[$index] = new Token([$token->getId(), $lowercaseContent]);
+            $tokens[$index] = new Token([$token->id, $lowercaseContent]);
         }
     }
 }

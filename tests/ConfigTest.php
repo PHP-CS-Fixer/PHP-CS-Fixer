@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace PhpCsFixer\Tests;
 
 use PhpCsFixer\Config;
+use PhpCsFixer\Config\FixerAnnotationMode;
+use PhpCsFixer\Config\NullRuleCustomisationPolicy;
 use PhpCsFixer\ConfigurationException\InvalidConfigurationException;
 use PhpCsFixer\Console\Application;
 use PhpCsFixer\Console\Command\FixCommand;
@@ -24,7 +26,11 @@ use PhpCsFixer\Fixer\ArrayNotation\NoWhitespaceBeforeCommaInArrayFixer;
 use PhpCsFixer\Fixer\ControlStructure\IncludeFixer;
 use PhpCsFixer\Fixer\FixerInterface;
 use PhpCsFixer\Runner\Parallel\ParallelConfig;
+use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
+use PhpCsFixer\Tests\Fixtures\ExternalRuleSet\ExampleRuleSet;
 use PhpCsFixer\ToolInfo;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Finder\Finder as SymfonyFinder;
@@ -36,8 +42,11 @@ use Symfony\Component\Finder\Finder as SymfonyFinder;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(Config::class)]
 final class ConfigTest extends TestCase
 {
+    private const LEGACY_FIXER_ANNOTATION_ENV = 'PHP_CS_FIXER_IGNORE_MISMATCHED_RULES_EXCEPTIONS';
+
     public function testFutureMode(): void
     {
         $futureMode = getenv('PHP_CS_FIXER_FUTURE_MODE');
@@ -57,9 +66,10 @@ final class ConfigTest extends TestCase
             $config,
             [
                 'rules' => 'cast_spaces,statement_indentation',
+                'config' => ConfigurationResolver::IGNORE_CONFIG_FILE,
             ],
             (string) getcwd(),
-            new ToolInfo()
+            new ToolInfo(),
         );
 
         self::assertSame(
@@ -67,7 +77,7 @@ final class ConfigTest extends TestCase
                 'cast_spaces' => true,
                 'statement_indentation' => true,
             ],
-            $configResolver->getRules()
+            $configResolver->getRules(),
         );
     }
 
@@ -78,9 +88,10 @@ final class ConfigTest extends TestCase
             $config,
             [
                 'rules' => '{"array_syntax": {"syntax": "short"}, "cast_spaces": true}',
+                'config' => ConfigurationResolver::IGNORE_CONFIG_FILE,
             ],
             (string) getcwd(),
-            new ToolInfo()
+            new ToolInfo(),
         );
 
         self::assertSame(
@@ -90,7 +101,7 @@ final class ConfigTest extends TestCase
                 ],
                 'cast_spaces' => true,
             ],
-            $configResolver->getRules()
+            $configResolver->getRules(),
         );
     }
 
@@ -103,9 +114,10 @@ final class ConfigTest extends TestCase
             $config,
             [
                 'rules' => '{blah',
+                'config' => ConfigurationResolver::IGNORE_CONFIG_FILE,
             ],
             (string) getcwd(),
-            new ToolInfo()
+            new ToolInfo(),
         );
         $configResolver->getRules();
     }
@@ -128,21 +140,24 @@ final class ConfigTest extends TestCase
             [
                 'decorated' => false,
                 'verbosity' => OutputInterface::VERBOSITY_VERY_VERBOSE,
-            ]
+            ],
         );
         self::assertStringMatchesFormat(
             \sprintf('%%ALoaded config custom_config_test from "%s".%%A', $customConfigFile),
-            $commandTester->getDisplay(true)
+            $commandTester->getDisplay(true),
         );
     }
 
     public function testThatFinderWorksWithDirSetOnConfig(): void
     {
         $config = new Config();
+        $finder = $config->getFinder();
+
+        \assert($finder instanceof Finder); // Config::getFinder() ensures only `iterable`
 
         $items = iterator_to_array(
-            $config->getFinder()->in(__DIR__.'/Fixtures/FinderDirectory'),
-            false
+            $finder->in(__DIR__.'/Fixtures/FinderDirectory'),
+            false,
         );
 
         self::assertCount(1, $items);
@@ -160,7 +175,7 @@ final class ConfigTest extends TestCase
 
         $items = iterator_to_array(
             $config->getFinder(),
-            false
+            false,
         );
 
         self::assertCount(1, $items);
@@ -176,7 +191,7 @@ final class ConfigTest extends TestCase
 
         $items = iterator_to_array(
             $config->getFinder(),
-            false
+            false,
         );
 
         self::assertCount(1, $items);
@@ -213,6 +228,7 @@ final class ConfigTest extends TestCase
      *
      * @dataProvider provideRegisterCustomFixersCases
      */
+    #[DataProvider('provideRegisterCustomFixersCases')]
     public function testRegisterCustomFixers(array $expected, iterable $suite): void
     {
         $config = new Config();
@@ -236,9 +252,26 @@ final class ConfigTest extends TestCase
         yield [$fixers, new \ArrayIterator($fixers)];
     }
 
+    public function testRegisterCustomRuleSets(): void
+    {
+        $ruleset = new ExampleRuleSet(__METHOD__);
+
+        $config = new Config();
+        $config->registerCustomRuleSets([$ruleset]);
+
+        self::assertSame([$ruleset], $config->getCustomRuleSets());
+    }
+
     public function testConfigDefault(): void
     {
-        $config = new Config();
+        $previousLegacyFixerAnnotationValue = getenv(self::LEGACY_FIXER_ANNOTATION_ENV);
+        putenv(self::LEGACY_FIXER_ANNOTATION_ENV);
+
+        try {
+            $config = new Config();
+        } finally {
+            putenv(false === $previousLegacyFixerAnnotationValue ? self::LEGACY_FIXER_ANNOTATION_ENV : self::LEGACY_FIXER_ANNOTATION_ENV.'='.$previousLegacyFixerAnnotationValue);
+        }
 
         self::assertSame('.php-cs-fixer.cache', $config->getCacheFile());
         self::assertSame([], $config->getCustomFixers());
@@ -280,6 +313,44 @@ final class ConfigTest extends TestCase
 
         $config->setUnsupportedPhpVersionAllowed(true);
         self::assertTrue($config->getUnsupportedPhpVersionAllowed());
+
+        self::assertNull($config->getRuleCustomisationPolicy());
+
+        self::assertSame(FixerAnnotationMode::MATCHING, $config->getFixerAnnotationMode());
+        $config->setFixerAnnotationMode(FixerAnnotationMode::FORBIDDEN);
+        self::assertSame(FixerAnnotationMode::FORBIDDEN, $config->getFixerAnnotationMode());
+
+        $ruleCustomisationPolicy = new NullRuleCustomisationPolicy();
+        $config->setRuleCustomisationPolicy($ruleCustomisationPolicy);
+        self::assertSame($ruleCustomisationPolicy, $config->getRuleCustomisationPolicy());
+
+        $config->setRuleCustomisationPolicy(null);
+        self::assertNull($config->getRuleCustomisationPolicy());
+    }
+
+    public function testInvalidFixerAnnotationMode(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Unknown fixer annotation mode "invalid".');
+
+        (new Config())->setFixerAnnotationMode('invalid'); // @phpstan-ignore argument.type (we explicitly test an invalid mode)
+    }
+
+    public function testLegacyFixerAnnotationEnvironmentVariable(): void
+    {
+        $previousValue = getenv(self::LEGACY_FIXER_ANNOTATION_ENV);
+        putenv(self::LEGACY_FIXER_ANNOTATION_ENV.'=1');
+
+        $this->expectDeprecation(\sprintf(
+            'Environment variable "%s" is deprecated; use Config::setFixerAnnotationMode() or --fixer-annotation-mode instead.',
+            self::LEGACY_FIXER_ANNOTATION_ENV,
+        ));
+
+        try {
+            self::assertSame(FixerAnnotationMode::ALL, (new Config())->getFixerAnnotationMode());
+        } finally {
+            putenv(false === $previousValue ? self::LEGACY_FIXER_ANNOTATION_ENV : self::LEGACY_FIXER_ANNOTATION_ENV.'='.$previousValue);
+        }
     }
 
     public function testConfigConstructorWithName(): void
@@ -294,8 +365,9 @@ final class ConfigTest extends TestCase
     public function testConfigWithDefaultParallelConfig(): void
     {
         $config = new Config();
+        $defaultParallelConfig = ParallelConfigFactory::detect();
 
-        self::assertSame(1, $config->getParallelConfig()->getMaxProcesses());
+        self::assertSame($defaultParallelConfig->getMaxProcesses(), $config->getParallelConfig()->getMaxProcesses());
     }
 
     public function testConfigWithExplicitParallelConfig(): void

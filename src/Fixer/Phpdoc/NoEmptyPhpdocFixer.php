@@ -31,7 +31,7 @@ final class NoEmptyPhpdocFixer extends AbstractFixer
     {
         return new FixerDefinition(
             'There should not be empty PHPDoc blocks.',
-            [new CodeSample("<?php /**  */\n")]
+            [new CodeSample("<?php /**  */\n")],
         );
     }
 
@@ -39,7 +39,7 @@ final class NoEmptyPhpdocFixer extends AbstractFixer
      * {@inheritdoc}
      *
      * Must run before NoExtraBlankLinesFixer, NoTrailingWhitespaceFixer, PhpdocAlignFixer.
-     * Must run after AlignMultilineCommentFixer, CommentToPhpdocFixer, GeneralPhpdocAnnotationRemoveFixer, NoSuperfluousPhpdocTagsFixer, PhpUnitAttributesFixer, PhpUnitNoExpectationAnnotationFixer, PhpUnitTestAnnotationFixer, PhpdocAddMissingParamAnnotationFixer, PhpdocIndentFixer, PhpdocNoAccessFixer, PhpdocNoEmptyReturnFixer, PhpdocNoPackageFixer, PhpdocNoUselessInheritdocFixer, PhpdocReadonlyClassCommentToKeywordFixer, PhpdocScalarFixer, PhpdocToCommentFixer, PhpdocTypesFixer.
+     * Must run after AlignMultilineCommentFixer, CommentToPhpdocFixer, GeneralPhpdocAnnotationRemoveFixer, NoSuperfluousPhpdocTagsFixer, PhpUnitAttributesFixer, PhpUnitDoesNotPerformAssertionsAnnotationFixer, PhpUnitNoExpectationAnnotationFixer, PhpUnitTestAnnotationFixer, PhpdocAddMissingParamAnnotationFixer, PhpdocIndentFixer, PhpdocNoAccessFixer, PhpdocNoEmptyReturnFixer, PhpdocNoPackageFixer, PhpdocNoUselessInheritdocFixer, PhpdocReadonlyClassCommentToKeywordFixer, PhpdocScalarFixer, PhpdocToCommentFixer, PhpdocTypesFixer.
      */
     public function getPriority(): int
     {
@@ -58,22 +58,22 @@ final class NoEmptyPhpdocFixer extends AbstractFixer
                 continue;
             }
 
-            if (!Preg::match('#^/\*\*[\s\*]*\*/$#', $token->getContent())) {
+            if (!Preg::match('#^/\*\*[\s\*]*\*/$#', $token->content)) {
                 continue;
             }
 
             if (
                 $tokens[$index - 1]->isGivenKind([\T_OPEN_TAG, \T_WHITESPACE])
-                && substr_count($tokens[$index - 1]->getContent(), "\n") > 0
+                && substr_count($tokens[$index - 1]->content, "\n") > 0
                 && $tokens[$index + 1]->isGivenKind(\T_WHITESPACE)
-                && Preg::match('/^\R/', $tokens[$index + 1]->getContent())
+                && Preg::match('/^\R/', $tokens[$index + 1]->content)
             ) {
                 $tokens[$index - 1] = new Token([
-                    $tokens[$index - 1]->getId(),
-                    Preg::replace('/\h*$/', '', $tokens[$index - 1]->getContent()),
+                    $tokens[$index - 1]->id,
+                    Preg::replace('/\h*$/', '', $tokens[$index - 1]->content),
                 ]);
 
-                $newContent = Preg::replace('/^\R/', '', $tokens[$index + 1]->getContent());
+                $newContent = Preg::replace('/^\R/', '', $tokens[$index + 1]->content);
                 if ('' === $newContent) {
                     $tokens->clearAt($index + 1);
                 } else {

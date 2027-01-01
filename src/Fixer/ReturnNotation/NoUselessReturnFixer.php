@@ -36,16 +36,18 @@ final class NoUselessReturnFixer extends AbstractFixer
             'There should not be an empty `return` statement at the end of a function.',
             [
                 new CodeSample(
-                    '<?php
-function example($b) {
-    if ($b) {
-        return;
-    }
-    return;
-}
-'
+                    <<<'PHP'
+                        <?php
+                        function example($b) {
+                            if ($b) {
+                                return;
+                            }
+                            return;
+                        }
+
+                        PHP,
                 ),
-            ]
+            ],
         );
     }
 
@@ -69,7 +71,7 @@ function example($b) {
 
             $index = $tokens->getNextTokenOfKind($index, [';', '{']);
             if ($tokens[$index]->equals('{')) {
-                $this->fixFunction($tokens, $index, $tokens->findBlockEnd(Tokens::BLOCK_TYPE_CURLY_BRACE, $index));
+                $this->fixFunction($tokens, $index, $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $index));
             }
         }
     }

@@ -14,11 +14,17 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Fixer\PhpUnit;
 
+use PhpCsFixer\Fixer\AbstractPhpUnitFixer;
+use PhpCsFixer\Fixer\PhpUnit\PhpUnitMethodCasingFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
  *
+ * @covers \PhpCsFixer\Fixer\AbstractPhpUnitFixer
  * @covers \PhpCsFixer\Fixer\PhpUnit\PhpUnitMethodCasingFixer
  *
  * @extends AbstractFixerTestCase<\PhpCsFixer\Fixer\PhpUnit\PhpUnitMethodCasingFixer>
@@ -29,6 +35,8 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(AbstractPhpUnitFixer::class)]
+#[CoversClass(PhpUnitMethodCasingFixer::class)]
 final class PhpUnitMethodCasingFixerTest extends AbstractFixerTestCase
 {
     /**
@@ -36,6 +44,7 @@ final class PhpUnitMethodCasingFixerTest extends AbstractFixerTestCase
      *
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null, array $configuration = []): void
     {
         $this->fixer->configure($configuration);
@@ -77,6 +86,25 @@ final class PhpUnitMethodCasingFixerTest extends AbstractFixerTestCase
             '<?php class MyTest extends TestCase { function test_should_notFoo_When_Bar() {} }',
             ['case' => 'snake_case'],
         ];
+
+        yield 'does not fix if it would cause a duplicate method name' => [
+            <<<'PHP'
+                <?php
+                class MyTest extends TestCase {
+                    function test_Foo() {}
+                    function testFoo() {}
+                    function testBar() {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class MyTest extends TestCase {
+                    function test_Foo() {}
+                    function testFoo() {}
+                    function test_Bar() {}
+                }
+                PHP,
+        ];
     }
 
     /**
@@ -84,8 +112,10 @@ final class PhpUnitMethodCasingFixerTest extends AbstractFixerTestCase
      *
      * @dataProvider provideFix80Cases
      *
-     * @requires PHP 8.0
+     * @requires PHP >= 8.0.0
      */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
     public function testFix80(string $expected, ?string $input = null, array $configuration = []): void
     {
         $this->fixer->configure($configuration);
@@ -426,6 +456,145 @@ final class PhpUnitMethodCasingFixerTest extends AbstractFixerTestCase
             }',
         ];
 
+        yield 'Depends attribute' => [
+            '<?php
+            use PHPUnit\Framework\Attributes\Depends;
+            class MyTest extends \PHPUnit\Framework\TestCase {
+                public function testMyApp() {}
+
+                #[Depends("testMyApp")]
+                public function testMyAppToo() {}
+            }',
+            '<?php
+            use PHPUnit\Framework\Attributes\Depends;
+            class MyTest extends \PHPUnit\Framework\TestCase {
+                public function test_my_app() {}
+
+                #[Depends("test_my_app")]
+                public function test_my_app_too() {}
+            }',
+        ];
+
+        yield 'all attributes with the name of a test method, multiple forms' => [
+            '<?php
+            use PHPUnit\Framework\Attributes as PHPUnit;
+            use PHPUnit\Framework\Attributes\DependsUsingDeepClone;
+            class MyTest extends \PHPUnit\Framework\TestCase {
+                public function testMyApp() {}
+
+                #[PHPUnit\DependsExternal(Foo_Bar_Test::class, "testMyApp")]
+                #[\PHPUnit\Framework\Attributes\DependsExternalUsingDeepClone(Foo_Bar_Test::class, "testMyApp")]
+                #[PHPUnit\DependsExternalUsingShallowClone(Foo_Bar_Test::class, "testMyApp", )]
+                public function testMyAppToo() {}
+
+                #[
+                    PHPUnit\Test,
+                    DependsUsingDeepClone("testMyApp"),
+                    PHPUnit\DependsUsingShallowClone(methodName: "testMyAppToo"),
+                ]
+                public function myAppWorks() {}
+            }',
+            '<?php
+            use PHPUnit\Framework\Attributes as PHPUnit;
+            use PHPUnit\Framework\Attributes\DependsUsingDeepClone;
+            class MyTest extends \PHPUnit\Framework\TestCase {
+                public function test_my_app() {}
+
+                #[PHPUnit\DependsExternal(Foo_Bar_Test::class, "test_my_app")]
+                #[\PHPUnit\Framework\Attributes\DependsExternalUsingDeepClone(Foo_Bar_Test::class, "test_my_app")]
+                #[PHPUnit\DependsExternalUsingShallowClone(Foo_Bar_Test::class, "test_my_app", )]
+                public function test_my_app_too() {}
+
+                #[
+                    PHPUnit\Test,
+                    DependsUsingDeepClone("test_my_app"),
+                    PHPUnit\DependsUsingShallowClone(methodName: "test_my_app_too"),
+                ]
+                public function my_app_works() {}
+            }',
+        ];
+
+        yield 'Depends attribute with the name of a method that is not renamed' => [
+            '<?php
+            use PHPUnit\Framework\Attributes\Depends;
+            use PHPUnit\Framework\Attributes\DependsExternal;
+            class MyTest extends \PHPUnit\Framework\TestCase {
+                public function test_my_app() {}
+                public function testMyApp() {}
+
+                #[Depends("testMyAppWorks")]
+                public function test_my_app_too() {}
+
+                #[Depends("test_my_app")]
+                #[DependsExternal(FooTest::class, "testMyApp")]
+                public function testMyAppToo() {}
+
+                #[Depends("test_my_app_too")]
+                public function testMyAppWorks() {}
+            }',
+            '<?php
+            use PHPUnit\Framework\Attributes\Depends;
+            use PHPUnit\Framework\Attributes\DependsExternal;
+            class MyTest extends \PHPUnit\Framework\TestCase {
+                public function test_my_app() {}
+                public function testMyApp() {}
+
+                #[Depends("test_my_app_works")]
+                public function test_my_app_too() {}
+
+                #[Depends("test_my_app")]
+                #[DependsExternal(FooTest::class, "test_my_app")]
+                public function testMyAppToo() {}
+
+                #[Depends("test_my_app_too")]
+                public function test_my_app_works() {}
+            }',
+        ];
+
+        yield 'Depends attribute with the name of a method from a trait or a parent class' => [
+            '<?php
+            use PHPUnit\Framework\Attributes\Depends;
+            use PHPUnit\Framework\Attributes\DependsUsingDeepClone;
+            trait MyTests {
+                public function test_my_app() {}
+            }
+            class MyTest extends MyTestCase {
+                use MyTests;
+
+                #[Depends("test_my_app")]
+                #[DependsUsingDeepClone("test_of_the_parent")]
+                public function testMyAppToo() {}
+            }',
+            '<?php
+            use PHPUnit\Framework\Attributes\Depends;
+            use PHPUnit\Framework\Attributes\DependsUsingDeepClone;
+            trait MyTests {
+                public function test_my_app() {}
+            }
+            class MyTest extends MyTestCase {
+                use MyTests;
+
+                #[Depends("test_my_app")]
+                #[DependsUsingDeepClone("test_of_the_parent")]
+                public function test_my_app_too() {}
+            }',
+        ];
+
+        yield 'attributes without the name of a test method' => [
+            '<?php
+            use App\Depends;
+            use PHPUnit\Framework\Attributes\DependsOnClass;
+            use PHPUnit\Framework\Attributes\Group;
+            class MyTest extends \PHPUnit\Framework\TestCase {
+                #[Depends("my_app")]
+                #[DependsOnClass(FooTest::class)]
+                #[Group("my_app")]
+                #[\PHPUnit\Framework\Attributes\Depends(self::MY_APP)]
+                #[\PHPUnit\Framework\Attributes\Depends("test" . "_my_app")]
+                public function testMyApp() {}
+            }',
+        ];
+
         yield 'test attribute with trailing comma' => [
             '<?php
             use PHPUnit\Framework\Attributes\Test;
@@ -537,6 +706,124 @@ final class PhpUnitMethodCasingFixerTest extends AbstractFixerTestCase
             null,
             ['case' => 'snake_case'],
         ];
+
+        yield 'calls in an anonymous class' => [
+            <<<'PHP'
+                <?php class MyTest extends BaseTestCase {
+                    public function test_connection() {
+                        $connection = new class extends Connection {
+                            public function connect() { return $this->testConnection() && parent::connect(); }
+                        };
+                        $this->test_connection_again($connection);
+                    }
+
+                    public function test_connection_again($connection) {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php class MyTest extends BaseTestCase {
+                    public function testConnection() {
+                        $connection = new class extends Connection {
+                            public function connect() { return $this->testConnection() && parent::connect(); }
+                        };
+                        $this->testConnectionAgain($connection);
+                    }
+
+                    public function testConnectionAgain($connection) {}
+                }
+                PHP,
+            ['case' => 'snake_case'],
+        ];
+
+        yield 'calls in the constructor arguments of an anonymous class' => [
+            <<<'PHP'
+                <?php class MyTest extends BaseTestCase {
+                    public function test_connection() {
+                        $connection = new class($this->test_connection_again()) extends Connection {};
+                    }
+
+                    public function test_connection_again() {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php class MyTest extends BaseTestCase {
+                    public function testConnection() {
+                        $connection = new class($this->testConnectionAgain()) extends Connection {};
+                    }
+
+                    public function testConnectionAgain() {}
+                }
+                PHP,
+            ['case' => 'snake_case'],
+        ];
+
+        yield 'calls in a closure in the constructor arguments of an anonymous class' => [
+            <<<'PHP'
+                <?php class MyTest extends BaseTestCase {
+                    public function test_connection() {
+                        $connection = new class(function () { return $this->test_connection_again(); }) extends Connection {
+                            public function connect() { return $this->testConnection(); }
+                        };
+                    }
+
+                    public function test_connection_again() {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php class MyTest extends BaseTestCase {
+                    public function testConnection() {
+                        $connection = new class(function () { return $this->testConnectionAgain(); }) extends Connection {
+                            public function connect() { return $this->testConnection(); }
+                        };
+                    }
+
+                    public function testConnectionAgain() {}
+                }
+                PHP,
+            ['case' => 'snake_case'],
+        ];
+
+        yield 'calls of something else than a renamed test method' => [
+            <<<'PHP'
+                <?php class MyTest extends BaseTestCase {
+                    private $testFoo;
+
+                    public function test_foo() {
+                        parent::testFoo();
+                        Foo::testFoo();
+                        testFoo();
+                        $this->testFoo;
+                        $this->testFoo->testFoo();
+                        $this->testInherited();
+                        $this->testBar();
+                    }
+
+                    public function testBar() {}
+
+                    public function test_bar() {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php class MyTest extends BaseTestCase {
+                    private $testFoo;
+
+                    public function testFoo() {
+                        parent::testFoo();
+                        Foo::testFoo();
+                        testFoo();
+                        $this->testFoo;
+                        $this->testFoo->testFoo();
+                        $this->testInherited();
+                        $this->testBar();
+                    }
+
+                    public function testBar() {}
+
+                    public function test_bar() {}
+                }
+                PHP,
+            ['case' => 'snake_case'],
+        ];
     }
 
     /**
@@ -571,6 +858,33 @@ final class PhpUnitMethodCasingFixerTest extends AbstractFixerTestCase
                      */
                     public function test_my_app_too() {}
                 }',
+        ];
+
+        yield 'calls of test methods' => [
+            <<<'PHP'
+                <?php class MyTest extends \PHPUnit\Framework\TestCase {
+                    public function testMyApp ($foo = null) {}
+
+                    public function testMyAppAgain() {
+                        $this->testMyApp();
+                        $this -> testMyApp(1);
+                        self::testMyApp(2);
+                        static::testMyApp(3);
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php class MyTest extends \PHPUnit\Framework\TestCase {
+                    public function test_my_app ($foo = null) {}
+
+                    public function test_my_app_again() {
+                        $this->test_my_app();
+                        $this -> test_my_app(1);
+                        self::test_my_app(2);
+                        static::test_my_app(3);
+                    }
+                }
+                PHP,
         ];
 
         yield '@depends annotation with class name in PascalCase' => [
@@ -609,6 +923,86 @@ final class PhpUnitMethodCasingFixerTest extends AbstractFixerTestCase
                      */
                     public function test_my_app_too() {}
                 }',
+        ];
+
+        yield '@depends annotation with the name of a method that is not renamed' => [
+            '<?php
+            trait MyTests {
+                public function test_from_a_trait() {}
+            }
+            class MyTest extends MyTestCase {
+                use MyTests;
+
+                public function test_my_app() {}
+                public function testMyApp() {}
+
+                /**
+                 * @depends testMyAppToo
+                 */
+                public function test_my_app_works() {}
+                public function testMyAppWorks() {}
+
+                /**
+                 * @depends test_my_app
+                 * @depends clone testFromATrait
+                 * @depends testFromAParentClass
+                 * @depends clone testMyAppAgain
+                 */
+                public function testMyAppToo() {}
+
+                /**
+                 * @depends !shallowClone test_my_app
+                 * @depends FooBarTest::testMyApp
+                 */
+                public function testMyAppAgain() {}
+            }',
+            '<?php
+            trait MyTests {
+                public function test_from_a_trait() {}
+            }
+            class MyTest extends MyTestCase {
+                use MyTests;
+
+                public function test_my_app() {}
+                public function testMyApp() {}
+
+                /**
+                 * @depends test_my_app_too
+                 */
+                public function test_my_app_works() {}
+                public function testMyAppWorks() {}
+
+                /**
+                 * @depends test_my_app
+                 * @depends clone test_from_a_trait
+                 * @depends test_from_a_parent_class
+                 * @depends clone test_my_app_again
+                 */
+                public function test_my_app_too() {}
+
+                /**
+                 * @depends !shallowClone test_my_app
+                 * @depends FooBarTest::test_my_app
+                 */
+                public function test_my_app_again() {}
+            }',
+        ];
+
+        yield 'data provider with a name that starts with "test"' => [
+            <<<'PHP'
+                <?php class MyTest extends \PHPUnit\Framework\TestCase {
+                    /** @dataProvider test_data */
+                    public function testMyApp($value) {}
+                    public static function test_data() { yield [1]; }
+                }
+                PHP,
+            <<<'PHP'
+                <?php class MyTest extends \PHPUnit\Framework\TestCase {
+                    /** @dataProvider test_data */
+                    public function test_my_app($value) {}
+                    public static function test_data() { yield [1]; }
+                }
+                PHP,
         ];
 
         yield '@depends and @test annotation' => [

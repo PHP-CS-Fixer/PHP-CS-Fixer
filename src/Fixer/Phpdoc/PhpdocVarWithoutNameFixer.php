@@ -40,20 +40,26 @@ final class PhpdocVarWithoutNameFixer extends AbstractFixer
     {
         return new FixerDefinition(
             '`@var` and `@type` annotations of classy properties should not contain the name.',
-            [new CodeSample('<?php
-final class Foo
-{
-    /**
-     * @var int $bar
-     */
-    public $bar;
+            [
+                new CodeSample(
+                    <<<'PHP'
+                        <?php
+                        final class Foo
+                        {
+                            /**
+                             * @var int $bar
+                             */
+                            public $bar;
 
-    /**
-     * @type $baz float
-     */
-    public $baz;
-}
-')]
+                            /**
+                             * @type $baz float
+                             */
+                            public $baz;
+                        }
+
+                        PHP,
+                ),
+            ],
         );
     }
 
@@ -96,7 +102,7 @@ final class Foo
                 continue;
             }
 
-            $doc = new DocBlock($token->getContent());
+            $doc = new DocBlock($token->content);
 
             $firstLevelLines = $this->getFirstLevelLines($doc);
             $annotations = $doc->getAnnotationsOfType(['type', 'var']);
@@ -131,7 +137,7 @@ final class Foo
         foreach ($lines as $index => $line) {
             $content = $line->getContent();
 
-            if (Preg::match('/\s*\*\s*}$/', $content)) {
+            if (Preg::match('/\s*\*\s*}\r?$/', $content)) {
                 --$nested;
             }
 
@@ -139,7 +145,7 @@ final class Foo
                 unset($lines[$index]);
             }
 
-            if (Preg::match('/\s\{$/', $content)) {
+            if (Preg::match('/\s\{\r?$/', $content)) {
                 ++$nested;
             }
         }

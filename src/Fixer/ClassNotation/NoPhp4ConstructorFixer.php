@@ -18,6 +18,7 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
@@ -36,17 +37,21 @@ final class NoPhp4ConstructorFixer extends AbstractFixer
         return new FixerDefinition(
             'Convert PHP4-style constructors to `__construct`.',
             [
-                new CodeSample('<?php
-class Foo
-{
-    public function Foo($bar)
-    {
-    }
-}
-'),
+                new CodeSample(
+                    <<<'PHP'
+                        <?php
+                        class Foo
+                        {
+                            public function Foo($bar)
+                            {
+                            }
+                        }
+
+                        PHP,
+                ),
             ],
             null,
-            'Risky when old style constructor being fixed is overridden or overrides parent one.'
+            'Risky when old style constructor being fixed is overridden or overrides parent one.',
         );
     }
 
@@ -77,6 +82,7 @@ class Foo
         $numClasses = \count($classes);
 
         for ($i = 0; $i < $numClasses; ++$i) {
+            \assert(isset($classes[$i]));
             $index = $classes[$i];
 
             // is it an anonymous class definition?
@@ -101,11 +107,12 @@ class Foo
                     }
 
                     // the index points to the { of a block-namespace
-                    $nspEnd = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_CURLY_BRACE, $nspIndex);
+                    $nspEnd = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $nspIndex);
 
                     if ($index < $nspEnd) {
                         // the class is inside a block namespace, skip other classes that might be in it
                         for ($j = $i + 1; $j < $numClasses; ++$j) {
+                            \assert(isset($classes[$j]));
                             if ($classes[$j] < $nspEnd) {
                                 ++$i;
                             }
@@ -118,9 +125,9 @@ class Foo
             }
 
             $classNameIndex = $tokens->getNextMeaningfulToken($index);
-            $className = $tokens[$classNameIndex]->getContent();
+            $className = $tokens[$classNameIndex]->content;
             $classStart = $tokens->getNextTokenOfKind($classNameIndex, ['{']);
-            $classEnd = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_CURLY_BRACE, $classStart);
+            $classEnd = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $classStart);
 
             $this->fixConstructor($tokens, $className, $classStart, $classEnd);
             $this->fixParent($tokens, $classStart, $classEnd);
@@ -145,6 +152,13 @@ class Foo
 
         if (isset($php4['modifiers'][\T_ABSTRACT]) || isset($php4['modifiers'][\T_STATIC])) {
             return; // PHP4 constructor can't be abstract or static
+        }
+
+        $parenthesisOpenIndex = $tokens->getNextTokenOfKind($php4['nameIndex'], ['(']);
+        $afterParametersIndex = $tokens->getNextMeaningfulToken($tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $parenthesisOpenIndex));
+
+        if (null !== $afterParametersIndex && $tokens[$afterParametersIndex]->isGivenKind(CT::T_TYPE_COLON)) {
+            return; // PHP4 constructor can't have a return type, and neither can `__construct`
         }
 
         $php5 = $this->findFunction($tokens, '__construct', $classStart, $classEnd);
@@ -203,7 +217,7 @@ class Foo
         // check calls to the parent constructor
         foreach ($tokens->findGivenKind(\T_EXTENDS) as $index => $token) {
             $parentIndex = $tokens->getNextMeaningfulToken($index);
-            $parentClass = $tokens[$parentIndex]->getContent();
+            $parentClass = $tokens[$parentIndex]->content;
 
             // using parent::ParentClassName() or ParentClassName::ParentClassName()
             $parentSeq = $tokens->findSequence([
@@ -216,6 +230,7 @@ class Foo
             if (null !== $parentSeq) {
                 // we only need indices
                 $parentSeq = array_keys($parentSeq);
+                \assert(isset($parentSeq[2]));
 
                 // match either of the possibilities
                 if ($tokens[$parentSeq[0]]->equalsAny([[\T_STRING, 'parent'], [\T_STRING, $parentClass]], false)) {
@@ -237,6 +252,7 @@ class Foo
                 if (null !== $parentSeq) {
                     // we only need indices
                     $parentSeq = array_keys($parentSeq);
+                    \assert(isset($parentSeq[1], $parentSeq[2]));
 
                     // replace call with parent::__construct()
                     $tokens[$parentSeq[0]] = new Token([
@@ -278,6 +294,7 @@ class Foo
                 }
 
                 $callSeq = array_keys($callSeq);
+                \assert(isset($callSeq[1]));
 
                 $tokens[$callSeq[0]] = new Token([\T_STRING, 'parent']);
                 $tokens[$callSeq[1]] = new Token([\T_DOUBLE_COLON, '::']);
@@ -328,7 +345,7 @@ class Foo
                 }
 
                 // append variable name to the sequence
-                $seq[] = [\T_VARIABLE, $tokens[$index]->getContent()];
+                $seq[] = [\T_VARIABLE, $tokens[$index]->content];
             }
 
             // almost done, close the sequence with ); }
@@ -379,6 +396,7 @@ class Foo
 
         // keep only the indices
         $function = array_keys($function);
+        \assert(isset($function[1], $function[2]));
 
         // find previous block, saving method modifiers for later use
         $possibleModifiers = [\T_PUBLIC, \T_PROTECTED, \T_PRIVATE, \T_STATIC, \T_ABSTRACT, \T_FINAL];
@@ -387,7 +405,8 @@ class Foo
         $prevBlock = $tokens->getPrevMeaningfulToken($function[0]);
 
         while (null !== $prevBlock && $tokens[$prevBlock]->isGivenKind($possibleModifiers)) {
-            $modifiers[$tokens[$prevBlock]->getId()] = $prevBlock;
+            \assert(\is_int($tokens[$prevBlock]->id));
+            $modifiers[$tokens[$prevBlock]->id] = $prevBlock;
             $prevBlock = $tokens->getPrevMeaningfulToken($prevBlock);
         }
 
@@ -398,7 +417,7 @@ class Foo
         } else {
             // find method body start and the end of the function definition
             $bodyStart = $tokens->getNextTokenOfKind($function[2], ['{']);
-            $funcEnd = null !== $bodyStart ? $tokens->findBlockEnd(Tokens::BLOCK_TYPE_CURLY_BRACE, $bodyStart) : null;
+            $funcEnd = null !== $bodyStart ? $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $bodyStart) : null;
         }
 
         return [

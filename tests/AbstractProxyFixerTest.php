@@ -20,6 +20,7 @@ use PhpCsFixer\Fixer\WhitespacesAwareFixerInterface;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\WhitespacesFixerConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * @internal
@@ -28,6 +29,7 @@ use PhpCsFixer\WhitespacesFixerConfig;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(AbstractProxyFixer::class)]
 final class AbstractProxyFixerTest extends TestCase
 {
     public function testCandidate(): void
@@ -248,18 +250,18 @@ final class AbstractProxyFixerTest extends TestCase
     }
 
     /**
-     * @param list<FixerInterface> $fixers
+     * @param non-empty-list<FixerInterface> $fixers
      */
     private function createProxyFixerDouble(array $fixers): AbstractProxyFixer
     {
         return new class($fixers) extends AbstractProxyFixer implements WhitespacesAwareFixerInterface {
             /**
-             * @var list<FixerInterface>
+             * @var non-empty-list<FixerInterface>
              */
             private array $fixers;
 
             /**
-             * @param list<FixerInterface> $fixers
+             * @param non-empty-list<FixerInterface> $fixers
              */
             public function __construct(array $fixers)
             {

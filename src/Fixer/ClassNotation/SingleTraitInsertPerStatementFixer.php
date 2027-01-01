@@ -34,25 +34,27 @@ final class SingleTraitInsertPerStatementFixer extends AbstractFixer
             'Each trait `use` must be done as single statement.',
             [
                 new CodeSample(
-                    '<?php
-final class Example
-{
-    use Foo, Bar;
-}
-'
+                    <<<'PHP'
+                        <?php
+                        final class Example
+                        {
+                            use Foo, Bar;
+                        }
+
+                        PHP,
                 ),
-            ]
+            ],
         );
     }
 
     /**
      * {@inheritdoc}
      *
-     * Must run before BracesFixer, SpaceAfterSemicolonFixer.
+     * Must run before BracesFixer, ClassAttributesSeparationFixer, SpaceAfterSemicolonFixer.
      */
     public function getPriority(): int
     {
-        return 36;
+        return 56;
     }
 
     public function isCandidate(Tokens $tokens): bool
@@ -86,7 +88,7 @@ final class Example
             $nextImportStartIndex = $tokens->getNextMeaningfulToken($commaIndex);
 
             if ($tokens[$nextImportStartIndex - 1]->isWhitespace()) {
-                if (Preg::match('/\R/', $tokens[$nextImportStartIndex - 1]->getContent())) {
+                if (Preg::match('/\R/', $tokens[$nextImportStartIndex - 1]->content)) {
                     array_unshift($inserts, clone $tokens[$useTraitIndex - 1]);
                 }
                 $tokens->clearAt($nextImportStartIndex - 1);

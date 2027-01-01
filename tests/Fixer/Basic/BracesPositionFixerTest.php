@@ -14,7 +14,11 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Fixer\Basic;
 
+use PhpCsFixer\Fixer\Basic\BracesPositionFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -27,6 +31,7 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(BracesPositionFixer::class)]
 final class BracesPositionFixerTest extends AbstractFixerTestCase
 {
     /**
@@ -34,6 +39,7 @@ final class BracesPositionFixerTest extends AbstractFixerTestCase
      *
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null, array $configuration = []): void
     {
         $this->fixer->configure($configuration);
@@ -477,6 +483,39 @@ final class BracesPositionFixerTest extends AbstractFixerTestCase
                 }',
         ];
 
+        yield 'with comment after opening brace and body (default)' => [
+            '<?php
+                function foo() // foo
+                {
+                    bar();
+                }',
+            '<?php
+                function foo() { // foo
+                    bar();
+                }',
+        ];
+
+        yield 'with comments after opening brace, blank line and body (default)' => [
+            '<?php
+                class Foo /* foo */ // bar
+                {
+
+                    public $a;
+                    public function foo() # foo
+                    {
+                        // bar
+                    }
+                }',
+            '<?php
+                class Foo { /* foo */ // bar
+
+                    public $a;
+                    public function foo() { # foo
+                        // bar
+                    }
+                }',
+        ];
+
         yield 'with comment after opening brace (same line)' => [
             '<?php
                 function foo() { // foo
@@ -800,13 +839,98 @@ final class BracesPositionFixerTest extends AbstractFixerTestCase
                 }
                 PHP,
         ];
+
+        yield 'newline after opening brace' => [
+            <<<'PHP'
+                <?php if (true) {
+                }
+                PHP,
+            <<<'PHP'
+                <?php if (true) {}
+                PHP,
+        ];
+
+        yield 'newline before closing comment and parenthesis' => [
+            <<<'PHP'
+                <?php
+                function foo($foo
+                /* comment */) {
+                }
+                PHP,
+            null,
+            ['functions_opening_brace' => 'next_line_unless_newline_at_signature_end'],
+        ];
+
+        yield 'anonymous function' => [
+            <<<'PHP'
+                <?php $f = function() {};
+                PHP,
+            <<<'PHP'
+                <?php $f = function(){};
+                PHP,
+            ['anonymous_functions_opening_brace' => 'same_line', 'allow_single_line_anonymous_functions' => true],
+        ];
+
+        yield 'control structure in a single line anonymous function after another one' => [
+            <<<'PHP'
+                <?php
+                $f = function ($r) { return $r->foo; };
+                $g = function ($r) { foreach ($r as $v) { $v = 1; } };
+                $h = function ($r) { if ($r) { return 1; } };
+                PHP,
+        ];
+
+        yield 'control structure after a single line anonymous function is still fixed' => [
+            <<<'PHP'
+                <?php
+                $f = function ($r) { return $r->foo; };
+                if ($a) {
+                echo 1;
+                }
+                $g = function ($r) { foreach ($r as $v) { $v = 1; } };
+                PHP,
+            <<<'PHP'
+                <?php
+                $f = function ($r) { return $r->foo; };
+                if ($a) { echo 1; }
+                $g = function ($r) { foreach ($r as $v) { $v = 1; } };
+                PHP,
+        ];
+
+        yield 'control structure in a nested single line anonymous function' => [
+            <<<'PHP'
+                <?php
+                $f = function ($r) { return 1; };
+                $g = function ($r) { return function ($s) { while ($s) { $s = 1; } }; };
+                PHP,
+        ];
+
+        yield 'control structure after a nested single line anonymous function' => [
+            <<<'PHP'
+                <?php
+                $f = function ($r) { $g = function () { return 1; }; if ($r) { return 2; } };
+                PHP,
+        ];
+
+        yield 'comment between closing parenthesis and opening brace' => [
+            <<<'PHP'
+                <?php if ($a) { /* comment */
+                }
+                PHP,
+            <<<'PHP'
+                <?php if ($a) /* comment */ {}
+                PHP,
+            ['control_structures_opening_brace' => 'same_line'],
+        ];
     }
 
     /**
      * @dataProvider provideFix80Cases
      *
-     * @requires PHP 8.0
+     * @requires PHP >= 8.0.0
      */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
     public function testFix80(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -873,8 +997,10 @@ final class BracesPositionFixerTest extends AbstractFixerTestCase
     /**
      * @dataProvider provideFix81Cases
      *
-     * @requires PHP 8.1
+     * @requires PHP >= 8.1.0
      */
+    #[DataProvider('provideFix81Cases')]
+    #[RequiresPhp('>= 8.1.0')]
     public function testFix81(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -898,8 +1024,10 @@ final class BracesPositionFixerTest extends AbstractFixerTestCase
     /**
      * @dataProvider provideFix82Cases
      *
-     * @requires PHP 8.2
+     * @requires PHP >= 8.2.0
      */
+    #[DataProvider('provideFix82Cases')]
+    #[RequiresPhp('>= 8.2.0')]
     public function testFix82(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -921,17 +1049,22 @@ final class BracesPositionFixerTest extends AbstractFixerTestCase
     }
 
     /**
+     * @param _AutogeneratedInputConfiguration $configuration
+     *
      * @dataProvider provideFix84Cases
      *
-     * @requires PHP 8.4
+     * @requires PHP >= 8.4.0
      */
-    public function testFix84(string $expected, ?string $input = null): void
+    #[DataProvider('provideFix84Cases')]
+    #[RequiresPhp('>= 8.4.0')]
+    public function testFix84(string $expected, ?string $input = null, array $configuration = []): void
     {
+        $this->fixer->configure($configuration);
         $this->doTest($expected, $input);
     }
 
     /**
-     * @return iterable<string, array{0: string, 1?: string}>
+     * @return iterable<string, array{0: string, 1?: null|string, 2?: _AutogeneratedInputConfiguration}>
      */
     public static function provideFix84Cases(): iterable
     {
@@ -961,6 +1094,15 @@ final class BracesPositionFixerTest extends AbstractFixerTestCase
                     private int $i    {
                         get => 2;
                     }
+                }
+                PHP,
+        ];
+
+        yield 'control structure in every property hook one-liner' => [
+            <<<'PHP'
+                <?php class Foo
+                {
+                    public $bar { get { if ($this->a) { return 1; } return 2; } set { if ($value) { $this->bar = $value; } } }
                 }
                 PHP,
         ];
@@ -1054,6 +1196,260 @@ final class BracesPositionFixerTest extends AbstractFixerTestCase
                             }
                         },
                     ) {}
+                }
+                PHP,
+        ];
+
+        yield 'outer hook brace collapses to signature line by default' => [
+            <<<'PHP'
+                <?php class C
+                {
+                    public int $i {
+                        get => $this->i;
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php class C
+                {
+                    public int $i
+                    {
+                        get => $this->i;
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'inner accessor braces collapse to signature line by default' => [
+            <<<'PHP'
+                <?php class C
+                {
+                    public int $i {
+                        get {
+                            return $this->i;
+                        }
+                        set(int $v) {
+                            $this->i = $v;
+                        }
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php class C
+                {
+                    public int $i {
+                        get
+                        {
+                            return $this->i;
+                        }
+                        set(int $v)
+                        {
+                            $this->i = $v;
+                        }
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'property_hook_list_opening_brace = next_line_unless_newline_at_signature_end pushes the outer brace down' => [
+            <<<'PHP'
+                <?php class C
+                {
+                    public int $i
+                    {
+                        get => $this->i;
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php class C
+                {
+                    public int $i {
+                        get => $this->i;
+                    }
+                }
+                PHP,
+            ['property_hook_list_opening_brace' => 'next_line_unless_newline_at_signature_end'],
+        ];
+
+        yield 'outer hook brace moves to next line even with parenthesized default value' => [
+            <<<'PHP'
+                <?php class C
+                {
+                    public array $i = array(
+                        1,
+                    )
+                    {
+                        get => $this->i;
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php class C
+                {
+                    public array $i = array(
+                        1,
+                    ) {
+                        get => $this->i;
+                    }
+                }
+                PHP,
+            ['property_hook_list_opening_brace' => 'next_line_unless_newline_at_signature_end'],
+        ];
+
+        yield 'property_hook_body_opening_brace = next_line_unless_newline_at_signature_end pushes inner braces down' => [
+            <<<'PHP'
+                <?php class C
+                {
+                    public int $i {
+                        get
+                        {
+                            return $this->i;
+                        }
+                        set(int $v)
+                        {
+                            $this->i = $v;
+                        }
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php class C
+                {
+                    public int $i {
+                        get {
+                            return $this->i;
+                        }
+                        set(int $v) {
+                            $this->i = $v;
+                        }
+                    }
+                }
+                PHP,
+            ['property_hook_body_opening_brace' => 'next_line_unless_newline_at_signature_end'],
+        ];
+
+        yield 'property hook options are independent (outer next-line, inner same-line)' => [
+            <<<'PHP'
+                <?php class C
+                {
+                    public int $i
+                    {
+                        get {
+                            return $this->i;
+                        }
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php class C
+                {
+                    public int $i {
+                        get
+                        {
+                            return $this->i;
+                        }
+                    }
+                }
+                PHP,
+            [
+                'property_hook_list_opening_brace' => 'next_line_unless_newline_at_signature_end',
+                'property_hook_body_opening_brace' => 'same_line',
+            ],
+        ];
+
+        yield 'control_structures_opening_brace does not affect property hooks' => [
+            <<<'PHP'
+                <?php class C
+                {
+                    public int $i {
+                        get {
+                            if ($this->i > 0)
+                            {
+                                return $this->i;
+                            }
+
+                            return 0;
+                        }
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php class C
+                {
+                    public int $i
+                    {
+                        get
+                        {
+                            if ($this->i > 0) {
+                                return $this->i;
+                            }
+
+                            return 0;
+                        }
+                    }
+                }
+                PHP,
+            ['control_structures_opening_brace' => 'next_line_unless_newline_at_signature_end'],
+        ];
+
+        yield 'mixed arrow and block accessors collapse together' => [
+            <<<'PHP'
+                <?php class C
+                {
+                    public int $a {
+                        get => $this->a;
+                        set(int $value) {
+                            $this->a = $value;
+                        }
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php class C
+                {
+                    public int $a
+                    {
+                        get => $this->a;
+                        set(int $value)
+                        {
+                            $this->a = $value;
+                        }
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'multiple properties with hooks in same class' => [
+            <<<'PHP'
+                <?php class C
+                {
+                    public int $a {
+                        get => $this->a;
+                    }
+
+                    public int $b {
+                        set(int $value) {
+                            $this->b = $value;
+                        }
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php class C
+                {
+                    public int $a
+                    {
+                        get => $this->a;
+                    }
+
+                    public int $b
+                    {
+                        set(int $value)
+                        {
+                            $this->b = $value;
+                        }
+                    }
                 }
                 PHP,
         ];

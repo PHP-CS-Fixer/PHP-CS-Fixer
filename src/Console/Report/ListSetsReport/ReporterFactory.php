@@ -30,9 +30,12 @@ final class ReporterFactory
      */
     private array $reporters = [];
 
+    /**
+     * @return $this
+     */
     public function registerBuiltInReporters(): self
     {
-        /** @var null|list<string> $builtInReporters */
+        /** @var null|list<class-string<ReporterInterface>> $builtInReporters */
         static $builtInReporters;
 
         if (null === $builtInReporters) {
@@ -40,12 +43,15 @@ final class ReporterFactory
 
             foreach (SymfonyFinder::create()->files()->name('*Reporter.php')->in(__DIR__) as $file) {
                 $relativeNamespace = $file->getRelativePath();
-                $builtInReporters[] = \sprintf(
+
+                /** @var class-string<ReporterInterface> $class */
+                $class = \sprintf(
                     '%s\%s%s',
                     __NAMESPACE__,
                     '' !== $relativeNamespace ? $relativeNamespace.'\\' : '',
-                    $file->getBasename('.php')
+                    $file->getBasename('.php'),
                 );
+                $builtInReporters[] = $class;
             }
         }
 
@@ -56,6 +62,9 @@ final class ReporterFactory
         return $this;
     }
 
+    /**
+     * @return $this
+     */
     public function registerReporter(ReporterInterface $reporter): self
     {
         $format = $reporter->getFormat();

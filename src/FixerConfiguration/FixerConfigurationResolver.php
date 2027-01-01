@@ -14,8 +14,8 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\FixerConfiguration;
 
+use PhpCsFixer\Future;
 use PhpCsFixer\Preg;
-use PhpCsFixer\Utils;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -68,10 +68,10 @@ final class FixerConfigurationResolver implements FixerConfigurationResolverInte
                         throw new InvalidOptionsException(\sprintf('Aliased option "%s"/"%s" is passed multiple times.', $name, $alias));
                     }
 
-                    Utils::triggerDeprecation(new \RuntimeException(\sprintf(
+                    Future::triggerDeprecation(new \RuntimeException(\sprintf(
                         'Option "%s" is deprecated, use "%s" instead.',
                         $alias,
-                        $name
+                        $name,
                     )));
 
                     $configuration[$name] = $configuration[$alias];
@@ -98,7 +98,7 @@ final class FixerConfigurationResolver implements FixerConfigurationResolverInte
 
             $allowedTypes = $option->getAllowedTypes();
             if (null !== $allowedTypes) {
-                $allowedTypesNormalised = array_map(
+                $allowedTypesNormalised = \array_map(
                     static function (string $type): string {
                         // Symfony OptionsResolver doesn't support `array<foo, bar>` natively, let's simplify the type
                         $matches = [];

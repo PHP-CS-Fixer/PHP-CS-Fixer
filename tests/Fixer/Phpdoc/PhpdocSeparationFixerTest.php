@@ -15,7 +15,10 @@ declare(strict_types=1);
 namespace PhpCsFixer\Tests\Fixer\Phpdoc;
 
 use PhpCsFixer\ConfigurationException\InvalidFixerConfigurationException;
+use PhpCsFixer\Fixer\Phpdoc\PhpdocSeparationFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @internal
@@ -31,6 +34,7 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(PhpdocSeparationFixer::class)]
 final class PhpdocSeparationFixerTest extends AbstractFixerTestCase
 {
     /**
@@ -38,6 +42,7 @@ final class PhpdocSeparationFixerTest extends AbstractFixerTestCase
      *
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null, array $configuration = []): void
     {
         $this->fixer->configure($configuration);
@@ -256,7 +261,7 @@ final class PhpdocSeparationFixerTest extends AbstractFixerTestCase
                  *  }
                  *
                  *  $foo = new Foo();
-                 *  $foo->getId(); // method exists through __call
+                 *  $foo->id; // method exists through __call
                  *
                  * @author Benjamin Eberlei <kontakt@beberlei.de>
                  */
@@ -959,18 +964,19 @@ final class PhpdocSeparationFixerTest extends AbstractFixerTestCase
     /**
      * @dataProvider provideInvalidConfigurationCases
      *
-     * @param mixed $configuration
+     * @param array<string, mixed> $configuration
      */
-    public function testInvalidConfiguration($configuration, string $expectedExceptionMessage): void
+    #[DataProvider('provideInvalidConfigurationCases')]
+    public function testInvalidConfiguration(array $configuration, string $expectedExceptionMessage): void
     {
         $this->expectException(InvalidFixerConfigurationException::class);
         $this->expectExceptionMessage($expectedExceptionMessage);
 
-        $this->fixer->configure($configuration);
+        $this->fixer->configure($configuration); // @phpstan-ignore argument.type
     }
 
     /**
-     * @return iterable<string, array{mixed, string}>
+     * @return iterable<string, array{array<string, mixed>, string}>
      */
     public static function provideInvalidConfigurationCases(): iterable
     {

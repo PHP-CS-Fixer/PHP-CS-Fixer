@@ -14,7 +14,10 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Fixer\Phpdoc;
 
+use PhpCsFixer\Fixer\Phpdoc\PhpdocAnnotationWithoutDotFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @internal
@@ -27,11 +30,13 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(PhpdocAnnotationWithoutDotFixer::class)]
 final class PhpdocAnnotationWithoutDotFixerTest extends AbstractFixerTestCase
 {
     /**
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -236,6 +241,33 @@ function foo ($bar) {}
  */
 function foo ($bar) {}
 ',
+        ];
+
+        yield [
+            '<?php
+    /**
+     * @param Url $url URL is not lowercased
+     */',
+            '<?php
+    /**
+     * @param Url $url URL is not lowercased.
+     */',
+        ];
+
+        yield [
+            '<?php
+    /**
+     * @param Url URL is not lowercased and note that name of param is ommited
+     */',
+            '<?php
+    /**
+     * @param Url URL is not lowercased and note that name of param is ommited.
+     */',
+        ];
+
+        yield [
+            "<?php\r\n/**\r\n * Foo.\r\n *\r\n * @param string \$bar some string\r\n * @return bool returns true. Or false.\r\n */\r\n",
+            "<?php\r\n/**\r\n * Foo.\r\n *\r\n * @param string \$bar Some string.\r\n * @return bool returns true. Or false.\r\n */\r\n",
         ];
     }
 }

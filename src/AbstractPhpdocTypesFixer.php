@@ -43,7 +43,7 @@ abstract class AbstractPhpdocTypesFixer extends AbstractFixer
                 continue;
             }
 
-            $doc = new DocBlock($token->getContent());
+            $doc = new DocBlock($token->content);
             $annotations = $doc->getAnnotationsOfType(Annotation::TAGS_WITH_TYPES);
 
             if (0 === \count($annotations)) {
@@ -78,7 +78,7 @@ abstract class AbstractPhpdocTypesFixer extends AbstractFixer
             return;
         }
 
-        $newTypeExpression = $typeExpression->mapTypes(function (TypeExpression $type) {
+        $newTypeExpression = $typeExpression->mapTypes(function (TypeExpression $type): TypeExpression {
             if (!$type->isCompositeType()) {
                 $value = $this->normalize($type->toString());
 

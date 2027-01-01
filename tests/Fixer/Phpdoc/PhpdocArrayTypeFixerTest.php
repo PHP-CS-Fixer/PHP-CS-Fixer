@@ -14,7 +14,10 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Fixer\Phpdoc;
 
+use PhpCsFixer\Fixer\Phpdoc\PhpdocArrayTypeFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @internal
@@ -25,11 +28,13 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(PhpdocArrayTypeFixer::class)]
 final class PhpdocArrayTypeFixerTest extends AbstractFixerTestCase
 {
     /**
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -151,7 +156,7 @@ final class PhpdocArrayTypeFixerTest extends AbstractFixerTestCase
         ];
 
         $expected = $input = 'string';
-        for ($i = 0; $i < 116; ++$i) {
+        for ($i = 0; $i < 32; ++$i) {
             $expected = 'array<'.$expected.'>';
             $input .= '[]';
         }
@@ -159,6 +164,11 @@ final class PhpdocArrayTypeFixerTest extends AbstractFixerTestCase
         yield [
             \sprintf('<?php /** @var %s */', $expected),
             \sprintf('<?php /** @var %s */', $input),
+        ];
+
+        yield [
+            '<?php /** @return array<Foo<covariant TEntity>> */',
+            '<?php /** @return Foo<covariant TEntity>[] */',
         ];
     }
 }

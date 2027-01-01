@@ -55,7 +55,7 @@ final class EregToPregFixer extends AbstractFixer
             'Replace deprecated `ereg` regular expression functions with `preg`.',
             [new CodeSample("<?php \$x = ereg('[A-Z]');\n")],
             null,
-            'Risky if the `ereg` function is overridden.'
+            'Risky if the `ereg` function is overridden.',
         );
     }
 
@@ -102,6 +102,7 @@ final class EregToPregFixer extends AbstractFixer
                 // 1 => parenthesis "("
                 // 2 => quoted string passed as 1st parameter
                 $match = array_keys($match);
+                \assert(isset($match[2]));
 
                 // advance tokenizer cursor
                 $currIndex = $match[2];
@@ -118,7 +119,7 @@ final class EregToPregFixer extends AbstractFixer
                 }
 
                 // convert to PCRE
-                $regexTokenContent = $tokens[$match[2]]->getContent();
+                $regexTokenContent = $tokens[$match[2]]->content;
 
                 if ('b' === $regexTokenContent[0] || 'B' === $regexTokenContent[0]) {
                     $quote = $regexTokenContent[1];

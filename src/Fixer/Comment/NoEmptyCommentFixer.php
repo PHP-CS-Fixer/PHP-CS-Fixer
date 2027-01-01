@@ -35,7 +35,7 @@ final class NoEmptyCommentFixer extends AbstractFixer
     /**
      * {@inheritdoc}
      *
-     * Must run before NoExtraBlankLinesFixer, NoTrailingWhitespaceFixer, NoWhitespaceInBlankLineFixer.
+     * Must run before NoExtraBlankLinesFixer, NoTrailingWhitespaceFixer, NoWhitespaceInBlankLineFixer, NoWhitespaceInEmptyArrayFixer.
      * Must run after PhpdocToCommentFixer.
      */
     public function getPriority(): int
@@ -47,7 +47,7 @@ final class NoEmptyCommentFixer extends AbstractFixer
     {
         return new FixerDefinition(
             'There should not be any empty comments.',
-            [new CodeSample("<?php\n//\n#\n/* */\n")]
+            [new CodeSample("<?php\n//\n#\n/* */\n")],
         );
     }
 
@@ -87,8 +87,8 @@ final class NoEmptyCommentFixer extends AbstractFixer
      */
     private function getCommentBlock(Tokens $tokens, int $index): array
     {
-        $commentType = $this->getCommentType($tokens[$index]->getContent());
-        $empty = $this->isEmptyComment($tokens[$index]->getContent());
+        $commentType = $this->getCommentType($tokens[$index]->content);
+        $empty = $this->isEmptyComment($tokens[$index]->content);
 
         if (self::TYPE_SLASH_ASTERISK === $commentType) {
             return [
@@ -104,12 +104,12 @@ final class NoEmptyCommentFixer extends AbstractFixer
 
         for (; $index < $count; ++$index) {
             if ($tokens[$index]->isComment()) {
-                if ($commentType !== $this->getCommentType($tokens[$index]->getContent())) {
+                if ($commentType !== $this->getCommentType($tokens[$index]->content)) {
                     break;
                 }
 
                 if ($empty) { // don't retest if already known the block not being empty
-                    $empty = $this->isEmptyComment($tokens[$index]->getContent());
+                    $empty = $this->isEmptyComment($tokens[$index]->content);
                 }
 
                 continue;
@@ -144,7 +144,7 @@ final class NoEmptyCommentFixer extends AbstractFixer
     {
         $lineCount = 0;
         for ($i = $whiteStart; $i < $whiteEnd; ++$i) {
-            $lineCount += Preg::matchAll('/\R/u', $tokens[$i]->getContent());
+            $lineCount += Preg::matchAll('/\R/u', $tokens[$i]->content);
         }
 
         return $lineCount;
@@ -153,6 +153,7 @@ final class NoEmptyCommentFixer extends AbstractFixer
     private function isEmptyComment(string $content): bool
     {
         $type = $this->getCommentType($content);
+        \assert(\in_array($type, [self::TYPE_HASH, self::TYPE_SLASH_ASTERISK, self::TYPE_DOUBLE_SLASH], true));
 
         return Preg::match([
             self::TYPE_HASH => '|^#\s*$|', // single line comment starting with '#'

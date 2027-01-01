@@ -14,7 +14,11 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Fixer\ControlStructure;
 
+use PhpCsFixer\Fixer\ControlStructure\NoUnneededControlParenthesesFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -30,6 +34,7 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(NoUnneededControlParenthesesFixer::class)]
 final class NoUnneededControlParenthesesFixerTest extends AbstractFixerTestCase
 {
     /**
@@ -37,6 +42,7 @@ final class NoUnneededControlParenthesesFixerTest extends AbstractFixerTestCase
      *
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null, array $configuration = []): void
     {
         $this->fixer->configure($configuration);
@@ -1104,6 +1110,62 @@ final class NoUnneededControlParenthesesFixerTest extends AbstractFixerTestCase
             $configuration,
         ];
 
+        yield 'wrapped operation as assigned value' => [
+            '<?php
+                $foo = 1 * $bar / self::BAZ;
+                $a = $b || $c;
+                $d = $e ? $f : $g;
+                $h = $i ?? $j;
+                $k = !$l;
+                $h = new Foo($i);
+                $j = new Foo;
+                $p = foo($q and $r) + 1;
+                $d = $b && $c instanceof Foo;
+                $m = $n . $o ?>',
+            '<?php
+                $foo = (1 * $bar / self::BAZ);
+                $a = ($b || $c);
+                $d = ($e ? $f : $g);
+                $h = ($i ?? $j);
+                $k = (!$l);
+                $h = (new Foo($i));
+                $j = (new Foo);
+                $p = (foo($q and $r) + 1);
+                $d = ($b && $c instanceof Foo);
+                $m = ($n . $o) ?>',
+            $configuration,
+        ];
+
+        yield 'wrapped multi-line operation as assigned value' => [
+            "<?php\n\$a = \n    \$b\n    && \$c\n;",
+            "<?php\n\$a = (\n    \$b\n    && \$c\n);",
+            $configuration,
+        ];
+
+        yield 'wrapped operation as assigned value, not with others' => [
+            '<?php $foo = (1 * $bar / self::BAZ);',
+            null,
+            ['statements' => ['return']],
+        ];
+
+        yield 'wrapped operation as assigned value, keep where precedence or readability matter' => [
+            '<?php
+                $a = ($b and $c);
+                $d = ($e or $f);
+                $g = ($h xor $i);
+                $j = ($k = $l);
+                $m = ($n .= $o);
+                $k = ($l ??= $m);
+                $p = ($q++);
+                $r = (--$s);
+                $anonymous = (new class {});
+                $g = ($b instanceof Foo and $c);
+                $t = ($u + $v) * $w;
+                $x += ($y + $z);',
+            null,
+            $configuration,
+        ];
+
         yield 'wrapped function call, op + call as arg' => [
             '<?php $bk = foo(1 + bar()) ?>',
             '<?php $bk = (foo(1 + bar())) ?>',
@@ -1627,6 +1689,264 @@ final class NoUnneededControlParenthesesFixerTest extends AbstractFixerTestCase
             $configuration,
         ];
 
+        $configuration = ['statements' => ['ternary_condition']];
+
+        yield 'low precedence logical operator in the argument of print' => [
+            '<?php
+                print ($a and $b);
+                $x = print ($a or $b);
+                if (print ($a xor $b)) {}
+                print ($a and $b);
+                print foo($a and $b);
+                print $a && $b;
+            ',
+            '<?php
+                print ($a and $b);
+                $x = print ($a or $b);
+                if (print ($a xor $b)) {}
+                print (($a and $b));
+                print (foo($a and $b));
+                print ($a && $b);
+            ',
+        ];
+
+        yield 'low precedence logical operator in the argument of yield' => [
+            '<?php
+                function foo() {
+                    yield ($a and $b);
+                    $x = yield ($a or $b);
+                    bar(yield ($a xor $b));
+                    yield from ($a or $b);
+                    yield bar($a and $b);
+                }
+            ',
+            '<?php
+                function foo() {
+                    yield ($a and $b);
+                    $x = yield ($a or $b);
+                    bar(yield ($a xor $b));
+                    yield from ($a or $b);
+                    yield (bar($a and $b));
+                }
+            ',
+        ];
+
+        yield 'ternary_condition - isset() after assignment' => [
+            '<?php $x = isset($a) ? $a : $b;',
+            '<?php $x = (isset($a)) ? $a : $b;',
+            $configuration,
+        ];
+
+        yield 'ternary_condition - empty() after assignment' => [
+            '<?php $x = empty($a) ? $b : $a;',
+            '<?php $x = (empty($a)) ? $b : $a;',
+            $configuration,
+        ];
+
+        yield 'ternary_condition - variable after assignment' => [
+            '<?php $x = $a ? $a : $b;',
+            '<?php $x = ($a) ? $a : $b;',
+            $configuration,
+        ];
+
+        yield 'ternary_condition - property access after assignment' => [
+            '<?php $x = $a->b ? 1 : 2;',
+            '<?php $x = ($a->b) ? 1 : 2;',
+            $configuration,
+        ];
+
+        yield 'ternary_condition - array access after assignment' => [
+            '<?php $x = $a["b"][$c + 1] ? 1 : 2;',
+            '<?php $x = ($a["b"][$c + 1]) ? 1 : 2;',
+            $configuration,
+        ];
+
+        yield 'ternary_condition - function call after assignment' => [
+            '<?php $x = foo($a, $b) ? 1 : 2;',
+            '<?php $x = (foo($a, $b)) ? 1 : 2;',
+            $configuration,
+        ];
+
+        yield 'ternary_condition - method call after assignment' => [
+            '<?php $x = $a->b($c) ? 1 : 2;',
+            '<?php $x = ($a->b($c)) ? 1 : 2;',
+            $configuration,
+        ];
+
+        yield 'ternary_condition - static method call after assignment' => [
+            '<?php $x = \Foo\Bar::baz() ? 1 : 2;',
+            '<?php $x = (\Foo\Bar::baz()) ? 1 : 2;',
+            $configuration,
+        ];
+
+        yield 'ternary_condition - short ternary' => [
+            '<?php $x = $a ?: $b;',
+            '<?php $x = ($a) ?: $b;',
+            $configuration,
+        ];
+
+        yield 'ternary_condition - nested parentheses' => [
+            '<?php $x = isset($a) ? $a : $b;',
+            '<?php $x = (((isset($a)))) ? $a : $b;',
+            $configuration,
+        ];
+
+        yield 'ternary_condition - nested parentheses around operation' => [
+            '<?php $x = ($a + $b) ? 1 : 2;',
+            '<?php $x = (($a + $b)) ? 1 : 2;',
+            $configuration,
+        ];
+
+        yield 'ternary_condition - combined assignment' => [
+            '<?php $x .= isset($a) ? $a : $b;',
+            '<?php $x .= (isset($a)) ? $a : $b;',
+            $configuration,
+        ];
+
+        yield 'ternary_condition - return' => [
+            '<?php function foo($a, $b) { return isset($a) ? $a : $b; }',
+            '<?php function foo($a, $b) { return (isset($a)) ? $a : $b; }',
+            $configuration,
+        ];
+
+        yield 'ternary_condition - echo' => [
+            '<?php echo $a ? 1 : 2;',
+            '<?php echo ($a) ? 1 : 2;',
+            $configuration,
+        ];
+
+        yield 'ternary_condition - statement' => [
+            '<?php $a ? foo() : bar();',
+            '<?php ($a) ? foo() : bar();',
+            $configuration,
+        ];
+
+        yield 'ternary_condition - arguments' => [
+            '<?php foo(isset($a) ? $a : $b, $c ? 1 : 2);',
+            '<?php foo((isset($a)) ? $a : $b, ($c) ? 1 : 2);',
+            $configuration,
+        ];
+
+        yield 'ternary_condition - array elements' => [
+            '<?php $x = [isset($a) ? $a : $b, "c" => $c ? 1 : 2];',
+            '<?php $x = [(isset($a)) ? $a : $b, "c" => ($c) ? 1 : 2];',
+            $configuration,
+        ];
+
+        yield 'ternary_condition - array index' => [
+            '<?php $x = $y[$a ? 1 : 2];',
+            '<?php $x = $y[($a) ? 1 : 2];',
+            $configuration,
+        ];
+
+        yield 'ternary_condition - arrow function body' => [
+            '<?php $x = fn ($a) => $a ? 1 : 2;',
+            '<?php $x = fn ($a) => ($a) ? 1 : 2;',
+            $configuration,
+        ];
+
+        yield 'ternary_condition - logical operator' => [
+            '<?php $x = $y and $a ? 1 : 2;',
+            '<?php $x = $y and ($a) ? 1 : 2;',
+            $configuration,
+        ];
+
+        yield 'ternary_condition - condition of if' => [
+            '<?php if (isset($a) ? $a : $b) {}',
+            '<?php if ((isset($a)) ? $a : $b) {}',
+            $configuration,
+        ];
+
+        yield 'ternary_condition - do not fix assignment' => [
+            '<?php $x = ($a = $b) ? 1 : 2;',
+            null,
+            $configuration,
+        ];
+
+        yield 'ternary_condition - do not fix logical operation' => [
+            '<?php $x = ($a and $b) ? 1 : 2;',
+            null,
+            $configuration,
+        ];
+
+        yield 'ternary_condition - do not fix boolean operation' => [
+            '<?php $x = ($a || $b) ? 1 : 2;',
+            null,
+            $configuration,
+        ];
+
+        yield 'ternary_condition - do not fix negation' => [
+            '<?php $x = (!isset($a)) ? 1 : 2;',
+            null,
+            $configuration,
+        ];
+
+        yield 'ternary_condition - do not fix arithmetic operation' => [
+            '<?php $x = ($a + 1) ? 1 : 2;',
+            null,
+            $configuration,
+        ];
+
+        yield 'ternary_condition - do not fix null coalescing operation' => [
+            '<?php $x = ($a ?? $b) ? 1 : 2;',
+            null,
+            $configuration,
+        ];
+
+        yield 'ternary_condition - do not fix instanceof' => [
+            '<?php $x = ($a instanceof B) ? 1 : 2;',
+            null,
+            $configuration,
+        ];
+
+        yield 'ternary_condition - do not fix nested ternary' => [
+            '<?php $x = ($a ? $b : $c) ? 1 : 2;',
+            null,
+            $configuration,
+        ];
+
+        yield 'ternary_condition - do not fix cast' => [
+            '<?php $x = ((int) $a) ? 1 : 2;',
+            null,
+            $configuration,
+        ];
+
+        yield 'ternary_condition - do not fix instantiation' => [
+            '<?php $x = (new Foo()) ? 1 : 2;',
+            null,
+            $configuration,
+        ];
+
+        yield 'ternary_condition - do not fix after binary operator' => [
+            '<?php $x = $y . ($a) ? 1 : 2;',
+            null,
+            $configuration,
+        ];
+
+        yield 'ternary_condition - do not fix after short ternary' => [
+            '<?php $x = $y ?: ($a) ?: 2;',
+            null,
+            $configuration,
+        ];
+
+        yield 'ternary_condition - do not fix function call' => [
+            '<?php $x = foo($a) ? 1 : 2;',
+            null,
+            $configuration,
+        ];
+
+        yield 'ternary_condition - do not fix variable function call' => [
+            '<?php $x = $foo($a) ? 1 : 2;',
+            null,
+            $configuration,
+        ];
+
+        yield 'ternary_condition - do not fix true branch' => [
+            '<?php $x = $a ? ($b) : $c;',
+            null,
+            $configuration,
+        ];
+
         foreach (self::provideWithConfigCases() as $index => [$config, $expected, $input]) {
             yield 'fix - '.$index => [$expected, $input, $config];
 
@@ -1637,8 +1957,10 @@ final class NoUnneededControlParenthesesFixerTest extends AbstractFixerTestCase
     /**
      * @dataProvider provideFixPre80Cases
      *
-     * @requires PHP <8.0
+     * @requires PHP < 8.0.0
      */
+    #[DataProvider('provideFixPre80Cases')]
+    #[RequiresPhp('< 8.0.0')]
     public function testFixPre80(string $expected, string $input): void
     {
         $this->fixer->configure(
@@ -1685,8 +2007,10 @@ final class NoUnneededControlParenthesesFixerTest extends AbstractFixerTestCase
     /**
      * @dataProvider provideFix80Cases
      *
-     * @requires PHP 8.0
+     * @requires PHP >= 8.0.0
      */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
     public function testFix80(string $expected, ?string $input = null): void
     {
         $this->fixer->configure(
@@ -1751,8 +2075,10 @@ final class NoUnneededControlParenthesesFixerTest extends AbstractFixerTestCase
     /**
      * @dataProvider provideFix81Cases
      *
-     * @requires PHP 8.1
+     * @requires PHP >= 8.1.0
      */
+    #[DataProvider('provideFix81Cases')]
+    #[RequiresPhp('>= 8.1.0')]
     public function testFix81(string $expected, ?string $input = null): void
     {
         $this->fixer->configure(
@@ -1838,8 +2164,10 @@ enum Suit
      *
      * @dataProvider provideFixPre84Cases
      *
-     * @requires PHP <8.4
+     * @requires PHP < 8.4.0
      */
+    #[DataProvider('provideFixPre84Cases')]
+    #[RequiresPhp('< 8.4.0')]
     public function testFixPre84(string $expected, ?string $input = null, array $configuration = []): void
     {
         $this->fixer->configure($configuration);
@@ -1861,8 +2189,10 @@ enum Suit
     /**
      * @dataProvider provideFix85Cases
      *
-     * @requires PHP 8.5
+     * @requires PHP >= 8.5.0
      */
+    #[DataProvider('provideFix85Cases')]
+    #[RequiresPhp('>= 8.5.0')]
     public function testFix85(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -1946,6 +2276,12 @@ enum Suit
             ['statements' => ['return']],
             '<?php ; return 999 ?>',
             '<?php ; return (999) ?>',
+        ];
+
+        yield 'config: ternary_condition' => [
+            ['statements' => ['ternary_condition']],
+            '<?php ; $x = isset($a["b"]) ? 1 : 2;',
+            '<?php ; $x = (isset($a["b"])) ? 1 : 2;',
         ];
 
         yield 'config: switch_case' => [

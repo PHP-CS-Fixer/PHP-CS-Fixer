@@ -35,7 +35,7 @@ final class NoBinaryStringFixer extends AbstractFixer
                 \T_CONSTANT_ENCAPSED_STRING,
                 \T_START_HEREDOC,
                 'b"',
-            ]
+            ],
         );
     }
 
@@ -46,7 +46,7 @@ final class NoBinaryStringFixer extends AbstractFixer
             [
                 new CodeSample("<?php \$a = b'foo';\n"),
                 new CodeSample("<?php \$a = b<<<EOT\nfoo\nEOT;\n"),
-            ]
+            ],
         );
     }
 
@@ -64,10 +64,10 @@ final class NoBinaryStringFixer extends AbstractFixer
     {
         foreach ($tokens as $index => $token) {
             if ($token->isGivenKind([\T_CONSTANT_ENCAPSED_STRING, \T_START_HEREDOC])) {
-                $content = $token->getContent();
+                $content = $token->content;
 
                 if ('b' === strtolower($content[0])) {
-                    $tokens[$index] = new Token([$token->getId(), substr($content, 1)]);
+                    $tokens[$index] = new Token([$token->id, substr($content, 1)]);
                 }
             } elseif ($token->equals('b"')) {
                 $tokens[$index] = new Token('"');
