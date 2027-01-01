@@ -185,7 +185,7 @@ final class CombineConsecutiveUnsetsFixer extends AbstractFixer
             }
 
             if ($tokens[$i]->isWhitespace() && $tokens[$to + 1]->isWhitespace()) {
-                $tokens[$to + 1] = new Token([\T_WHITESPACE, $tokens[$to + 1]->getContent().$tokens[$i]->getContent()]);
+                $tokens[$to + 1] = new Token([\T_WHITESPACE, $tokens[$to + 1]->content.$tokens[$i]->content]);
             } else {
                 $tokens->insertAt(++$to, clone $tokens[$i]);
                 ++$i;

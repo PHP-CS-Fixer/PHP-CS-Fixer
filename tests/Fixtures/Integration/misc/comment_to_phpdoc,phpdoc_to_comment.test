@@ -7,12 +7,12 @@ Integration of fixers: comment_to_phpdoc,phpdoc_to_comment.
 $first = true;// needed because by default first docblock is ignored by phpdoc_to_comment.
 
 /** @var string $content */
-while ($content = $this->getContent()) {
+while ($content = $this->content) {
     $name .= $content;
 }
 
 /* @var string $notContent */
-while ($content = $this->getContent()) {
+while ($content = $this->content) {
     $name .= $content;
 }
 
@@ -21,11 +21,11 @@ while ($content = $this->getContent()) {
 $first = true;// needed because by default first docblock is ignored by phpdoc_to_comment.
 
 /* @var string $content */
-while ($content = $this->getContent()) {
+while ($content = $this->content) {
     $name .= $content;
 }
 
 /* @var string $notContent */
-while ($content = $this->getContent()) {
+while ($content = $this->content) {
     $name .= $content;
 }

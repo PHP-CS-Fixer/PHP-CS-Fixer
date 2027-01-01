@@ -179,7 +179,7 @@ final class BlankLineBetweenImportGroupsFixer extends AbstractFixer implements W
                 return $index - 1;
             }
 
-            $content = $tokens[$index]->getContent();
+            $content = $tokens[$index]->content;
 
             if (str_contains($content, "\n")) {
                 break;

@@ -132,7 +132,7 @@ final class PhpdocToPropertyTypeFixer extends AbstractPhpdocToTypeDeclarationFix
 
         foreach ($tokens as $index => $token) {
             if ($token->isGivenKind(\T_DOC_COMMENT)) {
-                $typesToExclude = array_merge($typesToExclude, self::getTypesToExclude($token->getContent()));
+                $typesToExclude = array_merge($typesToExclude, self::getTypesToExclude($token->content));
 
                 continue;
             }
@@ -257,7 +257,7 @@ final class PhpdocToPropertyTypeFixer extends AbstractPhpdocToTypeDeclarationFix
 
         while (!$tokens[$index]->equals(';')) {
             if ($tokens[$index]->isGivenKind(\T_VARIABLE)) {
-                $properties[$tokens[$index]->getContent()] = $index;
+                $properties[$tokens[$index]->content] = $index;
             }
 
             $index = $tokens->getNextMeaningfulToken($index);

@@ -182,7 +182,7 @@ final class PhpdocToCommentFixer extends AbstractFixer implements ConfigurableFi
                 continue;
             }
 
-            if (0 < Preg::matchAll('~\@([a-zA-Z0-9_\\\-]+)\b~', $token->getContent(), $matches)) {
+            if (0 < Preg::matchAll('~\@([a-zA-Z0-9_\\\-]+)\b~', $token->content, $matches)) {
                 foreach ($matches[1] as $match) {
                     if (\in_array(strtolower($match), $this->ignoredTags, true)) {
                         continue 2;
@@ -190,7 +190,7 @@ final class PhpdocToCommentFixer extends AbstractFixer implements ConfigurableFi
                 }
             }
 
-            $tokens[$index] = new Token([\T_COMMENT, '/*'.ltrim($token->getContent(), '/*')]);
+            $tokens[$index] = new Token([\T_COMMENT, '/*'.ltrim($token->content, '/*')]);
         }
     }
 

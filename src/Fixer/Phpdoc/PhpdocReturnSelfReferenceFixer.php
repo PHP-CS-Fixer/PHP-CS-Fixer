@@ -208,7 +208,7 @@ final class PhpdocReturnSelfReferenceFixer extends AbstractFixer implements Conf
         }
 
         // find @return
-        $docBlock = new DocBlock($tokens[$docIndex]->getContent());
+        $docBlock = new DocBlock($tokens[$docIndex]->content);
         $returnsBlock = $docBlock->getAnnotationsOfType('return');
 
         if (0 === \count($returnsBlock)) {

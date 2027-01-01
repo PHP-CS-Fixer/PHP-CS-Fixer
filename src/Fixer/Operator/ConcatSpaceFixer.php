@@ -110,7 +110,7 @@ final class ConcatSpaceFixer extends AbstractFixer implements ConfigurableFixerI
     {
         $prevNonWhitespaceToken = $tokens[$tokens->getPrevNonWhitespace($index)];
 
-        if (!$prevNonWhitespaceToken->isGivenKind([\T_LNUMBER, \T_COMMENT, \T_DOC_COMMENT]) || str_starts_with($prevNonWhitespaceToken->getContent(), '/*')) {
+        if (!$prevNonWhitespaceToken->isGivenKind([\T_LNUMBER, \T_COMMENT, \T_DOC_COMMENT]) || str_starts_with($prevNonWhitespaceToken->content, '/*')) {
             $tokens->removeLeadingWhitespace($index, " \t");
         }
 
@@ -149,7 +149,7 @@ final class ConcatSpaceFixer extends AbstractFixer implements ConfigurableFixerI
             return;
         }
 
-        if (str_contains($tokens[$offsetIndex]->getContent(), "\n")) {
+        if (str_contains($tokens[$offsetIndex]->content, "\n")) {
             return;
         }
 

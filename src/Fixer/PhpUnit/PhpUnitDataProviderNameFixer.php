@@ -192,11 +192,11 @@ final class PhpUnitDataProviderNameFixer extends AbstractPhpUnitFixer implements
                     ? Preg::replace(
                         \sprintf('/(@dataProvider\s+)%s/', $dataProviderAnalysis->getName()),
                         \sprintf('$1%s', $dataProviderNewName),
-                        $tokens[$usageIndex]->getContent(),
+                        $tokens[$usageIndex]->content,
                     )
-                    : \sprintf('%1$s%2$s%1$s', $tokens[$usageIndex]->getContent()[0], $dataProviderNewName);
+                    : \sprintf('%1$s%2$s%1$s', $tokens[$usageIndex]->content[0], $dataProviderNewName);
 
-                $tokens[$usageIndex] = new Token([$tokens[$usageIndex]->getId(), $newContent]);
+                $tokens[$usageIndex] = new Token([$tokens[$usageIndex]->id, $newContent]);
             }
 
             $this->renameCalls($tokens, $startIndex, $endIndex, $dataProviderAnalysis->getName(), $dataProviderNewName);
@@ -250,7 +250,7 @@ final class PhpUnitDataProviderNameFixer extends AbstractPhpUnitFixer implements
             $index = $tokens->getNextMeaningfulToken($index);
         } while (!$tokens[$index]->isGivenKind(\T_STRING));
 
-        $name = $tokens[$index]->getContent();
+        $name = $tokens[$index]->content;
 
         $name = Preg::replace('/^test_*/i', '', $name);
 

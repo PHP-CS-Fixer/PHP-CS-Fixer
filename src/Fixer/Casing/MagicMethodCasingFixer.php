@@ -113,7 +113,7 @@ final class MagicMethodCasingFixer extends AbstractFixer
                 continue; // wrong type
             }
 
-            $content = $tokens[$index]->getContent();
+            $content = $tokens[$index]->content;
 
             if (!str_starts_with($content, '__')) {
                 continue; // cheap look ahead

@@ -97,7 +97,7 @@ final class PhpUnitScenarioAnnotationFixer extends AbstractPhpUnitFixer
                 continue;
             }
 
-            $content = $tokens[$docBlockIndex]->getContent();
+            $content = $tokens[$docBlockIndex]->content;
             $newContent = Preg::replace('~^(\h*(?:/\*\*|\*)?\h*)@scenario:?(?=\s|\*/)~m', '$1@test', $content, 1);
 
             if ($newContent !== $content) {
@@ -110,8 +110,8 @@ final class PhpUnitScenarioAnnotationFixer extends AbstractPhpUnitFixer
     {
         $nameIndex = $tokens->getNextTokenOfKind($functionIndex, [[\T_STRING]]);
 
-        return str_starts_with($tokens[$nameIndex]->getContent(), 'test')
-            || Preg::match('~^\h*(?:/\*\*|\*)?\h*@test(?=\s|\*/)~m', $tokens[$docBlockIndex]->getContent())
+        return str_starts_with($tokens[$nameIndex]->content, 'test')
+            || Preg::match('~^\h*(?:/\*\*|\*)?\h*@test(?=\s|\*/)~m', $tokens[$docBlockIndex]->content)
             || (
                 // the attribute has to belong to this method, not to an abstract method before it
                 $tokens[$tokens->getPrevTokenOfKind($functionIndex, [';', '{', '}', [FCT::T_ATTRIBUTE]])]->isGivenKind(FCT::T_ATTRIBUTE)

@@ -77,7 +77,7 @@ final class StandardizeIncrementFixer extends AbstractIncrementOperatorFixer
 
             $numberIndex = $tokens->getPrevMeaningfulToken($index);
             $number = $tokens[$numberIndex];
-            if (!$number->isGivenKind(\T_LNUMBER) || '1' !== $number->getContent()) {
+            if (!$number->isGivenKind(\T_LNUMBER) || '1' !== $number->content) {
                 continue;
             }
 

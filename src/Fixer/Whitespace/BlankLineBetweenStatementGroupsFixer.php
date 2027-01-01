@@ -165,11 +165,11 @@ final class BlankLineBetweenStatementGroupsFixer extends AbstractFixer implement
                 $scope = ['endIndex' => $endIndex, 'isClass' => isset($classRanges[$index]), 'variables' => []];
             }
 
-            if ($scope['isClass'] || !$token->isGivenKind(\T_VARIABLE) || isset($scope['variables'][$token->getContent()])) {
+            if ($scope['isClass'] || !$token->isGivenKind(\T_VARIABLE) || isset($scope['variables'][$token->content])) {
                 continue;
             }
 
-            $scope['variables'][$token->getContent()] = true;
+            $scope['variables'][$token->content] = true;
             $firstAppearances[$index] = true;
         }
 
@@ -362,13 +362,13 @@ final class BlankLineBetweenStatementGroupsFixer extends AbstractFixer implement
         $index = $startIndex;
 
         if ($startToken->isGivenKind(\T_VARIABLE)) {
-            $receiver = $startToken->getContent();
+            $receiver = $startToken->content;
             $index = $tokens->getNextMeaningfulToken($index);
         } elseif ($startToken->isGivenKind([\T_STRING, \T_NS_SEPARATOR, \T_STATIC])) {
             $receiver = '';
 
             while ($tokens[$index]->isGivenKind([\T_STRING, \T_NS_SEPARATOR, \T_STATIC])) {
-                $receiver .= $tokens[$index]->getContent();
+                $receiver .= $tokens[$index]->content;
                 $index = $tokens->getNextMeaningfulToken($index);
             }
 
@@ -395,14 +395,14 @@ final class BlankLineBetweenStatementGroupsFixer extends AbstractFixer implement
                 }
 
                 if ($tokens[$nextIndex]->equals('(')) {
-                    $callNames[] = $tokens[$nameIndex]->getContent();
+                    $callNames[] = $tokens[$nameIndex]->content;
                     $index = $tokens->getNextMeaningfulToken($tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $nextIndex));
 
                     continue;
                 }
 
                 if (0 === $accessCount && [] === $callNames && $tokens[$nameIndex]->isGivenKind(\T_STRING)) {
-                    $firstPropertyName = $tokens[$nameIndex]->getContent();
+                    $firstPropertyName = $tokens[$nameIndex]->content;
                 }
 
                 ++$accessCount;
@@ -471,7 +471,7 @@ final class BlankLineBetweenStatementGroupsFixer extends AbstractFixer implement
                 continue;
             }
 
-            $lineBreakCount = substr_count($tokens[$index]->getContent(), "\n");
+            $lineBreakCount = substr_count($tokens[$index]->content, "\n");
 
             if ($lineBreakCount > 1) {
                 return;
@@ -488,7 +488,7 @@ final class BlankLineBetweenStatementGroupsFixer extends AbstractFixer implement
 
         $tokens[$firstLineBreakIndex] = new Token([
             \T_WHITESPACE,
-            $this->whitespacesConfig->getLineEnding().ltrim($tokens[$firstLineBreakIndex]->getContent(), " \t"),
+            $this->whitespacesConfig->getLineEnding().ltrim($tokens[$firstLineBreakIndex]->content, " \t"),
         ]);
     }
 }

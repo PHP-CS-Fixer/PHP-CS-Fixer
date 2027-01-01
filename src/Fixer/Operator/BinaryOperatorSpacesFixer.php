@@ -372,7 +372,7 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
                 continue;
             }
 
-            if ('=' === $tokens[$index]->getContent()) {
+            if ('=' === $tokens[$index]->content) {
                 $isDeclare = $this->isEqualPartOfDeclareStatement($tokens, $index);
                 if (false === $isDeclare) {
                     $this->fixWhiteSpaceAroundOperator($tokens, $index);
@@ -437,7 +437,7 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
 
     private function fixWhiteSpaceAroundOperator(Tokens $tokens, int $index): void
     {
-        $tokenContent = strtolower($tokens[$index]->getContent());
+        $tokenContent = strtolower($tokens[$index]->content);
 
         if (!\array_key_exists($tokenContent, $this->operators)) {
             return; // not configured to be changed
@@ -490,7 +490,7 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
     {
         // fix white space after operator
         if ($tokens[$index + 1]->isWhitespace()) {
-            $content = $tokens[$index + 1]->getContent();
+            $content = $tokens[$index + 1]->content;
             if (' ' !== $content && !str_contains($content, "\n") && !$tokens[$tokens->getNextNonWhitespace($index + 1)]->isComment()) {
                 $tokens[$index + 1] = new Token([\T_WHITESPACE, ' ']);
             }
@@ -500,7 +500,7 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
 
         // fix white space before operator
         if ($tokens[$index - 1]->isWhitespace()) {
-            $content = $tokens[$index - 1]->getContent();
+            $content = $tokens[$index - 1]->content;
             if (' ' !== $content && !str_contains($content, "\n") && !$tokens[$tokens->getPrevNonWhitespace($index - 1)]->isComment()) {
                 $tokens[$index - 1] = new Token([\T_WHITESPACE, ' ']);
             }
@@ -531,12 +531,12 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
 
         // fix white space after operator
         if ($tokens[$index + 1]->isWhitespace()) {
-            $content = $tokens[$index + 1]->getContent();
+            $content = $tokens[$index + 1]->content;
             $nextToken = $tokens[$tokens->getNextNonWhitespace($index + 1)];
             if (
                 !str_contains($content, "\n")
                 && !$nextToken->isComment()
-                && !str_starts_with($nextToken->getContent(), $tokens[$index]->getContent()) // `$a - -$b` would become `$a--$b`
+                && !str_starts_with($nextToken->content, $tokens[$index]->content) // `$a - -$b` would become `$a--$b`
             ) {
                 $tokens->clearAt($index + 1);
             }
@@ -544,7 +544,7 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
 
         // fix white space before operator
         if ($tokens[$index - 1]->isWhitespace()) {
-            $content = $tokens[$index - 1]->getContent();
+            $content = $tokens[$index - 1]->content;
             if (!str_contains($content, "\n") && !$tokens[$tokens->getPrevNonWhitespace($index - 1)]->isComment()) {
                 $tokens->clearAt($index - 1);
             }
@@ -634,13 +634,13 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
                     }
                 } elseif ('=' === $tokenContent) {
                     for ($index = $tokens->count() - 2; $index > 0; --$index) {
-                        if ('=' === $tokens[$index]->getContent() && false === $this->isEqualPartOfDeclareStatement($tokens, $index) && $this->tokensAnalyzer->isBinaryOperator($index)) {
+                        if ('=' === $tokens[$index]->content && false === $this->isEqualPartOfDeclareStatement($tokens, $index) && $this->tokensAnalyzer->isBinaryOperator($index)) {
                             $this->fixWhiteSpaceBeforeOperator($tokensClone, $index, $alignStrategy);
                         }
                     }
                 } else {
                     for ($index = $tokens->count() - 2; $index > 0; --$index) {
-                        $content = $tokens[$index]->getContent();
+                        $content = $tokens[$index]->content;
                         if (strtolower($content) === $tokenContent && $this->tokensAnalyzer->isBinaryOperator($index)) { // never part of declare statement
                             $this->fixWhiteSpaceBeforeOperator($tokensClone, $index, $alignStrategy);
                         }
@@ -658,7 +658,7 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
 
         for ($index = $startAt; $index < $endAt; ++$index) {
             $token = $tokens[$index];
-            $content = $token->getContent();
+            $content = $token->content;
 
             if (str_contains($content, "\n")) {
                 $newLineFoundSinceLastPlaceholder = true;
@@ -753,7 +753,7 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
 
         for ($index = $startAt; $index < $endAt; ++$index) {
             $token = $tokens[$index];
-            $content = $token->getContent();
+            $content = $token->content;
 
             if (str_contains($content, "\n")) {
                 $newLineFoundSinceLastPlaceholder = true;
@@ -801,7 +801,7 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
                 if ($yieldFoundSinceLastPlaceholder) {
                     $this->currentLevel = ++$this->deepestLevel;
                 }
-                $tokenContent = \sprintf(self::ALIGN_PLACEHOLDER, $this->currentLevel).$token->getContent();
+                $tokenContent = \sprintf(self::ALIGN_PLACEHOLDER, $this->currentLevel).$token->content;
 
                 $nextToken = $tokens[$index + 1];
                 if (!$nextToken->isWhitespace()) {
@@ -826,7 +826,7 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
 
             if ($token->equals(',')) {
                 for ($i = $index; $i < $endAt - 1; ++$i) {
-                    if (str_contains($tokens[$i]->getContent(), "\n")) {
+                    if (str_contains($tokens[$i]->content, "\n")) {
                         $newLineFoundSinceLastPlaceholder = true;
 
                         break;
@@ -898,7 +898,7 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
             return;
         }
 
-        $content = $tokens[$index - 1]->getContent();
+        $content = $tokens[$index - 1]->content;
         if (' ' !== $content && !str_contains($content, "\n")) {
             $tokens[$index - 1] = new Token([\T_WHITESPACE, ' ']);
         }

@@ -324,7 +324,7 @@ final class OrderedAttributesFixer extends AbstractFixer implements Configurable
         $isAfterSingleLineComment = false;
 
         foreach ($elements as $pos => $element) {
-            if ($isAfterSingleLineComment && !Preg::match('/^\R/', $tokens[$element['start']]->getContent())) {
+            if ($isAfterSingleLineComment && !Preg::match('/^\R/', $tokens[$element['start']]->content)) {
                 $replaceTokens[] = clone $tokens[$endIndex + 1];
             }
             $isAfterSingleLineComment = false;
@@ -336,7 +336,7 @@ final class OrderedAttributesFixer extends AbstractFixer implements Configurable
                 continue;
             }
 
-            if (!$tokens[$element['end']]->isGivenKind(\T_COMMENT) || str_starts_with($tokens[$element['end']]->getContent(), '/*')) {
+            if (!$tokens[$element['end']]->isGivenKind(\T_COMMENT) || str_starts_with($tokens[$element['end']]->content, '/*')) {
                 $replaceTokens[] = clone $delimiter;
 
                 continue;

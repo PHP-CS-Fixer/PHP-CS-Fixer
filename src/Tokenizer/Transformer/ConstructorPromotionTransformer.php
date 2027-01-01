@@ -49,7 +49,7 @@ final class ConstructorPromotionTransformer extends AbstractTransformer
 
             $functionNameIndex = $tokens->getNextMeaningfulToken($index);
 
-            if (!$tokens[$functionNameIndex]->isGivenKind(\T_STRING) || '__construct' !== strtolower($tokens[$functionNameIndex]->getContent())) {
+            if (!$tokens[$functionNameIndex]->isGivenKind(\T_STRING) || '__construct' !== strtolower($tokens[$functionNameIndex]->content)) {
                 continue;
             }
 
@@ -59,11 +59,11 @@ final class ConstructorPromotionTransformer extends AbstractTransformer
 
             for ($argsIndex = $openParenthesisIndex; $argsIndex < $closeParenthesisIndex; ++$argsIndex) {
                 if ($tokens[$argsIndex]->isGivenKind(\T_PUBLIC)) {
-                    $tokens[$argsIndex] = new Token([CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PUBLIC, $tokens[$argsIndex]->getContent()]);
+                    $tokens[$argsIndex] = new Token([CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PUBLIC, $tokens[$argsIndex]->content]);
                 } elseif ($tokens[$argsIndex]->isGivenKind(\T_PROTECTED)) {
-                    $tokens[$argsIndex] = new Token([CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PROTECTED, $tokens[$argsIndex]->getContent()]);
+                    $tokens[$argsIndex] = new Token([CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PROTECTED, $tokens[$argsIndex]->content]);
                 } elseif ($tokens[$argsIndex]->isGivenKind(\T_PRIVATE)) {
-                    $tokens[$argsIndex] = new Token([CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PRIVATE, $tokens[$argsIndex]->getContent()]);
+                    $tokens[$argsIndex] = new Token([CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PRIVATE, $tokens[$argsIndex]->content]);
                 }
             }
         }

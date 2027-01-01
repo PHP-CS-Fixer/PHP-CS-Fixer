@@ -142,7 +142,7 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
             ]);
         }
 
-        $doc = new DocBlock($tokens[$docBlockIndex]->getContent());
+        $doc = new DocBlock($tokens[$docBlockIndex]->content);
         if (!$doc->isMultiLine()) {
             throw new \RuntimeException('Non-multiline docblock not expected, please convert it manually!');
         }
@@ -363,7 +363,7 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
             ]);
         }
 
-        $doc = new DocBlock($tokens[$docBlockIndex]->getContent());
+        $doc = new DocBlock($tokens[$docBlockIndex]->content);
         if (!$doc->isMultiLine()) {
             throw new \RuntimeException('Non-multiline docblock not expected, please convert it manually!');
         }

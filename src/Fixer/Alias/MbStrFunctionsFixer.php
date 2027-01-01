@@ -194,7 +194,7 @@ final class MbStrFunctionsFixer extends AbstractFixer implements ConfigurableFix
                 continue;
             }
 
-            $lowercasedContent = strtolower($tokens[$index]->getContent());
+            $lowercasedContent = strtolower($tokens[$index]->content);
             if (!isset($this->functions[$lowercasedContent])) {
                 continue;
             }
