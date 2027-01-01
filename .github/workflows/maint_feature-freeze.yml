@@ -6,10 +6,11 @@ on:
     types: [opened, synchronize, reopened, labeled, unlabeled]
 
 jobs:
-  block-features:
+  feature-freeze:
+    name: Feature freeze
     runs-on: ubuntu-latest
     steps:
-      - name: Check feature merge policy
+      - name: Check policy
         env:
           FEATURE_FREEZE: ${{ vars.FEATURE_FREEZE }}
           PR_TITLE: ${{ github.event.pull_request.title }}

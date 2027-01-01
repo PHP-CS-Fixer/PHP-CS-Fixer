@@ -1,0 +1,22 @@
+--TEST--
+Integration of fixers: phpdoc_multiline_shape,phpdoc_trailing_comma_in_multiline_shape.
+--RULESET--
+{"phpdoc_multiline_shape": true, "phpdoc_trailing_comma_in_multiline_shape": true}
+--EXPECT--
+<?php
+/**
+ * @return array{
+ *     foo: int,
+ *     bar: array{
+ *         baz: string,
+ *     },
+ * }
+ */
+function foo() {}
+
+--INPUT--
+<?php
+/**
+ * @return array{foo: int, bar: array{baz: string}}
+ */
+function foo() {}
