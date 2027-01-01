@@ -85,7 +85,7 @@ final class RuleSetsTest extends TestCase
         $supportedPhpVersions = CiReader::getAllPhpVersionsUsedByCiForTests();
 
         $sets = RuleSets::getSetDefinitions();
-        self::assertNotEmpty($supportedPhpVersions);
+        self::assertNotSame([], $supportedPhpVersions);
         foreach ($supportedPhpVersions as $version) {
             foreach (['', ':risky'] as $suffix) {
                 $setName = \sprintf('@PHP%sMigration%s', str_replace('.', 'x', $version), $suffix);
@@ -125,6 +125,8 @@ final class RuleSetsTest extends TestCase
             '@PhpCsFixer',
             '@PHPUnit10x0Migration:risky',
             '@PHPUnit11x0Migration:risky',
+            '@PHPUnit12x0Migration:risky',
+            '@PHPUnit13x0Migration:risky',
             '@PHPUnit4x8Migration',
             '@PHPUnit5x5Migration:risky',
             '@PHPUnit7x5Migration:risky',
@@ -208,7 +210,7 @@ Integration of %s.
     {
         $setDefinitionNames = RuleSets::getSetDefinitionNames();
 
-        return array_map(static fn (string $setDefinitionName): array => [$setDefinitionName], $setDefinitionNames);
+        return \array_map(static fn (string $setDefinitionName): array => [$setDefinitionName], $setDefinitionNames);
     }
 
     public function testSetDefinitionsItselfIsSorted(): void
@@ -251,7 +253,7 @@ Integration of %s.
 
         $setDefinitionPHPUnitMigrationNames = array_filter($setDefinitionNames, static fn (string $setDefinitionName): bool => Preg::match('/^@PHPUnit\d+Migration:risky$/', $setDefinitionName));
 
-        return array_map(static fn (string $setDefinitionName): array => [$setDefinitionName], $setDefinitionPHPUnitMigrationNames);
+        return \array_map(static fn (string $setDefinitionName): array => [$setDefinitionName], $setDefinitionPHPUnitMigrationNames);
     }
 
     public function testRegisteringRulesetMultipleTimesCausesAnException(): void

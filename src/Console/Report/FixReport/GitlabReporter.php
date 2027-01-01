@@ -15,13 +15,12 @@ declare(strict_types=1);
 namespace PhpCsFixer\Console\Report\FixReport;
 
 use PhpCsFixer\Console\Application;
+use PhpCsFixer\Diff\Chunk;
+use PhpCsFixer\Diff\Diff;
+use PhpCsFixer\Diff\Line;
+use PhpCsFixer\Diff\Parser;
 use PhpCsFixer\Documentation\DocumentationLocator;
-use PhpCsFixer\Fixer\FixerInterface;
 use PhpCsFixer\FixerFactory;
-use SebastianBergmann\Diff\Chunk;
-use SebastianBergmann\Diff\Diff;
-use SebastianBergmann\Diff\Line;
-use SebastianBergmann\Diff\Parser;
 use Symfony\Component\Console\Formatter\OutputFormatter;
 
 /**
@@ -44,11 +43,6 @@ final class GitlabReporter implements ReporterInterface
     private DocumentationLocator $documentationLocator;
     private FixerFactory $fixerFactory;
 
-    /**
-     * @var array<string, FixerInterface>
-     */
-    private array $fixers;
-
     public function __construct()
     {
         $this->diffParser = new Parser();
@@ -56,8 +50,6 @@ final class GitlabReporter implements ReporterInterface
 
         $this->fixerFactory = new FixerFactory();
         $this->fixerFactory->registerBuiltInFixers();
-
-        $this->fixers = $this->createFixers();
     }
 
     public function getFormat(): string
@@ -75,7 +67,7 @@ final class GitlabReporter implements ReporterInterface
         $report = [];
         foreach ($reportSummary->getChanged() as $fileName => $change) {
             foreach ($change['appliedFixers'] as $fixerName) {
-                $fixer = $this->fixers[$fixerName] ?? null;
+                $fixer = $this->fixerFactory->hasRule($fixerName) ? $this->fixerFactory->getFixer($fixerName) : null;
 
                 $report[] = [
                     'check_name' => 'PHP-CS-Fixer.'.$fixerName,
@@ -158,21 +150,5 @@ final class GitlabReporter implements ReporterInterface
             // it's not where last modification takes place, only where diff (with --context) ends
             'end' => $start + $startRange,
         ];
-    }
-
-    /**
-     * @return array<string, FixerInterface>
-     */
-    private function createFixers(): array
-    {
-        $fixers = [];
-
-        foreach ($this->fixerFactory->getFixers() as $fixer) {
-            $fixers[$fixer->getName()] = $fixer;
-        }
-
-        ksort($fixers);
-
-        return $fixers;
     }
 }

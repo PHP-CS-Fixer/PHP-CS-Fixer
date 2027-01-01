@@ -18,8 +18,10 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\Tokenizer\TokensAnalyzer;
 
 /**
  * Fixer for rules defined in PSR2 ¶2.2.
@@ -54,8 +56,49 @@ final class NoClosingTagFixer extends AbstractFixer
         $tokens->clearAt($index);
 
         $prevIndex = $tokens->getPrevMeaningfulToken($index);
-        if (!$tokens[$prevIndex]->equalsAny([';', '}', [\T_OPEN_TAG]])) {
+        if ($tokens[$prevIndex]->equals('}')) {
+            $needsSemicolon = $this->isExpressionEnd($tokens, $prevIndex);
+        } else {
+            $needsSemicolon = !$tokens[$prevIndex]->equalsAny([';', [\T_OPEN_TAG]]);
+        }
+
+        if ($needsSemicolon) {
             $tokens->insertAt($prevIndex + 1, new Token(';'));
+        }
+    }
+
+    /**
+     * Checks if the closing brace is the last token of a closure, an anonymous class or a `match`.
+     */
+    private function isExpressionEnd(Tokens $tokens, int $index): bool
+    {
+        $tokensAnalyzer = new TokensAnalyzer($tokens);
+        $index = $tokens->findBlockStart(Tokens::BLOCK_TYPE_BRACE, $index);
+
+        while (true) {
+            $index = $tokens->getPrevMeaningfulToken($index);
+
+            if ($tokens[$index]->equalsAny([';', '}', [\T_OPEN_TAG]])) {
+                return false;
+            }
+
+            if ($tokens[$index]->isGivenKind(\T_FUNCTION)) {
+                return $tokensAnalyzer->isLambda($index);
+            }
+
+            if ($tokens[$index]->isGivenKind(\T_CLASS)) {
+                return $tokensAnalyzer->isAnonymousClass($index);
+            }
+
+            if ($tokens[$index]->isGivenKind(FCT::T_MATCH)) {
+                return true;
+            }
+
+            $blockType = Tokens::detectBlockType($tokens[$index]);
+
+            if (null !== $blockType && !$blockType['isStart']) {
+                $index = $tokens->findBlockStart($blockType['type'], $index);
+            }
         }
     }
 }

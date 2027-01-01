@@ -36,6 +36,17 @@ use PhpCsFixer\Future;
 final class Token
 {
     /**
+     * Kind of token prototype. Equals to $id ?? $content.
+     *
+     * @var int|string
+     *
+     * @experimental
+     *
+     * @readonly
+     */
+    public $kind;
+
+    /**
      * Content of token prototype.
      */
     private string $content;
@@ -79,10 +90,12 @@ final class Token
             $this->isArray = true;
             $this->id = $token[0];
             $this->content = $token[1];
+            $this->kind = $token[0];
         } elseif (\is_string($token)) {
             $this->isArray = false;
             $this->id = null;
             $this->content = $token;
+            $this->kind = $token;
         } else {
             throw new \InvalidArgumentException(\sprintf('Cannot recognize input value as valid Token prototype, got "%s".', get_debug_type($token)));
         }
@@ -126,17 +139,29 @@ final class Token
      */
     public function equals($other, bool $caseSensitive = true): bool
     {
-        if ('&' === $other) {
-            return '&' === $this->content && (null === $this->id || $this->isGivenKind([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG]));
-        }
-        if (null === $this->id && '&' === $this->content) {
-            return $other instanceof self && '&' === $other->content && (null === $other->id || $other->isGivenKind([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG]));
+        /**
+         * @TODO v4: remove this logic @MARKER_AMPERSAND_HANDLING
+         *
+         * (whole `if ('&' === $this->content) {..}` section).
+         *
+         * Between PHP 7.x and 8.1, the '&' was started to behave differently. Following code aims to handle it between different versions.
+         * Now, it's time to clean up and cut off this legacy comparison and rely on explicit equality.
+         *
+         * @see https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/pull/5776#discussion_r725613264
+         */
+        if ('&' === $this->content) {
+            if ('&' === $other) {
+                return null === $this->id || $this->isAnyKind([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG]);
+            }
+
+            if (null === $this->id) {
+                return $other instanceof self && '&' === $other->content && (null === $other->id || $other->isAnyKind([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG]));
+            }
         }
 
         if ($other instanceof self) {
             // We access the private properties of $other directly to save function call overhead.
-            // This is only possible because $other is of the same class as `self`.Collapse comment
-
+            // This is only possible because $other is of the same class as `self`.
             if ($this->isArray !== $other->isArray) {
                 return false;
             }
@@ -295,7 +320,7 @@ final class Token
     /**
      * Generate array containing all keywords that exists in PHP version in use.
      *
-     * @return non-empty-list<int>
+     * @return non-empty-array<int, int>
      */
     public static function getKeywords(): array
     {
@@ -373,7 +398,7 @@ final class Token
      */
     public function isCast(): bool
     {
-        return $this->isGivenKind(self::getCastTokenKinds());
+        return $this->isAnyKind(self::getCastTokenKinds());
     }
 
     /**
@@ -383,7 +408,7 @@ final class Token
      */
     public function isClassy(): bool
     {
-        return $this->isGivenKind(self::getClassyTokenKinds());
+        return $this->isAnyKind(self::getClassyTokenKinds());
     }
 
     /**
@@ -393,7 +418,7 @@ final class Token
      */
     public function isComment(): bool
     {
-        return $this->isGivenKind([\T_COMMENT, \T_DOC_COMMENT]);
+        return $this->isAnyKind([\T_COMMENT, \T_DOC_COMMENT]);
     }
 
     /**
@@ -403,7 +428,7 @@ final class Token
      */
     public function isObjectOperator(): bool
     {
-        return $this->isGivenKind(self::getObjectOperatorKinds());
+        return $this->isAnyKind(self::getObjectOperatorKinds());
     }
 
     /**
@@ -413,10 +438,24 @@ final class Token
      *
      * @phpstan-assert-if-true !=null $this->getId()
      * @phpstan-assert-if-true !='' $this->getContent()
+     *
+     * @TODO v3.99+|v4.0: @MARKER_KIND_CLEANUP deprecate me as "kind===id", use `->kind === ...` or `->isAnyKind(...)`
      */
     public function isGivenKind($possibleKind): bool
     {
         return $this->isArray && (\is_array($possibleKind) ? \in_array($this->id, $possibleKind, true) : $this->id === $possibleKind);
+    }
+
+    /**
+     * Check if token is one of given kind.
+     *
+     * @param list<_PhpTokenKind> $possibleKind kind or array of kinds
+     *
+     * @experimental
+     */
+    public function isAnyKind(array $possibleKind): bool
+    {
+        return \in_array($this->kind, $possibleKind, true);
     }
 
     /**
@@ -466,7 +505,7 @@ final class Token
             $whitespaces = " \t\n\r\0\x0B";
         }
 
-        if ($this->isArray && !$this->isGivenKind(\T_WHITESPACE)) {
+        if ($this->isArray && \T_WHITESPACE !== $this->kind) {
             return false;
         }
 

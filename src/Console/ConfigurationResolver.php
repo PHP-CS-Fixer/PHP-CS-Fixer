@@ -51,6 +51,7 @@ use PhpCsFixer\Runner\Parallel\ParallelConfig;
 use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
 use PhpCsFixer\StdinFileInfo;
 use PhpCsFixer\ToolInfoInterface;
+use PhpCsFixer\TrimCharacters;
 use PhpCsFixer\UnsupportedPhpVersionAllowedConfigInterface;
 use PhpCsFixer\Utils;
 use PhpCsFixer\WhitespacesFixerConfig;
@@ -64,22 +65,22 @@ use Symfony\Component\Finder\Finder as SymfonyFinder;
  * @internal
  *
  * @phpstan-type _Options array{
- *      allow-risky: null|string,
- *      fixer-annotation-mode: null|string,
- *      cache-file: null|string,
- *      config: null|string,
- *      diff: null|string,
- *      dry-run: null|bool,
- *      format: null|string,
- *      path: list<string>,
- *      path-mode: value-of<self::PATH_MODE_VALUES>,
- *      rules: null|string,
- *      sequential: null|string,
- *      show-progress: null|string,
- *      stop-on-violation: null|bool,
- *      using-cache: null|string,
- *      allow-unsupported-php-version: null|bool,
- *      verbosity: null|string,
+ *     allow-risky: null|string,
+ *     fixer-annotation-mode: null|string,
+ *     cache-file: null|string,
+ *     config: null|string,
+ *     diff: null|string,
+ *     dry-run: null|bool,
+ *     format: null|string,
+ *     path: list<string>,
+ *     path-mode: value-of<self::PATH_MODE_VALUES>,
+ *     rules: null|string,
+ *     sequential: null|string,
+ *     show-progress: null|string,
+ *     stop-on-violation: null|bool,
+ *     using-cache: null|string,
+ *     allow-unsupported-php-version: null|bool,
+ *     verbosity: null|string,
  *  }
  *
  * @author Fabien Potencier <fabien@symfony.com>
@@ -363,7 +364,7 @@ final class ConfigurationResolver
             ;
 
             if (false === $this->getRiskyAllowed()) {
-                $riskyFixers = array_map(
+                $riskyFixers = \array_map(
                     static fn (FixerInterface $fixer): string => $fixer->getName(),
                     array_values(array_filter(
                         $this->fixers,
@@ -403,9 +404,9 @@ final class ConfigurationResolver
             if (1 === \count($this->options['path']) && '-' === $this->options['path'][0]) {
                 $this->path = $this->options['path'];
             } else {
-                $this->path = array_map(
+                $this->path = \array_map(
                     static function (string $rawPath) use ($cwd, $filesystem): string {
-                        $path = trim($rawPath);
+                        $path = trim($rawPath, TrimCharacters::PRESERVE_FORM_FEED);
 
                         if ('' === $path) {
                             throw new InvalidConfigurationException("Invalid path: \"{$rawPath}\".");
@@ -709,35 +710,52 @@ final class ConfigurationResolver
     private function resolveFormat(): string
     {
         if (null === $this->format) {
-            $formatCandidate = $this->options['format'] ?? $this->getConfig()->getFormat();
-            $parts = explode(',', $formatCandidate);
+            $format = $this->resolveFormatCandidate();
 
-            if (\count($parts) > 2) {
-                throw new InvalidConfigurationException(\sprintf('The format "%s" is invalid.', $formatCandidate));
+            if ('raw' === $format && !$this->isStdIn()) {
+                throw new InvalidConfigurationException('The format "raw" is available only when the input is read from STDIN.');
             }
 
-            $this->format = $parts[0];
-
-            if ('@auto' === $this->format) {
-                if (filter_var(getenv('GITLAB_CI'), \FILTER_VALIDATE_BOOL)) {
-                    $this->format = 'gitlab';
-
-                    return $this->format;
-                }
-
-                $agentDetector = new AgentDetector\Detector();
-
-                if ($agentDetector->isAgentPresent(array_fill_keys(array_keys(getenv()), ''))) {
-                    $this->format = 'json';
-
-                    return $this->format;
-                }
-
-                $this->format = $parts[1] ?? 'txt';
-            }
+            $this->format = $format;
         }
 
         return $this->format;
+    }
+
+    private function resolveFormatCandidate(): string
+    {
+        $formatCandidate = $this->options['format'] ?? $this->getConfig()->getFormat();
+        $parts = explode(',', $formatCandidate);
+
+        if (\count($parts) > 2) {
+            throw new InvalidConfigurationException(\sprintf('The format "%s" is invalid.', $formatCandidate));
+        }
+
+        // @TODO v4: make `raw` the default for STDIN unconditionally and drop the future mode condition
+        if (null === $this->options['format'] && $this->isStdIn() && Future::isFutureModeEnabled()) {
+            return 'raw';
+        }
+
+        if ('@auto' === $parts[0]) {
+            if (filter_var(getenv('GITLAB_CI'), \FILTER_VALIDATE_BOOL)) {
+                return 'gitlab';
+            }
+
+            // @TODO v4: drop v2 of `ergebnis/agent-detector` in `composer.json`
+            if (class_exists(AgentDetector\EnvironmentDetector::class)) {
+                $agentDetector = new AgentDetector\EnvironmentDetector();
+            } else {
+                $agentDetector = new AgentDetector\Detector();
+            }
+
+            if ($agentDetector->isAgentPresent()) {
+                return 'ai';
+            }
+
+            return $parts[1] ?? 'txt';
+        }
+
+        return $parts[0];
     }
 
     private function getRuleSet(): RuleSetInterface
@@ -774,7 +792,7 @@ final class ConfigurationResolver
             return $this->getConfig()->getRules();
         }
 
-        $rules = trim($this->options['rules']);
+        $rules = trim($this->options['rules'], TrimCharacters::DEFAULT);
         if ('' === $rules) {
             throw new InvalidConfigurationException('Empty rules value is not allowed.');
         }
@@ -790,7 +808,7 @@ final class ConfigurationResolver
         $rules = [];
 
         foreach (explode(',', $this->options['rules']) as $rule) {
-            $rule = trim($rule);
+            $rule = trim($rule, TrimCharacters::DEFAULT);
 
             if ('' === $rule) {
                 throw new InvalidConfigurationException('Empty rule name is not allowed.');
@@ -834,13 +852,13 @@ final class ConfigurationResolver
 
         $configuredFixers = array_keys($ruleSet->getRules());
 
-        $fixers = $this->createFixerFactory()->getFixers();
+        $fixerFactory = $this->createFixerFactory();
 
-        $availableFixers = array_map(static fn (FixerInterface $fixer): string => $fixer->getName(), $fixers);
-
-        $unknownFixers = array_diff($configuredFixers, $availableFixers);
+        $unknownFixers = array_filter($configuredFixers, static fn (string $name): bool => !$fixerFactory->hasRule($name));
 
         if (\count($unknownFixers) > 0) {
+            $availableFixers = \array_map(static fn (FixerInterface $fixer): string => $fixer->getName(), $fixerFactory->getFixers());
+
             /**
              * @TODO v4: `renamedRulesFromV2ToV3` no longer needed
              * @TODO v3.99: decide how to handle v3 to v4 (where legacy rules are already removed)
@@ -930,9 +948,15 @@ final class ConfigurationResolver
             throw new InvalidConfigurationException($message);
         }
 
-        foreach ($fixers as $fixer) {
-            $fixerName = $fixer->getName();
-            if (isset($rules[$fixerName]) && $fixer instanceof DeprecatedFixerInterface) {
+        $fixers = [];
+
+        foreach (array_keys(array_intersect_key($ruleSet->getRules(), $rules)) as $name) {
+            $fixers[] = $fixerFactory->getFixer($name);
+        }
+
+        foreach (Utils::sortFixers($fixers) as $fixer) {
+            if ($fixer instanceof DeprecatedFixerInterface) {
+                $fixerName = $fixer->getName();
                 $successors = $fixer->getSuccessorsNames();
                 $messageEnd = [] === $successors
                     ? \sprintf(' and will be removed in version %d.0.', Application::getMajorVersion() + 1)
@@ -970,7 +994,7 @@ final class ConfigurationResolver
 
         $isIntersectionPathMode = self::PATH_MODE_INTERSECTION === $this->options['path-mode'];
 
-        $paths = array_map(
+        $paths = \array_map(
             static fn (string $path): string => realpath($path), // @phpstan-ignore return.type
             $this->getPath(),
         );

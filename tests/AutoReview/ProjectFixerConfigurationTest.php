@@ -47,7 +47,7 @@ final class ProjectFixerConfigurationTest extends TestCase
         //
         // @TODO: ideally, we don't have the global state but inject the state instead
         \Closure::bind(
-            static fn () => RuleSets::$customRuleSetDefinitions = [],
+            static fn (): array => RuleSets::$customRuleSetDefinitions = [],
             null,
             RuleSets::class,
         )();
@@ -58,7 +58,7 @@ final class ProjectFixerConfigurationTest extends TestCase
         $config = $this->loadConfig();
 
         self::assertContainsOnlyInstancesOf(InternalFixerInterface::class, $config->getCustomFixers());
-        self::assertNotEmpty($config->getRules());
+        self::assertNotSame([], $config->getRules());
 
         // call so the fixers get configured to reveal issue (like deprecated configuration used etc.)
         $resolver = new ConfigurationResolver(

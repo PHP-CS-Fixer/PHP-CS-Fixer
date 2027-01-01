@@ -2,24 +2,9 @@
 
 $ignoreErrors = [];
 $ignoreErrors[] = [
-    'rawMessage' => 'Unused PhpCsFixer\\Tests\\Benchmark\\FixersBench::benchSingleRule',
+    'rawMessage' => 'Unused PhpCsFixer\\UnsupportedPhpVersionAllowedConfigInterface::setUnsupportedPhpVersionAllowed',
     'count' => 1,
-    'path' => __DIR__ . '/../../../tests/Benchmark/FixersBench.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Unused PhpCsFixer\\Tests\\Benchmark\\FixersBench::provideFixerNames',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../tests/Benchmark/FixersBench.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Unused PhpCsFixer\\Tests\\Benchmark\\FixersBench::setUp',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../tests/Benchmark/FixersBench.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Unused PhpCsFixer\\Tests\\Benchmark\\TokenizerBench::benchTokenization',
-    'count' => 1,
-    'path' => __DIR__ . '/../../../tests/Benchmark/TokenizerBench.php',
+    'path' => __DIR__ . '/../../../src/UnsupportedPhpVersionAllowedConfigInterface.php',
 ];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];

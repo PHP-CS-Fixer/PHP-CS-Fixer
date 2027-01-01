@@ -20,6 +20,7 @@ use PhpCsFixer\ConfigurationException\InvalidConfigurationException;
 use PhpCsFixer\Console\Application;
 use PhpCsFixer\Console\Command\FixCommand;
 use PhpCsFixer\Console\ConfigurationResolver;
+use PhpCsFixer\Metadata;
 use PhpCsFixer\Tests\TestCase;
 use PhpCsFixer\ToolInfo;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -43,6 +44,7 @@ final class FixCommandTest extends TestCase
             '--path-mode' => 'intersection',
             '--show-progress' => 'none',
             '--config' => __DIR__.'/../../Fixtures/.php-cs-fixer.vanilla.php',
+            '--allow-unsupported-php-version' => 'yes',
         ]);
 
         self::assertSame(
@@ -61,7 +63,10 @@ final class FixCommandTest extends TestCase
         );
 
         $this->doTestExecute(
-            ['--rules' => ''],
+            [
+                '--rules' => '',
+                '--allow-unsupported-php-version' => 'yes',
+            ],
         );
     }
 
@@ -74,6 +79,7 @@ final class FixCommandTest extends TestCase
             [
                 '--using-cache' => 'not today',
                 '--rules' => 'switch_case_semicolon_to_colon',
+                '--allow-unsupported-php-version' => 'yes',
             ],
         );
 
@@ -103,6 +109,7 @@ final class FixCommandTest extends TestCase
             [
                 '--config' => $tmpFile,
                 'path' => [__DIR__],
+                '--allow-unsupported-php-version' => 'yes',
             ],
         );
 
@@ -153,6 +160,7 @@ final class FixCommandTest extends TestCase
             [
                 '--config' => $tmpFile,
                 'path' => [__DIR__],
+                '--allow-unsupported-php-version' => 'yes',
             ],
         );
 
@@ -166,8 +174,8 @@ final class FixCommandTest extends TestCase
      */
     public function testUnsupportedVersionWarningRun(): void
     {
-        if (version_compare(\PHP_VERSION, ConfigInterface::PHP_VERSION_SYNTAX_SUPPORTED.'.99', '<=')) {
-            self::markTestSkipped('This test requires version of PHP higher than '.ConfigInterface::PHP_VERSION_SYNTAX_SUPPORTED);
+        if (version_compare(\PHP_VERSION, Metadata::PHP_MAX_VERSION_SUPPORTED.'.99', '<=')) {
+            self::markTestSkipped('This test requires version of PHP higher than '.Metadata::PHP_MAX_VERSION_SUPPORTED);
         }
 
         $pathToDistConfig = __DIR__.'/../../Fixtures/.php-cs-fixer.vanilla.php';
@@ -189,14 +197,14 @@ final class FixCommandTest extends TestCase
             ],
         );
 
-        self::assertStringContainsString('PHP CS Fixer currently supports PHP syntax only up to PHP '.ConfigInterface::PHP_VERSION_SYNTAX_SUPPORTED, $cmdTester->getDisplay());
+        self::assertStringContainsString('PHP CS Fixer currently supports PHP syntax only up to PHP '.Metadata::PHP_MAX_VERSION_SUPPORTED, $cmdTester->getDisplay());
         self::assertStringContainsString('Execution may be unstable. You may experience code modified in a wrong way.', $cmdTester->getDisplay());
     }
 
     public function testUnsupportedVersionErrorRun(): void
     {
-        if (version_compare(\PHP_VERSION, ConfigInterface::PHP_VERSION_SYNTAX_SUPPORTED.'.99', '<=')) {
-            self::markTestSkipped('This test requires version of PHP higher than '.ConfigInterface::PHP_VERSION_SYNTAX_SUPPORTED);
+        if (version_compare(\PHP_VERSION, Metadata::PHP_MAX_VERSION_SUPPORTED.'.99', '<=')) {
+            self::markTestSkipped('This test requires version of PHP higher than '.Metadata::PHP_MAX_VERSION_SUPPORTED);
         }
 
         $pathToDistConfig = __DIR__.'/../../Fixtures/.php-cs-fixer.vanilla.php';
@@ -218,7 +226,7 @@ final class FixCommandTest extends TestCase
             ],
         );
 
-        self::assertStringContainsString('PHP CS Fixer currently supports PHP syntax only up to PHP '.ConfigInterface::PHP_VERSION_SYNTAX_SUPPORTED, $cmdTester->getDisplay());
+        self::assertStringContainsString('PHP CS Fixer currently supports PHP syntax only up to PHP '.Metadata::PHP_MAX_VERSION_SUPPORTED, $cmdTester->getDisplay());
         self::assertStringContainsString('Add `Config::setUnsupportedPhpVersionAllowed(true)` to allow executions on unsupported PHP versions.', $cmdTester->getDisplay());
         self::assertSame(1, $cmdTester->getStatusCode());
     }

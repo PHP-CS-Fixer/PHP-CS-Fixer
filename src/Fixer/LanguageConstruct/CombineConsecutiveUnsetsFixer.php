@@ -154,6 +154,12 @@ final class CombineConsecutiveUnsetsFixer extends AbstractFixer
             return $previousUnset;
         }
 
+        // previous `unset` is the whole body of a control structure without braces
+        $tokenBeforePreviousUnset = $tokens->getPrevMeaningfulToken($previousUnset);
+        if ($tokens[$tokenBeforePreviousUnset]->equals(')') || $tokens[$tokenBeforePreviousUnset]->isGivenKind(\T_ELSE)) {
+            return $tokenBeforePreviousUnset;
+        }
+
         return [
             $previousUnset,
             $previousUnsetBraceStart,
@@ -172,16 +178,22 @@ final class CombineConsecutiveUnsetsFixer extends AbstractFixer
     private function moveTokens(Tokens $tokens, int $start, int $end, int $to): int
     {
         $added = 0;
-        for ($i = $start + 1; $i < $end; $i += 2) {
+        for ($i = $start + 1; $i < $end; ++$i) {
+            // empty token left from merging the next `unset` into this one
+            if ($tokens->isEmptyAt($i)) {
+                continue;
+            }
+
             if ($tokens[$i]->isWhitespace() && $tokens[$to + 1]->isWhitespace()) {
                 $tokens[$to + 1] = new Token([\T_WHITESPACE, $tokens[$to + 1]->getContent().$tokens[$i]->getContent()]);
             } else {
                 $tokens->insertAt(++$to, clone $tokens[$i]);
+                ++$i;
                 ++$end;
                 ++$added;
             }
 
-            $tokens->clearAt($i + 1);
+            $tokens->clearAt($i);
         }
 
         return $added;

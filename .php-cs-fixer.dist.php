@@ -96,9 +96,11 @@ return (new Config())
         'phpdoc_tag_no_named_arguments' => [
             'description' => 'Parameter names are not covered by the backward compatibility promise.',
         ],
+        'phpdoc_type_indentation' => true,
         'php_unit_attributes' => [
             'keep_annotations' => true, // @TODO v4: remove me and related annotations from tests
         ],
+        'statement_indentation' => ['stick_comment_to_next_continuous_control_statement' => true, 'indent_multiline_statements' => true], // validate `indent_multiline_statements` over time - if no issues, incorporate into ruleset
         'trailing_comma_in_multiline' => [
             'after_heredoc' => true,
             'elements' => [

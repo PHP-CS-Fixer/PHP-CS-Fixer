@@ -137,12 +137,12 @@ final class DocumentationTagGenerator
                 // 'Using it may lead to changes in your code\'s logic and behaviour. Use it with caution and review changes before incorporating them into your code base.'
                 // \n\n
                 ''
-                .(null !== $riskyDescription ? "{$riskyDescription}" : ''),
+                    .(null !== $riskyDescription ? "{$riskyDescription}" : ''),
             );
         }
 
         if ($fixer instanceof ConfigurableFixerInterface) {
-            $options = array_map(
+            $options = \array_map(
                 static fn (FixerOptionInterface $option): string => '`'.$option->getName().'`',
                 $fixer->getConfigurationDefinition()->getOptions(),
             );

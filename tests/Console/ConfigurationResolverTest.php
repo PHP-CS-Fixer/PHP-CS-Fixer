@@ -25,9 +25,11 @@ use PhpCsFixer\ConfigurationException\InvalidConfigurationException;
 use PhpCsFixer\Console\Command\FixCommand;
 use PhpCsFixer\Console\ConfigurationResolver;
 use PhpCsFixer\Console\Output\Progress\ProgressOutputType;
+use PhpCsFixer\Console\Report\FixReport\AiReporter;
 use PhpCsFixer\Console\Report\FixReport\CheckstyleReporter;
 use PhpCsFixer\Console\Report\FixReport\GitlabReporter;
 use PhpCsFixer\Console\Report\FixReport\JsonReporter;
+use PhpCsFixer\Console\Report\FixReport\RawReporter;
 use PhpCsFixer\Console\Report\FixReport\TextReporter;
 use PhpCsFixer\Differ\NullDiffer;
 use PhpCsFixer\Differ\UnifiedDiffer;
@@ -35,6 +37,7 @@ use PhpCsFixer\Finder;
 use PhpCsFixer\Fixer\ConfigurableFixerInterface;
 use PhpCsFixer\Fixer\ConfigurableFixerTrait;
 use PhpCsFixer\Fixer\DeprecatedFixerInterface;
+use PhpCsFixer\Fixer\Strict\StrictComparisonFixer;
 use PhpCsFixer\FixerConfiguration\FixerConfigurationResolver;
 use PhpCsFixer\FixerConfiguration\FixerConfigurationResolverInterface;
 use PhpCsFixer\FixerConfiguration\FixerOptionBuilder;
@@ -50,6 +53,7 @@ use PhpCsFixer\Utils;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -363,7 +367,7 @@ final class ConfigurationResolverTest extends TestCase
     public function testResolveConfigFileChooseFileWithInvalidFormat(): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessageMatches('/^The format "xls" is not defined, supported are "checkstyle", "gitlab", "json", "junit", "txt" and "xml"\.$/');
+        $this->expectExceptionMessageMatches('/^The format "xls" is not defined, supported are "ai", "checkstyle", "gitlab", "json", "json_v4", "junit", "raw", "txt" and "xml"\.$/');
 
         $dirBase = self::getFixtureDir();
 
@@ -470,6 +474,11 @@ final class ConfigurationResolverTest extends TestCase
      */
     public static function provideRejectInvalidPathCases(): iterable
     {
+        yield [
+            ["\fConsole"],
+            "The path \"\fConsole\" is not readable.",
+        ];
+
         yield [
             [''],
             'Invalid path: "".',
@@ -630,7 +639,7 @@ final class ConfigurationResolverTest extends TestCase
             'path-mode' => $pathMode,
         ], $config);
 
-        $intersectionItems = array_map(
+        $intersectionItems = \array_map(
             static fn (\SplFileInfo $file): string => $file->getRealPath(),
             iterator_to_array($resolver->getFinder(), false),
         );
@@ -649,7 +658,7 @@ final class ConfigurationResolverTest extends TestCase
     public static function provideResolveIntersectionOfPathsCases(): iterable
     {
         $dir = __DIR__.'/../Fixtures/ConfigurationResolverPathsIntersection';
-        $cb = static fn (array $items): array => array_values(array_map(
+        $cb = static fn (array $items): array => array_values(\array_map(
             static fn (string $item): string => (string) realpath($dir.'/'.$item),
             $items,
         ));
@@ -1234,6 +1243,22 @@ final class ConfigurationResolverTest extends TestCase
         self::assertFalse($resolver->getRiskyAllowed());
     }
 
+    /**
+     * @runInSeparateProcess
+     *
+     * @preserveGlobalState disabled
+     */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testResolvingReporterAndRulesLeavesUnusedFixersUnloaded(): void
+    {
+        $resolver = $this->createConfigurationResolver(['format' => 'gitlab', 'rules' => 'line_ending']);
+
+        self::assertInstanceOf(GitlabReporter::class, $resolver->getReporter());
+        self::assertCount(1, $resolver->getFixers());
+        self::assertFalse(class_exists(StrictComparisonFixer::class, false));
+    }
+
     public function testResolveRulesWithConfig(): void
     {
         $config = new Config();
@@ -1265,6 +1290,20 @@ final class ConfigurationResolverTest extends TestCase
             ],
             $resolver->getRules(),
         );
+    }
+
+    public function testFormFeedsAroundRules(): void
+    {
+        $resolver = $this->createConfigurationResolver(['rules' => "\fstatement_indentation,\f-strict_comparison\f"]);
+
+        self::assertSameRules(['statement_indentation' => true], $resolver->getRules());
+    }
+
+    public function testFormFeedsAroundJsonRules(): void
+    {
+        $resolver = $this->createConfigurationResolver(['rules' => "\f{\"statement_indentation\":true}\f"]);
+
+        self::assertSameRules(['statement_indentation' => true], $resolver->getRules());
     }
 
     /**
@@ -1635,13 +1674,17 @@ For more info about updating see: https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/b
         yield [
             TextReporter::class,
             '@auto',
-            ['GITLAB_CI' => ''],
+            [
+                'AGENT_DETECTOR_DISABLE' => '1',
+                'GITLAB_CI' => '',
+            ],
         ];
 
         yield [
-            JsonReporter::class,
+            AiReporter::class,
             '@auto',
             [
+                'AGENT_DETECTOR_DISABLE' => '',
                 'AI_AGENT' => 'true',
                 'GITLAB_CI' => '',
             ],
@@ -1665,13 +1708,92 @@ For more info about updating see: https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/b
         yield [
             JsonReporter::class,
             '@auto,json',
+            ['GITLAB_CI' => ''],
         ];
 
         yield [
-            JsonReporter::class,
+            AiReporter::class,
             '@auto,json',
-            ['AI_AGENT' => 'true'],
+            [
+                'AI_AGENT' => 'true',
+                'GITLAB_CI' => '',
+            ],
         ];
+    }
+
+    public function testGetReporterForFormatWithTooManyParts(): void
+    {
+        $resolver = $this->createConfigurationResolver([
+            'format' => '@auto,json,txt',
+        ]);
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage('The format "@auto,json,txt" is invalid.');
+
+        $resolver->getReporter();
+    }
+
+    public function testGetReporterForRawFormatOnStdIn(): void
+    {
+        $resolver = $this->createConfigurationResolver([
+            'format' => 'raw',
+            'path' => ['-'],
+        ]);
+
+        self::assertInstanceOf(RawReporter::class, $resolver->getReporter());
+    }
+
+    public function testGetReporterForRawFormatOnRegularPath(): void
+    {
+        $resolver = $this->createConfigurationResolver([
+            'format' => 'raw',
+            'path' => [__FILE__],
+        ]);
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage('The format "raw" is available only when the input is read from STDIN.');
+
+        $resolver->getReporter();
+    }
+
+    public function testGetReporterForStdInWithoutFutureMode(): void
+    {
+        $resolver = $this->createConfigurationResolver([
+            'path' => ['-'],
+        ]);
+
+        self::assertInstanceOf(TextReporter::class, $resolver->getReporter());
+    }
+
+    /**
+     * @runInSeparateProcess
+     */
+    #[RunInSeparateProcess]
+    public function testGetReporterForStdInWithFutureMode(): void
+    {
+        putenv('PHP_CS_FIXER_FUTURE_MODE=1');
+
+        $resolver = $this->createConfigurationResolver([
+            'path' => ['-'],
+        ]);
+
+        self::assertInstanceOf(RawReporter::class, $resolver->getReporter());
+    }
+
+    /**
+     * @runInSeparateProcess
+     */
+    #[RunInSeparateProcess]
+    public function testGetReporterForStdInWithFutureModeAndExplicitFormat(): void
+    {
+        putenv('PHP_CS_FIXER_FUTURE_MODE=1');
+
+        $resolver = $this->createConfigurationResolver([
+            'format' => 'txt',
+            'path' => ['-'],
+        ]);
+
+        self::assertInstanceOf(TextReporter::class, $resolver->getReporter());
     }
 
     /**

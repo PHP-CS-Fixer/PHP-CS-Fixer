@@ -16,6 +16,7 @@ namespace PhpCsFixer\Tokenizer\Transformer;
 
 use PhpCsFixer\Tokenizer\AbstractTransformer;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -97,9 +98,25 @@ final class SquareBraceTransformer extends AbstractTransformer
         $index = $tokens->getNextMeaningfulToken($index);
 
         while ($index < $endIndex) {
-            if ($tokens[$index]->equals('[') && $tokens[$previousMeaningfulIndex]->equalsAny([[CT::T_DESTRUCTURING_BRACKET_OPEN], ','])) {
-                $tokens[$tokens->findBlockEnd(Tokens::BLOCK_TYPE_INDEX_BRACKET, $index)] = new Token([CT::T_DESTRUCTURING_BRACKET_CLOSE, ']']);
-                $tokens[$index] = new Token([CT::T_DESTRUCTURING_BRACKET_OPEN, '[']);
+            if ($tokens[$index]->equals('(')) {
+                // brackets in parentheses are a part of a key or an index, not a nested destructuring
+                $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $index);
+            } elseif ($tokens[$index]->equals('{')) {
+                // the same applies to brackets in the body of a `match`
+                $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $index);
+            } elseif ($tokens[$index]->equals('[')) {
+                $blockEndIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_INDEX_BRACKET, $index);
+
+                if (
+                    $tokens[$previousMeaningfulIndex]->isAnyKind([CT::T_DESTRUCTURING_BRACKET_OPEN, ',', \T_DOUBLE_ARROW])
+                    && $tokens[$tokens->getNextMeaningfulToken($blockEndIndex)]->isAnyKind([CT::T_DESTRUCTURING_BRACKET_CLOSE, ','])
+                ) {
+                    $tokens[$blockEndIndex] = new Token([CT::T_DESTRUCTURING_BRACKET_CLOSE, ']']);
+                    $tokens[$index] = new Token([CT::T_DESTRUCTURING_BRACKET_OPEN, '[']);
+                } else {
+                    // an index, or an array a key starts with
+                    $index = $blockEndIndex;
+                }
             }
 
             $previousMeaningfulIndex = $index;
@@ -117,20 +134,24 @@ final class SquareBraceTransformer extends AbstractTransformer
         }
 
         $prevToken = $tokens[$tokens->getPrevMeaningfulToken($index)];
-        if ($prevToken->equalsAny([
+        if ($prevToken->isAnyKind([
             ')',
             ']',
             '}',
             '"',
-            [\T_CONSTANT_ENCAPSED_STRING],
-            [\T_STRING],
-            [\T_STRING_VARNAME],
-            [\T_VARIABLE],
-            [CT::T_ARRAY_BRACKET_CLOSE],
-            [CT::T_DYNAMIC_PROP_BRACE_CLOSE],
-            [CT::T_DYNAMIC_VAR_BRACE_CLOSE],
-            [CT::T_ARRAY_INDEX_BRACE_CLOSE],
+            \T_CONSTANT_ENCAPSED_STRING,
+            \T_STRING,
+            \T_STRING_VARNAME,
+            \T_VARIABLE,
+            CT::T_ARRAY_BRACKET_CLOSE,
+            CT::T_DYNAMIC_PROP_BRACE_CLOSE,
+            CT::T_DYNAMIC_VAR_BRACE_CLOSE,
+            CT::T_ARRAY_INDEX_BRACE_CLOSE,
         ])) {
+            return false;
+        }
+
+        if ($prevToken->isMagicConstant() || $prevToken->isAnyKind([CT::T_CLASS_CONSTANT, FCT::T_PROPERTY_C])) {
             return false;
         }
 
@@ -150,18 +171,18 @@ final class SquareBraceTransformer extends AbstractTransformer
 
         $prevIndex = $tokens->getPrevMeaningfulToken($index);
         $prevToken = $tokens[$prevIndex];
-        if ($prevToken->equalsAny([
+        if ($prevToken->isAnyKind([
             ')',
             ']',
             '"',
-            [\T_CONSTANT_ENCAPSED_STRING],
-            [\T_STRING],
-            [\T_STRING_VARNAME],
-            [\T_VARIABLE],
-            [CT::T_ARRAY_BRACKET_CLOSE],
-            [CT::T_DYNAMIC_PROP_BRACE_CLOSE],
-            [CT::T_DYNAMIC_VAR_BRACE_CLOSE],
-            [CT::T_ARRAY_INDEX_BRACE_CLOSE],
+            \T_CONSTANT_ENCAPSED_STRING,
+            \T_STRING,
+            \T_STRING_VARNAME,
+            \T_VARIABLE,
+            CT::T_ARRAY_BRACKET_CLOSE,
+            CT::T_DYNAMIC_PROP_BRACE_CLOSE,
+            CT::T_DYNAMIC_VAR_BRACE_CLOSE,
+            CT::T_ARRAY_INDEX_BRACE_CLOSE,
         ])) {
             return false;
         }
@@ -170,23 +191,18 @@ final class SquareBraceTransformer extends AbstractTransformer
             return true;
         }
 
-        if ($prevToken->isGivenKind(\T_DOUBLE_ARROW)) {
-            $variableIndex = $tokens->getPrevMeaningfulToken($prevIndex);
-            if (!$tokens[$variableIndex]->isGivenKind(\T_VARIABLE)) {
-                return false;
-            }
-
-            $prevVariableIndex = $tokens->getPrevMeaningfulToken($variableIndex);
-            if ($tokens[$prevVariableIndex]->isGivenKind(\T_AS)) {
-                return true;
-            }
-        }
-
         $type = Tokens::detectBlockType($tokens[$index]);
         $end = $tokens->findBlockEnd($type['type'], $index);
 
-        $nextToken = $tokens[$tokens->getNextMeaningfulToken($end)];
+        $nextIndex = $tokens->getNextMeaningfulToken($end);
 
-        return $nextToken->equals('=');
+        // value in the head of a `foreach`
+        if ($prevToken->isGivenKind(\T_DOUBLE_ARROW) && $tokens[$nextIndex]->equals(')')) {
+            $openIndex = $tokens->findBlockStart(Tokens::BLOCK_TYPE_PARENTHESIS, $nextIndex);
+
+            return $tokens[$tokens->getPrevMeaningfulToken($openIndex)]->isGivenKind(\T_FOREACH);
+        }
+
+        return $tokens[$nextIndex]->equals('=');
     }
 }

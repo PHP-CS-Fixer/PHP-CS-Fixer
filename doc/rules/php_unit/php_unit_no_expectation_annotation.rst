@@ -151,6 +151,14 @@ The rule is part of the following rule sets:
 
   ``['target' => '4.3']``
 
+- `@PHPUnit7x0Migration:risky <./../../ruleSets/PHPUnit7x0MigrationRisky.rst>`_ with config:
+
+  ``['target' => '4.3']``
+
+- `@PHPUnit7x2Migration:risky <./../../ruleSets/PHPUnit7x2MigrationRisky.rst>`_ with config:
+
+  ``['target' => '4.3']``
+
 - `@PHPUnit7x5Migration:risky <./../../ruleSets/PHPUnit7x5MigrationRisky.rst>`_ with config:
 
   ``['target' => '4.3']``
@@ -168,6 +176,14 @@ The rule is part of the following rule sets:
   ``['target' => '4.3']``
 
 - `@PHPUnit11x0Migration:risky <./../../ruleSets/PHPUnit11x0MigrationRisky.rst>`_ with config:
+
+  ``['target' => '4.3']``
+
+- `@PHPUnit12x0Migration:risky <./../../ruleSets/PHPUnit12x0MigrationRisky.rst>`_ with config:
+
+  ``['target' => '4.3']``
+
+- `@PHPUnit13x0Migration:risky <./../../ruleSets/PHPUnit13x0MigrationRisky.rst>`_ with config:
 
   ``['target' => '4.3']``
 

@@ -507,6 +507,8 @@ final class TokenTest extends TestCase
 
     /**
      * @return iterable<int, array{0: Token, 1: bool, 2: _PhpTokenPrototypePartial|Token}>
+     *
+     * @TODO v4: most of those comparisons should be equals=false @MARKER_AMPERSAND_HANDLING
      */
     public static function provideEquals81Cases(): iterable
     {

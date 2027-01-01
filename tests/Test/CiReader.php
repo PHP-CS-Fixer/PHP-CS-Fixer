@@ -31,7 +31,7 @@ final class CiReader
     {
         $phpVersions = array_filter(
             self::getAllPhpBuildsUsedByCiForTests(),
-            static fn ($version) => is_numeric($version),
+            static fn ($version): bool => is_numeric($version),
         );
 
         return $phpVersions; // @phpstan-ignore return.type (we know it's a list of parsed strings)
@@ -46,14 +46,14 @@ final class CiReader
 
         $phpVersions = []
             + ($yaml['jobs']['tests']['strategy']['matrix']['php-version'] ?? [])
-            + array_map(
+            + \array_map(
                 static fn (array $job) => $job['php-version'] ?? null,
                 $yaml['jobs']['tests']['strategy']['matrix']['include'],
             );
 
         $phpVersions = array_filter(
             array_unique($phpVersions),
-            static fn ($version) => 'nightly' === $version || Preg::match('/^\d+(\.\d+)?(snapshot)?$/', $version),
+            static fn ($version): bool => 'nightly' === $version || Preg::match('/^\d+(\.\d+)?(snapshot)?$/', $version),
         );
 
         return $phpVersions; // @phpstan-ignore return.type (we know it's a list of parsed strings)

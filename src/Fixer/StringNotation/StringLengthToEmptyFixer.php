@@ -56,8 +56,13 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
             [$functionNameIndex, $openParenthesisIndex, $closeParenthesisIndex] = $candidate;
             $arguments = $argumentsAnalyzer->getArguments($tokens, $openParenthesisIndex, $closeParenthesisIndex);
 
-            if (1 !== \count($arguments)) {
-                continue; // must be one argument
+            if (
+                1 !== \count($arguments)
+                || $argumentsAnalyzer->hasNamedArgument($tokens, $arguments)
+                || $argumentsAnalyzer->hasPartialFunctionApplicationPlaceholder($tokens, $arguments)
+                || $argumentsAnalyzer->hasUnpackedArgument($tokens, $arguments)
+            ) {
+                continue;
             }
 
             // test for leading `\` before `strlen` call
@@ -120,7 +125,11 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
                 continue;
             }
 
-            // prepare for fixing
+            $lastIndex = $tokens->getPrevMeaningfulToken($closeParenthesisIndex);
+
+            if ($tokens[$lastIndex]->equals(',')) {
+                $tokens->clearTokenAndMergeSurroundingWhitespace($lastIndex);
+            }
 
             $keepParentheses = $this->keepParentheses($tokens, $openParenthesisIndex, $closeParenthesisIndex);
 

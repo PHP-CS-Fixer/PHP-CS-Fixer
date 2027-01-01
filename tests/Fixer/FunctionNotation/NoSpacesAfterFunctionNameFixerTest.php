@@ -53,6 +53,30 @@ final class NoSpacesAfterFunctionNameFixerTest extends AbstractFixerTestCase
             '<?php abc ($a);',
         ];
 
+        yield 'control structure body starting with a parenthesis' => [
+            '<?php if ($a) (f() && g()) || h();',
+        ];
+
+        yield 'loop body starting with a parenthesis' => [
+            '<?php foreach ($a as $b) (f() && g()) || h();',
+        ];
+
+        yield 'while body starting with a parenthesis' => [
+            '<?php while ($a) (f() && g()) || h();',
+        ];
+
+        yield 'for body starting with a parenthesis' => [
+            '<?php for ($i = 0; $i < 1; ++$i) (f() && g()) || h();',
+        ];
+
+        yield 'elseif body starting with a parenthesis' => [
+            '<?php if ($a) f(); elseif ($b) (f() && g()) || h();',
+        ];
+
+        yield 'declare body starting with a parenthesis' => [
+            '<?php declare(ticks=1) (f() && g()) || h();',
+        ];
+
         yield 'test method call' => [
             '<?php $o->abc($a);',
             '<?php $o->abc ($a);',
@@ -73,6 +97,7 @@ final class NoSpacesAfterFunctionNameFixerTest extends AbstractFixerTestCase
     array("hello");
     list($a, $b) = $c;
     eval("a");
+    clone($a);
     foo();
     $foo = &ref();
     ',
@@ -90,6 +115,7 @@ final class NoSpacesAfterFunctionNameFixerTest extends AbstractFixerTestCase
     array ("hello");
     list ($a, $b) = $c;
     eval ("a");
+    clone ($a);
     foo ();
     $foo = &ref ();
     ',
@@ -229,6 +255,42 @@ $$e(2);
                 print           ((((FIRST_HALF_OF_STRING_4)))) . ((((SECOND_HALF_OF_STRING_4))));
             ',
         ];
+
+        yield 'exit with class instantiation as argument' => [
+            '<?php exit(new Foo());',
+            '<?php exit (new Foo());',
+        ];
+
+        yield 'die with class instantiation as argument' => [
+            '<?php die(new Foo());',
+            '<?php die (new Foo());',
+        ];
+
+        yield 'empty with class instantiation as argument' => [
+            '<?php empty(new Foo());',
+            '<?php empty (new Foo());',
+        ];
+
+        yield 'eval with class instantiation as argument' => [
+            '<?php eval(new Foo());',
+            '<?php eval (new Foo());',
+        ];
+
+        yield 'dynamic function call with class instantiation as argument' => [
+            '<?php ${"foo"}(new Foo());',
+            '<?php ${"foo"} (new Foo());',
+        ];
+
+        yield 'parentheses around class instantiation that belong to the expression' => [
+            '<?php
+                $a = (new Foo());
+                $b = clone (new Foo());
+                echo (new Foo());
+                print (new Foo());
+                include (new Foo());
+                return (new Foo());
+            ',
+        ];
     }
 
     /**
@@ -279,6 +341,29 @@ $$e(2);
         yield [
             '<?php strlen(...);',
             '<?php strlen  (...);',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix84Cases
+     *
+     * @requires PHP >= 8.4.0
+     */
+    #[DataProvider('provideFix84Cases')]
+    #[RequiresPhp('>= 8.4.0')]
+    public function testFix84(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideFix84Cases(): iterable
+    {
+        yield 'isset with property of class instantiation as argument' => [
+            '<?php isset(new Foo()->bar);',
+            '<?php isset (new Foo()->bar);',
         ];
     }
 }

@@ -34,6 +34,7 @@ use PhpCsFixer\RuleSet\RuleSetDefinitionInterface;
 use PhpCsFixer\RuleSet\RuleSets;
 use PhpCsFixer\StdinFileInfo;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 use PhpCsFixer\Utils;
 
 /**
@@ -56,7 +57,14 @@ final class FixerDocumentGenerator
     {
         $this->locator = $locator;
         $this->differ = new FullDiffer();
-        $this->ruleSetDefinitions = RuleSets::getSetDefinitions();
+
+        $ruleSetDefinitions = RuleSets::getSetDefinitions();
+        if ([] !== RuleSetDocumentationGenerator::HIDDEN_RULE_SETS) { // @phpstan-ignore-line
+            foreach (RuleSetDocumentationGenerator::HIDDEN_RULE_SETS as $hiddenRuleSet) {
+                unset($ruleSetDefinitions[$hiddenRuleSet]);
+            }
+        }
+        $this->ruleSetDefinitions = $ruleSetDefinitions;
     }
 
     public function generateFixerDocumentation(FixerInterface $fixer): string
@@ -90,7 +98,7 @@ final class FixerDocumentGenerator
         };
 
         $tags = DocumentationTagGenerator::analyseRule($fixer);
-        $warnings = array_map(
+        $warnings = \array_map(
             static function (DocumentationTag $tag): string {
                 $titleLine = str_repeat('~', \strlen($tag->title));
 
@@ -143,14 +151,14 @@ final class FixerDocumentGenerator
                     $allowedKind = 'Allowed types';
                     $allowedTypes = $option->getAllowedTypes();
                     if (null !== $allowedTypes) {
-                        $allowed = array_map(
+                        $allowed = \array_map(
                             static fn (string $value): string => '``'.Utils::convertArrayTypeToList($value).'``',
                             $allowedTypes,
                         );
                     }
                 } else {
                     $allowedKind = 'Allowed values';
-                    $allowed = array_map(static fn ($value): string => $value instanceof AllowedValueSubset
+                    $allowed = \array_map(static fn ($value): string => $value instanceof AllowedValueSubset
                         ? 'a subset of ``'.Utils::toString($value->getAllowedValues()).'``'
                         : '``'.Utils::toString($value).'``', $allowed);
                 }
@@ -245,7 +253,7 @@ final class FixerDocumentGenerator
                     RST;
             }
 
-            $doc = trim($doc);
+            $doc = trim($doc, TrimCharacters::DEFAULT);
         }
 
         $reflectionObject = new \ReflectionObject($fixer);
@@ -289,13 +297,13 @@ final class FixerDocumentGenerator
         if (null === $ruleSetCache) {
             $definitionNames = array_keys(
                 array_filter(
-                    RuleSets::getSetDefinitions(),
-                    static fn (RuleSetDefinitionInterface $definition): bool => !$definition instanceof AutomaticRuleSetDefinitionInterface,
+                    RuleSets::getBuiltInSetDefinitions(),
+                    static fn (RuleSetDefinitionInterface $definition): bool => !$definition instanceof AutomaticRuleSetDefinitionInterface && !\in_array($definition->getName(), RuleSetDocumentationGenerator::HIDDEN_RULE_SETS, true), // @phpstan-ignore-line foreach.emptyArray for empty HIDDEN_RULE_SETS
                 ),
             );
             $ruleSetCache = array_combine(
                 $definitionNames,
-                array_map(
+                \array_map(
                     static fn (string $name): RuleSet => new RuleSet([$name => true]),
                     $definitionNames,
                 ),
@@ -347,7 +355,7 @@ final class FixerDocumentGenerator
 
             $path = './'.$this->locator->getFixerDocumentationFileRelativePath($fixer);
 
-            $tags = array_map(
+            $tags = \array_map(
                 static fn (DocumentationTag $tag): string => $tag->type,
                 DocumentationTagGenerator::analyseRule($fixer),
             );
@@ -379,7 +387,7 @@ final class FixerDocumentGenerator
     private static function createFixerInFutureMode(FixerInterface $fixer): FixerInterface
     {
         $object = Future::runWithEnforcedFutureMode(
-            static fn () => (new \ReflectionObject($fixer))->newInstance(),
+            static fn (): object => (new \ReflectionObject($fixer))->newInstance(),
         );
 
         \assert($object instanceof $fixer);

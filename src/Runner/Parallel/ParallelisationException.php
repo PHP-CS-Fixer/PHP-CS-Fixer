@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Runner\Parallel;
 
+use PhpCsFixer\TrimCharacters;
+
 /**
  * Common exception for all the errors related to parallelisation.
  *
@@ -28,5 +30,20 @@ final class ParallelisationException extends \RuntimeException
     public static function forUnknownIdentifier(ProcessIdentifier $identifier): self
     {
         return new self('Unknown process identifier: '.$identifier->toString());
+    }
+
+    public static function forUnexpectedWorkerExit(?int $exitCode, ?int $termSignal, string $output): self
+    {
+        $output = trim($output, TrimCharacters::DEFAULT);
+        if (\strlen($output) > 1_000) {
+            $output = substr($output, 0, 1_000).'...';
+        }
+
+        return new self(\sprintf(
+            'Worker process exited unexpectedly (exit code: %s, signal: %s), its files were not analysed.%s',
+            $exitCode ?? 'n/a',
+            $termSignal ?? 'n/a',
+            '' !== $output ? "\nWorker output:\n".$output : '',
+        ));
     }
 }

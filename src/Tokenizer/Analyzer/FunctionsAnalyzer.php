@@ -47,6 +47,137 @@ final class FunctionsAnalyzer
         return $this->isGlobalFunctionCallOrUsage($tokens, $index, false);
     }
 
+    public static function isSetPropertyHook(Tokens $tokens, int $index): bool
+    {
+        if (!$tokens[$index]->equals([\T_STRING, 'set'], false) || !$tokens->isTokenKindFound(CT::T_PROPERTY_HOOK_BRACE_OPEN)) {
+            return false;
+        }
+
+        $index = $tokens->getPrevMeaningfulToken($index);
+        if ($tokens[$index]->isGivenKind(\T_FINAL)) {
+            $index = $tokens->getPrevMeaningfulToken($index);
+        }
+
+        while ($tokens[$index]->isGivenKind(CT::T_ATTRIBUTE_CLOSE)) {
+            $index = $tokens->getPrevMeaningfulToken($tokens->findBlockStart(Tokens::BLOCK_TYPE_ATTRIBUTE, $index));
+        }
+
+        // A hook starts the property block or follows another hook, unlike "get => set(...)".
+        if (!$tokens[$index]->isAnyKind([CT::T_PROPERTY_HOOK_BRACE_OPEN, ';', '}'])) {
+            return false;
+        }
+
+        // Only a single get hook can precede set. Skip nested blocks and stop at a second statement.
+        for ($i = $index; $i > 0; --$i) {
+            if ($i !== $index && $tokens[$i]->equals(';')) {
+                break;
+            }
+
+            $block = Tokens::detectBlockType($tokens[$i]);
+            if (null === $block) {
+                continue;
+            }
+
+            if ($block['isStart']) {
+                return Tokens::BLOCK_TYPE_PROPERTY_HOOK === $block['type'];
+            }
+
+            $i = $tokens->findBlockStart($block['type'], $i);
+        }
+
+        return false;
+    }
+
+    /**
+     * Checks whether the name of the function at the given index, called without leading namespace separator,
+     * resolves to a function declared in the same namespace or imported with `use function` from another namespace.
+     */
+    public function isNamespacedFunctionInScope(Tokens $tokens, int $index): bool
+    {
+        if ($tokens->isChanged() || $tokens->getCodeHash() !== $this->functionsAnalysis['tokens']) {
+            $this->buildFunctionsAnalysis($tokens);
+        }
+
+        $functionName = strtolower($tokens[$index]->getContent());
+
+        // figure out in which namespace we are
+        $scopeStartIndex = 0;
+        $scopeEndIndex = \count($tokens) - 1;
+        $inGlobalNamespace = false;
+
+        foreach ($tokens->getNamespaceDeclarations() as $declaration) {
+            $scopeStartIndex = $declaration->getScopeStartIndex();
+            $scopeEndIndex = $declaration->getScopeEndIndex();
+
+            if ($index >= $scopeStartIndex && $index <= $scopeEndIndex) {
+                $inGlobalNamespace = $declaration->isGlobalNamespace();
+
+                break;
+            }
+        }
+
+        // check if the call is to a function declared in the same namespace as the call is done,
+        // if the call is already in the global namespace than declared functions are in the same
+        // global namespace and don't need checking
+
+        if (!$inGlobalNamespace) {
+            foreach ($this->functionsAnalysis['declarations'] as $functionNameIndex) {
+                if ($functionNameIndex < $scopeStartIndex || $functionNameIndex > $scopeEndIndex) {
+                    continue;
+                }
+
+                if (strtolower($tokens[$functionNameIndex]->getContent()) === $functionName) {
+                    return true;
+                }
+            }
+        }
+
+        foreach ($this->functionsAnalysis['imports'] as $functionUse) {
+            if ($functionUse->getStartIndex() < $scopeStartIndex || $functionUse->getEndIndex() > $scopeEndIndex) {
+                continue;
+            }
+
+            if ($functionName !== strtolower($functionUse->getShortName())) {
+                continue;
+            }
+
+            // global import like `use function \str_repeat;`
+            return $functionUse->getShortName() !== ltrim($functionUse->getFullName(), '\\');
+        }
+
+        return false;
+    }
+
+    /**
+     * Checks whether the token at the given index may access variables that are not mentioned in the code, e.g. `$$name` or an included file.
+     */
+    public function isDynamicVariableAccess(Tokens $tokens, int $index): bool
+    {
+        if ($tokens[$index]->isAnyKind([
+            \T_EVAL,
+            \T_INCLUDE,
+            \T_INCLUDE_ONCE,
+            \T_REQUIRE,
+            \T_REQUIRE_ONCE,
+        ])) {
+            return true;
+        }
+
+        // `"${$a}"` in a string, but not `"${a}"`, which is the same as `"{$a}"`
+        if ($tokens[$index]->isGivenKind(\T_DOLLAR_OPEN_CURLY_BRACES)) {
+            return !$tokens[$index + 1]->isGivenKind(\T_STRING_VARNAME);
+        }
+
+        // `$$a` and `${$a}`, but not `A::$$a` and `A::${$a}`, which access static properties
+        if ($tokens[$index]->equals('$')) {
+            return $tokens[$tokens->getNextMeaningfulToken($index)]->isAnyKind([\T_VARIABLE, CT::T_DYNAMIC_VAR_BRACE_OPEN])
+                && !$tokens[$tokens->getPrevMeaningfulToken($index)]->isGivenKind(\T_DOUBLE_COLON);
+        }
+
+        return $tokens[$index]->equalsAny([[\T_STRING, 'compact'], [\T_STRING, 'get_defined_vars']], false)
+            && $this->isGlobalFunctionCall($tokens, $index);
+    }
+
     /**
      * @return array<string, ArgumentAnalysis>
      */
@@ -162,66 +293,12 @@ final class FunctionsAnalyzer
             return true;
         }
 
-        $functionName = strtolower($tokens[$index]->getContent());
-
-        if ('set' === $functionName) {
-            if (!$tokens[$prevIndex]->equalsAny([[CT::T_PROPERTY_HOOK_BRACE_OPEN], ';', '}'])) {
-                return true;
-            }
-            $closeParenthesisIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openParenthesisIndex);
-            $afterCloseParenthesisIndex = $tokens->getNextMeaningfulToken($closeParenthesisIndex);
-            if ($tokens[$afterCloseParenthesisIndex]->equalsAny(['{', [\T_DOUBLE_ARROW]])) {
-                return false;
-            }
+        if (self::isSetPropertyHook($tokens, $index)) {
+            return false;
         }
 
-        if ($tokens->isChanged() || $tokens->getCodeHash() !== $this->functionsAnalysis['tokens']) {
-            $this->buildFunctionsAnalysis($tokens);
-        }
-
-        // figure out in which namespace we are
-        $scopeStartIndex = 0;
-        $scopeEndIndex = \count($tokens) - 1;
-        $inGlobalNamespace = false;
-
-        foreach ($tokens->getNamespaceDeclarations() as $declaration) {
-            $scopeStartIndex = $declaration->getScopeStartIndex();
-            $scopeEndIndex = $declaration->getScopeEndIndex();
-
-            if ($index >= $scopeStartIndex && $index <= $scopeEndIndex) {
-                $inGlobalNamespace = $declaration->isGlobalNamespace();
-
-                break;
-            }
-        }
-
-        // check if the call is to a function declared in the same namespace as the call is done,
-        // if the call is already in the global namespace than declared functions are in the same
-        // global namespace and don't need checking
-
-        if (!$inGlobalNamespace) {
-            foreach ($this->functionsAnalysis['declarations'] as $functionNameIndex) {
-                if ($functionNameIndex < $scopeStartIndex || $functionNameIndex > $scopeEndIndex) {
-                    continue;
-                }
-
-                if (strtolower($tokens[$functionNameIndex]->getContent()) === $functionName) {
-                    return false;
-                }
-            }
-        }
-
-        foreach ($this->functionsAnalysis['imports'] as $functionUse) {
-            if ($functionUse->getStartIndex() < $scopeStartIndex || $functionUse->getEndIndex() > $scopeEndIndex) {
-                continue;
-            }
-
-            if ($functionName !== strtolower($functionUse->getShortName())) {
-                continue;
-            }
-
-            // global import like `use function \str_repeat;`
-            return $functionUse->getShortName() === ltrim($functionUse->getFullName(), '\\');
+        if ($this->isNamespacedFunctionInScope($tokens, $index)) {
+            return false;
         }
 
         if (AttributeAnalyzer::isAttribute($tokens, $index)) {
