@@ -230,6 +230,59 @@ endwhile;
             ['position' => 'end'],
         ];
 
+        yield 'unary operators when position is "beginning"' => [
+            <<<'PHP'
+                <?php
+                foo(-
+                    $a, +
+                    $b);
+                $c = $d
+                    - -
+                    $e;
+                PHP,
+            <<<'PHP'
+                <?php
+                foo(-
+                    $a, +
+                    $b);
+                $c = $d -
+                    -
+                    $e;
+                PHP,
+        ];
+
+        yield 'unary operators when position is "end"' => [
+            <<<'PHP'
+                <?php
+                $a = [
+                    -1,
+                    +$b,
+                    'c' => $d ?
+                        -2 :
+                        +3,
+                ];
+                $e = $f *
+                    -$g;
+                return
+                    -$h;
+                PHP,
+            <<<'PHP'
+                <?php
+                $a = [
+                    -1,
+                    +$b,
+                    'c' => $d
+                        ? -2
+                        : +3,
+                ];
+                $e = $f
+                    * -$g;
+                return
+                    -$h;
+                PHP,
+            ['position' => 'end'],
+        ];
+
         yield 'no space around the operator, but needed after moving it, when position is "beginning"' => [
             <<<'PHP'
                 <?php
