@@ -40,7 +40,7 @@ final class WhitespacesAnalyzer
 
             $prevToken = $tokens[$whitespaceIndex - 1];
 
-            if ($prevToken->isGivenKind([\T_OPEN_TAG, \T_COMMENT]) && "\n" === substr($prevToken->content, -1)) {
+            if ($prevToken->isAnyKind([\T_OPEN_TAG, \T_COMMENT]) && "\n" === substr($prevToken->content, -1)) {
                 break;
             }
 

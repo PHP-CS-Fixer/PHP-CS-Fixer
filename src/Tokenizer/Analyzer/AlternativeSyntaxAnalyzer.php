@@ -54,7 +54,7 @@ final class AlternativeSyntaxAnalyzer
         $openParenthesisIndex = $tokens->findBlockStart(Tokens::BLOCK_TYPE_PARENTHESIS, $prevIndex);
         $beforeOpenParenthesisIndex = $tokens->getPrevMeaningfulToken($openParenthesisIndex);
 
-        return $tokens[$beforeOpenParenthesisIndex]->isGivenKind([
+        return $tokens[$beforeOpenParenthesisIndex]->isAnyKind([
             \T_DECLARE,
             \T_ELSEIF,
             \T_FOR,
@@ -93,8 +93,8 @@ final class AlternativeSyntaxAnalyzer
             $index = $tokens->getNextTokenOfKind($index, $findKinds);
             $isStartOfBlock = $this->isStartOfAlternativeSyntaxBlock($tokens, $index);
 
-            if ($tokens[$index]->isGivenKind($endTokenKinds)) {
-                if (!$isStartOfBlock && $tokens[$index]->isGivenKind([\T_ELSEIF, \T_ELSE])) {
+            if ($tokens[$index]->isAnyKind($endTokenKinds)) {
+                if (!$isStartOfBlock && $tokens[$index]->isAnyKind([\T_ELSEIF, \T_ELSE])) {
                     continue; // belongs to a nested `if` without alternative syntax
                 }
 
@@ -104,7 +104,7 @@ final class AlternativeSyntaxAnalyzer
             if ($isStartOfBlock) {
                 do {
                     $index = $this->findAlternativeSyntaxBlockEnd($tokens, $index);
-                } while ($tokens[$index]->isGivenKind([\T_ELSEIF, \T_ELSE]));
+                } while ($tokens[$index]->isAnyKind([\T_ELSEIF, \T_ELSE]));
             }
         }
     }

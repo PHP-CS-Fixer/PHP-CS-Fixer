@@ -43,7 +43,7 @@ final class ClassConstantTransformer extends AbstractTransformer
     public function process(Tokens $tokens): void
     {
         foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind([\T_CLASS, \T_STRING]) || 0 !== strcasecmp($token->content, 'class')) {
+            if (!$token->isAnyKind([\T_CLASS, \T_STRING]) || 0 !== strcasecmp($token->content, 'class')) {
                 continue;
             }
 
