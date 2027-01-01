@@ -50,17 +50,42 @@ final class PhpdocMultilineThrowsFixerTest extends AbstractFixerTestCase
      */
     public static function provideFixCases(): iterable
     {
-        yield 'no changes' => [<<<'EOF'
-            <?php
-                /**
-                 * @throws RuntimeException|Throwable|Exception
-                 * @throws OutOfBoundsException with a comment about this specific exception
-                 * @throws OverFlowException|RangeException with a comment about this specific union exception
-                 */
+        yield 'no changes' => [
+            <<<'EOF'
+                <?php
+                    /**
+                     * @throws RuntimeException|Throwable|Exception
+                     * @throws OutOfBoundsException with a comment about this specific exception
+                     * @throws OverFlowException|RangeException with a comment about this specific union exception
+                     */
 
-            EOF];
+                EOF,
+            null,
+            ['format' => 'union'],
+        ];
 
-        yield 'multi line to union default' => [
+        yield 'single line to multi default' => [
+            <<<'EOF'
+                <?php
+                    /**
+                     * @throws InvalidArgumentException
+                     * @throws RuntimeException
+                     * @throws Throwable
+                     * @throws Exception
+                     */
+
+                EOF,
+            <<<'EOF'
+                <?php
+                    /**
+                     * @throws InvalidArgumentException|RuntimeException|Throwable|Exception
+                     */
+
+                EOF,
+            [], // explicit default configuration test
+        ];
+
+        yield 'multi line to union' => [
             <<<'EOF'
                 <?php
                     /**
@@ -77,6 +102,7 @@ final class PhpdocMultilineThrowsFixerTest extends AbstractFixerTestCase
                      */
 
                 EOF,
+            ['format' => 'union'],
         ];
 
         yield 'multi line to explicit union' => [
