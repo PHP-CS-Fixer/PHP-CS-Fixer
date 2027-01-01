@@ -37,13 +37,17 @@ final class Token
 {
     /**
      * Content of token prototype.
+     *
+     * @readonly
      */
-    private string $content;
+    public string $content;
 
     /**
      * ID of token prototype, if available.
+     *
+     * @readonly
      */
-    private ?int $id;
+    public ?int $id;
 
     /**
      * If token prototype is an array.
@@ -257,6 +261,11 @@ final class Token
      */
     public function getContent(): string
     {
+        Future::triggerDeprecation(new \InvalidArgumentException(\sprintf(
+            'Method "%s" is deprecated and will be removed in the next major version. Use "->content" instead.',
+            __METHOD__,
+        )));
+
         return $this->content;
     }
 
@@ -267,6 +276,11 @@ final class Token
      */
     public function getId(): ?int
     {
+        Future::triggerDeprecation(new \InvalidArgumentException(\sprintf(
+            'Method "%s" is deprecated and will be removed in the next major version. Use "->id" instead.',
+            __METHOD__,
+        )));
+
         return $this->id;
     }
 
