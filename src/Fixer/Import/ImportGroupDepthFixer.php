@@ -142,8 +142,8 @@ final class ImportGroupDepthFixer extends AbstractFixer implements ConfigurableF
                 $prefix[] = $tokens[$index];
             }
 
-            while ([] !== $prefix && $prefix[\array_key_last($prefix)]->isWhitespace()) {
-                \array_pop($prefix);
+            while ([] !== $prefix && $prefix[array_key_last($prefix)]->isWhitespace()) {
+                array_pop($prefix);
             }
 
             /** @var list<Token> $prefixComments */
@@ -151,7 +151,7 @@ final class ImportGroupDepthFixer extends AbstractFixer implements ConfigurableF
             $separatorIndex = \count($prefix) - 1;
 
             while ($separatorIndex >= 0) {
-                assert(isset($prefix[$separatorIndex]));
+                \assert(isset($prefix[$separatorIndex]));
 
                 if ($prefix[$separatorIndex]->isGivenKind(\T_NS_SEPARATOR)) {
                     break;
@@ -165,7 +165,7 @@ final class ImportGroupDepthFixer extends AbstractFixer implements ConfigurableF
 
                 while ($triviaStartIndex > 0) {
                     $previousIndex = $triviaStartIndex - 1;
-                    assert(isset($prefix[$previousIndex]));
+                    \assert(isset($prefix[$previousIndex]));
 
                     if (!$prefix[$previousIndex]->isWhitespace() && !$prefix[$previousIndex]->isComment()) {
                         break;
@@ -177,7 +177,7 @@ final class ImportGroupDepthFixer extends AbstractFixer implements ConfigurableF
                 $hasPrefixComment = false;
 
                 for ($index = $triviaStartIndex; $index < $separatorIndex; ++$index) {
-                    assert(isset($prefix[$index]));
+                    \assert(isset($prefix[$index]));
 
                     if ($prefix[$index]->isComment()) {
                         $prefixComments[] = $prefix[$index];
@@ -187,12 +187,12 @@ final class ImportGroupDepthFixer extends AbstractFixer implements ConfigurableF
                     }
                 }
 
-                while ([] !== $prefixComments && $prefixComments[\array_key_last($prefixComments)]->isWhitespace()) {
-                    \array_pop($prefixComments);
+                while ([] !== $prefixComments && $prefixComments[array_key_last($prefixComments)]->isWhitespace()) {
+                    array_pop($prefixComments);
                 }
 
                 if ($triviaStartIndex < $separatorIndex) {
-                    \array_splice($prefix, $triviaStartIndex, $separatorIndex - $triviaStartIndex);
+                    array_splice($prefix, $triviaStartIndex, $separatorIndex - $triviaStartIndex);
                 }
             }
 
