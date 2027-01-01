@@ -125,7 +125,7 @@ final class NoPhp4ConstructorFixer extends AbstractFixer
             }
 
             $classNameIndex = $tokens->getNextMeaningfulToken($index);
-            $className = $tokens[$classNameIndex]->getContent();
+            $className = $tokens[$classNameIndex]->content;
             $classStart = $tokens->getNextTokenOfKind($classNameIndex, ['{']);
             $classEnd = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $classStart);
 
@@ -217,7 +217,7 @@ final class NoPhp4ConstructorFixer extends AbstractFixer
         // check calls to the parent constructor
         foreach ($tokens->findGivenKind(\T_EXTENDS) as $index => $token) {
             $parentIndex = $tokens->getNextMeaningfulToken($index);
-            $parentClass = $tokens[$parentIndex]->getContent();
+            $parentClass = $tokens[$parentIndex]->content;
 
             // using parent::ParentClassName() or ParentClassName::ParentClassName()
             $parentSeq = $tokens->findSequence([
@@ -345,7 +345,7 @@ final class NoPhp4ConstructorFixer extends AbstractFixer
                 }
 
                 // append variable name to the sequence
-                $seq[] = [\T_VARIABLE, $tokens[$index]->getContent()];
+                $seq[] = [\T_VARIABLE, $tokens[$index]->content];
             }
 
             // almost done, close the sequence with ); }

@@ -51,7 +51,7 @@ final class ShortScalarCastFixer extends AbstractFixer
                 continue;
             }
 
-            $castFrom = trim(substr($tokens[$index]->getContent(), 1, -1), TrimCharacters::DEFAULT);
+            $castFrom = trim(substr($tokens[$index]->content, 1, -1), TrimCharacters::DEFAULT);
             $castFromLowered = strtolower($castFrom);
 
             $castTo = [
@@ -68,7 +68,7 @@ final class ShortScalarCastFixer extends AbstractFixer
 
             $tokens[$index] = new Token([
                 $tokens[$index]->getId(),
-                str_replace($castFrom, $castTo, $tokens[$index]->getContent()),
+                str_replace($castFrom, $castTo, $tokens[$index]->content),
             ]);
         }
     }

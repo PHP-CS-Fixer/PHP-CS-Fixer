@@ -215,7 +215,7 @@ final class NoSuperfluousPhpdocTagsFixer extends AbstractFixer implements Config
             }
 
             if ($token->isGivenKind(self::SYMBOL_KINDS)) {
-                $currentSymbol = $tokens[$tokens->getNextMeaningfulToken($index)]->getContent();
+                $currentSymbol = $tokens[$tokens->getNextMeaningfulToken($index)]->content;
                 $currentSymbolEndIndex = $tokens->findBlockEnd(
                     Tokens::BLOCK_TYPE_BRACE,
                     $tokens->getNextTokenOfKind($index, ['{']),
@@ -234,7 +234,7 @@ final class NoSuperfluousPhpdocTagsFixer extends AbstractFixer implements Config
                 continue;
             }
 
-            $content = $initialContent = $token->getContent();
+            $content = $initialContent = $token->content;
 
             if (true === $this->configuration['remove_inheritdoc']) {
                 $content = $this->removeSuperfluousInheritDoc($content);
@@ -487,7 +487,7 @@ final class NoSuperfluousPhpdocTagsFixer extends AbstractFixer implements Config
                 }
             }
 
-            $argumentsInfo[$token->getContent()] = $info;
+            $argumentsInfo[$token->content] = $info;
         }
 
         // virtualise "hidden params" as if they would be regular ones
@@ -550,7 +550,7 @@ final class NoSuperfluousPhpdocTagsFixer extends AbstractFixer implements Config
             }
 
             while ($tokens[$index]->isGivenKind([\T_NS_SEPARATOR, \T_STATIC, \T_STRING, CT::T_ARRAY_TYPEHINT, \T_CALLABLE])) {
-                $type .= $tokens[$index]->getContent();
+                $type .= $tokens[$index]->content;
                 $index = $tokens->getNextMeaningfulToken($index);
             }
 

@@ -168,7 +168,7 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
             }
             $functionNameIndex = $tokens->getNextMeaningfulToken($index);
             $functionNameIndices[$index] = $functionNameIndex;
-            $existingFunctionNamesLowercase[strtolower($tokens[$functionNameIndex]->getContent())] = null;
+            $existingFunctionNamesLowercase[strtolower($tokens[$functionNameIndex]->content)] = null;
         }
         unset($index);
 
@@ -189,7 +189,7 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
                 continue;
             }
 
-            $functionName = $tokens[$functionNameIndex]->getContent();
+            $functionName = $tokens[$functionNameIndex]->content;
             $functionNameLowercase = strtolower($functionName);
             $newFunctionName = $this->updateMethodCasing($functionName);
             $newFunctionNameLowercase = strtolower($newFunctionName);
@@ -213,7 +213,7 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
         // must be done after all methods are renamed, as a method keeps its name when the new one is already taken
         $functionNames = [];
         foreach ($functionNameIndices as $functionNameIndex) {
-            $functionNames[] = $tokens[$functionNameIndex]->getContent();
+            $functionNames[] = $tokens[$functionNameIndex]->content;
         }
 
         foreach (array_keys($functionNameIndices) as $index) {
@@ -260,7 +260,7 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
 
         // if the function name starts with test it's a test
         $functionNameIndex = $tokens->getNextMeaningfulToken($index);
-        $functionName = $tokens[$functionNameIndex]->getContent();
+        $functionName = $tokens[$functionNameIndex]->content;
 
         if (str_starts_with($functionName, 'test')) {
             return true;
@@ -274,7 +274,7 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
 
         return
             $tokens[$docBlockIndex]->isGivenKind(\T_DOC_COMMENT) // If the function doesn't have test in its name, and no doc block, it's not a test
-            && str_contains($tokens[$docBlockIndex]->getContent(), '@test');
+            && str_contains($tokens[$docBlockIndex]->content, '@test');
     }
 
     private function isMethod(Tokens $tokens, int $index): bool
@@ -307,7 +307,7 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
                 continue;
             }
 
-            $functionNameLowercase = strtolower($tokens[$index]->getContent());
+            $functionNameLowercase = strtolower($tokens[$index]->content);
 
             if (
                 !isset($renamedFunctions[$functionNameLowercase])
@@ -333,7 +333,7 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
      */
     private function updateDocBlock(Tokens $tokens, int $docBlockIndex, array $functionNames): void
     {
-        $doc = new DocBlock($tokens[$docBlockIndex]->getContent());
+        $doc = new DocBlock($tokens[$docBlockIndex]->content);
         $lines = $doc->getLines();
 
         $docBlockNeedsUpdate = false;
@@ -394,8 +394,8 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
                     continue;
                 }
 
-                $quote = $tokens[$methodNameIndex]->getContent()[0];
-                $methodName = substr($tokens[$methodNameIndex]->getContent(), 1, -1);
+                $quote = $tokens[$methodNameIndex]->content[0];
+                $methodName = substr($tokens[$methodNameIndex]->content, 1, -1);
                 $newMethodName = $this->updateMethodCasing($methodName);
                 if (
                     self::DEPENDS_ATTRIBUTES[$attributeName]

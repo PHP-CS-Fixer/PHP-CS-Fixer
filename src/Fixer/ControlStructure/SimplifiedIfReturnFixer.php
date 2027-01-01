@@ -144,12 +144,12 @@ final class SimplifiedIfReturnFixer extends AbstractNoUselessElseFixer
             return null;
         }
 
-        $value1 = $tokens[$bool1]->getContent();
+        $value1 = $tokens[$bool1]->content;
 
         $semi1 = $tokens->getNextMeaningfulToken($bool1);
         \assert(null !== $semi1); // token must exist otherwise $tokens is not valid syntax
 
-        if (';' !== $tokens[$semi1]->getContent()) {
+        if (';' !== $tokens[$semi1]->content) {
             return null;
         }
 
@@ -190,7 +190,7 @@ final class SimplifiedIfReturnFixer extends AbstractNoUselessElseFixer
         $semi2 = $tokens->getNextMeaningfulToken($bool2);
         \assert(null !== $semi2); // token must exist otherwise $tokens is not valid syntax
 
-        if (';' !== $tokens[$semi2]->getContent()) {
+        if (';' !== $tokens[$semi2]->content) {
             return null;
         }
 

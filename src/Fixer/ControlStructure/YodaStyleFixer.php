@@ -291,8 +291,8 @@ final class YodaStyleFixer extends AbstractFixer implements ConfigurableFixerInt
                 ($tokens[$i]->equals('<') && \in_array('<', $this->candidateTypes, true))
                 || ($tokens[$i]->equals('>') && \in_array('>', $this->candidateTypes, true))
             ) {
-                \assert(isset($this->candidateTypesConfiguration[$tokens[$i]->getContent()]));
-                $yoda = $this->candidateTypesConfiguration[$tokens[$i]->getContent()];
+                \assert(isset($this->candidateTypesConfiguration[$tokens[$i]->content]));
+                $yoda = $this->candidateTypesConfiguration[$tokens[$i]->content];
             } else {
                 continue;
             }
@@ -338,7 +338,7 @@ final class YodaStyleFixer extends AbstractFixer implements ConfigurableFixerInt
         int $endRight
     ): int {
         $type = $tokens[$compareOperatorIndex]->getId();
-        $content = $tokens[$compareOperatorIndex]->getContent();
+        $content = $tokens[$compareOperatorIndex]->content;
 
         if (null !== $type && \array_key_exists($type, $this->candidatesMap)) {
             $tokens[$compareOperatorIndex] = clone $this->candidatesMap[$type];

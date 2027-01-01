@@ -109,7 +109,7 @@ final class GetClassToClassKeywordFixer extends AbstractFixer
                     continue;
                 }
 
-                if ('$this' === strtolower($tokens[$i]->getContent())) {
+                if ('$this' === strtolower($tokens[$i]->content)) {
                     continue 2; // get_class($this)
                 }
 
@@ -137,7 +137,7 @@ final class GetClassToClassKeywordFixer extends AbstractFixer
     private function getReplacementTokenSlices(Tokens $tokens, int $variableIndex): array
     {
         return [
-            new Token([\T_VARIABLE, $tokens[$variableIndex]->getContent()]),
+            new Token([\T_VARIABLE, $tokens[$variableIndex]->content]),
             new Token([\T_DOUBLE_COLON, '::']),
             new Token([CT::T_CLASS_CONSTANT, 'class']),
         ];

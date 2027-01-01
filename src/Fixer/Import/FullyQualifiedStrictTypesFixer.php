@@ -392,11 +392,11 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                         $this->fixExtendsImplements($tokens, $index, $uses, $namespaceName);
                     } elseif ($token->isGivenKind([\T_INSTANCEOF, \T_NEW, CT::T_USE_TRAIT, CT::T_TYPE_COLON])) {
                         $this->fixNextName($tokens, $index, $uses, $namespaceName);
-                    } elseif ($discoverSymbolsPhase && $token->isGivenKind(\T_COMMENT) && Preg::match('/#\[\s*('.self::REGEX_CLASS.')/', $token->getContent(), $matches)) { // @TODO: drop when PHP 8.0+ is required
+                    } elseif ($discoverSymbolsPhase && $token->isGivenKind(\T_COMMENT) && Preg::match('/#\[\s*('.self::REGEX_CLASS.')/', $token->content, $matches)) { // @TODO: drop when PHP 8.0+ is required
                         $attributeClass = $matches[1];
                         $this->determineShortType($attributeClass, 'class', $uses, $namespaceName);
                     } elseif ($token->isGivenKind(\T_DOC_COMMENT)) {
-                        Preg::matchAll('/\*\h*@(?:psalm-|phpstan-)?(?:template(?:-covariant|-contravariant)?|(?:import-)?type)\h+('.TypeExpression::REGEX_IDENTIFIER.')(?!\S)/i', $token->getContent(), $matches);
+                        Preg::matchAll('/\*\h*@(?:psalm-|phpstan-)?(?:template(?:-covariant|-contravariant)?|(?:import-)?type)\h+('.TypeExpression::REGEX_IDENTIFIER.')(?!\S)/i', $token->content, $matches);
                         foreach ($matches[1] as $reservedIdentifier) {
                             $this->reservedIdentifiersByLevel[$openedCurlyBrackets + 1][$reservedIdentifier] = true;
                         }
@@ -779,7 +779,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
             }
 
             $newTypeValue = implode('', \array_map(
-                static fn (Token $token): string => $token->getContent(),
+                static fn (Token $token): string => $token->content,
                 $shortTokens,
             ));
 
@@ -805,7 +805,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
             return $function;
         }
 
-        return $shortTokens[0]->getContent();
+        return $shortTokens[0]->content;
     }
 
     /**
@@ -874,7 +874,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
         }
 
         /** @var non-empty-string $name */
-        $name = $tokens[$nameIndex]->getContent();
+        $name = $tokens[$nameIndex]->content;
         $this->discoveredSymbols['function'][] = $name;
     }
 

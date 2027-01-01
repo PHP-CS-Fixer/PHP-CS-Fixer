@@ -321,7 +321,7 @@ final class PhpUnitDedicateAssertFixer extends AbstractPhpUnitFixer implements C
             return;
         }
 
-        $content = strtolower($tokens[$testIndex]->getContent());
+        $content = strtolower($tokens[$testIndex]->content);
 
         if (!\in_array($content, $this->functions, true)) {
             return;
@@ -513,7 +513,7 @@ final class PhpUnitDedicateAssertFixer extends AbstractPhpUnitFixer implements C
             return;
         }
 
-        $lowerContent = strtolower($tokens[$countCallIndex]->getContent());
+        $lowerContent = strtolower($tokens[$countCallIndex]->content);
 
         if (!\in_array($lowerContent, ['count', 'sizeof'], true)) {
             return; // not a call to "count" or "sizeOf"
@@ -617,7 +617,7 @@ final class PhpUnitDedicateAssertFixer extends AbstractPhpUnitFixer implements C
         $clone = [];
 
         for ($i = $start; $i <= $end; ++$i) {
-            if ('' === $tokens[$i]->getContent()) {
+            if ('' === $tokens[$i]->content) {
                 continue;
             }
 

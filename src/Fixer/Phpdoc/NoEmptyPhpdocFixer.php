@@ -58,22 +58,22 @@ final class NoEmptyPhpdocFixer extends AbstractFixer
                 continue;
             }
 
-            if (!Preg::match('#^/\*\*[\s\*]*\*/$#', $token->getContent())) {
+            if (!Preg::match('#^/\*\*[\s\*]*\*/$#', $token->content)) {
                 continue;
             }
 
             if (
                 $tokens[$index - 1]->isGivenKind([\T_OPEN_TAG, \T_WHITESPACE])
-                && substr_count($tokens[$index - 1]->getContent(), "\n") > 0
+                && substr_count($tokens[$index - 1]->content, "\n") > 0
                 && $tokens[$index + 1]->isGivenKind(\T_WHITESPACE)
-                && Preg::match('/^\R/', $tokens[$index + 1]->getContent())
+                && Preg::match('/^\R/', $tokens[$index + 1]->content)
             ) {
                 $tokens[$index - 1] = new Token([
                     $tokens[$index - 1]->getId(),
-                    Preg::replace('/\h*$/', '', $tokens[$index - 1]->getContent()),
+                    Preg::replace('/\h*$/', '', $tokens[$index - 1]->content),
                 ]);
 
-                $newContent = Preg::replace('/^\R/', '', $tokens[$index + 1]->getContent());
+                $newContent = Preg::replace('/^\R/', '', $tokens[$index + 1]->content);
                 if ('' === $newContent) {
                     $tokens->clearAt($index + 1);
                 } else {

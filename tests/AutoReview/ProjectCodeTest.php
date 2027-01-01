@@ -1382,7 +1382,7 @@ final class ProjectCodeTest extends TestCase
         );
 
         $strings = \array_map(
-            static fn (Token $token): string => $token->getContent(),
+            static fn (Token $token): string => $token->content,
             $stringTokens,
         );
 
@@ -1449,9 +1449,9 @@ final class ProjectCodeTest extends TestCase
                 continue;
             }
 
-            $methodName = $tokens[$tokens->getNextTokenOfKind($index, [[\T_STRING]])]->getContent();
+            $methodName = $tokens[$tokens->getNextTokenOfKind($index, [[\T_STRING]])]->content;
 
-            $docBlock = new DocBlock($token->getContent());
+            $docBlock = new DocBlock($token->content);
             $dataProviderAnnotations = $docBlock->getAnnotationsOfType($annotation);
 
             foreach ($dataProviderAnnotations as $dataProviderAnnotation) {

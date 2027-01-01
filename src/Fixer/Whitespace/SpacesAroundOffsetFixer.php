@@ -241,7 +241,7 @@ final class SpacesAroundOffsetFixer extends AbstractFixer implements Configurabl
 
             if (self::SPACING_NONE === $spacing) {
                 $tokens->clearAt($whitespaceIndex);
-            } elseif (' ' !== $token->getContent()) {
+            } elseif (' ' !== $token->content) {
                 $tokens[$whitespaceIndex] = new Token([\T_WHITESPACE, ' ']);
             }
 
@@ -256,7 +256,7 @@ final class SpacesAroundOffsetFixer extends AbstractFixer implements Configurabl
         // covered by tests requiring PHP < 8.0, while coverage is collected on PHP 8+
         // @codeCoverageIgnoreStart
         if (\PHP_VERSION_ID < 8_00_00) {
-            $content = $tokens[$insertIndex - 1]->getContent();
+            $content = $tokens[$insertIndex - 1]->content;
             if ("\n" === substr($content, -1) || "\r" === substr($content, -1)) {
                 return;
             }

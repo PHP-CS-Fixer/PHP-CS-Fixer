@@ -132,24 +132,24 @@ final class AlignMultilineCommentFixer extends AbstractFixer implements Configur
             $previousIndex = $index - 1;
 
             if ($tokens[$previousIndex]->isWhitespace()) {
-                $whitespace = $tokens[$previousIndex]->getContent();
+                $whitespace = $tokens[$previousIndex]->content;
                 --$previousIndex;
             }
 
             if ($tokens[$previousIndex]->isGivenKind(\T_OPEN_TAG)) {
-                $whitespace = Preg::replace('/\S/', '', $tokens[$previousIndex]->getContent()).$whitespace;
+                $whitespace = Preg::replace('/\S/', '', $tokens[$previousIndex]->content).$whitespace;
             }
 
             if (!Preg::match('/\R(\h*)$/', $whitespace, $matches)) {
                 continue;
             }
 
-            if ($token->isGivenKind(\T_COMMENT) && 'all_multiline' !== $this->configuration['comment_type'] && Preg::match('/\R(?:\R|\s*[^\s\*])/', $token->getContent())) {
+            if ($token->isGivenKind(\T_COMMENT) && 'all_multiline' !== $this->configuration['comment_type'] && Preg::match('/\R(?:\R|\s*[^\s\*])/', $token->content)) {
                 continue;
             }
 
             $indentation = $matches[1];
-            $lines = Preg::split('/\R/u', $token->getContent());
+            $lines = Preg::split('/\R/u', $token->content);
 
             foreach ($lines as $lineNumber => $line) {
                 if (0 === $lineNumber) {

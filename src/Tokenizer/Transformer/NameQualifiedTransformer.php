@@ -59,7 +59,7 @@ final class NameQualifiedTransformer extends AbstractTransformer
                 continue;
             }
 
-            $content = $token->getContent();
+            $content = $token->content;
             \assert('' !== $content);
 
             $newTokens = ImportProcessor::tokenizeName($content);

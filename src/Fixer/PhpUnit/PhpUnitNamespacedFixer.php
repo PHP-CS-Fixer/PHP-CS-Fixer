@@ -170,7 +170,7 @@ final class PhpUnitNamespacedFixer extends AbstractFixer implements Configurable
                 continue;
             }
 
-            $originalClass = $tokens[$currIndex]->getContent();
+            $originalClass = $tokens[$currIndex]->content;
             $allowedReplacementScenarios = (new ClassyAnalyzer())->isClassyInvocation($tokens, $currIndex)
                 || $this->isImport($tokens, $currIndex);
 

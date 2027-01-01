@@ -129,7 +129,7 @@ final class SingleLineCommentStyleFixer extends AbstractFixer implements Configu
                 continue;
             }
 
-            $content = $token->getContent();
+            $content = $token->content;
 
             /** @TODO PHP 8.0 - no more need for `?: ''` */
             $commentContent = substr($content, 2, -2) ?: ''; // @phpstan-ignore-line
@@ -156,11 +156,11 @@ final class SingleLineCommentStyleFixer extends AbstractFixer implements Configu
             $nextTokenIndex = $index + 1;
             if (isset($tokens[$nextTokenIndex])) {
                 $nextToken = $tokens[$nextTokenIndex];
-                if (!$nextToken->isWhitespace() || !Preg::match('/\R/', $nextToken->getContent())) {
+                if (!$nextToken->isWhitespace() || !Preg::match('/\R/', $nextToken->content)) {
                     continue;
                 }
 
-                $tokens[$nextTokenIndex] = new Token([$nextToken->getId(), ltrim($nextToken->getContent(), " \t")]);
+                $tokens[$nextTokenIndex] = new Token([$nextToken->getId(), ltrim($nextToken->content, " \t")]);
             }
 
             $content = '//';

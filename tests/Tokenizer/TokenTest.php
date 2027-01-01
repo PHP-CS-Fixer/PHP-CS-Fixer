@@ -304,13 +304,13 @@ final class TokenTest extends TestCase
 
         $foreachToken = self::getForeachToken();
 
-        yield [$foreachToken->getId(), $foreachToken->getContent(), false];
+        yield [$foreachToken->getId(), $foreachToken->content, false];
 
-        yield [$foreachToken->getId(), strtoupper($foreachToken->getContent()), false];
+        yield [$foreachToken->getId(), strtoupper($foreachToken->content), false];
 
         $braceToken = self::getBraceToken();
 
-        yield [$braceToken->getId(), $braceToken->getContent(), false];
+        yield [$braceToken->getId(), $braceToken->content, false];
     }
 
     /**
@@ -397,7 +397,7 @@ final class TokenTest extends TestCase
 
         $token = new Token($prototype);
         self::assertSame($expectedId, $token->getId());
-        self::assertSame($expectedContent, $token->getContent());
+        self::assertSame($expectedContent, $token->content);
         self::assertSame($expectedIsArray, $token->isArray());
     }
 

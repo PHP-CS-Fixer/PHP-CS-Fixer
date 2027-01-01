@@ -101,7 +101,7 @@ final class PhpUnitMockShortWillReturnFixer extends AbstractPhpUnitFixer
                 continue;
             }
 
-            if (!\array_key_exists(strtolower($tokens[$functionToRemoveIndex]->getContent()), self::RETURN_METHODS_MAP)) {
+            if (!\array_key_exists(strtolower($tokens[$functionToRemoveIndex]->content), self::RETURN_METHODS_MAP)) {
                 continue;
             }
 
@@ -113,7 +113,7 @@ final class PhpUnitMockShortWillReturnFixer extends AbstractPhpUnitFixer
 
             $closingBraceIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openingBraceIndex);
 
-            $tokens[$functionToReplaceIndex] = new Token([\T_STRING, self::RETURN_METHODS_MAP[strtolower($tokens[$functionToRemoveIndex]->getContent())]]);
+            $tokens[$functionToReplaceIndex] = new Token([\T_STRING, self::RETURN_METHODS_MAP[strtolower($tokens[$functionToRemoveIndex]->content)]]);
             $tokens->clearTokenAndMergeSurroundingWhitespace($classReferenceIndex);
             $tokens->clearTokenAndMergeSurroundingWhitespace($objectOperatorIndex);
             $tokens->clearTokenAndMergeSurroundingWhitespace($functionToRemoveIndex);

@@ -142,7 +142,7 @@ final class RegularCallableCallFixer extends AbstractFixer
                 return; // first argument is an expression like `call_user_func("foo"."bar", ...)`, not supported!
             }
 
-            $newCallTokens = $this->getLiteralCallbackTokens($firstArgToken->getContent());
+            $newCallTokens = $this->getLiteralCallbackTokens($firstArgToken->content);
             if (null === $newCallTokens) {
                 return;
             }

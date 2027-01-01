@@ -122,7 +122,7 @@ final class NativeTypeDeclarationCasingFixer extends AbstractFixer
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         foreach ($tokens as $index => $token) {
-            $content = $token->getContent();
+            $content = $token->content;
             $lowercaseContent = strtolower($content);
             if ($content === $lowercaseContent) {
                 continue;

@@ -88,7 +88,7 @@ final class SingleTraitInsertPerStatementFixer extends AbstractFixer
             $nextImportStartIndex = $tokens->getNextMeaningfulToken($commaIndex);
 
             if ($tokens[$nextImportStartIndex - 1]->isWhitespace()) {
-                if (Preg::match('/\R/', $tokens[$nextImportStartIndex - 1]->getContent())) {
+                if (Preg::match('/\R/', $tokens[$nextImportStartIndex - 1]->content)) {
                     array_unshift($inserts, clone $tokens[$useTraitIndex - 1]);
                 }
                 $tokens->clearAt($nextImportStartIndex - 1);

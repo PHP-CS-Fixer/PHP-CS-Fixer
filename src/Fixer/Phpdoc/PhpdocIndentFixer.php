@@ -104,9 +104,9 @@ final class PhpdocIndentFixer extends AbstractFixer
                 $indent = '';
             }
 
-            $newPrevContent = $this->fixWhitespaceBeforeDocblock($prevToken->getContent(), $indent);
+            $newPrevContent = $this->fixWhitespaceBeforeDocblock($prevToken->content, $indent);
 
-            $tokens[$index] = new Token([\T_DOC_COMMENT, $this->fixDocBlock($token->getContent(), $indent)]);
+            $tokens[$index] = new Token([\T_DOC_COMMENT, $this->fixDocBlock($token->content, $indent)]);
 
             if (!$prevToken->isWhitespace()) {
                 if ('' !== $indent) {

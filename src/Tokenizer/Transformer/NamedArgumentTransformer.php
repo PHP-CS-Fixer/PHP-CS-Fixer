@@ -67,7 +67,7 @@ final class NamedArgumentTransformer extends AbstractTransformer
                 continue;
             }
 
-            $tokens[$stringIndex] = new Token([CT::T_NAMED_ARGUMENT_NAME, $tokens[$stringIndex]->getContent()]);
+            $tokens[$stringIndex] = new Token([CT::T_NAMED_ARGUMENT_NAME, $tokens[$stringIndex]->content]);
             $tokens[$index] = new Token([CT::T_NAMED_ARGUMENT_COLON, ':']);
         }
     }

@@ -61,7 +61,7 @@ final class NoMultilineWhitespaceAroundDoubleArrowFixer extends AbstractFixer
                 continue;
             }
 
-            if (!$tokens[$index - 2]->isComment() || str_starts_with($tokens[$index - 2]->getContent(), '/*')) {
+            if (!$tokens[$index - 2]->isComment() || str_starts_with($tokens[$index - 2]->content, '/*')) {
                 $this->fixWhitespace($tokens, $index - 1);
             }
 
@@ -77,7 +77,7 @@ final class NoMultilineWhitespaceAroundDoubleArrowFixer extends AbstractFixer
         $token = $tokens[$index];
 
         if ($token->isWhitespace() && !$token->isWhitespace(" \t")) {
-            $tokens[$index] = new Token([\T_WHITESPACE, rtrim($token->getContent(), TrimCharacters::DEFAULT).' ']);
+            $tokens[$index] = new Token([\T_WHITESPACE, rtrim($token->content, TrimCharacters::DEFAULT).' ']);
         }
     }
 }

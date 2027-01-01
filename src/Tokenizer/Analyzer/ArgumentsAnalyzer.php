@@ -166,7 +166,7 @@ final class ArgumentsAnalyzer
                 }
                 $sawName = true;
                 $info['name_index'] = $index;
-                $info['name'] = $token->getContent();
+                $info['name'] = $token->content;
 
                 continue;
             }
@@ -176,11 +176,11 @@ final class ArgumentsAnalyzer
             }
 
             if ($sawName) {
-                $info['default'] .= $token->getContent();
+                $info['default'] .= $token->content;
             } else {
                 $info['type_index_start'] = ($info['type_index_start'] > 0) ? $info['type_index_start'] : $index;
                 $info['type_index_end'] = $index;
-                $info['type'] .= $token->getContent();
+                $info['type'] .= $token->content;
             }
         }
 

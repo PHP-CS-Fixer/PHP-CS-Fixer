@@ -64,7 +64,7 @@ final class ImportTransformer extends AbstractTransformer
 
                 $tokens[$index] = new Token([
                     $token->isGivenKind(\T_FUNCTION) ? CT::T_FUNCTION_IMPORT : CT::T_CONST_IMPORT,
-                    $token->getContent(),
+                    $token->content,
                 ]);
             }
         }

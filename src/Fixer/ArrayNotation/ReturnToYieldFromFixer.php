@@ -102,7 +102,7 @@ final class ReturnToYieldFromFixer extends AbstractFixer
             return false;
         }
 
-        if ('iterable' !== strtolower($tokens[$returnTypeIndex]->getContent())) {
+        if ('iterable' !== strtolower($tokens[$returnTypeIndex]->content)) {
             return false;
         }
 

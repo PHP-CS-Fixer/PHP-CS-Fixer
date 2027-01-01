@@ -53,7 +53,7 @@ final class PartialFunctionApplicationPlaceholderTransformer extends AbstractTra
 
             $tokens[$index] = new Token([
                 $token->equals('?') ? CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER : CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS,
-                $token->getContent(),
+                $token->content,
             ]);
         }
     }

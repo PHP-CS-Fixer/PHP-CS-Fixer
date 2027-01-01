@@ -74,7 +74,7 @@ final class PhpdocSummaryFixer extends AbstractFixer implements WhitespacesAware
                 continue;
             }
 
-            $doc = new DocBlock($token->getContent());
+            $doc = new DocBlock($token->content);
             $end = (new ShortDescription($doc))->getEnd();
 
             if (null !== $end) {

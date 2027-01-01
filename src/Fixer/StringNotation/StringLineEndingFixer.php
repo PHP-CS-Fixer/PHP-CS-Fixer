@@ -70,7 +70,7 @@ final class StringLineEndingFixer extends AbstractFixer implements WhitespacesAw
                 Preg::replace(
                     '#\R#u',
                     $ending,
-                    $token->getContent(),
+                    $token->content,
                 ),
             ]);
         }

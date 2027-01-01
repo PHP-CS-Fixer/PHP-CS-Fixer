@@ -69,7 +69,7 @@ final class EncodingFixer extends AbstractFixer
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
-        $content = $tokens[0]->getContent();
+        $content = $tokens[0]->content;
 
         if (str_starts_with($content, $this->bom)) {
             $newContent = substr($content, 3);

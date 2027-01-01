@@ -59,7 +59,7 @@ final class UseTransformer extends AbstractTransformer
 
             if (\T_USE === $id) {
                 if ($this->isUseForLambda($tokens, $index)) {
-                    $tokens[$index] = new Token([CT::T_USE_LAMBDA, $tokens[$index]->getContent()]);
+                    $tokens[$index] = new Token([CT::T_USE_LAMBDA, $tokens[$index]->content]);
                 }
 
                 --$remaining;
@@ -96,9 +96,9 @@ final class UseTransformer extends AbstractTransformer
                 }
 
                 if ($this->isUseForLambda($tokens, $index)) {
-                    $tokens[$index] = new Token([CT::T_USE_LAMBDA, $token->getContent()]);
+                    $tokens[$index] = new Token([CT::T_USE_LAMBDA, $token->content]);
                 } else {
-                    $tokens[$index] = new Token([CT::T_USE_TRAIT, $token->getContent()]);
+                    $tokens[$index] = new Token([CT::T_USE_TRAIT, $token->content]);
                 }
 
                 --$remaining;

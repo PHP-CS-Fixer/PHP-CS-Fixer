@@ -72,7 +72,7 @@ final class LineEndingFixer extends AbstractFixer implements WhitespacesAwareFix
                 continue;
             }
 
-            $content = $token->getContent();
+            $content = $token->content;
             $newContent = strtr($content, $lineEndings);
 
             if ($content !== $newContent) {

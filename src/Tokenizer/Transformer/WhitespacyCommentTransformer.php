@@ -49,7 +49,7 @@ final class WhitespacyCommentTransformer extends AbstractTransformer
                 continue;
             }
 
-            $content = $token->getContent();
+            $content = $token->content;
             $trimmedContent = rtrim($content, TrimCharacters::PRESERVE_FORM_FEED);
 
             // nothing trimmed, nothing to do
@@ -62,7 +62,7 @@ final class WhitespacyCommentTransformer extends AbstractTransformer
             $tokens[$index] = new Token([$token->getId(), $trimmedContent]);
 
             if (isset($tokens[$index + 1]) && $tokens[$index + 1]->isWhitespace()) {
-                $tokens[$index + 1] = new Token([\T_WHITESPACE, $whitespaces.$tokens[$index + 1]->getContent()]);
+                $tokens[$index + 1] = new Token([\T_WHITESPACE, $whitespaces.$tokens[$index + 1]->content]);
             } else {
                 $slices[$index + 1] = new Token([\T_WHITESPACE, $whitespaces]);
             }

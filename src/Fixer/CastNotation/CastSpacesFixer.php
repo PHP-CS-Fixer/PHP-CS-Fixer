@@ -98,7 +98,7 @@ final class CastSpacesFixer extends AbstractFixer implements ConfigurableFixerIn
 
             $tokens[$index] = new Token([
                 $token->getId(),
-                strtr($token->getContent(), self::INSIDE_CAST_SPACE_REPLACE_MAP),
+                strtr($token->content, self::INSIDE_CAST_SPACE_REPLACE_MAP),
             ]);
 
             if ('single' === $this->configuration['space']) {

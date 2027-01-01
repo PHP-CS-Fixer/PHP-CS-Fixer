@@ -126,7 +126,7 @@ final class PhpdocAddMissingParamAnnotationFixer extends AbstractFixer implement
                 continue;
             }
 
-            $tokenContent = $token->getContent();
+            $tokenContent = $token->content;
 
             if (str_contains(strtolower($tokenContent), strtolower('inheritdoc'))) {
                 continue;
@@ -280,7 +280,7 @@ final class PhpdocAddMissingParamAnnotationFixer extends AbstractFixer implement
 
             if ($token->isGivenKind(\T_VARIABLE)) {
                 $sawName = true;
-                $info['name'] = $token->getContent();
+                $info['name'] = $token->content;
 
                 continue;
             }
@@ -290,7 +290,7 @@ final class PhpdocAddMissingParamAnnotationFixer extends AbstractFixer implement
             }
 
             if ($sawName) {
-                $info['default'] .= $token->getContent();
+                $info['default'] .= $token->content;
             } elseif (!$token->equals('&')) {
                 if ($token->isGivenKind(\T_ELLIPSIS)) {
                     if ('' === $info['type']) {
@@ -299,7 +299,7 @@ final class PhpdocAddMissingParamAnnotationFixer extends AbstractFixer implement
                         $info['type'] .= '[]';
                     }
                 } else {
-                    $info['type'] .= $token->getContent();
+                    $info['type'] .= $token->content;
                 }
             }
         }

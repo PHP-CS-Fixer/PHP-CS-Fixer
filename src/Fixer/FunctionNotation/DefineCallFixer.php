@@ -124,7 +124,7 @@ final class DefineCallFixer extends AbstractFixer
         $valueIndex = $tokens->getNextMeaningfulToken($argumentStartIndex - 1);
 
         if ($tokens[$valueIndex]->isGivenKind(CT::T_NAMED_ARGUMENT_NAME)) {
-            if ('case_insensitive' !== $tokens[$valueIndex]->getContent()) {
+            if ('case_insensitive' !== $tokens[$valueIndex]->content) {
                 return false;
             }
 

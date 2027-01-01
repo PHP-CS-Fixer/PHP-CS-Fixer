@@ -102,7 +102,7 @@ final class PhpdocVarWithoutNameFixer extends AbstractFixer
                 continue;
             }
 
-            $doc = new DocBlock($token->getContent());
+            $doc = new DocBlock($token->content);
 
             $firstLevelLines = $this->getFirstLevelLines($doc);
             $annotations = $doc->getAnnotationsOfType(['type', 'var']);

@@ -64,7 +64,7 @@ final class MultilineCommentOpeningClosingFixer extends AbstractFixer
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         foreach ($tokens as $index => $token) {
-            $originalContent = $token->getContent();
+            $originalContent = $token->content;
 
             if (
                 !$token->isGivenKind(\T_DOC_COMMENT)
