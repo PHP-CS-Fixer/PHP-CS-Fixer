@@ -309,5 +309,36 @@ final class YieldFromArrayToYieldsFixerTest extends AbstractFixerTestCase
                 yield from [];
             }',
         ];
+
+        yield 'skip arrays that are a part of an expression' => [
+            '<?php
+            function foo1() { yield from ["a" => 1, "b" => 2] + bar(); }
+            function foo2()
+            {
+                yield from [
+                    "a" => 1,
+                    "b" => 2,
+                ] + bar();
+            }
+            function foo3() { yield from array("a" => 1) + ["b" => 2]; }
+            function foo4() { yield from ["a" => [1], "b" => [2]][$x]; }
+            function foo5() { yield from [1, 2] ?: $x; }
+            ',
+        ];
+
+        yield 'skip arrays with unpacked items' => [
+            '<?php
+            function foo1() { yield from [...$a]; }
+            function foo2() { yield from [1, ...$a, 2]; }
+            function foo3() { yield from array(1, /* foo */ ...$a); }
+            function foo4() {  yield [...$a, 1]; yield foo(...$b); }
+            ',
+            '<?php
+            function foo1() { yield from [...$a]; }
+            function foo2() { yield from [1, ...$a, 2]; }
+            function foo3() { yield from array(1, /* foo */ ...$a); }
+            function foo4() { yield from [[...$a, 1], foo(...$b)]; }
+            ',
+        ];
     }
 }

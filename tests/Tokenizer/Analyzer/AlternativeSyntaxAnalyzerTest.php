@@ -129,6 +129,20 @@ final class AlternativeSyntaxAnalyzerTest extends TestCase
 
         yield ['<?php if ($foo): foo(); else: bar(); endif;', 13, 21];
 
+        yield ['<?php if ($foo): if ($bar) { bar(); } else { baz(); } endif;', 1, 34];
+
+        yield ['<?php if ($foo): if ($bar) { bar(); } elseif ($baz) { baz(); } else { qux(); } else: qux(); endif;', 1, 49];
+
+        yield ['<?php if ($foo): foo(); elseif ($bar): if ($baz) { baz(); } else { qux(); } endif;', 13, 46];
+
+        yield ['<?php if ($foo): foo(); else: if ($bar) bar(); else baz(); endif;', 13, 34];
+
+        yield ['<?php if ($foo): if ($bar): bar(); else: baz(); endif; endif;', 1, 31];
+
+        yield ['<?php if ($foo): foo(); else: if ($bar): bar(); endif; endif;', 13, 31];
+
+        yield ['<?php if ($foo): foo(); elseif ($bar): if ($baz): baz(); elseif ($qux): qux(); else: quux(); endif; else: bar(); endif;', 13, 55];
+
         yield ['<?php for (;;): foo(); endfor;', 1, 14];
 
         yield ['<?php foreach ($foo as $bar): foo(); endforeach;', 1, 17];

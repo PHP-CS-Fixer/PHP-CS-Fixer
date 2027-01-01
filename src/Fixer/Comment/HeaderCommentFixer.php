@@ -29,6 +29,7 @@ use PhpCsFixer\Preg;
 use PhpCsFixer\PregException;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 use Symfony\Component\OptionsResolver\Options;
 
 /**
@@ -265,7 +266,7 @@ final class HeaderCommentFixer extends AbstractFixer implements ConfigurableFixe
             (new FixerOptionBuilder('header', 'Proper header content.'))
                 ->setAllowedTypes(['string'])
                 ->setNormalizer(static function (Options $options, string $value) use ($fixerName): string {
-                    if ('' === trim($value)) {
+                    if ('' === trim($value, TrimCharacters::PRESERVE_FORM_FEED)) {
                         return '';
                     }
 
@@ -331,7 +332,7 @@ final class HeaderCommentFixer extends AbstractFixer implements ConfigurableFixe
         $lines = explode("\n", str_replace("\r", '', $this->configuration['header']));
 
         foreach ($lines as $line) {
-            $comment .= rtrim(' * '.$line).$lineEnding;
+            $comment .= rtrim(' * '.$line, TrimCharacters::PRESERVE_FORM_FEED).$lineEnding;
         }
 
         return $comment.' */';

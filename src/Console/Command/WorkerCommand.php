@@ -113,6 +113,22 @@ final class WorkerCommand extends Command
                     $out = new Encoder($connection, \JSON_INVALID_UTF8_IGNORE);
                     $in = new Decoder($connection, true, 512, \JSON_INVALID_UTF8_IGNORE);
 
+                    $connection->on('close', static function () use ($loop): void {
+                        $loop->stop();
+                    });
+
+                    // The connection stays open when the runner is gone before it accepted it, because the worker inherited
+                    // the listening socket. The pipe to STDIN is closed in such case.
+                    if ('\\' !== \DIRECTORY_SEPARATOR) {
+                        $loop->addReadStream(\STDIN, static function ($stdin) use ($loop): void {
+                            fread($stdin, 1);
+
+                            if (feof($stdin)) {
+                                $loop->stop();
+                            }
+                        });
+                    }
+
                     // [REACT] Initialise connection with the parallelisation operator
                     $out->write(['action' => ParallelAction::WORKER_HELLO, 'identifier' => $identifier]);
 

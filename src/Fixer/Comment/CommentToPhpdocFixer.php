@@ -28,6 +28,7 @@ use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Analyzer\CommentsAnalyzer;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 use PhpCsFixer\Utils;
 
 /**
@@ -130,7 +131,20 @@ final class CommentToPhpdocFixer extends AbstractFixer implements ConfigurableFi
                 continue;
             }
 
-            $commentIndices = $commentsAnalyzer->getCommentBlockIndices($tokens, $index);
+            $commentIndices = [];
+
+            foreach ($commentsAnalyzer->getCommentBlockIndices($tokens, $index) as $commentIndex) {
+                // PHPUnit looks for these annotations only in single line comments
+                if (Preg::match('~^//\h*@codeCoverageIgnore(?:Start|End)?\s*$~', $tokens[$commentIndex]->getContent())) {
+                    break;
+                }
+
+                $commentIndices[] = $commentIndex;
+            }
+
+            if ([] === $commentIndices) {
+                continue;
+            }
 
             if ($this->isCommentCandidate($tokens, $commentIndices)) {
                 $this->fixComment($tokens, $commentIndices);
@@ -177,11 +191,11 @@ final class CommentToPhpdocFixer extends AbstractFixer implements ConfigurableFi
     {
         $message = $this->getMessage($tokens[$index]->getContent());
 
-        if ('' !== trim(substr($message, 0, 1))) {
+        if ('' !== trim(substr($message, 0, 1), TrimCharacters::PRESERVE_FORM_FEED)) {
             $message = ' '.$message;
         }
 
-        if ('' !== trim(substr($message, -1))) {
+        if ('' !== trim(substr($message, -1), TrimCharacters::PRESERVE_FORM_FEED)) {
             $message .= ' ';
         }
 
@@ -207,7 +221,7 @@ final class CommentToPhpdocFixer extends AbstractFixer implements ConfigurableFi
                 return;
             }
             $message = $this->getMessage($tokens[$index]->getContent());
-            if ('' !== trim(substr($message, 0, 1))) {
+            if ('' !== trim(substr($message, 0, 1), TrimCharacters::PRESERVE_FORM_FEED)) {
                 $message = ' '.$message;
             }
             $newContent .= $indent.' *'.$message.$this->whitespacesConfig->getLineEnding();

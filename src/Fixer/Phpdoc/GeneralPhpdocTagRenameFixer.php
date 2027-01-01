@@ -26,6 +26,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Options;
 
@@ -130,8 +131,8 @@ final class GeneralPhpdocTagRenameFixer extends AbstractFixer implements Configu
                             ));
                         }
 
-                        $from = trim($from);
-                        $to = trim($to);
+                        $from = trim($from, TrimCharacters::PRESERVE_FORM_FEED);
+                        $to = trim($to, TrimCharacters::DEFAULT);
 
                         if (false === $options['case_sensitive']) {
                             $lowercaseFrom = strtolower($from);
