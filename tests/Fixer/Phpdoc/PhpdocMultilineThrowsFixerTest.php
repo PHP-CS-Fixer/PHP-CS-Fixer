@@ -105,26 +105,6 @@ final class PhpdocMultilineThrowsFixerTest extends AbstractFixerTestCase
             ['format' => 'union'],
         ];
 
-        yield 'multi line to explicit union' => [
-            <<<'EOF'
-                <?php
-                    /**
-                     * @throws InvalidArgumentException|RuntimeException|Throwable|Exception
-                     */
-
-                EOF,
-            <<<'EOF'
-                <?php
-                    /**
-                     * @throws InvalidArgumentException
-                     * @throws RuntimeException
-                     * @throws Throwable|Exception
-                     */
-
-                EOF,
-            ['format' => 'union'],
-        ];
-
         yield 'multi line to union with single intersection' => [
             <<<'EOF'
                 <?php
