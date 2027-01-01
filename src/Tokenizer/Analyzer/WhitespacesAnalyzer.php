@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tokenizer\Analyzer;
 
+use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Tokens;
 
 /**
@@ -50,5 +51,36 @@ final class WhitespacesAnalyzer
         $explodedContent = explode("\n", $whitespaceToken->getContent());
 
         return end($explodedContent);
+    }
+
+    /**
+     * Tells if the tokens around the given one would become different ones without it, e.g. `class` and `Foo` a name, or `-` and `-` a decrement.
+     */
+    public static function isRequiredInPlaceOf(Tokens $tokens, int $index): bool
+    {
+        $prevIndex = $tokens->getNonEmptySibling($index, -1);
+        $nextIndex = $tokens->getNonEmptySibling($index, 1);
+
+        if (null === $prevIndex || null === $nextIndex) {
+            return false;
+        }
+
+        $left = $tokens[$prevIndex];
+        $right = $tokens[$nextIndex];
+
+        if ($left->equals('.')) {
+            return $right->isGivenKind([\T_LNUMBER, \T_DNUMBER]);
+        }
+
+        if ($right->equals('.')) {
+            return $left->isGivenKind(\T_LNUMBER);
+        }
+
+        if ($left->equalsAny(['+', '-', '<'])) {
+            return str_starts_with($right->getContent(), $left->getContent());
+        }
+
+        return Preg::match('/(?:\w|[^\x00-\x7F])$/', $left->getContent())
+            && Preg::match('/^(?:[\w\\\]|[^\x00-\x7F])/', $right->getContent());
     }
 }

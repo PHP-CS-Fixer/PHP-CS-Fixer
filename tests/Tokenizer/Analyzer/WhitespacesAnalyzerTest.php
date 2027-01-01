@@ -66,4 +66,61 @@ final class WhitespacesAnalyzerTest extends TestCase
             yield [$code, '                ', $index];
         }
     }
+
+    /**
+     * @dataProvider provideIsRequiredInPlaceOfCases
+     */
+    #[DataProvider('provideIsRequiredInPlaceOfCases')]
+    public function testIsRequiredInPlaceOf(bool $expected, string $code): void
+    {
+        $tokens = Tokens::fromCode($code);
+        $index = $tokens->getNextTokenOfKind(0, [[\T_COMMENT]]);
+        \assert(null !== $index);
+
+        self::assertSame($expected, WhitespacesAnalyzer::isRequiredInPlaceOf($tokens, $index));
+    }
+
+    /**
+     * @return iterable<int, array{bool, string}>
+     */
+    public static function provideIsRequiredInPlaceOfCases(): iterable
+    {
+        yield [true, '<?php class/**/Foo {}'];
+
+        yield [true, '<?php class/**/Łuk {}'];
+
+        yield [true, '<?php class A extends/**/\B {}'];
+
+        yield [true, '<?php $a/**/and $b;'];
+
+        yield [true, '<?php $a = 1/**/."b";'];
+
+        yield [true, '<?php $a = "b"./**/1;'];
+
+        yield [true, '<?php $a = "b"./**/.1;'];
+
+        yield [true, '<?php $a +/**/+$b;'];
+
+        yield [true, '<?php $a -/**/--$b;'];
+
+        yield [false, '<?php class /**/Foo {}'];
+
+        yield [false, '<?php class/**/ Foo {}'];
+
+        yield [false, '<?php return/**/$a;'];
+
+        yield [false, '<?php return/**/"a";'];
+
+        yield [false, '<?php foo(/**/1);'];
+
+        yield [false, '<?php $a = $b/**/."c";'];
+
+        yield [false, '<?php $a = "b"./**/$c;'];
+
+        yield [false, '<?php $a +/**/-$b;'];
+
+        yield [false, '<?php /**/$a;'];
+
+        yield [false, '<?php $a;/**/'];
+    }
 }

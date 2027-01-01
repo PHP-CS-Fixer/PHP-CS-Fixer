@@ -86,6 +86,12 @@ final class NoEmptyPhpdocFixerTest extends AbstractFixerTestCase
                 ',
         ];
 
+        yield 'PHPDoc as the only separator' => [
+            '<?php final class Foo { public function bar() { return 1; } }',
+            '<?php final/** */class/** */Foo { public/**
+            */function/** */bar() { return/** */1; } }',
+        ];
+
         yield 'PHPDoc on its own line' => [
             <<<'PHP'
                 <?php

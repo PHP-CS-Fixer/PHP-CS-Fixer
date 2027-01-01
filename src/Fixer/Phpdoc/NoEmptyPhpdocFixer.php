@@ -19,6 +19,7 @@ use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Preg;
+use PhpCsFixer\Tokenizer\Analyzer\WhitespacesAnalyzer;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -59,6 +60,12 @@ final class NoEmptyPhpdocFixer extends AbstractFixer
             }
 
             if (!Preg::match('#^/\*\*[\s\*]*\*/$#', $token->getContent())) {
+                continue;
+            }
+
+            if (WhitespacesAnalyzer::isRequiredInPlaceOf($tokens, $index)) {
+                $tokens[$index] = new Token([\T_WHITESPACE, ' ']);
+
                 continue;
             }
 
