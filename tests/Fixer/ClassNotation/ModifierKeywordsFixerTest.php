@@ -954,7 +954,7 @@ var_dump(Foo::CAT->test());',
     }
 
     /**
-     * @return iterable<string, array{0: string, 1?: string}>
+     * @return iterable<string, array{0: string, 1?: string, 2?: array}>
      */
     public static function provideFix84Cases(): iterable
     {
