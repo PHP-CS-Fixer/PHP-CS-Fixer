@@ -1250,6 +1250,282 @@ if ($foo) {
             ['stick_comment_to_next_continuous_control_statement' => true],
         ];
 
+        yield 'comments before next case/default WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        // about one
+        // still about one
+        echo "one";
+        // no break
+    // about two
+    // still about two
+    case 2:
+        # No break
+    case 3:
+        // NO BREAK
+    // about default
+    default:
+        echo "other";
+}',
+            '<?php
+switch ($foo) {
+    case 1:
+            // about one
+  // still about one
+        echo "one";
+          // no break
+    // about two
+  // still about two
+    case 2:
+  # No break
+    case 3:
+        // NO BREAK
+   // about default
+    default:
+        echo "other";
+}',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comments at the end of a case body WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        echo "one";
+        // about the end of one
+    case 2:
+        echo "two";
+        break;
+        // after break
+    case 3:
+        echo "three";
+        // about the end of three
+    // about four
+    case 4:
+        echo "four";
+        break;
+        // before default
+    default:
+        echo "other";
+}',
+            '<?php
+switch ($foo) {
+    case 1:
+        echo "one";
+          // about the end of one
+    case 2:
+        echo "two";
+        break;
+            // after break
+    case 3:
+        echo "three";
+        // about the end of three
+    // about four
+    case 4:
+        echo "four";
+        break;
+      // before default
+    default:
+        echo "other";
+}',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comments before next case after a blank line WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        break;
+
+    // about two
+    case 2:
+        break;
+
+        // about the end of two
+
+    // about three
+
+    case 3:
+        break;
+}',
+            '<?php
+switch ($foo) {
+    case 1:
+        break;
+
+  // about two
+    case 2:
+        break;
+
+          // about the end of two
+
+   // about three
+
+    case 3:
+        break;
+}',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'block comments and PHPDoc before next case WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        break;
+    /* about two */
+    case 2:
+        break;
+    /*
+     * about three
+     */
+    case 3:
+        break;
+        /*
+         * about the end of three
+         */
+    case 4:
+        break;
+        /** about the end of four */
+    default:
+}',
+            '<?php
+switch ($foo) {
+    case 1:
+        break;
+  /* about two */
+    case 2:
+        break;
+  /*
+   * about three
+   */
+    case 3:
+        break;
+      /*
+       * about the end of three
+       */
+    case 4:
+        break;
+    /** about the end of four */
+    default:
+}',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comments before next case in nested switch WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        switch ($bar) {
+            case 1:
+                break;
+            // about nested two
+            case 2:
+                break;
+                // about the end of nested two
+        }
+        // about the end of one
+    // about two
+    case 2:
+        break;
+}',
+            '<?php
+switch ($foo) {
+    case 1:
+        switch ($bar) {
+        case 1:
+            break;
+        // about nested two
+        case 2:
+            break;
+        // about the end of nested two
+        }
+      // about the end of one
+    // about two
+    case 2:
+        break;
+}',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comments before next case and endswitch WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo):
+    case 1:
+        break;
+        // about the end of one
+    // about two
+    case 2:
+        break;
+        // about the end of two
+endswitch;',
+            '<?php
+switch ($foo):
+    case 1:
+        break;
+      // about the end of one
+  // about two
+    case 2:
+        break;
+// about the end of two
+endswitch;',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comments before next case indented with tabs WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        break;
+        // about the end of one
+    // about two
+    case 2:
+        break;
+}',
+            '<?php
+switch ($foo) {
+	case 1:
+		break;
+		// about the end of one
+	// about two
+	case 2:
+		break;
+}',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comment before closing parenthesis WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+foo(
+    $bar,
+    // about the arguments
+);',
+            '<?php
+foo(
+    $bar,
+// about the arguments
+);',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comment before next case WITHOUT stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        // about the body of one
+    case 2:
+        echo "two";
+}',
+            '<?php
+switch ($foo) {
+    case 1:
+    // about the body of one
+    case 2:
+        echo "two";
+}',
+            ['stick_comment_to_next_continuous_control_statement' => false],
+        ];
+
         yield 'if-elseif-else without braces' => [
             '<?php
 if ($foo)
@@ -1883,6 +2159,14 @@ if ($a)
     -$baz;
 ',
         ];
+
+        foreach (self::yieldMultilineStatementCases() as $name => $case) {
+            yield \sprintf('indent multiline statements - %s', $name) => [
+                $case[0],
+                $case[1] ?? null,
+                ['indent_multiline_statements' => true],
+            ];
+        }
     }
 
     /**
@@ -2099,22 +2383,61 @@ class Foo
     }
 
     /**
+     * @param _AutogeneratedInputConfiguration $configuration
+     *
      * @dataProvider provideFix84Cases
      *
      * @requires PHP >= 8.4.0
      */
     #[DataProvider('provideFix84Cases')]
     #[RequiresPhp('>= 8.4.0')]
-    public function testFix84(string $expected, ?string $input = null): void
+    public function testFix84(string $expected, ?string $input = null, array $configuration = []): void
     {
+        $this->fixer->configure($configuration);
         $this->doTest($expected, $input);
     }
 
     /**
-     * @return iterable<string, array{0: string, 1?: ?string}>
+     * @return iterable<string, array{0: string, 1?: ?string, 2?: _AutogeneratedInputConfiguration}>
      */
     public static function provideFix84Cases(): iterable
     {
+        foreach ([false, true] as $indentMultilineStatements) {
+            yield \sprintf('members after property hooks, %s indenting multiline statements', $indentMultilineStatements ? 'with' : 'without') => [
+                <<<'PHP'
+                    <?php
+                    abstract class Foo
+                    {
+                        abstract public string $a { get; }
+                        abstract public string $b { get; }
+
+                        final public string $c {
+                            set (string $value) { $this->c = $value; }
+                        }
+
+                        protected ?string $d = null;
+                        protected bool $e = false;
+                    }
+                    PHP,
+                <<<'PHP'
+                    <?php
+                    abstract class Foo
+                    {
+                      abstract public string $a { get; }
+                          abstract public string $b { get; }
+
+                       final public string $c {
+                         set (string $value) { $this->c = $value; }
+                      }
+
+                    protected ?string $d = null;
+                      protected bool $e = false;
+                    }
+                    PHP,
+                ['indent_multiline_statements' => $indentMultilineStatements],
+            ];
+        }
+
         yield 'property hooks' => [
             <<<'PHP'
                 <?php class Foo
@@ -2183,6 +2506,39 @@ $isObject = new class {
         instanceof stdClass;
 ',
         ];
+
+        yield 'members after property hooks' => [
+            <<<'PHP'
+                <?php
+                abstract class Foo
+                {
+                    abstract public string $a { get; }
+                    abstract public string $b { get; }
+
+                    final public string $c {
+                        set (string $value) { $this->c = $value; }
+                    }
+
+                    protected ?string $d = null;
+                    protected bool $e = false;
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                abstract class Foo
+                {
+                  abstract public string $a { get; }
+                      abstract public string $b { get; }
+
+                   final public string $c {
+                     set (string $value) { $this->c = $value; }
+                  }
+
+                protected ?string $d = null;
+                  protected bool $e = false;
+                }
+                PHP,
+        ];
     }
 
     /**
@@ -2223,6 +2579,498 @@ $isObject = new class {
                 }
                     |> memoize(...);
                 $next = true;
+                PHP,
+        ];
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    private static function yieldMultilineStatementCases(): iterable
+    {
+        yield 'statement end on its own line' => [
+            <<<'PHP'
+                <?php
+                if (true) {
+                    $foo =
+                        $a
+                        && $b
+                    ;
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                if (true) {
+                  $foo =
+                       $a
+                           && $b
+                  ;
+                }
+                PHP,
+        ];
+
+        yield 'control structure condition starting after opening parenthesis' => [
+            <<<'PHP'
+                <?php
+                if ($a
+                    && $b) {
+                    foo();
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                if ($a
+                       && $b) {
+                      foo();
+                 }
+                PHP,
+        ];
+
+        yield 'if condition' => [
+            <<<'PHP'
+                <?php
+                if (
+                    true
+                    || false
+                ) {
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                if (
+                 true
+                      || false
+                ) {
+                }
+                PHP,
+        ];
+
+        yield 'return' => [
+            <<<'PHP'
+                <?php
+                if (true) {
+                    return
+                        $a
+                        && $b
+                    ;
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                if (true) {
+                  return
+                          $a
+                           && $b
+                   ;
+                }
+                PHP,
+        ];
+
+        yield 'continue' => [
+            <<<'PHP'
+                <?php
+                while (true) {
+                    continue
+                        1
+                    ;
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                while (true) {
+                   continue
+                           1
+                  ;
+                }
+                PHP,
+        ];
+
+        yield 'break' => [
+            <<<'PHP'
+                <?php
+                while (true) {
+                    break
+                        1
+                    ;
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                while (true) {
+                   break
+                           1
+                  ;
+                }
+                PHP,
+        ];
+
+        yield 'throw' => [
+            <<<'PHP'
+                <?php
+                if (true) {
+                    throw
+                        new \Exception()
+                    ;
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                if (true) {
+                      throw
+                     new \Exception()
+                   ;
+                }
+                PHP,
+        ];
+
+        yield 'yield' => [
+            <<<'PHP'
+                <?php
+                function foo() {
+                    yield
+                        1
+                    ;
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                function foo() {
+                      yield
+                     1
+                   ;
+                }
+                PHP,
+        ];
+
+        yield 'strict types in file with shebang' => [
+            <<<'PHP'
+                #!/usr/bin/env php
+                <?php
+
+                declare(strict_types=1);
+                PHP,
+            <<<'PHP'
+                #!/usr/bin/env php
+                <?php
+
+                  declare(strict_types=1);
+                PHP,
+        ];
+
+        yield 'expression in parentheses' => [
+            <<<'PHP'
+                <?php
+                (
+                    1
+                    + 2
+                );
+                PHP,
+            <<<'PHP'
+                <?php
+                (
+                  1
+                   + 2
+                );
+                PHP,
+        ];
+
+        yield 'array index write access' => [
+            <<<'PHP'
+                <?php
+                $a[
+                    1
+                ] = 2;
+                PHP,
+            <<<'PHP'
+                <?php
+                $a[
+                  1
+                ] = 2;
+                PHP,
+        ];
+
+        yield 'array index read access' => [
+            <<<'PHP'
+                <?php
+                $a[
+                    1
+                ];
+                PHP,
+            <<<'PHP'
+                <?php
+                $a[
+                  1
+                ];
+                PHP,
+        ];
+
+        yield 'array index access in line with indentation to adjust' => [
+            <<<'PHP'
+                <?php
+                if ($a) {
+                    $b[
+                        1
+                    ] = 2;
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                if ($a) {
+                          $b[
+                  1
+                ] = 2;
+                }
+                PHP,
+        ];
+
+        yield 'ternary' => [
+            <<<'PHP'
+                <?php
+                if (true) {
+                    $foo
+                        ? bar()
+                        : baz()
+                    ;
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                if (true) {
+                      $foo
+                    ? bar()
+                   : baz()
+                  ;
+                }
+                PHP,
+        ];
+
+        yield 'ternary in parentheses with operators at beginning of lines' => [
+            <<<'PHP'
+                <?php
+                (
+                    $foo
+                        ? 1
+                        : 2
+                );
+                PHP,
+            <<<'PHP'
+                <?php
+                (
+                 $foo
+                  ? 1
+                   : 2
+                );
+                PHP,
+        ];
+
+        yield 'ternary in parentheses with operators at end of lines' => [
+            <<<'PHP'
+                <?php
+                (
+                    $foo ?
+                        1 :
+                        2
+                );
+                PHP,
+            <<<'PHP'
+                <?php
+                (
+                 $foo ?
+                  1 :
+                   2
+                );
+                PHP,
+        ];
+
+        yield 'ternary after expression in parentheses' => [
+            <<<'PHP'
+                <?php
+                $a = (true)
+                    ? 1
+                    : 2;
+                PHP,
+        ];
+
+        yield 'ternary after boolean operators' => [
+            <<<'PHP'
+                <?php
+                $a = ($b = foo())
+                    || ($b = bar())
+                        ? ('' === $b ? 'c' : 'd') // comment
+                        : 'e';
+                PHP,
+            <<<'PHP'
+                <?php
+                $a = ($b = foo())
+                    || ($b = bar())
+                    ? ('' === $b ? 'c' : 'd') // comment
+                    : 'e';
+                PHP,
+        ];
+
+        yield 'ternary in array item' => [
+            <<<'PHP'
+                <?php
+                $a = [
+                    null === $b
+                        ? 'c'
+                        : foo(
+                            $b
+                        ),
+                    'd',
+                ];
+                PHP,
+            <<<'PHP'
+                <?php
+                $a = [
+                    null === $b
+                  ? 'c'
+                            : foo(
+                        $b
+                      ),
+                    'd',
+                ];
+                PHP,
+        ];
+
+        yield 'nested ternaries' => [
+            <<<'PHP'
+                <?php
+                $a = $b
+                    ? $c
+                        ? $d
+                            ? 1
+                            : 2
+                        : 3
+                    : 4;
+                PHP,
+            <<<'PHP'
+                <?php
+                $a = $b
+                ? $c
+                ? $d
+                ? 1
+                : 2
+                : 3
+                : 4;
+                PHP,
+        ];
+
+        yield 'chained short ternaries with comments' => [
+            <<<'PHP'
+                <?php
+                $a = foo()
+                    // first
+                    ?: bar()
+                    // second
+                    ?: baz();
+                PHP,
+            <<<'PHP'
+                <?php
+                $a = foo()
+                  // first
+                      ?: bar()
+                 // second
+                ?: baz();
+                PHP,
+        ];
+
+        yield 'try catch finally with opening braces on their own line' => [
+            <<<'PHP'
+                <?php
+                try
+                {
+                }
+                catch (Exception $e)
+                {
+                }
+                finally
+                {
+                }
+                PHP,
+        ];
+
+        yield 'chained assignments' => [
+            <<<'PHP'
+                <?php
+                $a =
+                    $b = 1;
+                PHP,
+            <<<'PHP'
+                <?php
+                $a =
+                $b = 1;
+                PHP,
+        ];
+
+        yield 'concatenation in argument' => [
+            <<<'PHP'
+                <?php
+                foo(
+                    'a'
+                        .'b'
+                        .'c',
+                    'd'
+                );
+                PHP,
+            <<<'PHP'
+                <?php
+                foo(
+                    'a'
+                    .'b'
+                    .'c',
+                    'd'
+                );
+                PHP,
+        ];
+
+        yield 'comment in method chain' => [
+            <<<'PHP'
+                <?php
+                $a
+                    ->children()
+                        ->foo()
+                        // comment
+                        ->bar()
+                    ->end()
+                ;
+                PHP,
+        ];
+
+        yield 'goto label followed by statements' => [
+            <<<'PHP'
+                <?php
+                if ($a) {
+                    foo:
+                    if ($b) {
+                        return 1;
+                    }
+
+                    return 2;
+                }
+
+                bar:
+
+                // comment
+                $c = 1;
+                $d = 2;
+                PHP,
+            <<<'PHP'
+                <?php
+                if ($a) {
+                  foo:
+                      if ($b) {
+                       return 1;
+                    }
+
+                   return 2;
+                }
+
+                bar:
+
+                  // comment
+                    $c = 1;
+                  $d = 2;
                 PHP,
         ];
     }

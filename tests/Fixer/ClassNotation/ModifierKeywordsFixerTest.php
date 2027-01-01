@@ -536,6 +536,19 @@ AB# <- this is the name
             ',
         ];
 
+        yield 'anonymous class with a closure as constructor argument' => [
+            '<?php
+                $a = new class(function () { return 1; }) {
+                    public function a() {}
+                };
+            ',
+            '<?php
+                $a = new class(function () { return 1; }) {
+                    function a() {}
+                };
+            ',
+        ];
+
         yield 'removing newlines between keywords' => [
             '<?php
                 class Foo

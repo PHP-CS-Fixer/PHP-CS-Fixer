@@ -3153,6 +3153,41 @@ function foo($a) {}',
             ['import_symbols' => true],
         ];
 
+        yield 'import new symbols when the namespace declaration ends with a closing tag' => [
+            <<<'PHP'
+                <?php namespace Foo ?>
+                <div>some random HTML :(</div>
+                <?php
+
+                use Bar\Baz;
+                echo 1;
+                new Baz();
+                PHP,
+            <<<'PHP'
+                <?php namespace Foo ?>
+                <div>some random HTML :(</div>
+                <?php
+                echo 1;
+                new \Bar\Baz();
+                PHP,
+            ['import_symbols' => true],
+        ];
+
+        yield 'import new symbols when the namespace declaration ends with a closing tag and <?= follows' => [
+            <<<'PHP'
+                <?php namespace Foo ?>
+                <?php
+
+                use Bar\Baz;
+                ?><?= new Baz() ?>
+                PHP,
+            <<<'PHP'
+                <?php namespace Foo ?>
+                <?= new \Bar\Baz() ?>
+                PHP,
+            ['import_symbols' => true],
+        ];
+
         yield 'skip function declaration' => [
             <<<'PHP'
                 <?php
@@ -3443,6 +3478,36 @@ function foo($a) {}',
      */
     public static function provideFix80Cases(): iterable
     {
+        yield 'do not fix constant named the same as class' => [
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use Bar\Service;
+                class Baz {
+                    const SERVICE = Service::class;
+                    public function getValue($baz)
+                    {
+                        return static::SERVICE::getValue() . self::SERVICE::getValue() . Baz::SERVICE::getValue() . $baz::SERVICE::getValue();
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'do not add leading backslash to constant' => [
+            <<<'PHP'
+                <?php
+                class Baz {
+                    const SERVICE = \Bar\Service::class;
+                    public function getValue()
+                    {
+                        return static::SERVICE::getValue();
+                    }
+                }
+                PHP,
+            null,
+            ['leading_backslash_in_global_namespace' => true],
+        ];
+
         yield 'import all members of arrow function union types' => [
             <<<'PHP'
                 <?php

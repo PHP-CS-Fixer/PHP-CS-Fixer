@@ -26,6 +26,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Analyzer\ArgumentsAnalyzer;
 use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
+use PhpCsFixer\Tokenizer\Analyzer\NamespaceUsesAnalyzer;
 use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
@@ -181,6 +182,13 @@ final class MbStrFunctionsFixer extends AbstractFixer implements ConfigurableFix
         $argumentsAnalyzer = new ArgumentsAnalyzer();
         $functionsAnalyzer = new FunctionsAnalyzer();
 
+        $importedFunctions = [];
+        foreach ((new NamespaceUsesAnalyzer())->getDeclarationsFromTokens($tokens, true) as $namespaceUse) {
+            if ($namespaceUse->isFunction()) {
+                $importedFunctions[strtolower($namespaceUse->getShortName())] = true;
+            }
+        }
+
         for ($index = $tokens->count() - 1; $index > 0; --$index) {
             if (!$tokens[$index]->isGivenKind(\T_STRING)) {
                 continue;
@@ -209,6 +217,16 @@ final class MbStrFunctionsFixer extends AbstractFixer implements ConfigurableFix
                     }
                 }
 
+                if ('substr' === $lowercasedContent) {
+                    // The parameter `$offset` of `substr()` is named `$start` in `mb_substr()`.
+                    foreach (array_keys($arguments) as $start) {
+                        $argumentIndex = $tokens->getNextMeaningfulToken($start - 1);
+                        if ($tokens[$argumentIndex]->equals([CT::T_NAMED_ARGUMENT_NAME, 'offset'])) {
+                            $tokens[$argumentIndex] = new Token([CT::T_NAMED_ARGUMENT_NAME, 'start']);
+                        }
+                    }
+                }
+
                 $tokens[$index] = new Token([\T_STRING, $this->functions[$lowercasedContent]['alternativeName']]);
 
                 continue;
@@ -222,7 +240,16 @@ final class MbStrFunctionsFixer extends AbstractFixer implements ConfigurableFix
             if (!$tokens[$functionIndex]->isGivenKind(CT::T_FUNCTION_IMPORT)) {
                 continue;
             }
-            $tokens[$index] = new Token([\T_STRING, $this->functions[$lowercasedContent]['alternativeName']]);
+
+            $alternativeName = $this->functions[$lowercasedContent]['alternativeName'];
+            $afterIndex = $tokens->getNextMeaningfulToken($index);
+
+            // renaming the import must not import the same name twice
+            if (isset($importedFunctions[$alternativeName]) && !$tokens[$afterIndex]->isGivenKind(\T_AS)) {
+                continue;
+            }
+
+            $tokens[$index] = new Token([\T_STRING, $alternativeName]);
         }
     }
 }

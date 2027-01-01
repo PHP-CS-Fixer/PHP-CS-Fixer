@@ -98,7 +98,7 @@ jobs:
     if: needs.setup.outputs.should_run == 'true'
     runs-on: ubuntu-latest
     env:
-      php-version: '8.5'
+      php-version: '8.6'
 
     name: Precheck
 
@@ -122,7 +122,7 @@ jobs:
     if: needs.setup.outputs.should_run == 'true'
     runs-on: ubuntu-latest
     env:
-      php-version: '8.5'
+      php-version: '8.6'
 
     strategy:
       fail-fast: false
@@ -264,7 +264,7 @@ jobs:
     if: needs.setup.outputs.should_run == 'true'
     runs-on: ubuntu-latest
     env:
-      php-version: '8.5'
+      php-version: '8.6'
 
     name: Dig-in
 
