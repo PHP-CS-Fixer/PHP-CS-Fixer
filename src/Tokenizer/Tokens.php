@@ -520,7 +520,7 @@ class Tokens extends \SplFixedArray
         $removeLastCommentLine = static function (self $tokens, int $index, int $indexOffset, string $whitespace): string {
             $token = $tokens[$index];
 
-            if (1 === $indexOffset && $token->kind === \T_OPEN_TAG) {
+            if (1 === $indexOffset && \T_OPEN_TAG === $token->kind) {
                 if (str_starts_with($whitespace, "\r\n")) {
                     $tokens[$index] = new Token([\T_OPEN_TAG, rtrim($token->getContent(), TrimCharacters::DEFAULT)."\r\n"]);
 

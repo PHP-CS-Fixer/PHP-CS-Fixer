@@ -505,7 +505,7 @@ final class Token
             $whitespaces = " \t\n\r\0\x0B";
         }
 
-        if ($this->isArray && $this->kind !== \T_WHITESPACE) {
+        if ($this->isArray && \T_WHITESPACE !== $this->kind) {
             return false;
         }
 
