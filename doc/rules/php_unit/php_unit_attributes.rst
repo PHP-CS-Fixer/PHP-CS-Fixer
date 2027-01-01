@@ -97,7 +97,7 @@ The rule is part of the following rule sets:
 
 - `@PHPUnit12x0Migration:risky <./../../ruleSets/PHPUnit12x0MigrationRisky.rst>`_ with config:
 
-  ``['keep_annotations' => true]``
+  ``['keep_annotations' => false]``
 
 - `@PHPUnit100Migration:risky <./../../ruleSets/PHPUnit100MigrationRisky.rst>`_ *(deprecated)* with config:
 
