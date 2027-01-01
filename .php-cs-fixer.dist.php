@@ -110,6 +110,7 @@ return (new Config())
                 // 'parameters', // @TODO PHP 8.0: enable me
             ],
         ],
+        'statement_indentation' => ['stick_comment_to_next_continuous_control_statement' => true, 'indent_multiline_statements' => true], // validate `indent_multiline_statements` over time - if no issues, incorporate into ruleset
     ])
     ->setFinder(
         (new Finder())
