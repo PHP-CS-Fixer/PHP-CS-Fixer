@@ -307,6 +307,39 @@ final class ArrayPushFixerTest extends AbstractFixerTestCase
         yield 'expression after call' => [
             '<?php array_push($a, $b) + 1;',
         ];
+
+        yield 'trailing comma after the value' => [
+            '<?php $a[] = 1;',
+            '<?php array_push($a, 1,);',
+        ];
+
+        yield 'trailing comma after a call as the value' => [
+            '<?php $a[] = foo(1, 2);',
+            '<?php array_push($a, foo(1, 2),);',
+        ];
+
+        yield 'trailing comma after a multiline value' => [
+            '<?php
+                $a[] = [
+                    1,
+                    2,
+                ];
+            ',
+            '<?php
+                array_push($a, [
+                    1,
+                    2,
+                ],);
+            ',
+        ];
+
+        yield 'trailing comma after more than one value' => [
+            '<?php array_push($a, 1, 2,);',
+        ];
+
+        yield 'trailing comma after an unpacked value' => [
+            '<?php array_push($a, ...$b,);',
+        ];
     }
 
     /**

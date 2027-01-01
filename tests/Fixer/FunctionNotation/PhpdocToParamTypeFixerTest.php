@@ -60,6 +60,19 @@ final class PhpdocToParamTypeFixerTest extends AbstractFixerTestCase
      */
     public static function provideFixCases(): iterable
     {
+        yield 'unrelated tag followed by a parameter annotation' => [
+            '<?php
+                /** @return int */
+                function first($a) { return 1; }
+                /** @param int $b */
+                function second(int $b) {}',
+            '<?php
+                /** @return int */
+                function first($a) { return 1; }
+                /** @param int $b */
+                function second($b) {}',
+        ];
+
         yield 'type declaration already defined' => [
             '<?php /** @param int $foo */ function foo(int $foo) {}',
         ];
@@ -780,6 +793,57 @@ final class PhpdocToParamTypeFixerTest extends AbstractFixerTestCase
                 /** @param int $x */ function __sleep($x) {}
                 PHP,
         ];
+
+        yield 'PHPDoc of parameter' => [
+            '<?php function foo(/** @param string $bar */ string $bar) {}',
+            '<?php function foo(/** @param string $bar */ $bar) {}',
+        ];
+
+        yield 'PHPDoc after parameter' => [
+            '<?php function foo(string $bar /** @param string $bar */, int $baz = 1 /** @param int $baz */) {}',
+            '<?php function foo($bar /** @param string $bar */, $baz = 1 /** @param int $baz */) {}',
+        ];
+
+        yield 'PHPDoc of parameters of method, closure and arrow function' => [
+            '<?php
+                interface Foo { public function bar(/** @param int $a */ int $a, /** @param null|string $b */ ?string $b); }
+                $f = function (/** @param int $a */ int $a) use ($b) {};
+                $g = static fn (/** @param int $a */ int $a) => $a;
+            ',
+            '<?php
+                interface Foo { public function bar(/** @param int $a */ $a, /** @param null|string $b */ $b); }
+                $f = function (/** @param int $a */ $a) use ($b) {};
+                $g = static fn (/** @param int $a */ $a) => $a;
+            ',
+        ];
+
+        yield 'PHPDoc of parameter passed by reference' => [
+            '<?php function foo(/** @param array $bar */ array &$bar) {}',
+            '<?php function foo(/** @param array $bar */ &$bar) {}',
+        ];
+
+        yield 'PHPDoc of parameter with array as default value' => [
+            '<?php function foo(/** @param array $bar */ array $bar = [1, 2], /** @param int $baz */ int $baz = 1) {}',
+            '<?php function foo(/** @param array $bar */ $bar = [1, 2], /** @param int $baz */ $baz = 1) {}',
+        ];
+
+        yield 'PHPDoc of function takes precedence over PHPDoc of parameter' => [
+            '<?php /** @param int $bar */ function foo(/** @param string $bar */ int $bar) {}',
+            '<?php /** @param int $bar */ function foo(/** @param string $bar */ $bar) {}',
+        ];
+
+        yield 'PHPDoc of function and PHPDoc of parameter for different parameters' => [
+            '<?php /** @param int $bar */ function foo(int $bar, /** @param string $baz */ string $baz) {}',
+            '<?php /** @param int $bar */ function foo($bar, /** @param string $baz */ $baz) {}',
+        ];
+
+        yield 'do not fix parameter with PHPDoc of another parameter, without variable, without type or with another tag' => [
+            '<?php function foo($a, /** @param int $a */ $b, /** @param int */ $c, /** @param $d */ $d, /** @var int $e */ $e, /** Text */ $f) {}',
+        ];
+
+        yield 'do not fix parameter with PHPDoc and type' => [
+            '<?php function foo(/** @param string $bar */ int $bar) {}',
+        ];
     }
 
     /**
@@ -929,6 +993,15 @@ final class PhpdocToParamTypeFixerTest extends AbstractFixerTestCase
         yield 'union types with object and builtin types' => [
             '<?php /** @param object|string $bar */ function my_foo(object|string $bar) {}',
             '<?php /** @param object|string $bar */ function my_foo($bar) {}',
+        ];
+
+        yield 'PHPDoc of parameter after parameter with attribute' => [
+            '<?php function foo(#[Bar(1, 2)] int $baz, /** @param int|string $bar */ int|string $bar) {}',
+            '<?php function foo(#[Bar(1, 2)] int $baz, /** @param int|string $bar */ $bar) {}',
+        ];
+
+        yield 'do not fix promoted property' => [
+            '<?php class Foo { public function __construct(/** @param int $bar */ private $bar) {} }',
         ];
     }
 }

@@ -34,9 +34,9 @@ final class LongToShorthandOperatorForComplexTargetsFixer extends AbstractLongTo
             ],
             null,
             'Risky, because the target is evaluated once instead of twice, which changes behaviour when evaluating it has a side effect '
-            .'(e.g. `$a[f()] = $a[f()] + 1;` calls `f()` once after the change) or invokes a magic accessor '
-            .'(e.g. `$obj->m->x` when `m` is a `__get`); and because an assign-op on a string offset '
-            .'(e.g. `$text[0] = $text[0] & "\x7F";`) fails at runtime with "Cannot use assign-op operators with string offsets".',
+                .'(e.g. `$a[f()] = $a[f()] + 1;` calls `f()` once after the change) or invokes a magic accessor '
+                .'(e.g. `$obj->m->x` when `m` is a `__get`); and because an assign-op on a string offset '
+                .'(e.g. `$text[0] = $text[0] & "\x7F";`) fails at runtime with "Cannot use assign-op operators with string offsets".',
         );
     }
 

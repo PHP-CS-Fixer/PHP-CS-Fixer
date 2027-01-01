@@ -151,6 +151,18 @@ final class StaticPrivateMethodFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'already static, modifiers in any order' => [
+            '<?php
+final class Foo
+{
+    static final private function bar1() {}
+    final static private function bar2() {}
+    static private final function bar3() {}
+    private final static function bar4() {}
+}
+',
+        ];
+
         yield 'methods containing closures' => [
             <<<'PHP'
                 <?php

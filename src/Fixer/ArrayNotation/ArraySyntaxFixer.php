@@ -97,8 +97,7 @@ final class ArraySyntaxFixer extends AbstractFixer implements ConfigurableFixerI
                 if ('short' === $this->configuration['syntax']) {
                     $this->fixToShortArraySyntax($tokens, $index);
                 } else {
-                    $this->replaceArrayBracketsWithParentheses($tokens, $index);
-                    $slices[$index] = new Token([\T_ARRAY, 'array']);
+                    $slices[$index] = $this->prepareLongArraySyntax($tokens, $index);
                 }
             }
         }
@@ -116,12 +115,24 @@ final class ArraySyntaxFixer extends AbstractFixer implements ConfigurableFixerI
         ]);
     }
 
-    private function replaceArrayBracketsWithParentheses(Tokens $tokens, int $index): void
+    /**
+     * @return list<Token>
+     */
+    private function prepareLongArraySyntax(Tokens $tokens, int $index): array
     {
         $closeIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_ARRAY_BRACKET, $index);
 
         $tokens[$index] = new Token('(');
         $tokens[$closeIndex] = new Token(')');
+
+        $inserts = [new Token([\T_ARRAY, 'array'])];
+
+        // without whitespace the keyword and `array` would become a name, e.g. `return[1]` would become a call to `returnarray()`
+        if ($tokens[$index - 1]->isKeyword()) {
+            array_unshift($inserts, new Token([\T_WHITESPACE, ' ']));
+        }
+
+        return $inserts;
     }
 
     private function fixToShortArraySyntax(Tokens $tokens, int $index): void

@@ -132,7 +132,10 @@ final class NoUselessConcatOperatorFixer extends AbstractFixer implements Config
      */
     private function fixConcatOperation(Tokens $tokens, array $firstOperand, int $concatIndex, array $secondOperand): void
     {
-        if ($this->isValueChangedByMerge($tokens, $firstOperand, $secondOperand)) {
+        if (
+            $this->isOperandOfTighterOperator($tokens, $firstOperand, $secondOperand)
+            || $this->isValueChangedByMerge($tokens, $firstOperand, $secondOperand)
+        ) {
             return;
         }
 
@@ -379,6 +382,27 @@ final class NoUselessConcatOperatorFixer extends AbstractFixer implements Config
     }
 
     /**
+     * Checks whether an operator binding tighter than concatenation takes one of the two strings on its own.
+     *
+     * @param _ConcatOperandType $firstOperand
+     * @param _ConcatOperandType $secondOperand
+     */
+    private function isOperandOfTighterOperator(Tokens $tokens, array $firstOperand, array $secondOperand): bool
+    {
+        $arithmetic = ['+', '-', '*', '/', '%', [\T_POW], [\T_SL], [\T_SR]];
+
+        $before = $tokens[$tokens->getPrevMeaningfulToken($firstOperand['start'])];
+
+        if ($before->equalsAny([...$arithmetic, '!', '~', '@']) || $before->isCast()) {
+            return true;
+        }
+
+        $after = $tokens[$tokens->getNextMeaningfulToken($secondOperand['end'])];
+
+        return $after->equalsAny([...$arithmetic, '[', '(', [\T_DOUBLE_COLON], [\T_INSTANCEOF]]) || $after->isObjectOperator();
+    }
+
+    /**
      * Checks whether the end of the first string and the start of the second one get another meaning when they are joined.
      *
      * @param _ConcatOperandType $firstOperand
@@ -402,7 +426,7 @@ final class NoUselessConcatOperatorFixer extends AbstractFixer implements Config
                 .'|{\0\$' // "{" . "$a}"
                 .'|\$\0(?:{|'.$nameStart.')' // "$" . "a"
                 .'|\$'.$nameChar.'+(?:\??->'.$nameChar.'*\0'.$nameChar.'|\??-\0>'.$nameStart.'|\?\0->'.$nameStart.')' // "$a->b" . "c"
-            .')/',
+                .')/',
             substr($tokens->generatePartialCode($firstOperand['start'], $firstOperand['end']), 1, -1)
                 ."\0"
                 .substr($tokens->generatePartialCode($secondOperand['start'], $secondOperand['end']), 1, -1),
