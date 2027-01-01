@@ -577,25 +577,75 @@ class A
                 EOF,
         ];
 
-        yield '@var with callable syntax' => [
-            <<<'EOF'
-                <?php
+        yield 'closure parameter names' => [
+            '<?php class Foo { /** @var Closure(int $price, int $quantity): int */ public $foo; }',
+        ];
 
-                class Foo
-                {
-                    /** @var array<callable(string, Buzz): void> */
-                    protected $bar;
-                }
-                EOF,
-            <<<'EOF'
-                <?php
+        yield 'closure parameter names, then a variable name' => [
+            '<?php class Foo { /** @var Closure(int $price, int $quantity): int The total */ public $foo; }',
+            '<?php class Foo { /** @var Closure(int $price, int $quantity): int $foo The total */ public $foo; }',
+        ];
 
-                class Foo
-                {
-                    /** @var array<callable(string $baz, Buzz $buzz): void> */
-                    protected $bar;
-                }
-                EOF,
+        yield 'variable name before the type' => [
+            '<?php class Foo { /** @var Closure(int $price, int $quantity): int */ public $foo; }',
+            '<?php class Foo { /** @var $foo Closure(int $price, int $quantity): int */ public $foo; }',
+        ];
+
+        yield 'callable inside a generic type' => [
+            '<?php class Foo { /** @var array<callable(string $baz, Buzz $buzz): void> */ public $foo; }',
+        ];
+
+        yield 'nested closures' => [
+            '<?php class Foo { /** @var Closure(Closure(int $a): int $next, int ...$rest): int */ public $foo; }',
+            '<?php class Foo { /** @var Closure(Closure(int $a): int $next, int ...$rest): int $foo */ public $foo; }',
+        ];
+
+        yield 'by-reference and optional parameters' => [
+            '<?php class Foo { /** @var callable(int &$a, int $b=): void */ public $foo; }',
+            '<?php class Foo { /** @var callable(int &$a, int $b=): void $foo */ public $foo; }',
+        ];
+
+        yield 'parameter name that starts with the variable name' => [
+            '<?php class Foo { /** @var Closure(int $foo, int $foobar): int */ public $foo; }',
+            '<?php class Foo { /** @var Closure(int $foo, int $foobar): int $foo */ public $foo; }',
+        ];
+
+        yield 'variable name in the description' => [
+            '<?php class Foo { /** @var int Same as $bar */ public $foo; }',
+            '<?php class Foo { /** @var int $foo Same as $bar */ public $foo; }',
+        ];
+
+        yield 'multi-line closure type' => [
+            '<?php class Foo {
+                /**
+                 * @var Closure(
+                 *     int $price,
+                 *     int $quantity
+                 * ): int
+                 */
+                public $foo;
+            }',
+        ];
+
+        yield 'multi-line closure type with a parameter on the first line' => [
+            '<?php class Foo {
+                /**
+                 * @var Closure(int $price,
+                 *     int $quantity): int
+                 */
+                public $foo;
+            }',
+        ];
+
+        yield 'closure inside a multi-line array shape' => [
+            '<?php class Foo {
+                /**
+                 * @var array{
+                 *     total: Closure(int $price, int $quantity): int,
+                 * }
+                 */
+                public $foo;
+            }',
         ];
     }
 
