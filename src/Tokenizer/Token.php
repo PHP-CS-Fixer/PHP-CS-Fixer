@@ -439,7 +439,7 @@ final class Token
      * @phpstan-assert-if-true !=null $this->getId()
      * @phpstan-assert-if-true !='' $this->getContent()
      *
-     * @TODO v3.99+|v4.0: @MARKER_KIND_CLEANUP deprecate me as "kind===id" here and introduce new method to check against kind===->kind"
+     * @TODO v3.99+|v4.0: @MARKER_KIND_CLEANUP deprecate me as "kind===id", use `->kind === ...` or `->isAnyKind(...)`
      */
     public function isGivenKind($possibleKind): bool
     {
