@@ -41,3 +41,4 @@ Rules candidates
 - `@PHPUnit10x0Migration:risky <./PHPUnit10x0MigrationRisky.rst>`_
 - `@PHPUnit11x0Migration:risky <./PHPUnit11x0MigrationRisky.rst>`_
 - `@PHPUnit12x0Migration:risky <./PHPUnit12x0MigrationRisky.rst>`_
+- `@PHPUnit13x0Migration:risky <./PHPUnit13x0MigrationRisky.rst>`_
