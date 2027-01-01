@@ -593,6 +593,8 @@ class Tokens extends \SplFixedArray
      * @param null|int                $end          optional limit
      *
      * @return ($possibleKind is int ? array<int<0, max>, Token> : array<int, array<int<0, max>, Token>>)
+     *
+     * @TODO v3.99+|v4.0: @MARKER_KIND_CLEANUP deprecate me as "kind===id" here and introduce new method to check against kind===->kind"
      */
     public function findGivenKind($possibleKind, int $start = 0, ?int $end = null): array
     {
@@ -703,6 +705,8 @@ class Tokens extends \SplFixedArray
      * @param int                                   $index         token index
      * @param list<_PhpTokenPrototypePartial|Token> $tokens        possible tokens
      * @param bool                                  $caseSensitive perform a case sensitive comparison
+     *
+     * @TODO v3.99+|v4.0: @MARKER_KIND_CLEANUP deprecate me as "kind===id" here and introduce new method to check against kind===->kind"
      */
     public function getNextTokenOfKind(int $index, array $tokens = [], bool $caseSensitive = true): ?int
     {
@@ -750,6 +754,8 @@ class Tokens extends \SplFixedArray
      * @param int                                   $index         token index
      * @param list<_PhpTokenPrototypePartial|Token> $tokens        possible tokens
      * @param bool                                  $caseSensitive perform a case sensitive comparison
+     *
+     * @TODO v3.99+|v4.0: @MARKER_KIND_CLEANUP deprecate me as "kind===id" here and introduce new method to check against kind===->kind"
      */
     public function getPrevTokenOfKind(int $index, array $tokens = [], bool $caseSensitive = true): ?int
     {
@@ -763,6 +769,8 @@ class Tokens extends \SplFixedArray
      * @param -1|1                                  $direction
      * @param list<_PhpTokenPrototypePartial|Token> $tokens        possible tokens
      * @param bool                                  $caseSensitive perform a case sensitive comparison
+     *
+     * @TODO v3.99+|v4.0: @MARKER_KIND_CLEANUP deprecate me as "kind===id" here and introduce new method to check against kind===->kind"
      */
     public function getTokenOfKindSibling(int $index, int $direction, array $tokens = [], bool $caseSensitive = true): ?int
     {
@@ -795,6 +803,8 @@ class Tokens extends \SplFixedArray
      * @param int                                   $index     token index
      * @param -1|1                                  $direction
      * @param list<_PhpTokenPrototypePartial|Token> $tokens    possible tokens
+     *
+     * @TODO v3.99+|v4.0: @MARKER_KIND_CLEANUP deprecate me as "kind===id" here and introduce new method to check against kind===->kind"
      */
     public function getTokenNotOfKindSibling(int $index, int $direction, array $tokens = []): ?int
     {
@@ -811,6 +821,8 @@ class Tokens extends \SplFixedArray
      * @param int       $index     token index
      * @param -1|1      $direction
      * @param list<int> $kinds     possible tokens kinds
+     *
+     * @TODO v3.99+|v4.0: @MARKER_KIND_CLEANUP deprecate me as "kind===id" here and introduce new method to check against kind===->kind"
      */
     public function getTokenNotOfKindsSibling(int $index, int $direction, array $kinds = []): ?int
     {
@@ -885,7 +897,7 @@ class Tokens extends \SplFixedArray
     /**
      * Find a sequence of meaningful tokens and returns the array of their locations.
      *
-     * @param non-empty-list<_PhpTokenPrototypePartial|Token> $sequence      an array of token (kinds)
+     * @param non-empty-list<_PhpTokenPrototypePartial|Token> $sequence      an array of token
      * @param int                                             $start         start index, defaulting to the start of the file
      * @param null|int                                        $end           end index, defaulting to the end of the file
      * @param array<int, bool>|bool                           $caseSensitive global case sensitiveness or a list of booleans, whose keys should match
@@ -1635,6 +1647,8 @@ class Tokens extends \SplFixedArray
      * @param int                 $index     token index
      * @param -1|1                $direction
      * @param callable(int): bool $filter
+     *
+     * @TODO v3.99+|v4.0: @MARKER_KIND_CLEANUP clean me, we claim "of kind" but take any callback
      */
     private function getTokenNotOfKind(int $index, int $direction, callable $filter): ?int
     {
