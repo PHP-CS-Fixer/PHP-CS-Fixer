@@ -44,6 +44,13 @@ final class FixerFactory
     private FixerNameValidator $nameValidator;
 
     /**
+     * Lazy-loaded, use `getFixers()`.
+     *
+     * @var list<FixerInterface>
+     */
+    private ?array $fixers = null;
+
+    /**
      * Built-in fixers are kept as class names until they are needed.
      *
      * @var array<string, class-string<FixerInterface>|FixerInterface>
@@ -193,6 +200,7 @@ final class FixerFactory
             throw new \UnexpectedValueException($this->generateConflictMessage($fixerConflicts));
         }
 
+        $this->fixers = null;
         $this->fixersByName = $fixersByName;
 
         return $this;
@@ -219,6 +227,7 @@ final class FixerFactory
             throw new \UnexpectedValueException(\sprintf('Fixer named "%s" has invalid name.', $name));
         }
 
+        $this->fixers = null;
         $this->fixersByName[$name] = $fixer;
     }
 
@@ -227,7 +236,9 @@ final class FixerFactory
      */
     private function resolveFixers(): array
     {
-        return \array_map(fn (string $name): FixerInterface => $this->getFixer($name), array_keys($this->fixersByName));
+        $this->fixers ??= \array_map(fn (string $name): FixerInterface => $this->getFixer($name), array_keys($this->fixersByName));
+
+        return $this->fixers;
     }
 
     /**
