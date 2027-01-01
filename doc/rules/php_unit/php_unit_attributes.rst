@@ -99,6 +99,10 @@ The rule is part of the following rule sets:
 
   ``['keep_annotations' => false]``
 
+- `@PHPUnit13x0Migration:risky <./../../ruleSets/PHPUnit13x0MigrationRisky.rst>`_ with config:
+
+  ``['keep_annotations' => false]``
+
 - `@PHPUnit100Migration:risky <./../../ruleSets/PHPUnit100MigrationRisky.rst>`_ *(deprecated)* with config:
 
   ``['keep_annotations' => true]``
