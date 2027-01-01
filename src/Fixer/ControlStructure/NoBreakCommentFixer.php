@@ -30,6 +30,7 @@ use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
+use PhpCsFixer\TrimCharacters;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Options;
 
@@ -122,7 +123,7 @@ final class NoBreakCommentFixer extends AbstractFixer implements ConfigurableFix
                         return true;
                     },
                 ])
-                ->setNormalizer(static fn (Options $options, string $value): string => rtrim($value))
+                ->setNormalizer(static fn (Options $options, string $value): string => rtrim($value, TrimCharacters::DEFAULT))
                 ->setDefault('no break')
                 ->getOption(),
         ]);
@@ -204,8 +205,8 @@ final class NoBreakCommentFixer extends AbstractFixer implements ConfigurableFix
                     } else {
                         $text = $this->configuration['comment_text'];
                         $tokens[$commentPosition] = new Token([
-                            $tokens[$commentPosition]->getId(),
-                            str_ireplace($text, $text, $tokens[$commentPosition]->getContent()),
+                            $tokens[$commentPosition]->id,
+                            str_ireplace($text, $text, $tokens[$commentPosition]->content),
                         ]);
 
                         $this->ensureNewLineAt($tokens, $commentPosition);
@@ -231,7 +232,7 @@ final class NoBreakCommentFixer extends AbstractFixer implements ConfigurableFix
 
         $text = preg_quote($this->configuration['comment_text'], '~');
 
-        return Preg::match("~^((//|#)\\s*{$text}\\s*)|(/\\*\\*?\\s*{$text}(\\s+.*)*\\*/)$~i", $token->getContent());
+        return Preg::match("~^((//|#)\\s*{$text}\\s*)|(/\\*\\*?\\s*{$text}(\\s+.*)*\\*/)$~i", $token->content);
     }
 
     private function insertCommentAt(Tokens $tokens, int $casePosition): void
@@ -239,24 +240,24 @@ final class NoBreakCommentFixer extends AbstractFixer implements ConfigurableFix
         $lineEnding = $this->whitespacesConfig->getLineEnding();
         $newlinePosition = $this->ensureNewLineAt($tokens, $casePosition);
         $newlineToken = $tokens[$newlinePosition];
-        $nbNewlines = substr_count($newlineToken->getContent(), $lineEnding);
+        $nbNewlines = substr_count($newlineToken->content, $lineEnding);
 
-        if ($newlineToken->isGivenKind(\T_OPEN_TAG) && Preg::match('/\R/', $newlineToken->getContent())) {
+        if ($newlineToken->isGivenKind(\T_OPEN_TAG) && Preg::match('/\R/', $newlineToken->content)) {
             ++$nbNewlines;
-        } elseif ($tokens[$newlinePosition - 1]->isGivenKind(\T_OPEN_TAG) && Preg::match('/\R/', $tokens[$newlinePosition - 1]->getContent())) {
+        } elseif ($tokens[$newlinePosition - 1]->isGivenKind(\T_OPEN_TAG) && Preg::match('/\R/', $tokens[$newlinePosition - 1]->content)) {
             ++$nbNewlines;
 
-            if (!Preg::match('/\R/', $newlineToken->getContent())) {
-                $tokens[$newlinePosition] = new Token([$newlineToken->getId(), $lineEnding.$newlineToken->getContent()]);
+            if (!Preg::match('/\R/', $newlineToken->content)) {
+                $tokens[$newlinePosition] = new Token([$newlineToken->id, $lineEnding.$newlineToken->content]);
             }
         }
 
         if ($nbNewlines > 1) {
-            Preg::match('/^(.*?)(\R\h*)$/s', $newlineToken->getContent(), $matches);
+            Preg::match('/^(.*?)(\R\h*)$/s', $newlineToken->content, $matches);
             \assert(isset($matches[1], $matches[2]));
 
             $indent = WhitespacesAnalyzer::detectIndent($tokens, $newlinePosition - 1);
-            $tokens[$newlinePosition] = new Token([$newlineToken->getId(), $matches[1].$lineEnding.$indent]);
+            $tokens[$newlinePosition] = new Token([$newlineToken->id, $matches[1].$lineEnding.$indent]);
             $tokens->insertAt(++$newlinePosition, new Token([\T_WHITESPACE, $matches[2]]));
         }
 
@@ -277,8 +278,8 @@ final class NoBreakCommentFixer extends AbstractFixer implements ConfigurableFix
             if ($whitespaceToken->isGivenKind(\T_OPEN_TAG)) {
                 $content = Preg::replace('/\R/', '', $content);
 
-                if (!Preg::match('/\R/', $whitespaceToken->getContent())) {
-                    $tokens[$position - 1] = new Token([\T_OPEN_TAG, Preg::replace('/\s+$/', $lineEnding, $whitespaceToken->getContent())]);
+                if (!Preg::match('/\R/', $whitespaceToken->content)) {
+                    $tokens[$position - 1] = new Token([\T_OPEN_TAG, Preg::replace('/\s+$/', $lineEnding, $whitespaceToken->content)]);
                 }
             }
 
@@ -291,11 +292,11 @@ final class NoBreakCommentFixer extends AbstractFixer implements ConfigurableFix
             return $position - 1;
         }
 
-        if ($tokens[$position - 2]->isGivenKind(\T_OPEN_TAG) && Preg::match('/\R/', $tokens[$position - 2]->getContent())) {
+        if ($tokens[$position - 2]->isGivenKind(\T_OPEN_TAG) && Preg::match('/\R/', $tokens[$position - 2]->content)) {
             $content = Preg::replace('/^\R/', '', $content);
         }
 
-        if (!Preg::match('/\R/', $whitespaceToken->getContent())) {
+        if (!Preg::match('/\R/', $whitespaceToken->content)) {
             $tokens[$position - 1] = new Token([\T_WHITESPACE, $content]);
         }
 
@@ -315,7 +316,7 @@ final class NoBreakCommentFixer extends AbstractFixer implements ConfigurableFix
         $whitespaceToken = $tokens[$whitespacePosition];
 
         if ($whitespaceToken->isGivenKind(\T_WHITESPACE)) {
-            $content = Preg::replace($regex, '', $whitespaceToken->getContent());
+            $content = Preg::replace($regex, '', $whitespaceToken->content);
 
             $tokens->ensureWhitespaceAtIndex($whitespacePosition, 0, $content);
         }
@@ -335,7 +336,7 @@ final class NoBreakCommentFixer extends AbstractFixer implements ConfigurableFix
         } elseif ($initialToken->isGivenKind(\T_CLASS)) {
             $openParenthesisPosition = $tokens->getNextMeaningfulToken($position);
 
-            if ('(' === $tokens[$openParenthesisPosition]->getContent()) {
+            if ('(' === $tokens[$openParenthesisPosition]->content) {
                 $position = $tokens->findBlockEnd(
                     Tokens::BLOCK_TYPE_PARENTHESIS,
                     $openParenthesisPosition,
@@ -349,7 +350,7 @@ final class NoBreakCommentFixer extends AbstractFixer implements ConfigurableFix
             $position = $tokens->getNextMeaningfulToken($position);
         }
 
-        if ('{' !== $tokens[$position]->getContent()) {
+        if ('{' !== $tokens[$position]->content) {
             return $tokens->getNextTokenOfKind($position, [';']);
         }
 

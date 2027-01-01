@@ -221,9 +221,7 @@ final class YodaStyleFixer extends AbstractFixer implements ConfigurableFixerInt
             $index = $tokens->findBlockEnd($block['type'], $index) + 1;
         }
 
-        $prev = $tokens->getPrevMeaningfulToken($index);
-
-        return $tokens[$prev]->isGivenKind(\T_CLOSE_TAG) ? $tokens->getPrevMeaningfulToken($prev) : $prev;
+        return $tokens->getPrevMeaningfulToken($index);
     }
 
     /**
@@ -287,14 +285,14 @@ final class YodaStyleFixer extends AbstractFixer implements ConfigurableFixerInt
     {
         for ($i = \count($tokens) - 1; $i > 1; --$i) {
             if ($tokens[$i]->isGivenKind($this->candidateTypes)) {
-                \assert(isset($this->candidateTypesConfiguration[$tokens[$i]->getId()]));
-                $yoda = $this->candidateTypesConfiguration[$tokens[$i]->getId()];
+                \assert(isset($this->candidateTypesConfiguration[$tokens[$i]->id]));
+                $yoda = $this->candidateTypesConfiguration[$tokens[$i]->id];
             } elseif (
                 ($tokens[$i]->equals('<') && \in_array('<', $this->candidateTypes, true))
                 || ($tokens[$i]->equals('>') && \in_array('>', $this->candidateTypes, true))
             ) {
-                \assert(isset($this->candidateTypesConfiguration[$tokens[$i]->getContent()]));
-                $yoda = $this->candidateTypesConfiguration[$tokens[$i]->getContent()];
+                \assert(isset($this->candidateTypesConfiguration[$tokens[$i]->content]));
+                $yoda = $this->candidateTypesConfiguration[$tokens[$i]->content];
             } else {
                 continue;
             }
@@ -339,8 +337,8 @@ final class YodaStyleFixer extends AbstractFixer implements ConfigurableFixerInt
         int $startRight,
         int $endRight
     ): int {
-        $type = $tokens[$compareOperatorIndex]->getId();
-        $content = $tokens[$compareOperatorIndex]->getContent();
+        $type = $tokens[$compareOperatorIndex]->id;
+        $content = $tokens[$compareOperatorIndex]->content;
 
         if (null !== $type && \array_key_exists($type, $this->candidatesMap)) {
             $tokens[$compareOperatorIndex] = clone $this->candidatesMap[$type];
@@ -460,8 +458,10 @@ final class YodaStyleFixer extends AbstractFixer implements ConfigurableFixerInt
                 \T_BOOLEAN_AND,  // &&
                 \T_BOOLEAN_OR,   // ||
                 \T_CASE,         // case
+                \T_CLOSE_TAG,
                 \T_DOUBLE_ARROW, // =>
                 \T_ECHO,         // echo
+                \T_ELLIPSIS,     // ...
                 \T_GOTO,         // goto
                 \T_LOGICAL_AND,  // and
                 \T_LOGICAL_OR,   // or

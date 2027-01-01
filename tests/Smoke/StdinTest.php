@@ -46,7 +46,7 @@ final class StdinTest extends AbstractSmokeTestCase
     {
         $cwd = __DIR__.'/../..';
 
-        $command = 'php php-cs-fixer fix --sequential --rules=@PSR2 --dry-run --diff --using-cache=no';
+        $command = 'php php-cs-fixer fix --sequential --rules=@PSR2 --dry-run --diff --using-cache=no --allow-unsupported-php-version=yes';
         $inputFile = 'tests/Fixtures/Integration/set/@PSR2.test-in.php';
 
         $fileResult = CommandExecutor::create("{$command} {$inputFile}", $cwd)->getResult(false);
@@ -85,7 +85,7 @@ final class StdinTest extends AbstractSmokeTestCase
     {
         $cwd = __DIR__.'/../..';
 
-        $command = 'php php-cs-fixer fix --sequential --rules=@PSR2 --using-cache=no --config=- --format=raw -';
+        $command = 'php php-cs-fixer fix --sequential --rules=@PSR2 --using-cache=no --config=- --format=raw --allow-unsupported-php-version=yes -';
         $inputFile = 'tests/Fixtures/Integration/set/@PSR2.test-in.php';
         $expectedFile = 'tests/Fixtures/Integration/set/@PSR2.test-out.php';
 
@@ -101,7 +101,7 @@ final class StdinTest extends AbstractSmokeTestCase
     {
         $cwd = __DIR__.'/../..';
 
-        $command = 'php php-cs-fixer fix --sequential --rules=@PSR2 --using-cache=no --config=- --format=raw -';
+        $command = 'php php-cs-fixer fix --sequential --rules=@PSR2 --using-cache=no --config=- --format=raw --allow-unsupported-php-version=yes -';
         $inputFile = 'tests/Fixtures/Integration/set/@PSR2.test-out.php';
 
         $result = CommandExecutor::create("{$command} < {$inputFile}", $cwd)->getResult(false);
@@ -121,7 +121,7 @@ final class StdinTest extends AbstractSmokeTestCase
 
         $result = CommandExecutor::create(
             'printf %s '.escapeshellarg($input)
-                .' | php php-cs-fixer fix --sequential --rules=@PSR2 --using-cache=no --config=- --format=raw --ansi -',
+                .' | php php-cs-fixer fix --sequential --rules=@PSR2 --using-cache=no --config=- --format=raw --ansi --allow-unsupported-php-version=yes -',
             $cwd,
         )->getResult(false);
 
@@ -133,7 +133,7 @@ final class StdinTest extends AbstractSmokeTestCase
         $cwd = __DIR__.'/../..';
 
         $result = CommandExecutor::create(
-            'php php-cs-fixer fix --sequential --rules=@PSR2 --using-cache=no --config=- --format=raw --dry-run tests/Fixtures/Integration/set/@PSR2.test-in.php',
+            'php php-cs-fixer fix --sequential --rules=@PSR2 --using-cache=no --config=- --format=raw --dry-run --allow-unsupported-php-version=yes tests/Fixtures/Integration/set/@PSR2.test-in.php',
             $cwd,
         )->getResult(false);
 

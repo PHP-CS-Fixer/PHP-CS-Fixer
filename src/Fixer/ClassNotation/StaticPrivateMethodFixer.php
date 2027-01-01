@@ -39,6 +39,14 @@ final class StaticPrivateMethodFixer extends AbstractFixer
         '__wakeup' => true,
     ];
 
+    private const CODE_LOADING_KINDS = [
+        \T_EVAL,
+        \T_INCLUDE,
+        \T_INCLUDE_ONCE,
+        \T_REQUIRE,
+        \T_REQUIRE_ONCE,
+    ];
+
     public function getDefinition(): FixerDefinitionInterface
     {
         return new FixerDefinition(
@@ -65,9 +73,9 @@ final class StaticPrivateMethodFixer extends AbstractFixer
             ],
             null,
             'Risky when the method:'
-            .' contains dynamic generated calls to the instance,'
-            .' is dynamically referenced,'
-            .' is referenced inside a Trait the class uses.',
+                .' contains dynamic generated calls to the instance,'
+                .' is dynamically referenced,'
+                .' is referenced inside a Trait the class uses.',
         );
     }
 
@@ -108,7 +116,7 @@ final class StaticPrivateMethodFixer extends AbstractFixer
                 $classOpen = $tokens->getNextTokenOfKind($index, ['{']);
                 $classClose = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $classOpen);
 
-                $className = $tokensAnalyzer->isAnonymousClass($index) ? null : $tokens[$tokens->getNextMeaningfulToken($index)]->getContent();
+                $className = $tokensAnalyzer->isAnonymousClass($index) ? null : $tokens[$tokens->getNextMeaningfulToken($index)]->content;
 
                 $anythingChanged = $this->fixClass($tokens, $tokensAnalyzer, $className, $classOpen, $classClose) || $anythingChanged;
             }
@@ -127,7 +135,7 @@ final class StaticPrivateMethodFixer extends AbstractFixer
             }
 
             $methodNameIndex = $tokens->getNextMeaningfulToken($functionKeywordIndex);
-            $methodName = strtolower($tokens[$methodNameIndex]->getContent());
+            $methodName = strtolower($tokens[$methodNameIndex]->content);
             $fixedMethods[$methodName] = true;
 
             $tokens->insertSlices([$functionKeywordIndex => [new Token([\T_STATIC, 'static']), new Token([\T_WHITESPACE, ' '])]]);
@@ -153,21 +161,13 @@ final class StaticPrivateMethodFixer extends AbstractFixer
     private function skipMethod(Tokens $tokens, TokensAnalyzer $tokensAnalyzer, ?string $className, int $functionKeywordIndex, int $methodOpen, int $methodClose, array $instanceMethods): bool
     {
         $methodNameIndex = $tokens->getNextMeaningfulToken($functionKeywordIndex);
-        $methodName = strtolower($tokens[$methodNameIndex]->getContent());
+        $methodName = strtolower($tokens[$methodNameIndex]->content);
         if (isset(self::MAGIC_METHODS[$methodName])) {
             return true;
         }
 
-        $prevTokenIndex = $tokens->getPrevMeaningfulToken($functionKeywordIndex);
-        if ($tokens[$prevTokenIndex]->isGivenKind(\T_FINAL)) {
-            $prevTokenIndex = $tokens->getPrevMeaningfulToken($prevTokenIndex);
-        }
-        if (!$tokens[$prevTokenIndex]->isGivenKind(\T_PRIVATE)) {
-            return true;
-        }
-
-        $prePrevTokenIndex = $tokens->getPrevMeaningfulToken($prevTokenIndex);
-        if ($tokens[$prePrevTokenIndex]->isGivenKind(\T_STATIC)) {
+        $methodAttributes = $tokensAnalyzer->getMethodAttributes($functionKeywordIndex);
+        if (\T_PRIVATE !== $methodAttributes['visibility'] || $methodAttributes['static']) {
             return true;
         }
 
@@ -191,8 +191,9 @@ final class StaticPrivateMethodFixer extends AbstractFixer
                 $argumentsBraceIndex = $tokens->getNextMeaningfulToken($methodNameIndex);
 
                 if (
-                    !$tokens[$operatorIndex]->isGivenKind(\T_OBJECT_OPERATOR)
-                    || $methodName !== strtolower($tokens[$methodNameIndex]->getContent())
+                    $tokens[$index - 1]->isGivenKind(\T_CURLY_OPEN) // "{$this->foo()}" case, cannot be replaced
+                    || !$tokens[$operatorIndex]->isGivenKind(\T_OBJECT_OPERATOR)
+                    || $methodName !== strtolower($tokens[$methodNameIndex]->content)
                     || !$tokens[$argumentsBraceIndex]->equals('(')
                 ) {
                     return true;
@@ -201,6 +202,10 @@ final class StaticPrivateMethodFixer extends AbstractFixer
 
             if ($tokens[$index]->equals([\T_STRING, 'debug_backtrace'])) {
                 return true;
+            }
+
+            if ($tokens[$index]->isGivenKind(self::CODE_LOADING_KINDS)) {
+                return true; // the loaded code can use "$this"
             }
 
             if ($tokens[$index]->isGivenKind(\T_DOUBLE_COLON) && $this->isInstanceMethodCall($tokens, $className, $index, $instanceMethods)) {
@@ -234,7 +239,7 @@ final class StaticPrivateMethodFixer extends AbstractFixer
         }
 
         return $tokens[$classIndex]->equalsAny($classNames, false)
-            && isset($instanceMethods[strtolower($tokens[$nameIndex]->getContent())]);
+            && isset($instanceMethods[strtolower($tokens[$nameIndex]->content)]);
     }
 
     /**
@@ -253,7 +258,7 @@ final class StaticPrivateMethodFixer extends AbstractFixer
 
             if ($tokens[$index]->isGivenKind(\T_FUNCTION) && !$tokensAnalyzer->getMethodAttributes($index)['static']) {
                 $nameIndex = $tokens->getNextTokenOfKind($index, [[\T_STRING]]);
-                $methods[strtolower($tokens[$nameIndex]->getContent())] = true;
+                $methods[strtolower($tokens[$nameIndex]->content)] = true;
             }
         }
 
@@ -290,6 +295,10 @@ final class StaticPrivateMethodFixer extends AbstractFixer
                 continue;
             }
 
+            if ($tokens[$index - 1]->isGivenKind(\T_CURLY_OPEN)) {
+                continue; // "{self::foo()}" would not be interpolated
+            }
+
             $objectOperatorIndex = $tokens->getNextMeaningfulToken($index);
             if (!$tokens[$objectOperatorIndex]->isGivenKind(\T_OBJECT_OPERATOR)) {
                 continue;
@@ -301,7 +310,7 @@ final class StaticPrivateMethodFixer extends AbstractFixer
                 continue;
             }
 
-            $currentMethodName = strtolower($tokens[$methodNameIndex]->getContent());
+            $currentMethodName = strtolower($tokens[$methodNameIndex]->content);
             if (!isset($fixedMethods[$currentMethodName])) {
                 continue;
             }

@@ -415,6 +415,11 @@ final class PhpdocTagTypeFixerTest extends AbstractFixerTestCase
             '<?php
 /** @internal Foo Bar {@see JsonSerializable} */',
         ];
+
+        yield [
+            "<?php\r\n/**\r\n * @inheritDoc\r\n */\r\nfunction foo() {}\r\n\r\n/**\r\n * Foo {@inheritDoc} bar\r\n */\r\nfunction bar() {}\r\n",
+            "<?php\r\n/**\r\n * {@inheritDoc}\r\n */\r\nfunction foo() {}\r\n\r\n/**\r\n * Foo {@inheritDoc} bar\r\n */\r\nfunction bar() {}\r\n",
+        ];
     }
 
     public function testInvalidConfiguration(): void

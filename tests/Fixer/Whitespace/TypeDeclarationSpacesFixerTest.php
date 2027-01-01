@@ -663,5 +663,43 @@ class Foo
             '<?php class Foo { final int $i; }',
             '<?php class Foo { final int$i; }',
         ];
+
+        yield 'abstract property' => [
+            '<?php abstract class Foo { abstract int $i { get; } }',
+            '<?php abstract class Foo { abstract int$i { get; } }',
+        ];
+
+        yield 'abstract property without type' => [
+            '<?php abstract class Foo { abstract $a { get; } }',
+        ];
+
+        yield 'abstract properties with complex types and other modifiers' => [
+            <<<'PHP'
+                <?php
+                abstract class Foo
+                {
+                    abstract ?int $a { get; }
+                    abstract int|string $b { get; }
+                    abstract (A&B)|null $c { get; }
+                    abstract protected int $d { get; }
+                    public abstract int $e { get; }
+                    abstract protected(set) int $f { get; set; }
+                    abstract function bar(int $g): int;
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                abstract class Foo
+                {
+                    abstract ?int  $a { get; }
+                    abstract int|string  $b { get; }
+                    abstract (A&B)|null  $c { get; }
+                    abstract protected int  $d { get; }
+                    public abstract int  $e { get; }
+                    abstract protected(set) int  $f { get; set; }
+                    abstract function bar(int  $g): int;
+                }
+                PHP,
+        ];
     }
 }

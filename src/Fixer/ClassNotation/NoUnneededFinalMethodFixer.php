@@ -195,7 +195,7 @@ final class NoUnneededFinalMethodFixer extends AbstractFixer implements Configur
 
             $element['method_of_enum'] = false;
             $element['class_is_final'] = $classesAreFinal[$classIndex];
-            $element['method_is_constructor'] = '__construct' === strtolower($tokens[$tokens->getNextMeaningfulToken($index)]->getContent());
+            $element['method_is_constructor'] = '__construct' === strtolower($tokens[$tokens->getNextMeaningfulToken($index)]->content);
 
             yield $element;
         }

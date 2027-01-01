@@ -44,6 +44,7 @@ final class SymfonyRiskySet extends AbstractRuleSetDefinition
             'get_class_to_class_keyword' => true,
             'implode_call' => true,
             'is_null' => true,
+            'lambda_not_used_import' => true,
             'logical_operators' => true,
             'modern_serialization_methods' => true,
             'modernize_strpos' => true,

@@ -24,6 +24,7 @@ use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
+use PhpCsFixer\TrimCharacters;
 
 /**
  * @deprecated
@@ -106,18 +107,18 @@ final class ClassKeywordRemoveFixer extends AbstractFixer implements DeprecatedF
                     break;
                 }
 
-                $import .= $tokens[$index]->getContent();
+                $import .= $tokens[$index]->content;
             }
 
             // Imports group (PHP 7 spec)
             if ($tokens[$index]->isGivenKind(CT::T_GROUP_IMPORT_BRACE_OPEN)) {
                 $groupEndIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_GROUP_IMPORT_BRACE, $index);
                 $groupImports = \array_map(
-                    static fn (string $import): string => trim($import),
+                    static fn (string $import): string => trim($import, TrimCharacters::DEFAULT),
                     explode(',', $tokens->generatePartialCode($index + 1, $groupEndIndex - 1)),
                 );
                 foreach ($groupImports as $groupImport) {
-                    $groupImportParts = \array_map(static fn (string $import): string => trim($import), explode(' as ', $groupImport));
+                    $groupImportParts = \array_map(static fn (string $import): string => trim($import, TrimCharacters::DEFAULT), explode(' as ', $groupImport));
                     if (2 === \count($groupImportParts)) {
                         $this->imports[$groupImportParts[1]] = $import.$groupImportParts[0];
                     } else {
@@ -126,7 +127,7 @@ final class ClassKeywordRemoveFixer extends AbstractFixer implements DeprecatedF
                 }
             } elseif ($tokens[$index]->isGivenKind(\T_AS)) {
                 $aliasIndex = $tokens->getNextMeaningfulToken($index);
-                $alias = $tokens[$aliasIndex]->getContent();
+                $alias = $tokens[$aliasIndex]->content;
                 $this->imports[$alias] = $import;
             } else {
                 $this->imports[] = $import;
@@ -206,7 +207,7 @@ final class ClassKeywordRemoveFixer extends AbstractFixer implements DeprecatedF
         }
 
         for ($i = $classBeginIndex; $i <= $classIndex; ++$i) {
-            if (!$tokens[$i]->isComment() && !($tokens[$i]->isWhitespace() && str_contains($tokens[$i]->getContent(), "\n"))) {
+            if (!$tokens[$i]->isComment() && !($tokens[$i]->isWhitespace() && str_contains($tokens[$i]->content, "\n"))) {
                 $tokens->clearAt($i);
             }
         }

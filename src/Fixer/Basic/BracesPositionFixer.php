@@ -367,7 +367,7 @@ final class BracesPositionFixer extends AbstractFixer implements ConfigurableFix
 
                     if (
                         ($allowSingleLineIfEmpty && !$tokenInsideBraces->isWhitespace() && !$tokenInsideBraces->isComment())
-                        || ($tokenInsideBraces->isWhitespace() && false !== strpbrk($tokenInsideBraces->getContent(), "\r\n"))
+                        || ($tokenInsideBraces->isWhitespace() && false !== strpbrk($tokenInsideBraces->content, "\r\n"))
                     ) {
                         $addNewlinesInsideBraces = true;
 
@@ -375,7 +375,7 @@ final class BracesPositionFixer extends AbstractFixer implements ConfigurableFix
                     }
                 }
 
-                if (!$addNewlinesInsideBraces && null === $allowSingleLineUntil) {
+                if (!$addNewlinesInsideBraces && (null === $allowSingleLineUntil || $closeBraceIndex > $allowSingleLineUntil)) {
                     $allowSingleLineUntil = $closeBraceIndex;
                 }
             }
@@ -408,7 +408,7 @@ final class BracesPositionFixer extends AbstractFixer implements ConfigurableFix
                         }
                         if (
                             $tokens[$previousTokenIndex]->isWhitespace()
-                            && false !== strpbrk($tokens[$previousTokenIndex]->getContent(), "\r\n")
+                            && false !== strpbrk($tokens[$previousTokenIndex]->content, "\r\n")
                         ) {
                             $whitespace = ' ';
                         }
@@ -432,13 +432,13 @@ final class BracesPositionFixer extends AbstractFixer implements ConfigurableFix
                         $moveBraceToIndex = $previousMeaningfulIndex + 1;
                     }
                 }
-            } elseif (!$tokens[$openBraceIndex - 1]->isWhitespace() || false === strpbrk($tokens[$openBraceIndex - 1]->getContent(), "\r\n")) {
+            } elseif (!$tokens[$openBraceIndex - 1]->isWhitespace() || false === strpbrk($tokens[$openBraceIndex - 1]->content, "\r\n")) {
                 for ($indexAfterOpenBrace = $openBraceIndex + 1; $indexAfterOpenBrace < $closeBraceIndex; ++$indexAfterOpenBrace) {
-                    if ($tokens[$indexAfterOpenBrace]->isWhitespace() && false !== strpbrk($tokens[$indexAfterOpenBrace]->getContent(), "\r\n")) {
+                    if ($tokens[$indexAfterOpenBrace]->isWhitespace() && false !== strpbrk($tokens[$indexAfterOpenBrace]->content, "\r\n")) {
                         break;
                     }
 
-                    if ($tokens[$indexAfterOpenBrace]->isComment() && !str_starts_with($tokens[$indexAfterOpenBrace]->getContent(), '/*')) {
+                    if ($tokens[$indexAfterOpenBrace]->isComment() && !str_starts_with($tokens[$indexAfterOpenBrace]->content, '/*')) {
                         $moveBraceToIndex = $indexAfterOpenBrace;
                     }
                 }
@@ -450,8 +450,8 @@ final class BracesPositionFixer extends AbstractFixer implements ConfigurableFix
                 $delta = $openBraceIndex < $moveBraceToIndex ? 1 : -1;
 
                 if ($tokens[$openBraceIndex + $delta]->isWhitespace()) {
-                    if (-1 === $delta && false !== strpbrk($tokens[$openBraceIndex - 1]->getContent(), "\r\n")) {
-                        $content = Preg::replace('/^(\h*?\R)?\h*/', '', $tokens[$openBraceIndex + 1]->getContent());
+                    if (-1 === $delta && false !== strpbrk($tokens[$openBraceIndex - 1]->content, "\r\n")) {
+                        $content = Preg::replace('/^(\h*?\R)?\h*/', '', $tokens[$openBraceIndex + 1]->content);
                         if ('' !== $content) {
                             $tokens[$openBraceIndex + 1] = new Token([\T_WHITESPACE, $content]);
                         } else {
@@ -472,7 +472,7 @@ final class BracesPositionFixer extends AbstractFixer implements ConfigurableFix
                 if ($tokens[$openBraceIndex]->isWhitespace() && $tokens[$openBraceIndex + 1]->isWhitespace()) {
                     $tokens[$openBraceIndex] = new Token([
                         \T_WHITESPACE,
-                        $tokens[$openBraceIndex]->getContent().$tokens[$openBraceIndex + 1]->getContent(),
+                        $tokens[$openBraceIndex]->content.$tokens[$openBraceIndex + 1]->content,
                     ]);
                     $tokens->clearAt($openBraceIndex + 1);
                 }
@@ -501,7 +501,7 @@ final class BracesPositionFixer extends AbstractFixer implements ConfigurableFix
 
             $prevToken = $tokens[$prevIndex];
 
-            if ($prevToken->isWhitespace() && false !== strpbrk($prevToken->getContent(), "\r\n")) {
+            if ($prevToken->isWhitespace() && false !== strpbrk($prevToken->content, "\r\n")) {
                 continue;
             }
 
@@ -528,7 +528,7 @@ final class BracesPositionFixer extends AbstractFixer implements ConfigurableFix
         for (++$index, $max = \count($tokens) - 1; $index < $max; ++$index) {
             $token = $tokens[$index];
             if (!$token->isComment()) {
-                return $token->isWhitespace() && false !== strpbrk($token->getContent(), "\r\n");
+                return $token->isWhitespace() && false !== strpbrk($token->content, "\r\n");
             }
         }
 
@@ -539,7 +539,7 @@ final class BracesPositionFixer extends AbstractFixer implements ConfigurableFix
     {
         $token = $tokens[$index + 1];
 
-        if ($token->isWhitespace() && false === strpbrk($token->getContent(), "\r\n")) {
+        if ($token->isWhitespace() && false === strpbrk($token->content, "\r\n")) {
             $token = $tokens[$index + 2];
         }
 

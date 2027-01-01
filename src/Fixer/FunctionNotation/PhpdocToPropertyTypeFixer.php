@@ -132,7 +132,7 @@ final class PhpdocToPropertyTypeFixer extends AbstractPhpdocToTypeDeclarationFix
 
         foreach ($tokens as $index => $token) {
             if ($token->isGivenKind(\T_DOC_COMMENT)) {
-                $typesToExclude = array_merge($typesToExclude, self::getTypesToExclude($token->getContent()));
+                $typesToExclude = array_merge($typesToExclude, self::getTypesToExclude($token->content));
 
                 continue;
             }
@@ -208,6 +208,15 @@ final class PhpdocToPropertyTypeFixer extends AbstractPhpdocToTypeDeclarationFix
                 continue;
             }
 
+            // unlike for a parameter, PHP does not make the type nullable when the default value is `null`
+            if (!$isNullable && $this->hasNullAsDefaultValue($tokens, $propertyIndices)) {
+                if (!str_contains($propertyType, '|')) {
+                    $isNullable = true;
+                } elseif (!str_ends_with($propertyType, '|null')) {
+                    $propertyType .= '|null';
+                }
+            }
+
             if (!$this->isValidSyntax(\sprintf(self::TYPE_CHECK_TEMPLATE, $propertyType))) {
                 continue;
             }
@@ -248,13 +257,29 @@ final class PhpdocToPropertyTypeFixer extends AbstractPhpdocToTypeDeclarationFix
 
         while (!$tokens[$index]->equals(';')) {
             if ($tokens[$index]->isGivenKind(\T_VARIABLE)) {
-                $properties[$tokens[$index]->getContent()] = $index;
+                $properties[$tokens[$index]->content] = $index;
             }
 
             $index = $tokens->getNextMeaningfulToken($index);
         }
 
         return $properties;
+    }
+
+    /**
+     * @param array<string, int> $propertyIndices
+     */
+    private function hasNullAsDefaultValue(Tokens $tokens, array $propertyIndices): bool
+    {
+        foreach ($propertyIndices as $propertyIndex) {
+            $index = $tokens->getNextMeaningfulToken($propertyIndex);
+
+            if ($tokens[$index]->equals('=') && $tokens[$tokens->getNextMeaningfulToken($index)]->equals([\T_STRING, 'null'], false)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

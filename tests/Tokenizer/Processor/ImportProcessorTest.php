@@ -45,7 +45,7 @@ final class ImportProcessorTest extends TestCase
             implode(
                 '',
                 \array_map(
-                    static fn (Token $token): string => $token->getContent(),
+                    static fn (Token $token): string => $token->content,
                     ImportProcessor::tokenizeName($symbol),
                 ),
             ),

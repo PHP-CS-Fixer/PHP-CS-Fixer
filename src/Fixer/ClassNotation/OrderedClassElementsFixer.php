@@ -418,7 +418,7 @@ Custom values:
                 }
 
                 if ($token->isGivenKind([\T_PROTECTED, \T_PRIVATE])) {
-                    $element['visibility'] = strtolower($token->getContent());
+                    $element['visibility'] = strtolower($token->content);
 
                     continue;
                 }
@@ -437,12 +437,12 @@ Custom values:
                 }
 
                 if ('property' === $element['type']) {
-                    $element['name'] = $tokens[$i]->getContent();
+                    $element['name'] = $tokens[$i]->content;
                 } elseif ('constant' === $element['type']) {
                     $equalsSignIndex = $tokens->getNextTokenOfKind($i, ['=']);
-                    $element['name'] = $tokens[$tokens->getPrevMeaningfulToken($equalsSignIndex)]->getContent();
+                    $element['name'] = $tokens[$tokens->getPrevMeaningfulToken($equalsSignIndex)]->content;
                 } elseif (\in_array($element['type'], ['use_trait', 'case', 'method', 'magic', 'construct', 'destruct'], true)) {
-                    $element['name'] = $tokens[$tokens->getNextMeaningfulToken($i)]->getContent();
+                    $element['name'] = $tokens[$tokens->getNextMeaningfulToken($i)]->content;
                 }
 
                 $element['end'] = $this->findElementEnd($tokens, $i);
@@ -502,10 +502,10 @@ Custom values:
                 [\T_STRING, 'doTearDown'],
             ], false)
         ) {
-            return ['phpunit', strtolower($nameToken->getContent())];
+            return ['phpunit', strtolower($nameToken->content)];
         }
 
-        return str_starts_with($nameToken->getContent(), '__') ? 'magic' : 'method';
+        return str_starts_with($nameToken->content, '__') ? 'magic' : 'method';
     }
 
     private function findElementEnd(Tokens $tokens, int $index): int
@@ -672,13 +672,13 @@ Custom values:
         if (
             false !== $previousToken
             && $previousToken->isComment()
-            && !str_starts_with($previousToken->getContent(), '/*')
-            && !Preg::match('/^\h*\R/', $token->getContent())
+            && !str_starts_with($previousToken->content, '/*')
+            && !Preg::match('/^\h*\R/', $token->content)
         ) {
             $lineEnding = $this->whitespacesConfig->getLineEnding();
 
             if ($token->isWhitespace()) {
-                $token = new Token([\T_WHITESPACE, $lineEnding.$token->getContent()]);
+                $token = new Token([\T_WHITESPACE, $lineEnding.$token->content]);
             } else {
                 $tokens[] = new Token([\T_WHITESPACE, $lineEnding]);
             }

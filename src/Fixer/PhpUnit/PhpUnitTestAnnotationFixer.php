@@ -85,7 +85,7 @@ final class PhpUnitTestAnnotationFixer extends AbstractPhpUnitFixer implements C
             ],
             null,
             'This fixer may change the name of your tests, and could cause incompatibility with'
-            .' abstract classes or interfaces.',
+                .' abstract classes or interfaces.',
         );
     }
 
@@ -93,6 +93,7 @@ final class PhpUnitTestAnnotationFixer extends AbstractPhpUnitFixer implements C
      * {@inheritdoc}
      *
      * Must run before NoEmptyPhpdocFixer, PhpUnitMethodCasingFixer, PhpdocTrimFixer.
+     * Must run after PhpUnitScenarioAnnotationFixer.
      */
     public function getPriority(): int
     {
@@ -126,7 +127,7 @@ final class PhpUnitTestAnnotationFixer extends AbstractPhpUnitFixer implements C
             }
 
             $functionNameIndex = $tokens->getNextMeaningfulToken($i);
-            $functionName = $tokens[$functionNameIndex]->getContent();
+            $functionName = $tokens[$functionNameIndex]->content;
 
             if ($this->hasTestPrefix($functionName) && !$this->hasProperTestAnnotation($tokens, $i)) {
                 $newFunctionName = $this->removeTestPrefix($functionName);
@@ -166,7 +167,7 @@ final class PhpUnitTestAnnotationFixer extends AbstractPhpUnitFixer implements C
             $tokens[$docBlockIndex] = new Token([\T_DOC_COMMENT, $lines]);
 
             $functionNameIndex = $tokens->getNextMeaningfulToken($i);
-            $functionName = $tokens[$functionNameIndex]->getContent();
+            $functionName = $tokens[$functionNameIndex]->content;
 
             if ($this->hasTestPrefix($functionName)) {
                 continue;
@@ -186,7 +187,7 @@ final class PhpUnitTestAnnotationFixer extends AbstractPhpUnitFixer implements C
 
         // if the function name starts with test it is a test
         $functionNameIndex = $tokens->getNextMeaningfulToken($index);
-        $functionName = $tokens[$functionNameIndex]->getContent();
+        $functionName = $tokens[$functionNameIndex]->content;
 
         if ($this->hasTestPrefix($functionName)) {
             return true;
@@ -197,7 +198,7 @@ final class PhpUnitTestAnnotationFixer extends AbstractPhpUnitFixer implements C
         // If the function doesn't have test in its name, and no doc block, it is not a test
         return
             $tokens[$docBlockIndex]->isGivenKind(\T_DOC_COMMENT)
-            && str_contains($tokens[$docBlockIndex]->getContent(), '@test');
+            && str_contains($tokens[$docBlockIndex]->content, '@test');
     }
 
     private function isMethod(Tokens $tokens, int $index): bool
@@ -215,7 +216,7 @@ final class PhpUnitTestAnnotationFixer extends AbstractPhpUnitFixer implements C
     private function hasProperTestAnnotation(Tokens $tokens, int $index): bool
     {
         $docBlockIndex = $this->getDocBlockIndex($tokens, $index);
-        $doc = $tokens[$docBlockIndex]->getContent();
+        $doc = $tokens[$docBlockIndex]->content;
 
         return Preg::match('/\*\s+@test\b/', $doc);
     }
@@ -241,7 +242,7 @@ final class PhpUnitTestAnnotationFixer extends AbstractPhpUnitFixer implements C
      */
     private function updateDocBlock(Tokens $tokens, int $docBlockIndex): array
     {
-        $doc = new DocBlock($tokens[$docBlockIndex]->getContent());
+        $doc = new DocBlock($tokens[$docBlockIndex]->content);
         $needsAnnotation = 'annotation' === $this->configuration['style'];
         $lines = $doc->getLines();
 

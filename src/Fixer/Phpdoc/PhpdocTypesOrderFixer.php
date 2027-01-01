@@ -166,7 +166,7 @@ final class PhpdocTypesOrderFixer extends AbstractFixer implements ConfigurableF
                 continue;
             }
 
-            $doc = new DocBlock($token->getContent());
+            $doc = new DocBlock($token->content);
             $annotations = $doc->getAnnotationsOfType(Annotation::TAGS_WITH_TYPES);
 
             if (0 === \count($annotations)) {

@@ -32,6 +32,7 @@ use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
+use PhpCsFixer\TrimCharacters;
 use PhpCsFixer\Utils;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Options;
@@ -382,7 +383,7 @@ final class OrderedImportsFixer extends AbstractFixer implements ConfigurableFix
 
     private function prepareNamespace(string $namespace): string
     {
-        return trim(Preg::replace('%/\*(.*)\*/%s', '', $namespace));
+        return trim(Preg::replace('%/\*(.*)\*/%s', '', $namespace), TrimCharacters::DEFAULT);
     }
 
     /**
@@ -439,7 +440,7 @@ final class OrderedImportsFixer extends AbstractFixer implements ConfigurableFix
                                 break;
                             }
 
-                            $namespace .= $namespaceTokens[$k]->getContent();
+                            $namespace .= $namespaceTokens[$k]->content;
                         }
 
                         // fetch all parts, split up in an array of strings, move comments to the end
@@ -462,15 +463,15 @@ final class OrderedImportsFixer extends AbstractFixer implements ConfigurableFix
                                 }
 
                                 if ($namespaceTokens[$k2]->isComment()) {
-                                    $isSingleLineComment = !str_starts_with($namespaceTokens[$k2]->getContent(), '/*');
+                                    $isSingleLineComment = !str_starts_with($namespaceTokens[$k2]->content, '/*');
 
                                     // comments are placed behind the name, and nothing can be placed behind a single-line comment
-                                    if ($hasSingleLineComment || ($isSingleLineComment && '' === trim($namespacePart))) {
+                                    if ($hasSingleLineComment || ($isSingleLineComment && '' === trim($namespacePart, TrimCharacters::DEFAULT))) {
                                         $canBeSorted = false;
                                     }
 
                                     $hasSingleLineComment = $hasSingleLineComment || $isSingleLineComment;
-                                    $comment .= $namespaceTokens[$k2]->getContent();
+                                    $comment .= $namespaceTokens[$k2]->content;
 
                                     continue;
                                 }
@@ -479,24 +480,24 @@ final class OrderedImportsFixer extends AbstractFixer implements ConfigurableFix
                                 if (
                                     '' === $firstIndent
                                     && $namespaceTokens[$k2]->isWhitespace()
-                                    && str_contains($namespaceTokens[$k2]->getContent(), $lineEnding)
+                                    && str_contains($namespaceTokens[$k2]->content, $lineEnding)
                                 ) {
                                     $lastIndent = $lineEnding;
                                     $firstIndent = $lineEnding.$this->whitespacesConfig->getIndent();
                                     $separator = ','.$firstIndent;
                                 }
 
-                                $namespacePart .= $namespaceTokens[$k2]->getContent();
+                                $namespacePart .= $namespaceTokens[$k2]->content;
                             }
 
-                            $namespacePart = trim($namespacePart);
+                            $namespacePart = trim($namespacePart, TrimCharacters::DEFAULT);
                             if ('' === $namespacePart) {
                                 $hasGroupTrailingComma = true;
 
                                 continue;
                             }
 
-                            $comment = trim($comment);
+                            $comment = trim($comment, TrimCharacters::PRESERVE_FORM_FEED);
                             if ('' !== $comment) {
                                 $namespacePart .= ' '.$comment;
                             }
@@ -624,25 +625,36 @@ final class OrderedImportsFixer extends AbstractFixer implements ConfigurableFix
     private function setNewOrder(Tokens $tokens, array $usesOrder): void
     {
         $mapStartToEnd = [];
+        $startsOwnStatement = [];
+        $previousUse = null;
 
-        foreach ($usesOrder as $use) {
+        foreach ($usesOrder as $index => $use) {
             $mapStartToEnd[$use['startIndex']] = $use['endIndex'];
+
+            // a comma separated list has one import type and cannot contain a group import
+            $startsOwnStatement[$index] = null === $previousUse
+                || $use['group']
+                || $previousUse['group']
+                || $use['importType'] !== $previousUse['importType'];
+            $previousUse = $use;
         }
 
         // Now insert the new tokens, starting from the end
         foreach (array_reverse($usesOrder, true) as $index => $use) {
+            \assert(isset($mapStartToEnd[$index], $startsOwnStatement[$index]));
+
             $code = \sprintf(
                 '<?php use %s%s;',
                 self::IMPORT_TYPE_CLASS === $use['importType'] ? '' : ' '.$use['importType'].' ',
                 $use['namespace'],
             );
 
+            $prevIndex = $tokens->getPrevMeaningfulToken($index);
+            \assert(\is_int($prevIndex));
+
             $numberOfInitialTokensToClear = 3; // clear `<?php use `
-            if (self::IMPORT_TYPE_CLASS !== $use['importType']) {
-                $prevIndex = $tokens->getPrevMeaningfulToken($index);
-                if ($tokens[$prevIndex]->equals(',')) {
-                    $numberOfInitialTokensToClear = 5; // clear `<?php use const ` or `<?php use function `
-                }
+            if (self::IMPORT_TYPE_CLASS !== $use['importType'] && !$startsOwnStatement[$index] && $tokens[$prevIndex]->equals(',')) {
+                $numberOfInitialTokensToClear = 5; // clear `<?php use const ` or `<?php use function `
             }
 
             $declarationTokens = Tokens::fromCode($code);
@@ -650,15 +662,10 @@ final class OrderedImportsFixer extends AbstractFixer implements ConfigurableFix
             $declarationTokens->clearAt(\count($declarationTokens) - 1); // clear `;`
             $declarationTokens->clearEmptyTokens();
 
-            \assert(isset($mapStartToEnd[$index]));
             $tokens->overrideRange($index, $mapStartToEnd[$index], $declarationTokens);
 
-            if ($use['group']) {
-                // a group import must start with `use` and cannot be part of comma separated import list
-                self::fixCommaToUse($tokens, $tokens->getPrevMeaningfulToken($index));
-
-                $closeGroupIndex = $tokens->getNextTokenOfKind($index, [[CT::T_GROUP_IMPORT_BRACE_CLOSE]]);
-                self::fixCommaToUse($tokens, $tokens->getNextMeaningfulToken($closeGroupIndex));
+            if ($startsOwnStatement[$index]) {
+                self::fixCommaToUse($tokens, $prevIndex);
             }
         }
     }
