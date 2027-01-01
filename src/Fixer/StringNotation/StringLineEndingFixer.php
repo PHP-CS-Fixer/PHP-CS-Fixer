@@ -66,7 +66,7 @@ final class StringLineEndingFixer extends AbstractFixer implements WhitespacesAw
             }
 
             $tokens[$tokenIndex] = new Token([
-                $token->getId(),
+                $token->id,
                 Preg::replace(
                     '#\R#u',
                     $ending,

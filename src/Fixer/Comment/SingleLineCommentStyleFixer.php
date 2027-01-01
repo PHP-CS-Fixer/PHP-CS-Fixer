@@ -139,7 +139,7 @@ final class SingleLineCommentStyleFixer extends AbstractFixer implements Configu
                     continue; // This might be an attribute on PHP8, do not change
                 }
 
-                $tokens[$index] = new Token([$token->getId(), '//'.substr($content, 1)]);
+                $tokens[$index] = new Token([$token->id, '//'.substr($content, 1)]);
 
                 continue;
             }
@@ -160,14 +160,14 @@ final class SingleLineCommentStyleFixer extends AbstractFixer implements Configu
                     continue;
                 }
 
-                $tokens[$nextTokenIndex] = new Token([$nextToken->getId(), ltrim($nextToken->content, " \t")]);
+                $tokens[$nextTokenIndex] = new Token([$nextToken->id, ltrim($nextToken->content, " \t")]);
             }
 
             $content = '//';
             if (Preg::match('/[^\s\*]/', $commentContent)) {
                 $content = '// '.Preg::replace('/[\s\*]*([^\s\*](?:.+[^\s\*])?)[\s\*]*/', '\1', $commentContent);
             }
-            $tokens[$index] = new Token([$token->getId(), $content]);
+            $tokens[$index] = new Token([$token->id, $content]);
         }
     }
 

@@ -114,7 +114,7 @@ final class PhpdocIndentFixer extends AbstractFixer
                 }
             } elseif ('' !== $newPrevContent) {
                 if ($prevToken->isArray()) {
-                    $tokens[$prevIndex] = new Token([$prevToken->getId(), $newPrevContent]);
+                    $tokens[$prevIndex] = new Token([$prevToken->id, $newPrevContent]);
                 } else {
                     $tokens[$prevIndex] = new Token($newPrevContent);
                 }

@@ -285,8 +285,8 @@ final class YodaStyleFixer extends AbstractFixer implements ConfigurableFixerInt
     {
         for ($i = \count($tokens) - 1; $i > 1; --$i) {
             if ($tokens[$i]->isGivenKind($this->candidateTypes)) {
-                \assert(isset($this->candidateTypesConfiguration[$tokens[$i]->getId()]));
-                $yoda = $this->candidateTypesConfiguration[$tokens[$i]->getId()];
+                \assert(isset($this->candidateTypesConfiguration[$tokens[$i]->id]));
+                $yoda = $this->candidateTypesConfiguration[$tokens[$i]->id];
             } elseif (
                 ($tokens[$i]->equals('<') && \in_array('<', $this->candidateTypes, true))
                 || ($tokens[$i]->equals('>') && \in_array('>', $this->candidateTypes, true))
@@ -337,7 +337,7 @@ final class YodaStyleFixer extends AbstractFixer implements ConfigurableFixerInt
         int $startRight,
         int $endRight
     ): int {
-        $type = $tokens[$compareOperatorIndex]->getId();
+        $type = $tokens[$compareOperatorIndex]->id;
         $content = $tokens[$compareOperatorIndex]->content;
 
         if (null !== $type && \array_key_exists($type, $this->candidatesMap)) {

@@ -205,7 +205,7 @@ final class NoBreakCommentFixer extends AbstractFixer implements ConfigurableFix
                     } else {
                         $text = $this->configuration['comment_text'];
                         $tokens[$commentPosition] = new Token([
-                            $tokens[$commentPosition]->getId(),
+                            $tokens[$commentPosition]->id,
                             str_ireplace($text, $text, $tokens[$commentPosition]->content),
                         ]);
 
@@ -248,7 +248,7 @@ final class NoBreakCommentFixer extends AbstractFixer implements ConfigurableFix
             ++$nbNewlines;
 
             if (!Preg::match('/\R/', $newlineToken->content)) {
-                $tokens[$newlinePosition] = new Token([$newlineToken->getId(), $lineEnding.$newlineToken->content]);
+                $tokens[$newlinePosition] = new Token([$newlineToken->id, $lineEnding.$newlineToken->content]);
             }
         }
 
@@ -257,7 +257,7 @@ final class NoBreakCommentFixer extends AbstractFixer implements ConfigurableFix
             \assert(isset($matches[1], $matches[2]));
 
             $indent = WhitespacesAnalyzer::detectIndent($tokens, $newlinePosition - 1);
-            $tokens[$newlinePosition] = new Token([$newlineToken->getId(), $matches[1].$lineEnding.$indent]);
+            $tokens[$newlinePosition] = new Token([$newlineToken->id, $matches[1].$lineEnding.$indent]);
             $tokens->insertAt(++$newlinePosition, new Token([\T_WHITESPACE, $matches[2]]));
         }
 

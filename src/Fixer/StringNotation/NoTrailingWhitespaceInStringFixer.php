@@ -96,6 +96,6 @@ final class NoTrailingWhitespaceInStringFixer extends AbstractFixer
             return;
         }
 
-        $tokens[$index] = new Token([$tokens[$index]->getId(), $content]);
+        $tokens[$index] = new Token([$tokens[$index]->id, $content]);
     }
 }

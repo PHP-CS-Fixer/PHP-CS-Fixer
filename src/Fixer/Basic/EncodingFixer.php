@@ -77,7 +77,7 @@ final class EncodingFixer extends AbstractFixer
             if ('' === $newContent) {
                 $tokens->clearAt(0);
             } else {
-                $tokens[0] = new Token([$tokens[0]->getId(), $newContent]);
+                $tokens[0] = new Token([$tokens[0]->id, $newContent]);
             }
         }
     }

@@ -148,7 +148,7 @@ final class NativeTypeDeclarationCasingFixer extends AbstractFixer
                 continue;
             }
 
-            $tokens[$index] = new Token([$token->getId(), $lowercaseContent]);
+            $tokens[$index] = new Token([$token->id, $lowercaseContent]);
         }
     }
 }

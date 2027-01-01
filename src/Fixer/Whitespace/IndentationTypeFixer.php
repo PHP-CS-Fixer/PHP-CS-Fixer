@@ -109,7 +109,7 @@ final class IndentationTypeFixer extends AbstractFixer implements WhitespacesAwa
 
         return $content === $originalContent
             ? $token
-            : new Token([$token->getId(), $content]);
+            : new Token([$token->id, $content]);
     }
 
     private function fixIndentToken(Tokens $tokens, int $index): Token

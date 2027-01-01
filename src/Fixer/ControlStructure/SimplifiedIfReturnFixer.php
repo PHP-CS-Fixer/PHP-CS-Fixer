@@ -58,7 +58,7 @@ final class SimplifiedIfReturnFixer extends AbstractNoUselessElseFixer
         $slices = [];
 
         for ($ifIndex = $tokens->count() - 1; 0 <= $ifIndex; --$ifIndex) {
-            $id = $tokens[$ifIndex]->getId();
+            $id = $tokens[$ifIndex]->id;
 
             // Use direct ID comparisons here; this loop runs for every token and profiling
             // showed it to be measurably faster than Token::isGivenKind().
@@ -130,7 +130,7 @@ final class SimplifiedIfReturnFixer extends AbstractNoUselessElseFixer
 
         // searching for first return
 
-        if (\T_RETURN !== $tokens[$start]->getId()) {
+        if (\T_RETURN !== $tokens[$start]->id) {
             return null;
         }
 
@@ -173,7 +173,7 @@ final class SimplifiedIfReturnFixer extends AbstractNoUselessElseFixer
         // searching for second return
         $isNegative = 'false' === $value1;
 
-        if (\T_RETURN !== $tokens[$next]->getId()) {
+        if (\T_RETURN !== $tokens[$next]->id) {
             return null;
         }
 

@@ -49,7 +49,7 @@ final class WhitespacyCommentTransformerTest extends AbstractTransformerTestCase
             $token = $tokens[$index];
 
             self::assertSame($expectedToken[1], $token->content);
-            self::assertSame($expectedToken[0], $token->getId());
+            self::assertSame($expectedToken[0], $token->id);
         }
     }
 

@@ -123,7 +123,7 @@ final class FullOpeningTagFixer extends AbstractFixer
                     }
                 }
 
-                $newTokens[$index] = new Token([$token->getId(), $tokenContent]);
+                $newTokens[$index] = new Token([$token->id, $tokenContent]);
                 $token = $newTokens[$index];
             }
 

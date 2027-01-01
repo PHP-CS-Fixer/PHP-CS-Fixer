@@ -196,7 +196,7 @@ final class PhpUnitDataProviderNameFixer extends AbstractPhpUnitFixer implements
                     )
                     : \sprintf('%1$s%2$s%1$s', $tokens[$usageIndex]->content[0], $dataProviderNewName);
 
-                $tokens[$usageIndex] = new Token([$tokens[$usageIndex]->getId(), $newContent]);
+                $tokens[$usageIndex] = new Token([$tokens[$usageIndex]->id, $newContent]);
             }
 
             $this->renameCalls($tokens, $startIndex, $endIndex, $dataProviderAnalysis->getName(), $dataProviderNewName);

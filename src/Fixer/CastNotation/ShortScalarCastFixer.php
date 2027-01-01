@@ -67,7 +67,7 @@ final class ShortScalarCastFixer extends AbstractFixer
             }
 
             $tokens[$index] = new Token([
-                $tokens[$index]->getId(),
+                $tokens[$index]->id,
                 str_replace($castFrom, $castTo, $tokens[$index]->content),
             ]);
         }

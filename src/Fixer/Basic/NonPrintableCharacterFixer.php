@@ -168,7 +168,7 @@ final class NonPrintableCharacterFixer extends AbstractFixer implements Configur
                     $content = Preg::replace('/^\'(.*)\'$/s', '"$1"', $content);
                 }
 
-                $tokens[$index] = new Token([$token->getId(), strtr($content, $escapeSequences)]);
+                $tokens[$index] = new Token([$token->id, strtr($content, $escapeSequences)]);
 
                 continue;
             }
@@ -186,7 +186,7 @@ final class NonPrintableCharacterFixer extends AbstractFixer implements Configur
                     continue;
                 }
 
-                $tokens[$index] = new Token([$token->getId(), $newContent]);
+                $tokens[$index] = new Token([$token->id, $newContent]);
             }
         }
     }

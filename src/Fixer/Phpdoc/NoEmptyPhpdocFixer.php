@@ -69,7 +69,7 @@ final class NoEmptyPhpdocFixer extends AbstractFixer
                 && Preg::match('/^\R/', $tokens[$index + 1]->content)
             ) {
                 $tokens[$index - 1] = new Token([
-                    $tokens[$index - 1]->getId(),
+                    $tokens[$index - 1]->id,
                     Preg::replace('/\h*$/', '', $tokens[$index - 1]->content),
                 ]);
 

@@ -295,7 +295,7 @@ final class NoUnusedImportsFixer extends AbstractFixer
 
         // Ensure there's a single space where applicable, otherwise no space (before comma, before closing brace)
         for ($index = $beforeChunkIndex; $index <= $afterChunkIndex; ++$index) {
-            if (null === $tokens[$index]->getId() || !$tokens[$index]->isWhitespace(' ')) {
+            if (null === $tokens[$index]->id || !$tokens[$index]->isWhitespace(' ')) {
                 continue;
             }
 
@@ -448,7 +448,7 @@ final class NoUnusedImportsFixer extends AbstractFixer
         while (\is_int($index)) {
             $index = $tokens->getNonEmptySibling($index, $direction);
 
-            if (null === $index || null === $tokens[$index]->getId()) {
+            if (null === $index || null === $tokens[$index]->id) {
                 continue;
             }
 

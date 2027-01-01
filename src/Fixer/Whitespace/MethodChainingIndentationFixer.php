@@ -121,7 +121,7 @@ final class MethodChainingIndentationFixer extends AbstractFixer implements Whit
                     $content,
                 );
 
-                $tokens[$searchIndex] = new Token([$searchToken->getId(), $content]);
+                $tokens[$searchIndex] = new Token([$searchToken->id, $content]);
             }
         }
     }

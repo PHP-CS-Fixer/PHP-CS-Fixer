@@ -668,7 +668,7 @@ final class StatementIndentationFixer extends AbstractFixer implements Configura
 
                 if (null !== $nextToken && $nextToken->isComment()) {
                     $tokens[$index + 1] = new Token([
-                        $nextToken->getId(),
+                        $nextToken->id,
                         Preg::replace(
                             '/(\R)'.preg_quote($previousLineInitialIndent, '/').'(\h*\S+.*)/',
                             '$1'.$previousLineNewIndent.'$2',

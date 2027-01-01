@@ -64,7 +64,7 @@ final class LowercaseKeywordsFixer extends AbstractFixer
     {
         foreach ($tokens as $index => $token) {
             if ($token->isKeyword() && !$token->isGivenKind(\T_HALT_COMPILER)) {
-                $tokens[$index] = new Token([$token->getId(), strtolower($token->content)]);
+                $tokens[$index] = new Token([$token->id, strtolower($token->content)]);
             }
         }
     }

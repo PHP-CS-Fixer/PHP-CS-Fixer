@@ -77,7 +77,7 @@ final class TokensWithObservedTransformers extends Tokens
     private function extractTokenKind($token)
     {
         return $token instanceof Token
-            ? ($token->isArray() ? $token->getId() : $token->content)
+            ? ($token->isArray() ? $token->id : $token->content)
             : (\is_array($token) ? $token[0] : $token);
     }
 }

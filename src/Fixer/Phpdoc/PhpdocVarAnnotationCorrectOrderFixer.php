@@ -83,7 +83,7 @@ final class PhpdocVarAnnotationCorrectOrderFixer extends AbstractFixer
                 continue;
             }
 
-            $tokens[$index] = new Token([$token->getId(), $newContent]);
+            $tokens[$index] = new Token([$token->id, $newContent]);
         }
     }
 }

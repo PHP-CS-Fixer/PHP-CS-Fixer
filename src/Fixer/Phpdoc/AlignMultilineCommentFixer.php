@@ -171,7 +171,7 @@ final class AlignMultilineCommentFixer extends AbstractFixer implements Configur
                 $lines[$lineNumber] = $indentation.' '.$line;
             }
 
-            $tokens[$index] = new Token([$token->getId(), implode($lineEnding, $lines)]);
+            $tokens[$index] = new Token([$token->id, implode($lineEnding, $lines)]);
         }
     }
 

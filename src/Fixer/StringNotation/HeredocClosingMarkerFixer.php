@@ -198,10 +198,10 @@ final class HeredocClosingMarkerFixer extends AbstractFixer implements Configura
             : (true === $this->configuration['explicit_heredoc_style'] ? '"' : '');
 
         return [new Token([
-            $startToken->getId(),
+            $startToken->id,
             Preg::replace('/<<<\h*\K["\']?[^\s"\']+["\']?/', $markerQuote.$newClosingMarker.$markerQuote, $startToken->content),
         ]), new Token([
-            $endToken->getId(),
+            $endToken->id,
             Preg::replace('/\S+/', $newClosingMarker, $endToken->content),
         ])];
     }

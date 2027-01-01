@@ -352,8 +352,8 @@ final class NoExtraBlankLinesFixer extends AbstractFixer implements Configurable
                 continue;
             }
 
-            \assert(isset($this->tokenKindCallbackMap[$token->getId()]));
-            \call_user_func_array($this->tokenKindCallbackMap[$token->getId()], [$index]);
+            \assert(isset($this->tokenKindCallbackMap[$token->id]));
+            \call_user_func_array($this->tokenKindCallbackMap[$token->id], [$index]);
 
             return;
         }
@@ -380,7 +380,7 @@ final class NoExtraBlankLinesFixer extends AbstractFixer implements Configurable
 
         $nextUseCandidate = $this->tokens->getNextMeaningfulToken($next);
 
-        if (null === $nextUseCandidate || !$this->tokens[$nextUseCandidate]->isGivenKind($this->tokens[$index]->getId()) || !$this->containsLinebreak($index, $nextUseCandidate)) {
+        if (null === $nextUseCandidate || !$this->tokens[$nextUseCandidate]->isGivenKind($this->tokens[$index]->id) || !$this->containsLinebreak($index, $nextUseCandidate)) {
             return;
         }
 

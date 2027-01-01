@@ -77,7 +77,7 @@ final class LineEndingFixer extends AbstractFixer implements WhitespacesAwareFix
 
             if ($content !== $newContent) {
                 $tokens[$index] = new Token([
-                    $token->getId(),
+                    $token->id,
                     $newContent,
                 ]);
             }

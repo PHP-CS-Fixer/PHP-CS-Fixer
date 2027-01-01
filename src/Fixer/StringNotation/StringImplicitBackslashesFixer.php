@@ -183,7 +183,7 @@ final class StringImplicitBackslashesFixer extends AbstractFixer implements Conf
             }
 
             if ($newContent !== $content) {
-                $tokens[$index] = new Token([$token->getId(), $newContent]);
+                $tokens[$index] = new Token([$token->id, $newContent]);
             }
         }
     }

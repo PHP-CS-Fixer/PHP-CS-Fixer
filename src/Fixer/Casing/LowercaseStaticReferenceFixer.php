@@ -90,7 +90,7 @@ final class LowercaseStaticReferenceFixer extends AbstractFixer
                 continue;
             }
 
-            $tokens[$index] = new Token([$token->getId(), strtolower($token->content)]);
+            $tokens[$index] = new Token([$token->id, strtolower($token->content)]);
         }
     }
 

@@ -84,7 +84,7 @@ final class MultilineCommentOpeningClosingFixer extends AbstractFixer
             $newContent = Preg::replace('/(?<!\/)\*{2,}\/$/', '*/', $newContent);
 
             if ($newContent !== $originalContent) {
-                $tokens[$index] = new Token([$token->getId(), $newContent]);
+                $tokens[$index] = new Token([$token->id, $newContent]);
             }
         }
     }

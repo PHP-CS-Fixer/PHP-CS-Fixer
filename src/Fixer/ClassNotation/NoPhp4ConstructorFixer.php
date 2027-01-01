@@ -405,8 +405,8 @@ final class NoPhp4ConstructorFixer extends AbstractFixer
         $prevBlock = $tokens->getPrevMeaningfulToken($function[0]);
 
         while (null !== $prevBlock && $tokens[$prevBlock]->isGivenKind($possibleModifiers)) {
-            \assert(\is_int($tokens[$prevBlock]->getId()));
-            $modifiers[$tokens[$prevBlock]->getId()] = $prevBlock;
+            \assert(\is_int($tokens[$prevBlock]->id));
+            $modifiers[$tokens[$prevBlock]->id] = $prevBlock;
             $prevBlock = $tokens->getPrevMeaningfulToken($prevBlock);
         }
 

@@ -114,7 +114,7 @@ final class NoTrailingWhitespaceFixer extends AbstractFixer
             }
 
             if ('' !== $newContent) {
-                $tokens[$index] = new Token([$token->getId(), $newContent]);
+                $tokens[$index] = new Token([$token->id, $newContent]);
             } else {
                 $tokens->clearAt($index);
             }

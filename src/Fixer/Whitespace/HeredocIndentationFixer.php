@@ -193,7 +193,7 @@ final class HeredocIndentationFixer extends AbstractFixer implements Configurabl
             $regexEnd = '' === $currentIndent ? ($last ? '(?!\v|$)' : '(?!\v)') : '';
             $content = Preg::replace('/(?<=\v)'.$currentIndent.$regexEnd.'/', $indent, $content);
 
-            $tokens[$index] = new Token([$tokens[$index]->getId(), $content]);
+            $tokens[$index] = new Token([$tokens[$index]->id, $content]);
         }
 
         ++$index;

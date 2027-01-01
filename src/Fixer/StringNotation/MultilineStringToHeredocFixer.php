@@ -132,7 +132,7 @@ final class MultilineStringToHeredocFixer extends AbstractFixer
             for ($i = $stringStartIndex + 1; $i < $stringEndIndex; ++$i) {
                 if ($tokens[$i]->isGivenKind(\T_ENCAPSED_AND_WHITESPACE)) {
                     $tokens[$i] = new Token([
-                        $tokens[$i]->getId(),
+                        $tokens[$i]->id,
                         Preg::replace('~(\\\\\\\)|\\\(")~', '$1$2', $tokens[$i]->content),
                     ]);
                 }
@@ -142,7 +142,7 @@ final class MultilineStringToHeredocFixer extends AbstractFixer
             $tokens[$stringEndIndex] = $heredocEndToken;
             if ($tokens[$stringEndIndex - 1]->isGivenKind(\T_ENCAPSED_AND_WHITESPACE)) {
                 $tokens[$stringEndIndex - 1] = new Token([
-                    $tokens[$stringEndIndex - 1]->getId(),
+                    $tokens[$stringEndIndex - 1]->id,
                     $tokens[$stringEndIndex - 1]->content."\n",
                 ]);
             } else {
