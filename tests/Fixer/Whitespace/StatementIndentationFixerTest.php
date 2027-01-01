@@ -2459,6 +2459,39 @@ $isObject = new class {
         instanceof stdClass;
 ',
         ];
+
+        yield 'members after property hooks' => [
+            <<<'PHP'
+                <?php
+                abstract class Foo
+                {
+                    abstract public string $a { get; }
+                    abstract public string $b { get; }
+
+                    final public string $c {
+                        set (string $value) { $this->c = $value; }
+                    }
+
+                    protected ?string $d = null;
+                    protected bool $e = false;
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                abstract class Foo
+                {
+                  abstract public string $a { get; }
+                      abstract public string $b { get; }
+
+                   final public string $c {
+                     set (string $value) { $this->c = $value; }
+                  }
+
+                protected ?string $d = null;
+                  protected bool $e = false;
+                }
+                PHP,
+        ];
     }
 
     /**
