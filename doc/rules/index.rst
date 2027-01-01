@@ -812,6 +812,9 @@ PHPDoc
 - `phpdoc_multiline_shape <./phpdoc/phpdoc_multiline_shape.rst>`_ *(configurable)*
 
   A PHPDoc array, list or object shape must have each item on its own line.
+- `phpdoc_multiline_throws <./phpdoc/phpdoc_multiline_throws.rst>`_ *(configurable)*
+
+  Throws annotations should be either in union or multiline format.
 - `phpdoc_no_access <./phpdoc/phpdoc_no_access.rst>`_
 
   ``@access`` annotations must be removed from PHPDoc.

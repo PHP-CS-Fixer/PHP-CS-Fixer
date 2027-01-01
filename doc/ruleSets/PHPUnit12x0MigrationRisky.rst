@@ -18,3 +18,4 @@ Rules
 -----
 
 - `@PHPUnit11x0Migration:risky <./PHPUnit11x0MigrationRisky.rst>`_
+- `php_unit_attributes <./../rules/php_unit/php_unit_attributes.rst>`_
