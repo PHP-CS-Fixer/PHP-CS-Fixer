@@ -151,11 +151,11 @@ final class Token
          */
         if ('&' === $this->content) {
             if ('&' === $other) {
-                return null === $this->id || $this->isGivenKind([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG]);
+                return null === $this->id || $this->isAnyKind([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG]);
             }
 
             if (null === $this->id) {
-                return $other instanceof self && '&' === $other->content && (null === $other->id || $other->isGivenKind([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG]));
+                return $other instanceof self && '&' === $other->content && (null === $other->id || $other->isAnyKind([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG]));
             }
         }
 
@@ -398,7 +398,7 @@ final class Token
      */
     public function isCast(): bool
     {
-        return $this->isGivenKind(self::getCastTokenKinds());
+        return $this->isAnyKind(self::getCastTokenKinds());
     }
 
     /**
@@ -408,7 +408,7 @@ final class Token
      */
     public function isClassy(): bool
     {
-        return $this->isGivenKind(self::getClassyTokenKinds());
+        return $this->isAnyKind(self::getClassyTokenKinds());
     }
 
     /**
@@ -418,7 +418,7 @@ final class Token
      */
     public function isComment(): bool
     {
-        return $this->isGivenKind([\T_COMMENT, \T_DOC_COMMENT]);
+        return $this->isAnyKind([\T_COMMENT, \T_DOC_COMMENT]);
     }
 
     /**
@@ -428,7 +428,7 @@ final class Token
      */
     public function isObjectOperator(): bool
     {
-        return $this->isGivenKind(self::getObjectOperatorKinds());
+        return $this->isAnyKind(self::getObjectOperatorKinds());
     }
 
     /**
@@ -438,10 +438,24 @@ final class Token
      *
      * @phpstan-assert-if-true !=null $this->getId()
      * @phpstan-assert-if-true !='' $this->getContent()
+     *
+     * @TODO v3.99+|v4.0: @MARKER_KIND_CLEANUP deprecate me as "kind===id" here and introduce new method to check against kind===->kind"
      */
     public function isGivenKind($possibleKind): bool
     {
         return $this->isArray && (\is_array($possibleKind) ? \in_array($this->id, $possibleKind, true) : $this->id === $possibleKind);
+    }
+
+    /**
+     * Check if token is one of given kind.
+     *
+     * @param list<_PhpTokenKind> $possibleKind kind or array of kinds
+     *
+     * @experimental
+     */
+    public function isAnyKind(array $possibleKind): bool
+    {
+        return \in_array($this->kind, $possibleKind, true);
     }
 
     /**
@@ -491,7 +505,7 @@ final class Token
             $whitespaces = " \t\n\r\0\x0B";
         }
 
-        if ($this->isArray && !$this->isGivenKind(\T_WHITESPACE)) {
+        if ($this->isArray && $this->kind !== \T_WHITESPACE) {
             return false;
         }
 
