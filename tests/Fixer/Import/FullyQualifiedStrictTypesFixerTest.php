@@ -369,6 +369,16 @@ class SomeClass extends \Foo\Bar\A implements \Foo\Bar\Izumi, A, \A\B, \Foo\Bar\
             '<?php namespace D; use A\B; try{ foo(); } catch (\A\B |  \A\C  | /* 1 */  \A\D $z) {}',
         ];
 
+        yield 'multiple caught exceptions without namespace' => [
+            '<?php try { foo(); } catch (A|B\C|D $e) {}',
+            '<?php try { foo(); } catch (\A|\B\C|\D $e) {}',
+        ];
+
+        yield 'multiple caught exceptions that are all imported' => [
+            '<?php namespace D; use A\B; use A\C; use A\D; try { foo(); } catch (B | C | D $e) {}',
+            '<?php namespace D; use A\B; use A\C; use A\D; try { foo(); } catch (\A\B | \A\C | \A\D $e) {}',
+        ];
+
         yield 'catch in multiple namespaces' => [
             '<?php
 namespace {
@@ -3582,6 +3592,11 @@ function foo($a) {}',
         yield 'caught exception without var' => [
             '<?php use A\B; try{ foo(0); } catch (B) {}',
             '<?php use A\B; try{ foo(0); } catch (\A\B) {}',
+        ];
+
+        yield 'multiple caught exceptions without variable' => [
+            '<?php try { foo(); } catch (A|B) {}',
+            '<?php try { foo(); } catch (\A|\B) {}',
         ];
 
         yield 'typed promoted property in class' => [

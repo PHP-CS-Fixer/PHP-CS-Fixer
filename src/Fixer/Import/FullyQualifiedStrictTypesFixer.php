@@ -1034,7 +1034,8 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
 
         $tokens->overrideRange($typeStartIndex, $typeEndIndex, $newTokens);
 
-        return \count($newTokens) - ($typeEndIndex - $typeStartIndex) - 1;
+        // when the new name is shorter, the tokens that are not needed any more are only cleared, so indices do not change
+        return max(0, \count($newTokens) - ($typeEndIndex - $typeStartIndex) - 1);
     }
 
     /**
