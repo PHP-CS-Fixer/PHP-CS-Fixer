@@ -64,6 +64,11 @@ final class PhpUnitAttributesFixer extends AbstractPhpUnitFixer implements Confi
         $this->prepareFixingMap();
     }
 
+    public function isRisky(): bool
+    {
+        return true;
+    }
+
     public function getDefinition(): FixerDefinitionInterface
     {
         $codeSample = <<<'PHP'
@@ -90,6 +95,8 @@ final class PhpUnitAttributesFixer extends AbstractPhpUnitFixer implements Confi
                 new VersionSpecificCodeSample($codeSample, new VersionSpecification(8_00_00)),
                 new VersionSpecificCodeSample($codeSample, new VersionSpecification(8_00_00), ['keep_annotations' => true]),
             ],
+            null,
+            'Risky because even a single attribute on a class or method makes PHPUnit ignore all annotations there. Careful if some annotations are not converted to attributes.',
         );
     }
 
