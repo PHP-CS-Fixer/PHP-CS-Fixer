@@ -16,8 +16,10 @@ namespace PhpCsFixer\Tests\Fixer\PhpUnit;
 
 use PhpCsFixer\Fixer\PhpUnit\PhpUnitDoesNotPerformAssertionsAnnotationFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PhpCsFixer\WhitespacesFixerConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -45,140 +47,554 @@ final class PhpUnitDoesNotPerformAssertionsAnnotationFixerTest extends AbstractF
      */
     public static function provideFixCases(): iterable
     {
-        yield 'default fix' => [
-            '<?php
-final class MyTest extends \PHPUnit_Framework_TestCase
-{
-    /**
-     * Function does stuff
-     */
-    public function testFix1(): void
-    {
-        $this->expectNotToPerformAssertions();
+        yield 'annotation alone' => [
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /**
+                     */
+                    public function testFoo(): void
+                    {
+                        $this->expectNotToPerformAssertions();
 
-        foo();
-    }
-
-    /** */
-    public function testFix2(): void
-    {
-        $this->expectNotToPerformAssertions();
-
-        foo();
-    }
-}',
-            '<?php
-final class MyTest extends \PHPUnit_Framework_TestCase
-{
-    /**
-     * Function does stuff
-     * @doesNotPerformAssertions
-     */
-    public function testFix1(): void
-    {
-        foo();
-    }
-
-    /** @doesNotPerformAssertions */
-    public function testFix2(): void
-    {
-        foo();
-    }
-}',
+                        foo();
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /**
+                     * @doesNotPerformAssertions
+                     */
+                    public function testFoo(): void
+                    {
+                        foo();
+                    }
+                }
+                PHP,
         ];
 
-        yield 'no fix' => [
-            '<?php
-final class MyTest extends \PHPUnit_Framework_TestCase
-{
-    /**
-     * Function does stuff
-     */
-    public function testFix(): void
-    {
-        foo();
-    }
-}',
+        yield 'other annotations and description are kept' => [
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /**
+                     * Checks that foo does not throw.
+                     *
+                     * @group foo
+                     */
+                    public function testFoo(): void
+                    {
+                        $this->expectNotToPerformAssertions();
+
+                        foo();
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /**
+                     * Checks that foo does not throw.
+                     *
+                     * @doesNotPerformAssertions
+                     * @group foo
+                     */
+                    public function testFoo(): void
+                    {
+                        foo();
+                    }
+                }
+                PHP,
         ];
 
-        yield 'removing comment' => [
-            '<?php
-final class MyTest extends \PHPUnit_Framework_TestCase
-{
-    /**
-     */
-    public function testFix(): void
-    {
-        $this->expectNotToPerformAssertions();
+        yield 'single line docblock' => [
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /** */
+                    public function testFoo(): void
+                    {
+                        $this->expectNotToPerformAssertions();
 
-        foo();
-    }
-}',
-            '<?php
-final class MyTest extends \PHPUnit_Framework_TestCase
-{
-    /**
-     * @doesNotPerformAssertions
-     */
-    public function testFix(): void
-    {
-        foo();
-    }
-}',
+                        foo();
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /** @doesNotPerformAssertions */
+                    public function testFoo(): void
+                    {
+                        foo();
+                    }
+                }
+                PHP,
         ];
 
         yield 'empty body' => [
-            '<?php
-final class MyTest extends \PHPUnit_Framework_TestCase
-{
-    /**
-     */
-    public function testFix(): void
-    {
-        $this->expectNotToPerformAssertions();
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /**
+                     */
+                    public function testFoo(): void
+                    {
+                        $this->expectNotToPerformAssertions();
+                    }
 
-    }
-}',
-            '<?php
-final class MyTest extends \PHPUnit_Framework_TestCase
-{
-    /**
-     * @doesNotPerformAssertions
-     */
-    public function testFix(): void
-    {
-    }
-}',
+                    /**
+                     */
+                    public function testBar(): void {
+                        $this->expectNotToPerformAssertions();
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /**
+                     * @doesNotPerformAssertions
+                     */
+                    public function testFoo(): void
+                    {
+                    }
+
+                    /**
+                     * @doesNotPerformAssertions
+                     */
+                    public function testBar(): void {}
+                }
+                PHP,
         ];
 
-        yield 'complex body' => [
-            '<?php
-final class MyTest extends \PHPUnit_Framework_TestCase
-{
-    /**
-     */
-    public function testFix(): void
-    {
-        $this->expectNotToPerformAssertions();
+        yield 'body on the line of the brace' => [
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /**
+                     */
+                    public function testFoo(): void {
+                        $this->expectNotToPerformAssertions();
 
-        // aaa
-        foo();
-        // bbb
+                        foo(); }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /**
+                     * @doesNotPerformAssertions
+                     */
+                    public function testFoo(): void { foo(); }
+                }
+                PHP,
+        ];
+
+        yield 'comments in the body are kept' => [
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /**
+                     */
+                    public function testFoo(): void
+                    {
+                        $this->expectNotToPerformAssertions();
+
+                        // aaa
+                        foo();
+                        // bbb
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /**
+                     * @doesNotPerformAssertions
+                     */
+                    public function testFoo(): void
+                    {
+                        // aaa
+                        foo();
+                        // bbb
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'several methods and modifiers' => [
+            <<<'PHP'
+                <?php
+                class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /**
+                     */
+                    final public function testFoo()
+                    {
+                        $this->expectNotToPerformAssertions();
+
+                        foo();
+                    }
+
+                    /**
+                     * @group bar
+                     */
+                    public function testBar()
+                    {
+                        bar();
+                    }
+
+                    /**
+                     */
+                    function testBaz()
+                    {
+                        $this->expectNotToPerformAssertions();
+
+                        baz();
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /**
+                     * @doesNotPerformAssertions
+                     */
+                    final public function testFoo()
+                    {
+                        foo();
+                    }
+
+                    /**
+                     * @group bar
+                     */
+                    public function testBar()
+                    {
+                        bar();
+                    }
+
+                    /**
+                     * @doesNotPerformAssertions
+                     */
+                    function testBaz()
+                    {
+                        baz();
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'annotation repeated' => [
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /**
+                     */
+                    public function testFoo(): void
+                    {
+                        $this->expectNotToPerformAssertions();
+
+                        foo();
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /**
+                     * @doesNotPerformAssertions
+                     * @doesNotPerformAssertions
+                     */
+                    public function testFoo(): void
+                    {
+                        foo();
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'method already calling expectNotToPerformAssertions' => [
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /**
+                     */
+                    public function testFoo(): void
+                    {
+                        foo();
+                        $this->expectNotToPerformAssertions();
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /**
+                     * @doesNotPerformAssertions
+                     */
+                    public function testFoo(): void
+                    {
+                        foo();
+                        $this->expectNotToPerformAssertions();
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'closure inside the test is not a method' => [
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /**
+                     */
+                    public function testFoo(): void
+                    {
+                        $this->expectNotToPerformAssertions();
+
+                        array_map(function ($item) { return $item; }, []);
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /**
+                     * @doesNotPerformAssertions
+                     */
+                    public function testFoo(): void
+                    {
+                        array_map(function ($item) { return $item; }, []);
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'abstract method is left untouched' => [
+            <<<'PHP'
+                <?php
+                abstract class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /**
+                     * @doesNotPerformAssertions
+                     */
+                    abstract public function testFoo(): void;
+                }
+                PHP,
+        ];
+
+        yield 'static method is left untouched' => [
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /**
+                     * @doesNotPerformAssertions
+                     */
+                    public static function testFoo(): void
+                    {
+                        foo();
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'docblock without the annotation is left untouched' => [
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /**
+                     * Function does stuff
+                     */
+                    public function testFoo(): void
+                    {
+                        foo();
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'method without docblock is left untouched' => [
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    // @doesNotPerformAssertions
+                    public function testFoo(): void
+                    {
+                        foo();
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'class level annotation is left untouched' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @doesNotPerformAssertions
+                 */
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    public function testFoo(): void
+                    {
+                        foo();
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'class that is not a test case is left untouched' => [
+            <<<'PHP'
+                <?php
+                final class Foo
+                {
+                    /**
+                     * @doesNotPerformAssertions
+                     */
+                    public function testFoo(): void
+                    {
+                        foo();
+                    }
+                }
+                PHP,
+        ];
     }
-}',
-            '<?php
-final class MyTest extends \PHPUnit_Framework_TestCase
-{
+
     /**
-     * @doesNotPerformAssertions
+     * @dataProvider provideFix80Cases
+     *
+     * @requires PHP >= 8.0.0
      */
-    public function testFix(): void
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testFix80(string $expected, ?string $input = null): void
     {
-        // aaa
-        foo();
-        // bbb
+        $this->doTest($expected, $input);
     }
-}',
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix80Cases(): iterable
+    {
+        yield 'attributes between the docblock and the method' => [
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /**
+                     */
+                    #[\PHPUnit\Framework\Attributes\Test]
+                    #[\PHPUnit\Framework\Attributes\Group('foo')]
+                    public function foo(): void
+                    {
+                        $this->expectNotToPerformAssertions();
+
+                        foo();
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /**
+                     * @doesNotPerformAssertions
+                     */
+                    #[\PHPUnit\Framework\Attributes\Test]
+                    #[\PHPUnit\Framework\Attributes\Group('foo')]
+                    public function foo(): void
+                    {
+                        foo();
+                    }
+                }
+                PHP,
+        ];
+    }
+
+    /**
+     * @dataProvider provideWithWhitespacesConfigCases
+     */
+    #[DataProvider('provideWithWhitespacesConfigCases')]
+    public function testWithWhitespacesConfig(string $expected, ?string $input = null): void
+    {
+        $expected = str_replace(['    ', "\n"], ["\t", "\r\n"], $expected);
+        if (null !== $input) {
+            $input = str_replace(['    ', "\n"], ["\t", "\r\n"], $input);
+        }
+
+        $this->fixer->setWhitespacesConfig(new WhitespacesFixerConfig("\t", "\r\n"));
+
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideWithWhitespacesConfigCases(): iterable
+    {
+        yield 'tabs and CRLF' => [
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /**
+                     */
+                    public function testFoo()
+                    {
+                        $this->expectNotToPerformAssertions();
+
+                        foo();
+                    }
+
+                    /**
+                     */
+                    public function testBar() {
+                        $this->expectNotToPerformAssertions();
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                final class MyTest extends \PHPUnit\Framework\TestCase
+                {
+                    /**
+                     * @doesNotPerformAssertions
+                     */
+                    public function testFoo()
+                    {
+                        foo();
+                    }
+
+                    /**
+                     * @doesNotPerformAssertions
+                     */
+                    public function testBar() {}
+                }
+                PHP,
         ];
     }
 }

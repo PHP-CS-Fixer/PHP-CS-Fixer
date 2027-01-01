@@ -63,7 +63,7 @@ final class FunctionsAnalyzer
         }
 
         // A hook starts the property block or follows another hook, unlike "get => set(...)".
-        if (!$tokens[$index]->equalsAny([[CT::T_PROPERTY_HOOK_BRACE_OPEN], ';', '}'])) {
+        if (!$tokens[$index]->isAnyKind([CT::T_PROPERTY_HOOK_BRACE_OPEN, ';', '}'])) {
             return false;
         }
 
@@ -153,7 +153,7 @@ final class FunctionsAnalyzer
      */
     public function isDynamicVariableAccess(Tokens $tokens, int $index): bool
     {
-        if ($tokens[$index]->isGivenKind([
+        if ($tokens[$index]->isAnyKind([
             \T_EVAL,
             \T_INCLUDE,
             \T_INCLUDE_ONCE,
@@ -170,7 +170,7 @@ final class FunctionsAnalyzer
 
         // `$$a` and `${$a}`, but not `A::$$a` and `A::${$a}`, which access static properties
         if ($tokens[$index]->equals('$')) {
-            return $tokens[$tokens->getNextMeaningfulToken($index)]->isGivenKind([\T_VARIABLE, CT::T_DYNAMIC_VAR_BRACE_OPEN])
+            return $tokens[$tokens->getNextMeaningfulToken($index)]->isAnyKind([\T_VARIABLE, CT::T_DYNAMIC_VAR_BRACE_OPEN])
                 && !$tokens[$tokens->getPrevMeaningfulToken($index)]->isGivenKind(\T_DOUBLE_COLON);
         }
 

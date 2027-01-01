@@ -813,13 +813,13 @@ final class ConfigurationResolver
 
         $configuredFixers = array_keys($ruleSet->getRules());
 
-        $fixers = $this->createFixerFactory()->getFixers();
+        $fixerFactory = $this->createFixerFactory();
 
-        $availableFixers = \array_map(static fn (FixerInterface $fixer): string => $fixer->getName(), $fixers);
-
-        $unknownFixers = array_diff($configuredFixers, $availableFixers);
+        $unknownFixers = array_filter($configuredFixers, static fn (string $name): bool => !$fixerFactory->hasRule($name));
 
         if (\count($unknownFixers) > 0) {
+            $availableFixers = \array_map(static fn (FixerInterface $fixer): string => $fixer->getName(), $fixerFactory->getFixers());
+
             /**
              * @TODO v4: `renamedRulesFromV2ToV3` no longer needed
              * @TODO v3.99: decide how to handle v3 to v4 (where legacy rules are already removed)
@@ -909,9 +909,15 @@ final class ConfigurationResolver
             throw new InvalidConfigurationException($message);
         }
 
-        foreach ($fixers as $fixer) {
-            $fixerName = $fixer->getName();
-            if (isset($rules[$fixerName]) && $fixer instanceof DeprecatedFixerInterface) {
+        $fixers = [];
+
+        foreach (array_keys(array_intersect_key($ruleSet->getRules(), $rules)) as $name) {
+            $fixers[] = $fixerFactory->getFixer($name);
+        }
+
+        foreach (Utils::sortFixers($fixers) as $fixer) {
+            if ($fixer instanceof DeprecatedFixerInterface) {
+                $fixerName = $fixer->getName();
                 $successors = $fixer->getSuccessorsNames();
                 $messageEnd = [] === $successors
                     ? \sprintf(' and will be removed in version %d.0.', Application::getMajorVersion() + 1)

@@ -426,7 +426,7 @@ final class NoUselessConcatOperatorFixer extends AbstractFixer implements Config
                 .'|{\0\$' // "{" . "$a}"
                 .'|\$\0(?:{|'.$nameStart.')' // "$" . "a"
                 .'|\$'.$nameChar.'+(?:\??->'.$nameChar.'*\0'.$nameChar.'|\??-\0>'.$nameStart.'|\?\0->'.$nameStart.')' // "$a->b" . "c"
-            .')/',
+                .')/',
             substr($tokens->generatePartialCode($firstOperand['start'], $firstOperand['end']), 1, -1)
                 ."\0"
                 .substr($tokens->generatePartialCode($secondOperand['start'], $secondOperand['end']), 1, -1),

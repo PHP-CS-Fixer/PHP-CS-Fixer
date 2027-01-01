@@ -241,7 +241,7 @@ final class VoidReturnFixer extends AbstractFixer implements ConfigurableFixerIn
             if (
                 // skip anonymous classes
                 ($tokens[$i]->isGivenKind(\T_CLASS) && $this->tokensAnalyzer->isAnonymousClass($i))
-                 // skip lambda functions
+                // skip lambda functions
                 || ($tokens[$i]->isGivenKind(\T_FUNCTION) && $this->tokensAnalyzer->isLambda($i))
             ) {
                 $i = $tokens->getNextTokenOfKind($i, ['{']);
