@@ -83,7 +83,7 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 /**
                  * @return array{
                  *     foo: int,
-                 *     bar: string,
+                 *     bar: string
                  * }
                  */
                 function foo() {}
@@ -149,7 +149,7 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 /**
                  * @return array{
                  *     int,
-                 *     foo?: string,
+                 *     foo?: string
                  * }
                  */
                 function foo() {}
@@ -171,10 +171,10 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 /**
                  * @param list{
                  *     int,
-                 *     string,
+                 *     string
                  * } $foo
                  * @param object{
-                 *     bar: int,
+                 *     bar: int
                  * } $bar
                  */
                 function foo($foo, $bar) {}
@@ -198,9 +198,9 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                  * @return array{
                  *     foo: array{
                  *         bar: int,
-                 *         baz: list<string>,
+                 *         baz: list<string>
                  *     },
-                 *     qux: string,
+                 *     qux: string
                  * }
                  */
                 function foo() {}
@@ -222,7 +222,7 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 /**
                  * @return array<string, array{
                  *     foo: int,
-                 *     bar: array<int, string>,
+                 *     bar: array<int, string>
                  * }>
                  */
                 function foo() {}
@@ -243,9 +243,9 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 <?php
                 /**
                  * @return array{
-                 *     foo: int,
+                 *     foo: int
                  * }|array{
-                 *     bar: string,
+                 *     bar: string
                  * }|null
                  */
                 function foo() {}
@@ -266,7 +266,7 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 <?php
                 /**
                  * @param int  |  array{
-                 *     foo: int,
+                 *     foo: int
                  * } $foo
                  */
                 function foo($foo) {}
@@ -288,7 +288,7 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 /**
                  * @param array{
                  *     foo: int,
-                 *     bar: string,
+                 *     bar: string
                  * } $foo Description, with a comma
                  */
                 function foo($foo) {}
@@ -332,7 +332,7 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 /**
                  * @return array{
                  *     'a, b': int,
-                 *     "c{d}": 'e, f',
+                 *     "c{d}": 'e, f'
                  * }
                  */
                 function foo() {}
@@ -353,7 +353,7 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 <?php
                 /**
                  * @return array{
-                 *     'it\'s, {': int,
+                 *     'it\'s, {': int
                  * }
                  */
                 function foo() {}
@@ -385,7 +385,7 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 <?php
                 /**
                  * @method static array{
-                 *     foo: int,
+                 *     foo: int
                  * } foo()
                  */
                 final class Foo {}
@@ -406,7 +406,7 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 <?php
                 /**
                  * @param callable(array{
-                 *     foo: int,
+                 *     foo: int
                  * }): void $foo
                  */
                 function foo($foo) {}
@@ -427,7 +427,7 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 <?php
                 /**
                  * @phpstan-type Foo array{
-                 *     bar: int,
+                 *     bar: int
                  * }
                  */
                 final class Foo {}
@@ -450,7 +450,7 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 {
                     /**
                      * @var array{
-                     *     foo: int,
+                     *     foo: int
                      * }
                      */
                     private $foo;
@@ -528,7 +528,7 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 /**
                  * @param array{foo: int} $foo
                  * @param object{
-                 *     bar: int,
+                 *     bar: int
                  * } $bar
                  */
                 function foo($foo, $bar) {}
@@ -553,7 +553,7 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                  * @param array{foo: int} $foo
                  * @param array{
                  *     bar: int,
-                 *     baz: int,
+                 *     baz: int
                  * } $bar
                  */
                 function foo($foo, $bar) {}
@@ -576,10 +576,10 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 <?php
                 /**
                  * @phpstan-type Foo array{
-                 *     bar: int,
+                 *     bar: int
                  * }
                  * @psalm-type Baz = array{
-                 *     qux: int,
+                 *     qux: int
                  * }
                  * @param array{bar: int} $foo
                  * @return array{bar: int}
@@ -608,10 +608,10 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                  * @param array{foo: int} $foo
                  * @phpstan-param array{foo: int} $foo
                  * @return array{
-                 *     bar: int,
+                 *     bar: int
                  * }
                  * @phpstan-return array{
-                 *     bar: int,
+                 *     bar: int
                  * }
                  */
                 function foo($foo) {}
@@ -636,10 +636,10 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 <?php
                 /**
                  * @param array{
-                 *     foo: int,
+                 *     foo: int
                  * } $foo
                  * @param-out array{
-                 *     foo: int,
+                 *     foo: int
                  * } $foo
                  * @var array{bar: int}
                  */
@@ -665,7 +665,7 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 /**
                  * @return array{bar: int}
                  * @phpstan-return array{
-                 *     bar: int,
+                 *     bar: int
                  * }
                  * @psalm-return array{bar: int}
                  */
@@ -690,7 +690,7 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 <?php
                 /**
                  * @param array{
-                 *     foo: int,
+                 *     foo: int
                  * } $foo
                  * @return array{bar: int}
                  * @phpstan-return array{bar: int}
@@ -716,7 +716,7 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 <?php
                 /**
                  * @return array{
-                 *     bar: int,
+                 *     bar: int
                  * }
                  * @phpstan-return array{bar: int}
                  */
@@ -740,7 +740,7 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 <?php
                 /**
                  * @PHPStan-Return array{
-                 *     bar: int,
+                 *     bar: int
                  * }
                  */
                 function foo() {}
@@ -762,7 +762,7 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
                 <?php
                 /**
                  * @phpstan-assert array{
-                 *     foo: int,
+                 *     foo: int
                  * } $foo
                  */
                 function foo($foo) {}
@@ -861,7 +861,7 @@ final class PhpdocMultilineShapeFixerTest extends AbstractFixerTestCase
     public static function provideWithWhitespacesConfigCases(): iterable
     {
         yield 'tabs and carriage return line feed' => [
-            "<?php\r\n/**\r\n * @return array{\r\n * \tfoo: array{\r\n * \t\tbar: int,\r\n * \t},\r\n * }\r\n */\r\nfunction foo() {}\r\n",
+            "<?php\r\n/**\r\n * @return array{\r\n * \tfoo: array{\r\n * \t\tbar: int\r\n * \t}\r\n * }\r\n */\r\nfunction foo() {}\r\n",
             "<?php\r\n/**\r\n * @return array{foo: array{bar: int}}\r\n */\r\nfunction foo() {}\r\n",
         ];
     }

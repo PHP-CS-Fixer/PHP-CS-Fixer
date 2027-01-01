@@ -94,7 +94,7 @@ final class PhpdocMultilineShapeFixer extends AbstractFixer implements Configura
     public function getDefinition(): FixerDefinitionInterface
     {
         return new FixerDefinition(
-            'A PHPDoc array, list or object shape must have each item on its own line, followed by a comma.',
+            'A PHPDoc array, list or object shape must have each item on its own line.',
             [
                 new CodeSample(
                     <<<'PHP'
@@ -399,7 +399,8 @@ final class PhpdocMultilineShapeFixer extends AbstractFixer implements Configura
             }
 
             $closingPosition = $this->findClosingBracket($type, $position);
-            $items = $this->splitItems(substr($type, $position + 1, $closingPosition - $position - 1));
+            $content = substr($type, $position + 1, $closingPosition - $position - 1);
+            $items = $this->splitItems($content);
 
             if ([] === $items || \count(array_filter($items, static fn (string $item): bool => !str_starts_with($item, '...'))) < $this->configuration['minimum_number_of_keys']) {
                 $result .= $character;
@@ -409,10 +410,12 @@ final class PhpdocMultilineShapeFixer extends AbstractFixer implements Configura
 
             $result .= '{';
 
-            foreach ($items as $item) {
+            $lastItemIndex = \count($items) - 1;
+
+            foreach ($items as $itemIndex => $item) {
                 $result .= $newLine.str_repeat($indentation, $level + 1).$this->splitShapes($item, $level + 1, $newLine);
 
-                if (!str_starts_with($item, '...')) {
+                if ($itemIndex < $lastItemIndex || str_ends_with(rtrim($content), ',')) {
                     $result .= ',';
                 }
             }
