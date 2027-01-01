@@ -178,6 +178,27 @@ class FooTest extends TestCase {
 }',
         ];
 
+        yield 'abstract data providers' => [
+            '<?php
+abstract class FooTestCase extends TestCase {
+    /** @dataProvider provideFooCases */
+    public function testFoo() {}
+    abstract public function provideFooCases();
+    /** @dataProvider provideBarCases */
+    public function testBar() {}
+    abstract public function provideBarCases(): iterable;
+}',
+            '<?php
+abstract class FooTestCase extends TestCase {
+    /** @dataProvider provideFooCases */
+    public function testFoo() {}
+    abstract public function provideFooCases();
+    /** @dataProvider provideBarCases */
+    public function testBar() {}
+    abstract public function provideBarCases(): array;
+}',
+        ];
+
         foreach (['abstract', 'final', 'private', 'protected', 'static', '/* private */'] as $modifier) {
             yield \sprintf('test function with %s modifier', $modifier) => [
                 \sprintf('<?php
