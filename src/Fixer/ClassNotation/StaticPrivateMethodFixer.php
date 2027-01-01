@@ -73,9 +73,9 @@ final class StaticPrivateMethodFixer extends AbstractFixer
             ],
             null,
             'Risky when the method:'
-            .' contains dynamic generated calls to the instance,'
-            .' is dynamically referenced,'
-            .' is referenced inside a Trait the class uses.',
+                .' contains dynamic generated calls to the instance,'
+                .' is dynamically referenced,'
+                .' is referenced inside a Trait the class uses.',
         );
     }
 
