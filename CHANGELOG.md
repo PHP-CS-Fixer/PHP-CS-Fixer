@@ -3,6 +3,15 @@ CHANGELOG for PHP CS Fixer
 
 This file contains changelogs for stable releases only.
 
+Changelog for v3.96.1
+---------------------
+
+* fix: preserve static modifiers in method annotations (#9895)
+* fix: `FunctionsAnalyzer` - do not take attributes for function calls (#10175)
+* fix: `PhpdocVarWithoutNameFixer`, `PhpdocAnnotationWithoutDotFixer`, `PhpdocTagTypeFixer` - handle Windows line endings (#10308)
+* perf: `ArraySyntaxFixer` - batch insertions when converting to long syntax (#10275)
+* perf: `TokenizerLinter` - avoid rebuilding the token collection when linting fixed code (#10054)
+
 Changelog for v3.96.0
 ---------------------
 
