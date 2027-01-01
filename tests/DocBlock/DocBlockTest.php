@@ -93,6 +93,28 @@ final class DocBlockTest extends TestCase
         self::assertNull($doc->getAnnotation(5));
     }
 
+    public function testGetAnnotationsIgnoresNestedComments(): void
+    {
+        $doc = new DocBlock(<<<'PHP'
+            /**
+             * Usage:
+             * ```php
+             * /**
+             *  * @return void
+             *  * /
+             * function foo() {}
+             * ```
+             *
+             * @since 1.0.0
+             */
+            PHP);
+
+        $annotations = $doc->getAnnotations();
+
+        self::assertCount(1, $annotations);
+        self::assertSame('since', $annotations[0]->getTag()->getName());
+    }
+
     public function testGetAnnotationsOfTypeParam(): void
     {
         $doc = new DocBlock(self::$sample);

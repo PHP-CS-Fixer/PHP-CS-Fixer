@@ -54,6 +54,24 @@ final class PhpUnitAttributesFixerTest extends AbstractFixerTestCase
      */
     public static function provideFixCases(): iterable
     {
+        yield 'do not fix annotations inside a nested comment' => [<<<'PHP'
+            <?php
+            /**
+             * Usage:
+             * ```php
+             * class FooTest extends TestCase {
+             *     /**
+             *      * @dataProvider dataFoo
+             *      *
+             *      * @covers \Foo::bar
+             *      * /
+             *     public function testFoo() {}
+             * }
+             * ```
+             */
+            abstract class UtilityTestCase extends \PHPUnit\Framework\TestCase {}
+            PHP];
+
         yield 'do not fix with wrong values' => [<<<'PHP'
             <?php
             /**
