@@ -524,10 +524,20 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
 
     private function fixWhiteSpaceAroundOperatorToNoSpace(Tokens $tokens, int $index): void
     {
+        // without spaces, `and`, `or` and `xor` could become part of a name
+        if ($tokens[$index]->isGivenKind([\T_LOGICAL_AND, \T_LOGICAL_OR, \T_LOGICAL_XOR])) {
+            return;
+        }
+
         // fix white space after operator
         if ($tokens[$index + 1]->isWhitespace()) {
             $content = $tokens[$index + 1]->getContent();
-            if (!str_contains($content, "\n") && !$tokens[$tokens->getNextNonWhitespace($index + 1)]->isComment()) {
+            $nextToken = $tokens[$tokens->getNextNonWhitespace($index + 1)];
+            if (
+                !str_contains($content, "\n")
+                && !$nextToken->isComment()
+                && !str_starts_with($nextToken->getContent(), $tokens[$index]->getContent()) // `$a - -$b` would become `$a--$b`
+            ) {
                 $tokens->clearAt($index + 1);
             }
         }
@@ -951,7 +961,7 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
                             || self::ALIGN_SINGLE_SPACE_MINIMAL_BY_SCOPE === $alignStrategy
                         ) {
                             if (!Preg::match('/^\h+$/', $before)) { // if indent; do not move, leave to other fixer
-                                $before = rtrim($before, TrimCharacters::PRE_8_6_DEFAULT).' ';
+                                $before = rtrim($before, TrimCharacters::DEFAULT).' ';
                             }
                         }
 

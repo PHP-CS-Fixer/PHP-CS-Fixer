@@ -73,9 +73,9 @@ final class StaticPrivateMethodFixer extends AbstractFixer
             ],
             null,
             'Risky when the method:'
-            .' contains dynamic generated calls to the instance,'
-            .' is dynamically referenced,'
-            .' is referenced inside a Trait the class uses.',
+                .' contains dynamic generated calls to the instance,'
+                .' is dynamically referenced,'
+                .' is referenced inside a Trait the class uses.',
         );
     }
 
@@ -166,16 +166,8 @@ final class StaticPrivateMethodFixer extends AbstractFixer
             return true;
         }
 
-        $prevTokenIndex = $tokens->getPrevMeaningfulToken($functionKeywordIndex);
-        if ($tokens[$prevTokenIndex]->isGivenKind(\T_FINAL)) {
-            $prevTokenIndex = $tokens->getPrevMeaningfulToken($prevTokenIndex);
-        }
-        if (!$tokens[$prevTokenIndex]->isGivenKind(\T_PRIVATE)) {
-            return true;
-        }
-
-        $prePrevTokenIndex = $tokens->getPrevMeaningfulToken($prevTokenIndex);
-        if ($tokens[$prePrevTokenIndex]->isGivenKind(\T_STATIC)) {
+        $methodAttributes = $tokensAnalyzer->getMethodAttributes($functionKeywordIndex);
+        if (\T_PRIVATE !== $methodAttributes['visibility'] || $methodAttributes['static']) {
             return true;
         }
 

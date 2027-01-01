@@ -188,6 +188,46 @@ final class PhpUnitDataProviderNameFixer extends AbstractPhpUnitFixer implements
 
                 $tokens[$usageIndex] = new Token([$tokens[$usageIndex]->getId(), $newContent]);
             }
+
+            $this->renameCalls($tokens, $startIndex, $endIndex, $dataProviderAnalysis->getName(), $dataProviderNewName);
+        }
+    }
+
+    /**
+     * Rename the calls of the data provider in the methods of its class.
+     */
+    private function renameCalls(Tokens $tokens, int $startIndex, int $endIndex, string $name, string $newName): void
+    {
+        for ($index = $startIndex + 1; $index < $endIndex; ++$index) {
+            if ($tokens[$index]->isGivenKind(\T_CLASS)) { // `$this` and `self` are something else in an anonymous class
+                $openParenthesisIndex = $tokens->getNextMeaningfulToken($index);
+
+                if ($tokens[$openParenthesisIndex]->equals('(')) { // constructor arguments still belong to the outer class
+                    $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openParenthesisIndex);
+                    $this->renameCalls($tokens, $openParenthesisIndex, $index, $name, $newName);
+                }
+
+                $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $tokens->getNextTokenOfKind($index, ['{']));
+
+                continue;
+            }
+
+            if (
+                !$tokens[$index]->equals([\T_STRING, $name], false)
+                || !$tokens[$tokens->getNextMeaningfulToken($index)]->equals('(')
+            ) {
+                continue;
+            }
+
+            $operatorIndex = $tokens->getPrevMeaningfulToken($index);
+
+            if (!$tokens[$operatorIndex]->isObjectOperator() && !$tokens[$operatorIndex]->isGivenKind(\T_DOUBLE_COLON)) {
+                continue;
+            }
+
+            if ($tokens[$tokens->getPrevMeaningfulToken($operatorIndex)]->equalsAny([[\T_VARIABLE, '$this'], [\T_STRING, 'self'], [\T_STATIC]], false)) {
+                $tokens[$index] = new Token([\T_STRING, $newName]);
+            }
         }
     }
 

@@ -139,7 +139,7 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
     /**
      * {@inheritdoc}
      *
-     * Must run after PhpUnitTestAnnotationFixer.
+     * Must run after PhpUnitScenarioAnnotationFixer, PhpUnitTestAnnotationFixer.
      */
     public function getPriority(): int
     {
@@ -170,6 +170,7 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
         }
         unset($index);
 
+        $renamedFunctions = [];
         for ($index = $endIndex - 1; $index > $startIndex; --$index) {
             if (!$this->isTestMethod($tokens, $index)) {
                 continue;
@@ -190,9 +191,12 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
 
             if ($newFunctionName !== $functionName) {
                 $tokens[$functionNameIndex] = new Token([\T_STRING, $newFunctionName]);
+                $renamedFunctions[$functionNameLowercase] = $newFunctionName;
             }
         }
         unset($index);
+
+        $this->updateCalls($tokens, $startIndex, $endIndex, $renamedFunctions);
 
         // must be done after all methods are renamed, as a method keeps its name when the new one is already taken
         $functionNames = [];
@@ -266,6 +270,50 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
         $tokensAnalyzer = new TokensAnalyzer($tokens);
 
         return $tokens[$index]->isGivenKind(\T_FUNCTION) && !$tokensAnalyzer->isLambda($index);
+    }
+
+    /**
+     * @param array<string, string> $renamedFunctions new names, the keys are the old names in lower case
+     */
+    private function updateCalls(Tokens $tokens, int $startIndex, int $endIndex, array $renamedFunctions): void
+    {
+        for ($index = $startIndex + 1; $index < $endIndex; ++$index) {
+            if ($tokens[$index]->isGivenKind(\T_CLASS)) { // `$this` and `self` are something else in an anonymous class
+                $openParenthesisIndex = $tokens->getNextMeaningfulToken($index);
+
+                if ($tokens[$openParenthesisIndex]->equals('(')) { // constructor arguments still belong to the outer class
+                    $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openParenthesisIndex);
+                    $this->updateCalls($tokens, $openParenthesisIndex, $index, $renamedFunctions);
+                }
+
+                $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $tokens->getNextTokenOfKind($index, ['{']));
+
+                continue;
+            }
+
+            if (!$tokens[$index]->isGivenKind(\T_STRING)) {
+                continue;
+            }
+
+            $functionNameLowercase = strtolower($tokens[$index]->getContent());
+
+            if (
+                !isset($renamedFunctions[$functionNameLowercase])
+                || !$tokens[$tokens->getNextMeaningfulToken($index)]->equals('(')
+            ) {
+                continue;
+            }
+
+            $operatorIndex = $tokens->getPrevMeaningfulToken($index);
+
+            if (!$tokens[$operatorIndex]->isObjectOperator() && !$tokens[$operatorIndex]->isGivenKind(\T_DOUBLE_COLON)) {
+                continue;
+            }
+
+            if ($tokens[$tokens->getPrevMeaningfulToken($operatorIndex)]->equalsAny([[\T_VARIABLE, '$this'], [\T_STRING, 'self'], [\T_STATIC]], false)) {
+                $tokens[$index] = new Token([\T_STRING, $renamedFunctions[$functionNameLowercase]]);
+            }
+        }
     }
 
     /**

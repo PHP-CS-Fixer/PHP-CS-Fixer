@@ -275,6 +275,20 @@ namespace Foo {
                 use Foo3\{function /* comment */ bar3};
                 PHP,
         ];
+
+        yield 'imports with single class in braces and whitespace before the namespace separator' => [
+            "<?php\nuse Foo1\\Bar1\\Baz1;\nuse Foo2\\Bar2\\Baz2;\nuse Foo3\\Bar3\\Baz3;\nuse function Foo4\\Bar4\\baz4;\n",
+            "<?php\nuse Foo1\\Bar1     \\{ Baz1 };\nuse Foo2\\Bar2\t\\ {Baz2};\nuse Foo3\\Bar3\n\\{Baz3};\nuse Foo4\\Bar4  \\{function baz4};\n",
+        ];
+
+        yield 'imports with single class in braces and comment before the namespace separator' => [
+            <<<'PHP'
+                <?php
+                use Foo1\Bar1 /* comment */ \{Baz1};
+                use Foo2\Bar2 // comment
+                \{Baz2};
+                PHP,
+        ];
     }
 
     /**

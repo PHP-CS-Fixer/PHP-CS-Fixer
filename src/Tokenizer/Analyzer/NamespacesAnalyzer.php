@@ -39,8 +39,8 @@ final class NamespacesAnalyzer
                 continue;
             }
 
-            $declarationEndIndex = $tokens->getNextTokenOfKind($index, [';', '{']);
-            $namespace = trim($tokens->generatePartialCode($index + 1, $declarationEndIndex - 1), TrimCharacters::PRE_8_6_DEFAULT);
+            $declarationEndIndex = $tokens->getNextTokenOfKind($index, [';', '{', [\T_CLOSE_TAG]]);
+            $namespace = trim($tokens->generatePartialCode($index + 1, $declarationEndIndex - 1), TrimCharacters::DEFAULT);
             $declarationParts = explode('\\', $namespace);
             $shortName = end($declarationParts);
 

@@ -24,6 +24,7 @@ use PhpCsFixer\FixerConfiguration\FixerOptionBuilder;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Analyzer\WhitespacesAnalyzer;
 use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
@@ -157,8 +158,11 @@ final class SingleImportPerStatementFixer extends AbstractFixer implements Confi
             $groupPrefix .= $tokens[$i]->getContent();
         }
 
+        // whitespace is not allowed inside of a name, `Foo\Bar \{ A }` is the same as `Foo\Bar\{ A }`
+        $groupPrefix = Preg::replace('/(?<=\w)\s+\\\$/', '\\\\', rtrim($groupPrefix, TrimCharacters::DEFAULT));
+
         return [
-            rtrim($groupPrefix, TrimCharacters::PRE_8_6_DEFAULT),
+            $groupPrefix,
             $groupOpenIndex,
             $tokens->findBlockEnd(Tokens::BLOCK_TYPE_GROUP_IMPORT_BRACE, $groupOpenIndex),
             $comment,
@@ -187,17 +191,21 @@ final class SingleImportPerStatementFixer extends AbstractFixer implements Confi
                 continue;
             }
 
+            if ($token->isGivenKind([CT::T_CONST_IMPORT, CT::T_FUNCTION_IMPORT])) {
+                $statement = ($token->isGivenKind(CT::T_CONST_IMPORT) ? ' const' : ' function').$statement;
+
+                if ($tokens[$i + 1]->isWhitespace()) {
+                    ++$i;
+                }
+
+                continue;
+            }
+
             if ($token->isWhitespace()) {
                 $j = $tokens->getNextMeaningfulToken($i);
 
                 if ($tokens[$j]->isGivenKind(\T_AS)) {
                     $statement .= ' as ';
-                    $i += 2;
-                } elseif ($tokens[$j]->isGivenKind(CT::T_FUNCTION_IMPORT)) {
-                    $statement = ' function'.$statement;
-                    $i += 2;
-                } elseif ($tokens[$j]->isGivenKind(CT::T_CONST_IMPORT)) {
-                    $statement = ' const'.$statement;
                     $i += 2;
                 }
 
