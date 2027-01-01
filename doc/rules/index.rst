@@ -872,6 +872,9 @@ PHPDoc
 - `phpdoc_to_comment <./phpdoc/phpdoc_to_comment.rst>`_ *(configurable)*
 
   Docblocks should only be used on structural elements.
+- `phpdoc_trailing_comma_in_multiline_shape <./phpdoc/phpdoc_trailing_comma_in_multiline_shape.rst>`_ *(configurable)*
+
+  A PHPDoc array, list or object shape that spans multiple lines must have a trailing comma after its last item.
 - `phpdoc_trim_consecutive_blank_line_separation <./phpdoc/phpdoc_trim_consecutive_blank_line_separation.rst>`_
 
   Removes extra blank lines after summary and after description in PHPDoc.
