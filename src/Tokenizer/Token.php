@@ -126,70 +126,48 @@ final class Token
      */
     public function equals($other, bool $caseSensitive = true): bool
     {
-        /**
-         * @TODO v4: remove this logic @MARKER_AMPERSAND_HANDLING
-         *
-         * (whole `if ('&' === $this->content) {..}` section).
-         *
-         * Between PHP 7.x and 8.1, the '&' was started to behave differently. Following code aims to handle it between different versions.
-         * Now, it's time to clean up and cut off this legacy comparison and rely on explicit equality.
-         *
-         * @see https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/pull/5776#discussion_r725613264
-         */
-        if ('&' === $this->content) {
-            if ('&' === $other) {
-                return null === $this->id || $this->isGivenKind([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG]);
-            }
-
-            if (null === $this->id) {
-                return $other instanceof self && '&' === $other->content && (null === $other->id || $other->isGivenKind([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG]));
-            }
-        }
-
-        if ($other instanceof self) {
-            // We access the private properties of $other directly to save function call overhead.
-            // This is only possible because $other is of the same class as `self`.
-            if ($this->isArray !== $other->isArray) {
+        // It is called for almost every token by most of the fixers, and usually the tokens differ.
+        // Therefore the order of checks matters, we want to find out the difference as early as possible.
+        if (\is_array($other)) {
+            if ($this->id !== $other[0]) {
                 return false;
             }
 
-            if (!$this->isArray) {
-                return $this->content === $other->content;
-            }
-
-            if ($this->id !== $other->id) {
-                return false;
-            }
-
-            return !$caseSensitive
-                ? 0 === strcasecmp($this->content, $other->content)
-                : $this->content === $other->content;
-        }
-
-        if ($this->isArray !== \is_array($other)) {
-            return false;
-        }
-
-        if (!$this->isArray) {
-            return $this->content === $other;
-        }
-
-        if ($this->id !== $other[0]) {
-            return false;
-        }
-
-        if (isset($other[1])) {
-            if ($caseSensitive) {
-                if ($this->content !== $other[1]) {
+            if (isset($other[1])) {
+                if ($caseSensitive) {
+                    if ($this->content !== $other[1]) {
+                        return false;
+                    }
+                } elseif (0 !== strcasecmp($this->content, $other[1])) {
                     return false;
                 }
-            } elseif (0 !== strcasecmp($this->content, $other[1])) {
-                return false;
             }
+
+            // detect and forbid unknown keys
+            return 2 === \count($other) || !isset($other[2]);
         }
 
-        // detect and forbid unknown keys
-        return 2 === \count($other) || !isset($other[2]);
+        if (\is_string($other)) {
+            return $this->content === $other && (null === $this->id || $this->isAmpersand());
+        }
+
+        if (!$other instanceof self) {
+            return false;
+        }
+
+        if (null === $this->id && $this->isAmpersand()) {
+            return $other->isAmpersand();
+        }
+
+        // We access the private properties of $other directly to save function call overhead.
+        // This is only possible because $other is of the same class as `self`.
+        if ($this->id !== $other->id) {
+            return false;
+        }
+
+        return $caseSensitive || !$this->isArray
+            ? $this->content === $other->content
+            : 0 === strcasecmp($this->content, $other->content);
     }
 
     /**
@@ -201,6 +179,11 @@ final class Token
     public function equalsAny(array $others, bool $caseSensitive = true): bool
     {
         foreach ($others as $other) {
+            // Same as the first check in `equals()`, repeated here to save the method call when the kind or content differs.
+            if (\is_array($other) ? $this->id !== $other[0] : \is_string($other) && $this->content !== $other) {
+                continue;
+            }
+
             if ($this->equals($other, $caseSensitive)) {
                 return true;
             }
@@ -521,6 +504,20 @@ final class Token
                 \JSON_THROW_ON_ERROR | \JSON_PRETTY_PRINT | \JSON_NUMERIC_CHECK,
             );
         }
+    }
+
+    /**
+     * @TODO v4: remove this method and its usages @MARKER_AMPERSAND_HANDLING
+     *
+     * Between PHP 7.x and 8.1, the '&' was started to behave differently. Following code aims to handle it between different versions.
+     * Now, it's time to clean up and cut off this legacy comparison and rely on explicit equality.
+     *
+     * @see https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/pull/5776#discussion_r725613264
+     */
+    private function isAmpersand(): bool
+    {
+        return '&' === $this->content
+            && (null === $this->id || FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG === $this->id || FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG === $this->id);
     }
 
     /**
