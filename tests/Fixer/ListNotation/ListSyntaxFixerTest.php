@@ -102,8 +102,8 @@ class Test
         ];
 
         yield [
+            '<?php list($b[$a]) = $foo();',
             '<?php [$b[$a]] = $foo();',
-            null,
             ['syntax' => 'long'],
         ];
 
@@ -116,6 +116,24 @@ class Test
         yield 'nested with keys' => [
             '<?php list("a" => list("b" => $b)) = $array;',
             '<?php ["a" => ["b" => $b]] = $array;',
+            ['syntax' => 'long'],
+        ];
+
+        yield 'nested next to an index' => [
+            '<?php list("a" => list("b" => $b), "c" => $c[0]) = $array;',
+            '<?php ["a" => ["b" => $b], "c" => $c[0]] = $array;',
+            ['syntax' => 'long'],
+        ];
+
+        yield 'arrays in an index' => [
+            '<?php list($a[["k" => [1]]["k"][0]] => $b) = $c;',
+            '<?php [$a[["k" => [1]]["k"][0]] => $b] = $c;',
+            ['syntax' => 'long'],
+        ];
+
+        yield 'foreach with a property as key' => [
+            '<?php foreach ($a as $b->c => list($d)) {}',
+            '<?php foreach ($a as $b->c => [$d]) {}',
             ['syntax' => 'long'],
         ];
     }

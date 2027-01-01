@@ -301,6 +301,18 @@ final class ArraySyntaxFixerTest extends AbstractFixerTestCase
             '<?php ["a" => ["b" => $b]] = ["a" => ["b" => 1]];',
             ['syntax' => 'long'],
         ];
+
+        yield 'arrays at the start of a key' => [
+            '<?php [array(1, array(2))[0] => $a] = $b;',
+            '<?php [[1, [2]][0] => $a] = $b;',
+            ['syntax' => 'long'],
+        ];
+
+        yield 'destructuring in the value of an array' => [
+            '<?php $a = array("k" => [$b] = $c);',
+            '<?php $a = ["k" => [$b] = $c];',
+            ['syntax' => 'long'],
+        ];
     }
 
     /**

@@ -489,6 +489,48 @@ class Test
                 21 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
             ],
         ];
+
+        yield 'arrays in an index' => [
+            '<?php [$a[["k" => [1]]["k"][0]] => $b] = $c;',
+            [
+                1 => CT::T_DESTRUCTURING_BRACKET_OPEN,
+                4 => CT::T_ARRAY_BRACKET_OPEN,
+                9 => CT::T_ARRAY_BRACKET_OPEN,
+                11 => CT::T_ARRAY_BRACKET_CLOSE,
+                12 => CT::T_ARRAY_BRACKET_CLOSE,
+                24 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
+            ],
+        ];
+
+        yield 'arrays at the start of a key' => [
+            '<?php [[1, [2]][0] => $a] = $b;',
+            [
+                1 => CT::T_DESTRUCTURING_BRACKET_OPEN,
+                2 => CT::T_ARRAY_BRACKET_OPEN,
+                6 => CT::T_ARRAY_BRACKET_OPEN,
+                8 => CT::T_ARRAY_BRACKET_CLOSE,
+                9 => CT::T_ARRAY_BRACKET_CLOSE,
+                17 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
+            ],
+        ];
+
+        yield 'destructuring in the value of an array' => [
+            '<?php $a = ["k" => [$b] = $c];',
+            [
+                5 => CT::T_ARRAY_BRACKET_OPEN,
+                10 => CT::T_DESTRUCTURING_BRACKET_OPEN,
+                12 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
+                17 => CT::T_ARRAY_BRACKET_CLOSE,
+            ],
+        ];
+
+        yield 'destructuring in foreach with a property as key' => [
+            '<?php foreach ($a as $b->c => [$d]) {}',
+            [
+                14 => CT::T_DESTRUCTURING_BRACKET_OPEN,
+                16 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
+            ],
+        ];
     }
 
     /**
@@ -523,6 +565,16 @@ class Test
             [
                 1 => CT::T_ARRAY_BRACKET_OPEN,
                 8 => CT::T_ARRAY_BRACKET_CLOSE,
+            ],
+        ];
+
+        yield 'array in a match in a key' => [
+            '<?php [match (1) { 1 => ["k"], } => $a] = $b;',
+            [
+                1 => CT::T_DESTRUCTURING_BRACKET_OPEN,
+                14 => CT::T_ARRAY_BRACKET_OPEN,
+                16 => CT::T_ARRAY_BRACKET_CLOSE,
+                24 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
             ],
         ];
     }
