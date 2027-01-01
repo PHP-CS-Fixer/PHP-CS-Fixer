@@ -1006,6 +1006,7 @@ final class FixerFactoryTest extends TestCase
             ],
             'single_trait_insert_per_statement' => [
                 'braces',
+                'class_attributes_separation',
                 'space_after_semicolon',
             ],
             'spaces_inside_parentheses' => [
