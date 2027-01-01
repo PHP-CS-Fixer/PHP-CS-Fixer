@@ -18,6 +18,7 @@ use PhpCsFixer\Fixer\ClassNotation\StaticPrivateMethodFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -150,7 +151,34 @@ final class StaticPrivateMethodFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'already static, modifiers in any order' => [
+            '<?php
+final class Foo
+{
+    static final private function bar1() {}
+    final static private function bar2() {}
+    static private final function bar3() {}
+    private final static function bar4() {}
+}
+',
+        ];
+
         yield 'methods containing closures' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private function bar()
+                    {
+                        return function() {};
+                    }
+
+                    private static function baz()
+                    {
+                        return static function() {};
+                    }
+                }
+                PHP,
             <<<'PHP'
                 <?php
                 class Foo
@@ -163,6 +191,287 @@ final class StaticPrivateMethodFixerTest extends AbstractFixerTestCase
                     private function baz()
                     {
                         return static function() {};
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'method containing static closure' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function run(array $values)
+                    {
+                        return self::normalize($values);
+                    }
+
+                    private static function normalize(array $values)
+                    {
+                        array_walk_recursive($values, static function (&$value) {
+                            $value = (string) $value;
+                        });
+
+                        return $values;
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function run(array $values)
+                    {
+                        return $this->normalize($values);
+                    }
+
+                    private function normalize(array $values)
+                    {
+                        array_walk_recursive($values, static function (&$value) {
+                            $value = (string) $value;
+                        });
+
+                        return $values;
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'method containing static closure with use and return type' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function run(string $prefix)
+                    {
+                        return self::createHelper($prefix);
+                    }
+
+                    private static function createHelper(string $prefix): callable
+                    {
+                        $helper = static function (string $dir) use ($prefix): iterable {
+                            yield $prefix.$dir;
+                        };
+
+                        return $helper;
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function run(string $prefix)
+                    {
+                        return $this->createHelper($prefix);
+                    }
+
+                    private function createHelper(string $prefix): callable
+                    {
+                        $helper = static function (string $dir) use ($prefix): iterable {
+                            yield $prefix.$dir;
+                        };
+
+                        return $helper;
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'method containing nested static closures' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private static function bar()
+                    {
+                        return static function () {
+                            return static function () {
+                                return 1;
+                            };
+                        };
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private function bar()
+                    {
+                        return static function () {
+                            return static function () {
+                                return 1;
+                            };
+                        };
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'method containing non-static closure' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private function bar(array $values)
+                    {
+                        return array_map(function ($value) { return $value; }, $values);
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'method containing static closure and instance reference' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private $baz;
+
+                    private function bar(array $values)
+                    {
+                        $values = array_map(static function ($value) { return (string) $value; }, $values);
+
+                        return $this->baz;
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'method calling a parent method' => [
+            <<<'PHP'
+                <?php
+                class Foo extends Bar
+                {
+                    private function a() { parent::setArguments([]); }
+                    private function b() { return Parent :: getArguments(); }
+                }
+                PHP,
+        ];
+
+        yield 'method using a parent constant and property' => [
+            <<<'PHP'
+                <?php
+                class Foo extends Bar
+                {
+                    private static function a() { return parent::BAZ + parent::$baz; }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo extends Bar
+                {
+                    private function a() { return parent::BAZ + parent::$baz; }
+                }
+                PHP,
+        ];
+
+        yield 'method calling an instance method with self and static' => [
+            <<<'PHP'
+                <?php
+                abstract class Foo
+                {
+                    private function a() { return self::getTables(); }
+                    private function b() { return static::GETTABLES(); }
+                    private function c() { return self::getSize(); }
+                    private function d() { return array_map(static fn ($x) => self::getTables(), []); }
+
+                    protected function &getTables() { return $this->tables; }
+                    abstract protected function getSize();
+                }
+                PHP,
+        ];
+
+        yield 'method calling an instance method with the class name' => [
+            <<<'PHP'
+                <?php
+                class Foo extends Bar
+                {
+                    private function a() { return parent::create(); }
+                    private function b() { return Foo::a(); }
+                    private function c() { return FOO::getTables(); }
+                    private static function d() { return Foo::getSize(); }
+                    private static function e() { return Baz::getTables(); }
+
+                    protected function getTables() { return $this->tables; }
+                    protected static function getSize() { return 1; }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo extends Bar
+                {
+                    private function a() { return parent::create(); }
+                    private function b() { return Foo::a(); }
+                    private function c() { return FOO::getTables(); }
+                    private function d() { return Foo::getSize(); }
+                    private function e() { return Baz::getTables(); }
+
+                    protected function getTables() { return $this->tables; }
+                    protected static function getSize() { return 1; }
+                }
+                PHP,
+        ];
+
+        yield 'method in an anonymous class calling an instance method' => [
+            <<<'PHP'
+                <?php
+                new class {
+                    private function a() { return self::getTables(); }
+                    private static function b() { return Foo::getTables(); }
+
+                    public function getTables() { return $this->tables; }
+                };
+                PHP,
+            <<<'PHP'
+                <?php
+                new class {
+                    private function a() { return self::getTables(); }
+                    private function b() { return Foo::getTables(); }
+
+                    public function getTables() { return $this->tables; }
+                };
+                PHP,
+        ];
+
+        yield 'method calling a static method with self and static' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private static function a() { return self::getTables(); }
+                    private static function b() { return static::getTables(); }
+                    private static function c() { return self::a(); }
+                    private static function d() { return self::d(); }
+
+                    protected static function getTables() { return []; }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private function a() { return self::getTables(); }
+                    private function b() { return static::getTables(); }
+                    private function c() { return self::a(); }
+                    private function d() { return self::d(); }
+
+                    protected static function getTables() { return []; }
+                }
+                PHP,
+        ];
+
+        yield 'method containing static closure with debug_backtrace' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private function bar()
+                    {
+                        return (static function () {
+                            return debug_backtrace()[1]['object'];
+                        })();
                     }
                 }
                 PHP,
@@ -183,6 +492,34 @@ final class StaticPrivateMethodFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'method including a file' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private function render($template, array $context) {
+                        extract($context);
+                        ob_start();
+                        include $template;
+                        return ob_get_clean();
+                    }
+                    private function a() { include_once 'a.php'; }
+                    private function b() { return require 'b.php'; }
+                    private function c() { require_once 'c.php'; }
+                }
+                PHP,
+        ];
+
+        yield 'method evaluating code' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private function bar($code) { return eval($code); }
+                }
+                PHP,
+        ];
+
         yield 'debug_backtrace' => [
             <<<'PHP'
                 <?php
@@ -192,6 +529,47 @@ final class StaticPrivateMethodFixerTest extends AbstractFixerTestCase
                     {
                         return debug_backtrace()[1]['object'];
                     }
+                }
+                PHP,
+        ];
+
+        yield 'calls in interpolated strings' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function bar(): string
+                    {
+                        return "a {$this->baz()} {$this->values[self::baz()]} {$this->qux(self::baz())}" . self::baz() . <<<EOT
+                            b {$this->baz()}
+                            EOT;
+                    }
+                    private static function baz() { return 1; }
+                    private static function qux($a) { return $a; }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function bar(): string
+                    {
+                        return "a {$this->baz()} {$this->values[$this->baz()]} {$this->qux($this->baz())}" . $this->baz() . <<<EOT
+                            b {$this->baz()}
+                            EOT;
+                    }
+                    private function baz() { return 1; }
+                    private function qux($a) { return $a; }
+                }
+                PHP,
+        ];
+
+        yield 'method calling itself in an interpolated string' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private function bar($a) { return $a ? "a {$this->bar($a - 1)}" : ''; }
                 }
                 PHP,
         ];
@@ -283,6 +661,128 @@ final class StaticPrivateMethodFixerTest extends AbstractFixerTestCase
                     private function baz()
                     {
                         return $this->baz();
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'camelCase method calling itself' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private static function fooBar()
+                    {
+                        return self::fooBar();
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private function fooBar()
+                    {
+                        return $this->fooBar();
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'camelCase method calling itself, called from other private method' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function run()
+                    {
+                        return self::buildList();
+                    }
+
+                    private static function buildList()
+                    {
+                        return self::fooBar();
+                    }
+
+                    private static function fooBar()
+                    {
+                        return self::fooBar();
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function run()
+                    {
+                        return $this->buildList();
+                    }
+
+                    private function buildList()
+                    {
+                        return $this->fooBar();
+                    }
+
+                    private function fooBar()
+                    {
+                        return $this->fooBar();
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'method calling itself with different casing' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private static function fooBar()
+                    {
+                        return self::FooBar();
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private function fooBar()
+                    {
+                        return $this->FooBar();
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'method called with different casing from other method' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function run()
+                    {
+                        return self::FOOBAR();
+                    }
+
+                    private static function fooBar()
+                    {
+                        return self::FooBar();
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function run()
+                    {
+                        return $this->FOOBAR();
+                    }
+
+                    private function fooBar()
+                    {
+                        return $this->FooBar();
                     }
                 }
                 PHP,
@@ -549,6 +1049,143 @@ final class StaticPrivateMethodFixerTest extends AbstractFixerTestCase
                     abstract protected static function abstractFunction();
                 }
 
+                PHP,
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix80Cases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testFix80(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideFix80Cases(): iterable
+    {
+        yield 'method containing static closure with typed by-reference parameter' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function run(array $values): array
+                    {
+                        return self::normalize($values);
+                    }
+
+                    private static function normalize(array $values): array
+                    {
+                        array_walk_recursive($values, static function (mixed &$value): void {
+                            $value = (string) $value;
+                        });
+
+                        return $values;
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function run(array $values): array
+                    {
+                        return $this->normalize($values);
+                    }
+
+                    private function normalize(array $values): array
+                    {
+                        array_walk_recursive($values, static function (mixed &$value): void {
+                            $value = (string) $value;
+                        });
+
+                        return $values;
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'method containing static closure with attribute' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private static function bar()
+                    {
+                        return #[Pure] static function () {
+                            return 1;
+                        };
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private function bar()
+                    {
+                        return #[Pure] static function () {
+                            return 1;
+                        };
+                    }
+                }
+                PHP,
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix81Cases
+     *
+     * @requires PHP >= 8.1.0
+     */
+    #[DataProvider('provideFix81Cases')]
+    #[RequiresPhp('>= 8.1.0')]
+    public function testFix81(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideFix81Cases(): iterable
+    {
+        yield 'camelCase method calling itself as first-class callable' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function run(array $values): array
+                    {
+                        return self::buildValue($values);
+                    }
+
+                    private static function buildValue(array $values): array
+                    {
+                        return array_map(self::buildValue(...), $values);
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function run(array $values): array
+                    {
+                        return $this->buildValue($values);
+                    }
+
+                    private function buildValue(array $values): array
+                    {
+                        return array_map($this->buildValue(...), $values);
+                    }
+                }
                 PHP,
         ];
     }

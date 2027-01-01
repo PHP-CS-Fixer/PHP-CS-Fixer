@@ -19,6 +19,7 @@ use PhpCsFixer\Fixer\ArrayNotation\ArraySyntaxFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -293,6 +294,76 @@ final class ArraySyntaxFixerTest extends AbstractFixerTestCase
             '<?php $a  =   [  ];',
             '<?php $a  =  array (  );',
             ['syntax' => 'short'],
+        ];
+
+        yield 'nested destructuring with keys' => [
+            '<?php ["a" => ["b" => $b]] = array("a" => array("b" => 1));',
+            '<?php ["a" => ["b" => $b]] = ["a" => ["b" => 1]];',
+            ['syntax' => 'long'],
+        ];
+
+        yield 'arrays at the start of a key' => [
+            '<?php [array(1, array(2))[0] => $a] = $b;',
+            '<?php [[1, [2]][0] => $a] = $b;',
+            ['syntax' => 'long'],
+        ];
+
+        yield 'destructuring in the value of an array' => [
+            '<?php $a = array("k" => [$b] = $c);',
+            '<?php $a = ["k" => [$b] = $c];',
+            ['syntax' => 'long'],
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix80Cases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testFix80(string $expected, ?string $input = null): void
+    {
+        $this->testFix($expected, $input, ['syntax' => 'long']);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix80Cases(): iterable
+    {
+        foreach (['__CLASS__', '__DIR__', '__FILE__', '__FUNCTION__', '__LINE__', '__METHOD__', '__NAMESPACE__', '__TRAIT__', 'Foo::class', '$foo::class', 'static::class'] as $constant) {
+            yield \sprintf('index of %s', $constant) => [
+                \sprintf('<?php $x = %s[0];', $constant),
+            ];
+        }
+
+        yield 'index of magic constant in array' => [
+            '<?php $x = array(__FUNCTION__[0], array(__CLASS__ [1]));',
+            '<?php $x = [__FUNCTION__[0], [__CLASS__ [1]]];',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix84Cases
+     *
+     * @requires PHP >= 8.4.0
+     */
+    #[DataProvider('provideFix84Cases')]
+    #[RequiresPhp('>= 8.4.0')]
+    public function testFix84(string $expected, ?string $input = null): void
+    {
+        $this->testFix($expected, $input, ['syntax' => 'long']);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix84Cases(): iterable
+    {
+        yield 'index of __PROPERTY__' => [
+            '<?php class Foo { public $bar { get => array(__PROPERTY__[0]); } }',
+            '<?php class Foo { public $bar { get => [__PROPERTY__[0]]; } }',
         ];
     }
 }

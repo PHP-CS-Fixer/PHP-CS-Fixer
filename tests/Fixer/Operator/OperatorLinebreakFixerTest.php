@@ -229,6 +229,81 @@ endwhile;
             null,
             ['position' => 'end'],
         ];
+
+        yield 'no space around the operator, but needed after moving it, when position is "beginning"' => [
+            <<<'PHP'
+                <?php
+                $a = 'x'
+                    . 1;
+                $a = 'x'
+                    . 1.5;
+                $a = 'x'
+                    .$b;
+                $a = $b
+                    - -1;
+                $a = $b
+                    - --$c;
+                $a = $b
+                    -+$c;
+                $a = $b
+                    + +$c;
+                $a = $b
+                    + ++$c;
+                if (($a)
+                    and foo()) {}
+                $a = $b
+                    < <<<'EOF'
+                        foo
+                        EOF;
+                PHP,
+            <<<'PHP'
+                <?php
+                $a = 'x'.
+                    1;
+                $a = 'x'.
+                    1.5;
+                $a = 'x'.
+                    $b;
+                $a = $b-
+                    -1;
+                $a = $b-
+                    --$c;
+                $a = $b-
+                    +$c;
+                $a = $b+
+                    +$c;
+                $a = $b+
+                    ++$c;
+                if (($a)and
+                    foo()) {}
+                $a = $b<
+                    <<<'EOF'
+                        foo
+                        EOF;
+                PHP,
+        ];
+
+        yield 'no space around the operator, but needed after moving it, when position is "end"' => [
+            <<<'PHP'
+                <?php
+                $a = 1 .
+                    'x';
+                $a = $b.
+                    'x';
+                if ($a and
+                    ($b)) {}
+                PHP,
+            <<<'PHP'
+                <?php
+                $a = 1
+                    .'x';
+                $a = $b
+                    .'x';
+                if ($a
+                    and($b)) {}
+                PHP,
+            ['position' => 'end'],
+        ];
     }
 
     /**

@@ -18,6 +18,7 @@ use PhpCsFixer\Tests\Test\Assert\AssertTokensTrait;
 use PhpCsFixer\Tests\TestCase;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceAnalysis;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -514,6 +515,27 @@ final class TokensTest extends TestCase
         self::assertFalse($tokens->isAnyTokenKindsFound([\T_INTERFACE, \T_ARRAY]));
     }
 
+    public function testAmpersandReplacements(): void
+    {
+        $ampersand = new Token([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, '&']);
+        $tokens = Tokens::fromArray([new Token('&'), $ampersand]);
+        self::assertSame(1, $tokens->countTokenKind('&'));
+        self::assertNull($tokens[0]->getId());
+
+        $tokens[0] = $ampersand;
+        self::assertNotNull($tokens[0]->getId());
+        self::assertSame(0, $tokens->countTokenKind('&'));
+    }
+
+    public function testTokenKindCountsAfterReplacingCode(): void
+    {
+        $tokens = Tokens::fromCode('<?php echo 1;');
+        $tokens->setCode('<?php return 1;');
+
+        self::assertSame(0, $tokens->countTokenKind(\T_ECHO));
+        self::assertSame(1, $tokens->countTokenKind(\T_OPEN_TAG));
+    }
+
     public function testFindGivenKind(): void
     {
         $source = <<<'PHP'
@@ -568,6 +590,32 @@ final class TokensTest extends TestCase
         self::assertArrayHasKey(\T_FUNCTION, $found);
         self::assertCount(1, $found[\T_FUNCTION]);
         self::assertArrayHasKey(9, $found[\T_FUNCTION]);
+    }
+
+    public function testFindGivenKindWithKindsNotPresent(): void
+    {
+        $tokens = Tokens::fromCode('<?php /* dummy comment to increase indices to non-trivial */ echo 1;');
+
+        self::assertSame(
+            [],
+            $tokens->findGivenKind(\T_CLASS),
+        );
+
+        self::assertSame(
+            [
+                \T_CLASS => [],
+                \T_ECHO => [3 => $tokens[3]],
+            ],
+            $tokens->findGivenKind([\T_CLASS, \T_ECHO]),
+        );
+
+        self::assertSame(
+            [
+                \T_ECHO => [3 => $tokens[3]],
+                \T_CLASS => [],
+            ],
+            $tokens->findGivenKind([\T_ECHO, \T_CLASS]),
+        );
     }
 
     /**
@@ -1835,7 +1883,8 @@ $bar;',
         self::assertSame(9, $endIndex);
 
         $tokens->offsetSet(5, new Token('('));
-        $tokens->offsetSet(9, new Token('('));
+        // @TODO: v4 - replace with `$tokens->offsetSet(9, new Token('('));`
+        $tokens->offsetSet(9, '('); // @phpstan-ignore argument.type
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid param $startIndex - not a proper block "start".');

@@ -42,7 +42,7 @@ final class FirstClassCallableTransformer extends AbstractTransformer
             if (
                 $token->isGivenKind(\T_ELLIPSIS)
                 && $tokens[$tokens->getPrevMeaningfulToken($index)]->equals('(')
-                && $tokens[$tokens->getNextMeaningfulToken($index)]->equals(')')
+                && $tokens[$tokens->getNextMeaningfulToken($index)]->equalsAny([')', ','])
             ) {
                 $tokens[$index] = new Token([CT::T_FIRST_CLASS_CALLABLE, '...']);
             }

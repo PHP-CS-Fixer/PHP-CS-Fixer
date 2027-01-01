@@ -76,6 +76,14 @@ abstract class AbstractNoUselessElseFixer extends AbstractFixer
                 }
             }
 
+            // `exit` is an expression, so it is not always reached, e.g. in `$a = $b or exit;`
+            if (
+                $tokens[$candidateIndex]->isGivenKind(\T_EXIT)
+                && !$tokens[$tokens->getPrevMeaningfulToken($candidateIndex)]->equalsAny([';', '{', '}', ')', [\T_OPEN_TAG]])
+            ) {
+                return false;
+            }
+
             if ($this->isInConditional($tokens, $candidateIndex, $previousBlockStart)
                 || $this->isInConditionWithoutBraces($tokens, $candidateIndex, $previousBlockStart)
             ) {
@@ -85,7 +93,9 @@ abstract class AbstractNoUselessElseFixer extends AbstractFixer
             // implicit continue, i.e. delete candidate
         } while (!$tokens[$previousBlockStart]->isGivenKind(\T_IF));
 
-        return true;
+        // `if` used as the body of a statement without braces, e.g. `if ($a) if ($b) { return; } else { foo(); }`,
+        // keeps its `else`, otherwise `foo();` would not be part of the outer statement anymore
+        return !$tokens[$tokens->getPrevMeaningfulToken($previousBlockStart)]->equalsAny([')', [\T_DO]]);
     }
 
     /**

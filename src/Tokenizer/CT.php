@@ -122,6 +122,9 @@ final class CT
     public const T_PROPERTY_HOOK_BRACE_OPEN = 10_040;
     public const T_PROPERTY_HOOK_BRACE_CLOSE = 10_041;
 
+    public const T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER = 10_042;
+    public const T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS = 10_043;
+
     private function __construct() {}
 
     /**
@@ -164,8 +167,9 @@ final class CT
         static $constants;
 
         if (null === $constants) {
-            $reflection = new \ReflectionClass(self::class);
-            $constants = array_flip($reflection->getConstants());
+            /** @var array<non-empty-string, self::T_*> $tokens */
+            $tokens = (new \ReflectionClass(self::class))->getConstants();
+            $constants = array_flip($tokens);
         }
 
         return $constants;

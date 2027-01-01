@@ -46,8 +46,8 @@ Example #1
    +<?php 
         echo 1;
    -}
-
    +
+
     switch ($b) {
    -    case 1: {
    +    case 1: 

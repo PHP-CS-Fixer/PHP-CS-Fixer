@@ -13,7 +13,8 @@ This rule is CONFIGURABLE
 
 You can configure this rule using the following options:
 ``inline_constructor_arguments``, ``multi_line_extends_each_single_line``,
-``single_item_single_line``, ``single_line``, ``space_before_parenthesis``.
+``multi_line_minimum_number_of_items``, ``single_item_single_line``,
+``single_line``, ``space_before_parenthesis``.
 
 Configuration
 -------------
@@ -35,6 +36,16 @@ Whether definitions should be multiline.
 Allowed types: ``bool``
 
 Default value: ``false``
+
+``multi_line_minimum_number_of_items``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Minimum number of items in an ``implements`` list, or in the ``extends`` list of
+an interface, from which each item must be on its own line; ``null`` to disable.
+
+Allowed types: ``int`` and ``null``
+
+Default value: ``null``
 
 ``single_item_single_line``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -151,6 +162,32 @@ With configuration: ``['multi_line_extends_each_single_line' => true]``.
 Example #5
 ~~~~~~~~~~
 
+With configuration: ``['multi_line_minimum_number_of_items' => 2]``.
+
+.. code-block:: diff
+
+   --- Original
+   +++ New
+    <?php
+
+   -class Foo implements Bar, Baz
+   +class Foo implements
+   +    Bar,
+   +    Baz
+    {}
+
+   -interface Qux extends Bar, Baz
+   +interface Qux extends
+   +    Bar,
+   +    Baz
+    {}
+
+    class Quux implements Bar
+    {}
+
+Example #6
+~~~~~~~~~~
+
 With configuration: ``['space_before_parenthesis' => true]``.
 
 .. code-block:: diff
@@ -161,7 +198,7 @@ With configuration: ``['space_before_parenthesis' => true]``.
    -$foo = new class(){};
    +$foo = new class () {};
 
-Example #6
+Example #7
 ~~~~~~~~~~
 
 With configuration: ``['inline_constructor_arguments' => true]``.

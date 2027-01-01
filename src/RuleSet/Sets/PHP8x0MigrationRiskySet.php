@@ -27,6 +27,7 @@ final class PHP8x0MigrationRiskySet extends AbstractMigrationSetDefinition
     {
         return [
             '@PHP7x4Migration:risky' => true,
+            'define_call' => true,
             'get_class_to_class_keyword' => true,
             'modernize_strpos' => true,
             'no_alias_functions' => [

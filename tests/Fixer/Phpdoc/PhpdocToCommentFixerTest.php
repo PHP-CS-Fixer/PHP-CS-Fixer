@@ -699,6 +699,79 @@ foreach($connections as $key => $sqlite) {
             ',
         ];
 
+        yield 'do not convert in parameter list' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function bar(
+                        /** Before parameter */
+                        $a,
+                        $b /** After parameter */,
+                        $c = [1] /** After default value */
+                    ) {}
+                }
+                function &baz(/** By-reference function */ $a) {}
+                $closure = function (/** Closure */ $a) {};
+                $arrowFunction = fn (/** Arrow function */ $a) => $a;
+                PHP,
+        ];
+
+        yield 'do not convert in default value' => [
+            <<<'PHP'
+                <?php
+                function foo(
+                    $a = [/** In array */ 1],
+                    $b = [1 => /** After double arrow */ 2],
+                    $c = Bar::BAZ[/** In index */ 0]
+                ) {}
+                PHP,
+        ];
+
+        yield 'do not convert in parameter list of interface method, abstract method and static closures' => [
+            <<<'PHP'
+                <?php
+                interface Foo
+                {
+                    public function bar(/** Interface method */ $a);
+                }
+                abstract class Baz
+                {
+                    abstract public function qux(/** Abstract method */ $a);
+                }
+                $closure = static function (/** Static closure */ $a) {};
+                $arrowFunction = static fn (/** Static arrow function */ $a) => $a;
+                PHP,
+        ];
+
+        yield 'convert in anonymous class arguments' => [
+            <<<'PHP'
+                <?php
+                $object = new class(/* Anonymous class argument */ 1) {
+                    public function __construct($a) {}
+                };
+                PHP,
+            <<<'PHP'
+                <?php
+                $object = new class(/** Anonymous class argument */ 1) {
+                    public function __construct($a) {}
+                };
+                PHP,
+        ];
+
+        yield 'convert in call arguments and closure use list' => [
+            <<<'PHP'
+                <?php
+                foo(/* Argument */ $a);
+                $closure = function () use (/* Use list */ $a) {};
+                PHP,
+            <<<'PHP'
+                <?php
+                foo(/** Argument */ $a);
+                $closure = function () use (/** Use list */ $a) {};
+                PHP,
+        ];
+
         yield 'convert before return without option' => [
             '<?php
 function doSomething()
@@ -918,6 +991,30 @@ class Foo
 }
 ',
         ];
+
+        yield [
+            <<<'PHP'
+                <?php
+                function foo(#[Bar(/* In attribute arguments */ 1)] $a) {}
+                PHP,
+            <<<'PHP'
+                <?php
+                function foo(#[Bar(/** In attribute arguments */ 1)] $a) {}
+                PHP,
+        ];
+
+        yield [
+            <<<'PHP'
+                <?php
+                #[Baz(/* Attribute argument */ 1)]
+                function qux() {}
+                PHP,
+            <<<'PHP'
+                <?php
+                #[Baz(/** Attribute argument */ 1)]
+                function qux() {}
+                PHP,
+        ];
     }
 
     /**
@@ -960,6 +1057,15 @@ enum Foo: int
 }
 ',
         ];
+
+        yield 'do not convert in new in initializer' => [
+            <<<'PHP'
+                <?php
+                function foo(
+                    $a = new Bar(/** In class instantiation */ 1)
+                ) {}
+                PHP,
+        ];
     }
 
     /**
@@ -988,6 +1094,79 @@ enum Foo: int
                     protected(set) int $b;
                     /** @var int */
                     private(set) int $c;
+                }
+                PHP,
+        ];
+
+        yield 'do not convert in parameter list with attribute, DNF type and property hook' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    public function __construct(
+                        /** Before attribute */
+                        #[Bar] (A&B)|null $a,
+                        public string $b { get => $this->b; },
+                        /** After property hook */
+                        int $c,
+                        (A /** In DNF type */ &B)|null $d,
+                    ) {}
+                }
+                PHP,
+        ];
+
+        yield 'preserve doc comments on set hook parameters' => [
+            <<<'PHP'
+                <?php
+                class User
+                {
+                    public string $name {
+                        set (/** Full name */ string $value) => trim($value);
+                    }
+
+                    public string $email {
+                        get => $this->email;
+                        #[A] final SET(string /** Email address */ $value) { $this->email = $value; }
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'preserve a trailing doc comment on an abstract set hook parameter' => [
+            <<<'PHP'
+                <?php
+                interface User
+                {
+                    public string $name { get; set(string $value /** Full name */); }
+                }
+                PHP,
+        ];
+
+        yield 'convert doc comments in calls to set inside property hooks' => [
+            <<<'PHP'
+                <?php
+                class User
+                {
+                    public string $name {
+                        get => set(/* first */ $this->name);
+                        set {
+                            $this->name = trim($value);
+                            set(/* second */ $value);
+                        }
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class User
+                {
+                    public string $name {
+                        get => set(/** first */ $this->name);
+                        set {
+                            $this->name = trim($value);
+                            set(/** second */ $value);
+                        }
+                    }
                 }
                 PHP,
         ];

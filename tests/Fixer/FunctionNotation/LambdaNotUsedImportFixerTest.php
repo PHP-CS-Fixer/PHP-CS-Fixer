@@ -139,6 +139,31 @@ $a = function() use ($b) { new class(){ public function foo($b){echo $b;}}; }; /
                 };',
         ];
 
+        yield 'anonymous class with two imports in one argument' => [
+            '<?php $f = function() use ($a, $b) { return new class($a . $b) {}; };',
+        ];
+
+        yield 'anonymous class with a nested call in an argument' => [
+            '<?php $f = function() use ($a, $b) { return new class(sprintf($a, $b)) {}; };',
+        ];
+
+        yield 'anonymous class with an interpolated import in an argument' => [
+            '<?php $f = function() use ($b) { return new class("${b}") {}; };',
+        ];
+
+        yield 'anonymous class with dynamic access in an argument' => [
+            '<?php $f = function() use ($b) { return new class(compact(\'b\')) {}; };',
+        ];
+
+        yield 'anonymous class with a nested closure importing a variable' => [
+            '<?php $f = function() use ($b) { return new class(function ($a) use ($b) { return $a . $b; }) {}; };',
+        ];
+
+        yield 'anonymous class with an unused import used only in its body' => [
+            '<?php $f = function() use ($a ) { return new class($a) { public function f($b) { return $b; } }; };',
+            '<?php $f = function() use ($a, $b) { return new class($a) { public function f($b) { return $b; } }; };',
+        ];
+
         yield 'reference' => [
             '<?php $fn = function() use(&$b) {} ?>',
         ];
@@ -149,6 +174,10 @@ $a = function() use ($b) { new class(){ public function foo($b){echo $b;}}; }; /
 
         yield 'compact 2' => [
             '<?php $foo = function() use ($b) { return \compact(\'b\'); };',
+        ];
+
+        yield 'get_defined_vars' => [
+            '<?php $foo = function() use ($b) { return get_defined_vars(); };',
         ];
 
         yield 'eval' => [
@@ -173,6 +202,15 @@ $a = function() use ($b) { new class(){ public function foo($b){echo $b;}}; }; /
 
         yield '${X}' => [
             '<?php $foo = function($g) use ($b) { $h = ${$g}; };',
+        ];
+
+        yield '"${X}"' => [
+            '<?php $foo = function($g) use ($b) { $h = "${$g}"; };',
+        ];
+
+        yield 'static property accessed by name' => [
+            '<?php $foo = function() use ($a ) { return Foo::$$a; };',
+            '<?php $foo = function() use ($a, $b) { return Foo::$$a; };',
         ];
 
         yield '$$c' => [

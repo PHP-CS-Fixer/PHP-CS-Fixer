@@ -539,6 +539,169 @@ final class BraceTransformerTest extends AbstractTransformerTestCase
                 39 => CT::T_PROPERTY_HOOK_BRACE_CLOSE,
             ],
         ];
+
+        yield 'property hooks: property with getter returning by reference' => [
+            <<<'PHP'
+                <?php
+                class PropertyHooks
+                {
+                    public string $bar { // << this one
+                        &get => $this->bar;
+                    } // << this one
+                }
+                PHP,
+            [
+                13 => CT::T_PROPERTY_HOOK_BRACE_OPEN,
+                27 => CT::T_PROPERTY_HOOK_BRACE_CLOSE,
+            ],
+        ];
+
+        yield 'property hooks: property with final getter' => [
+            <<<'PHP'
+                <?php
+                class PropertyHooks
+                {
+                    public string $bar { // << this one
+                        final get => strtolower($this->bar);
+                    } // << this one
+                }
+                PHP,
+            [
+                13 => CT::T_PROPERTY_HOOK_BRACE_OPEN,
+                31 => CT::T_PROPERTY_HOOK_BRACE_CLOSE,
+            ],
+        ];
+
+        yield 'property hooks: property with final setter' => [
+            <<<'PHP'
+                <?php
+                class PropertyHooks
+                {
+                    public string $bar { // << this one
+                        final set(string $value) {
+                            $this->bar = strtolower($value);
+                        }
+                    } // << this one
+                }
+                PHP,
+            [
+                13 => CT::T_PROPERTY_HOOK_BRACE_OPEN,
+                42 => CT::T_PROPERTY_HOOK_BRACE_CLOSE,
+            ],
+        ];
+
+        yield 'property hooks: property with final getter with attribute returning by reference' => [
+            <<<'PHP'
+                <?php
+                class PropertyHooks
+                {
+                    public string $bar { // << this one
+                        #[A]
+                        final &get => $this->bar;
+                    } // << this one
+                }
+                PHP,
+            [
+                13 => CT::T_PROPERTY_HOOK_BRACE_OPEN,
+                33 => CT::T_PROPERTY_HOOK_BRACE_CLOSE,
+            ],
+        ];
+
+        yield 'property hooks: interface property with getter returning by reference and setter' => [
+            <<<'PHP'
+                <?php
+                interface PropertyHooks
+                {
+                    public array $bar { &get; set; } // << this one
+                }
+                PHP,
+            [
+                13 => CT::T_PROPERTY_HOOK_BRACE_OPEN,
+                22 => CT::T_PROPERTY_HOOK_BRACE_CLOSE,
+            ],
+        ];
+
+        yield 'match arms with constants named like property hooks' => [
+            <<<'PHP'
+                <?php
+                echo match ($method) {
+                    GET => 1,
+                    set => 2,
+                };
+                PHP,
+            [],
+        ];
+
+        yield 'property hooks: interface property with setter with parameter and getter' => [
+            <<<'PHP'
+                <?php
+                interface PropertyHooks
+                {
+                    public string $bar { set(string $value); get; } // << this one
+                }
+                PHP,
+            [
+                13 => CT::T_PROPERTY_HOOK_BRACE_OPEN,
+                26 => CT::T_PROPERTY_HOOK_BRACE_CLOSE,
+            ],
+        ];
+
+        yield 'property hooks: abstract property with default value and setter with parameter' => [
+            <<<'PHP'
+                <?php
+                abstract class PropertyHooks
+                {
+                    abstract public array $bar = [1, self::B] { set(array $value); get => $this->bar; } // << this one
+                }
+                PHP,
+            [
+                28 => CT::T_PROPERTY_HOOK_BRACE_OPEN,
+                47 => CT::T_PROPERTY_HOOK_BRACE_CLOSE,
+            ],
+        ];
+
+        yield 'property hooks: abstract property with default value with parentheses and setter with parameter' => [
+            <<<'PHP'
+                <?php
+                abstract class PropertyHooks
+                {
+                    abstract public int $bar = (1 + 2) { set(int $value); get => $this->bar; } // << this one
+                }
+                PHP,
+            [
+                27 => CT::T_PROPERTY_HOOK_BRACE_OPEN,
+                46 => CT::T_PROPERTY_HOOK_BRACE_CLOSE,
+            ],
+        ];
+
+        yield 'property hooks: property with default value and setter that starts with call of function named as hook' => [
+            <<<'PHP'
+                <?php
+                class PropertyHooks
+                {
+                    public int $bar = 1 { set(int $value) { set($value); } } // << this one
+                }
+                PHP,
+            [
+                17 => CT::T_PROPERTY_HOOK_BRACE_OPEN,
+                36 => CT::T_PROPERTY_HOOK_BRACE_CLOSE,
+            ],
+        ];
+
+        yield 'not property hooks: calls of functions named as hooks' => [
+            '<?php if ($a) { set($b); } else { get($b); }',
+            [],
+        ];
+
+        yield 'not property hooks: calls of functions named as hooks after assignment in condition' => [
+            '<?php $a = 1; while ($a = foo()) { set($b); }',
+            [],
+        ];
+
+        yield 'not property hooks: calls of functions named as hooks in functions' => [
+            '<?php function foo($a = 1): int { set($a); } $b = function () use ($a): ?int { set($a); };',
+            [],
+        ];
     }
 
     /**

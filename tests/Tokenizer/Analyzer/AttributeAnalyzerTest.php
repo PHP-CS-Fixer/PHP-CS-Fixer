@@ -138,6 +138,18 @@ final class AttributeAnalyzerTest extends TestCase
         yield [true, '<?php #[Attr1(2 * (3 + 7)), Foo, Attr2((16 + 4) / 5 )] class Bar {}'];
 
         yield [true, '<?php #[Foo("(")] class Bar {}'];
+
+        yield [true, '<?php #[Bar(static function ($x) { return $x; }), Foo] class Baz {}'];
+
+        yield [true, '<?php #[Bar(static function ($x) { return $x; }), /* comment */ \Foo(1)] class Baz {}'];
+
+        yield [true, '<?php #[Bar(static fn ($x) => $x), namespace\Foo] class Baz {}'];
+
+        yield [false, '<?php #[Bar(static function () { return Foo; })] class Baz {}'];
+
+        yield [false, '<?php #[Bar(static fn ($x) => [$x, Foo])] class Baz {}'];
+
+        yield [false, '<?php #[Bar] class Baz { const QUX = [1, bar(2), Foo]; }'];
     }
 
     /**
@@ -346,6 +358,21 @@ final class AttributeAnalyzerTest extends TestCase
                     'start' => 67,
                     'end' => 75,
                     'name' => 'Foo',
+                ]]),
+            ],
+        ];
+
+        yield 'relative name' => [
+            '<?php
+            #[namespace\A\B\Qux()]
+            function foo() {}
+            ',
+            2,
+            [
+                new AttributeAnalysis(2, 13, 2, 12, [[
+                    'start' => 3,
+                    'end' => 11,
+                    'name' => 'namespace\A\B\Qux',
                 ]]),
             ],
         ];

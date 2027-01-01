@@ -223,6 +223,13 @@ final class ModernizeTypesCastingFixerTest extends AbstractFixerTestCase
             '<?php $a = (string) ($b . $c);',
             '<?php $a = strval($b . $c, );',
         ];
+
+        yield ['<?php $x = intval(...$args);'];
+
+        yield [
+            '<?php $x = (int) (foo(...$args));',
+            '<?php $x = intval(foo(...$args));',
+        ];
     }
 
     /**
@@ -289,6 +296,88 @@ intval#
     {
         yield [
             '<?php $x = intval(...);',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix80Cases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testFix80(string $expected): void
+    {
+        $this->doTest($expected);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideFix80Cases(): iterable
+    {
+        yield 'named argument' => [
+            '<?php $x = intval(value: $input);',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'named argument containing a nested placeholder' => [
+            '<?php $x = intval(value: resolve(trim(?)));',
+        ];
+
+        yield 'placeholder in a nested call' => [
+            '<?php $x = (int) (resolve(trim(?)));',
+            '<?php $x = intval(resolve(trim(?)));',
+        ];
+
+        yield 'partial function application placeholder for intval' => [
+            '<?php $f = intval(?);',
+        ];
+
+        yield 'partial function application placeholder for intval with leading slash' => [
+            '<?php $f = \intval(?);',
+        ];
+
+        yield 'partial function application placeholder for floatval' => [
+            '<?php $f = floatval(?);',
+        ];
+
+        yield 'partial function application placeholder for doubleval' => [
+            '<?php $f = doubleval(?);',
+        ];
+
+        yield 'partial function application placeholder for strval' => [
+            '<?php $f = strval(?);',
+        ];
+
+        yield 'partial function application placeholder for boolval' => [
+            '<?php $f = boolval(?);',
+        ];
+
+        yield 'partial function application placeholder as named argument' => [
+            '<?php $f = intval(value: ?);',
+        ];
+
+        yield 'partial function application placeholder next to call with value' => [
+            '<?php $f = intval(?); $x = (int) $y;',
+            '<?php $f = intval(?); $x = intval($y);',
         ];
     }
 }

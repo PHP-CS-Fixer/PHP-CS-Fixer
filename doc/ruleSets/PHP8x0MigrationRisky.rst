@@ -18,6 +18,7 @@ Rules
 -----
 
 - `@PHP7x4Migration:risky <./PHP7x4MigrationRisky.rst>`_
+- `define_call <./../rules/function_notation/define_call.rst>`_
 - `get_class_to_class_keyword <./../rules/language_construct/get_class_to_class_keyword.rst>`_
 - `modernize_strpos <./../rules/alias/modernize_strpos.rst>`_
 - `no_alias_functions <./../rules/alias/no_alias_functions.rst>`_ with config:
