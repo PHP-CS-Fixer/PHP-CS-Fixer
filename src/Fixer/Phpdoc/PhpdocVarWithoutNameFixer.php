@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace PhpCsFixer\Fixer\Phpdoc;
 
 use PhpCsFixer\AbstractFixer;
+use PhpCsFixer\DocBlock\Annotation;
 use PhpCsFixer\DocBlock\DocBlock;
 use PhpCsFixer\DocBlock\Line;
 use PhpCsFixer\DocBlock\TypeExpression;
@@ -109,7 +110,7 @@ final class PhpdocVarWithoutNameFixer extends AbstractFixer
 
             foreach ($annotations as $annotation) {
                 if (isset($firstLevelLines[$annotation->getStart()])) {
-                    $this->fixLine($firstLevelLines[$annotation->getStart()]);
+                    $this->fixLine($firstLevelLines[$annotation->getStart()], $annotation);
                 }
             }
 
@@ -117,13 +118,21 @@ final class PhpdocVarWithoutNameFixer extends AbstractFixer
         }
     }
 
-    private function fixLine(Line $line): void
+    private function fixLine(Line $line, Annotation $annotation): void
     {
-        Preg::matchAll('/ \$'.TypeExpression::REGEX_IDENTIFIER.'(?<!\$this)/', $line->getContent(), $matches);
+        $type = $annotation->getTypeExpression();
 
-        foreach ($matches[0] as $match) {
-            $line->setContent(str_replace($match, '', $line->getContent()));
-        }
+        $line->setContent(Preg::replace(
+            \sprintf(
+                '/(@%s%s\h*) \$%s(?<!\$this)/',
+                $annotation->getTag()->getName(),
+                null === $type ? '' : '(?:\h+'.preg_quote($type->toString(), '/').')?',
+                TypeExpression::REGEX_IDENTIFIER,
+            ),
+            '$1',
+            $line->getContent(),
+            1,
+        ));
     }
 
     /**
