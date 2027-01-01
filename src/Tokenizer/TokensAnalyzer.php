@@ -60,7 +60,7 @@ final class TokensAnalyzer
 
         for ($index = 1, $count = \count($this->tokens) - 2; $index < $count; ++$index) {
             if ($this->tokens[$index]->isClassy()) {
-                [$index, $newElements] = $this->findClassyElements($index, $index);
+                [$index, $newElements] = $this->findClassyElements($index);
                 $elements += $newElements;
             }
         }
@@ -621,6 +621,7 @@ final class TokensAnalyzer
                 \T_SPACESHIP,            // <=>
                 \T_COALESCE,             // ??
                 \T_COALESCE_EQUAL,       // ??=
+                FCT::T_PIPE,             // |>
             ], true);
         }
 
@@ -723,12 +724,29 @@ final class TokensAnalyzer
      *
      * @return array{int, array<int, array{classIndex: int, token: Token, type: _ClassyElementType}>}
      */
-    private function findClassyElements(int $classIndex, int $index): array
+    private function findClassyElements(int $classIndex): array
     {
         $elements = [];
         $curlyBracesLevel = 0;
         $bracesLevel = 0;
-        ++$index; // skip the classy index itself
+        $index = $classIndex + 1; // skip the classy index itself
+
+        // constructor arguments of an anonymous class are not part of its body, so they must not affect the brace levels,
+        // but they can contain other classes, e.g. `new class(new class(function () {}) {}) {}`
+        $openParenthesisIndex = $this->tokens->getNextMeaningfulToken($classIndex);
+
+        if ($this->tokens[$openParenthesisIndex]->equals('(')) {
+            $closeParenthesisIndex = $this->tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openParenthesisIndex);
+
+            for ($argumentIndex = $openParenthesisIndex + 1; $argumentIndex < $closeParenthesisIndex; ++$argumentIndex) {
+                if ($this->tokens[$argumentIndex]->isClassy()) {
+                    [$argumentIndex, $newElements] = $this->findClassyElements($argumentIndex);
+                    $elements += $newElements;
+                }
+            }
+
+            $index = $closeParenthesisIndex + 1;
+        }
 
         for ($count = \count($this->tokens); $index < $count; ++$index) {
             $token = $this->tokens[$index];
@@ -738,47 +756,8 @@ final class TokensAnalyzer
             }
 
             if ($token->isGivenKind(\T_CLASS)) { // anonymous class in class
-                // check for nested anonymous classes inside the new call of an anonymous class,
-                // for example `new class(function (){new class(function (){new class(function (){}){};}){};}){};` etc.
-                // if class(XYZ) {} skip till `(` as XYZ might contain functions etc.
-
-                $nestedClassIndex = $index;
-                $index = $this->tokens->getNextMeaningfulToken($index);
-
-                if ($this->tokens[$index]->equals('(')) {
-                    ++$index; // move after `(`
-
-                    for ($nestedBracesLevel = 1; $index < $count; ++$index) {
-                        $token = $this->tokens[$index];
-
-                        if ($token->equals('(')) {
-                            ++$nestedBracesLevel;
-
-                            continue;
-                        }
-
-                        if ($token->equals(')')) {
-                            --$nestedBracesLevel;
-
-                            if (0 === $nestedBracesLevel) {
-                                [$index, $newElements] = $this->findClassyElements($nestedClassIndex, $index);
-                                $elements += $newElements;
-
-                                break;
-                            }
-
-                            continue;
-                        }
-
-                        if ($token->isGivenKind(\T_CLASS)) { // anonymous class in class
-                            [$index, $newElements] = $this->findClassyElements($index, $index);
-                            $elements += $newElements;
-                        }
-                    }
-                } else {
-                    [$index, $newElements] = $this->findClassyElements($nestedClassIndex, $nestedClassIndex);
-                    $elements += $newElements;
-                }
+                [$index, $newElements] = $this->findClassyElements($index);
+                $elements += $newElements;
 
                 continue;
             }

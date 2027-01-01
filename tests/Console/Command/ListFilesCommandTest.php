@@ -16,6 +16,7 @@ namespace PhpCsFixer\Tests\Console\Command;
 
 use PhpCsFixer\Console\Application;
 use PhpCsFixer\Console\Command\ListFilesCommand;
+use PhpCsFixer\Tests\Test\TestCaseUtils;
 use PhpCsFixer\Tests\TestCase;
 use PhpCsFixer\ToolInfo;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -72,9 +73,23 @@ final class ListFilesCommandTest extends TestCase
     #[RequiresOperatingSystem('Linux|Darwin')]
     public function testListFilesDoesNotCorruptListWithGetcwdInName(): void
     {
+        $tmpDir = TestCaseUtils::createTemporaryDirectory();
+
         try {
-            $tmpDir = __DIR__.'/../../Fixtures/ListFilesTest/using-getcwd';
-            $tmpFile = $tmpDir.'/'.ltrim((string) getcwd(), '/').'-out.php';
+            $configFile = $tmpDir.'/.php-cs-fixer.php';
+            self::$filesystem->dumpFile(
+                $configFile,
+                <<<'PHP'
+                    <?php
+
+                    return (new PhpCsFixer\Config())
+                        ->setFinder((new PhpCsFixer\Finder())->ignoreDotFiles(false)->in([__DIR__.'/using-getcwd']))
+                    ;
+
+                    PHP,
+            );
+
+            $tmpFile = $tmpDir.'/using-getcwd/'.ltrim((string) getcwd(), '/').'-out.php';
             self::$filesystem->dumpFile($tmpFile, '<?php function a() {  }');
 
             $tmpFile = realpath($tmpFile);
@@ -82,7 +97,7 @@ final class ListFilesCommandTest extends TestCase
             self::assertFileExists($tmpFile);
 
             $commandTester = $this->doTestExecute([
-                '--config' => __DIR__.'/../../Fixtures/ListFilesTest/.php-cs-fixer.using-getcwd.php',
+                '--config' => $configFile,
             ]);
             $expectedPath = str_replace('/', \DIRECTORY_SEPARATOR, './'.Path::makeRelative($tmpFile, (string) getcwd()));
             self::assertSame(0, $commandTester->getStatusCode());

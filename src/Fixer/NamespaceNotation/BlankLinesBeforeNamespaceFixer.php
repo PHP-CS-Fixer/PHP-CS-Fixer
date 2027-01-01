@@ -192,7 +192,7 @@ final class BlankLinesBeforeNamespaceFixer extends AbstractFixer implements Whit
 
             // Remove new lines in opening token
             if ($newlineInOpening) {
-                $tokens[$openingTokenIndex] = new Token([\T_OPEN_TAG, rtrim($openingToken->getContent(), TrimCharacters::PRE_8_6_DEFAULT).' ']);
+                $tokens[$openingTokenIndex] = new Token([\T_OPEN_TAG, rtrim($openingToken->getContent(), TrimCharacters::DEFAULT).' ']);
             }
 
             return;
@@ -210,7 +210,7 @@ final class BlankLinesBeforeNamespaceFixer extends AbstractFixer implements Whit
 
         if (null !== $openingToken) {
             // Use the configured line ending for the PHP opening tag
-            $content = rtrim($openingToken->getContent(), TrimCharacters::PRE_8_6_DEFAULT);
+            $content = rtrim($openingToken->getContent(), TrimCharacters::DEFAULT);
             $newContent = $content.$lineEnding;
             $tokens[$openingTokenIndex] = new Token([\T_OPEN_TAG, $newContent]);
             --$newlinesForWhitespaceToken;

@@ -64,6 +64,11 @@ final class PhpUnitAttributesFixer extends AbstractPhpUnitFixer implements Confi
         $this->prepareFixingMap();
     }
 
+    public function isRisky(): bool
+    {
+        return true;
+    }
+
     public function getDefinition(): FixerDefinitionInterface
     {
         $codeSample = <<<'PHP'
@@ -90,6 +95,8 @@ final class PhpUnitAttributesFixer extends AbstractPhpUnitFixer implements Confi
                 new VersionSpecificCodeSample($codeSample, new VersionSpecification(8_00_00)),
                 new VersionSpecificCodeSample($codeSample, new VersionSpecification(8_00_00), ['keep_annotations' => true]),
             ],
+            null,
+            'Risky because even a single attribute on a class or method makes PHPUnit ignore all annotations there. Careful if some annotations are not converted to attributes.',
         );
     }
 
@@ -102,7 +109,7 @@ final class PhpUnitAttributesFixer extends AbstractPhpUnitFixer implements Confi
      * {@inheritdoc}
      *
      * Must run before FullyQualifiedStrictTypesFixer, NoEmptyPhpdocFixer, PhpdocSeparationFixer, PhpdocTrimConsecutiveBlankLineSeparationFixer, PhpdocTrimFixer.
-     * Must run after PhpUnitSizeClassFixer, PhpUnitTestClassRequiresCoversFixer.
+     * Must run after PhpUnitDoesNotPerformAssertionsAnnotationFixer, PhpUnitScenarioAnnotationFixer, PhpUnitSizeClassFixer, PhpUnitTestClassRequiresCoversFixer.
      */
     public function getPriority(): int
     {
@@ -538,7 +545,7 @@ final class PhpUnitAttributesFixer extends AbstractPhpUnitFixer implements Confi
         $content = $annotation->getContent();
         $content = Preg::replace('/@testWith\s+/', '', $content);
         $content = Preg::replace('/(^|\R)\s+\**\s*/', "\n", $content);
-        $content = trim($content, TrimCharacters::PRE_8_6_DEFAULT);
+        $content = trim($content, TrimCharacters::DEFAULT);
         if ('' === $content) {
             return [];
         }

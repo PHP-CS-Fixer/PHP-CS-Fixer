@@ -53,7 +53,6 @@ Rules
 - `include <./../rules/control_structure/include.rst>`_
 - `increment_style <./../rules/operator/increment_style.rst>`_
 - `integer_literal_case <./../rules/casing/integer_literal_case.rst>`_
-- `lambda_not_used_import <./../rules/function_notation/lambda_not_used_import.rst>`_
 - `linebreak_after_opening_tag <./../rules/php_tag/linebreak_after_opening_tag.rst>`_
 - `long_to_shorthand_operator <./../rules/operator/long_to_shorthand_operator.rst>`_
 - `magic_constant_casing <./../rules/casing/magic_constant_casing.rst>`_
@@ -81,7 +80,6 @@ Rules
 - `no_null_property_initialization <./../rules/class_notation/no_null_property_initialization.rst>`_
 - `no_short_bool_cast <./../rules/cast_notation/no_short_bool_cast.rst>`_
 - `no_singleline_whitespace_before_semicolons <./../rules/semicolon/no_singleline_whitespace_before_semicolons.rst>`_
-- `no_spaces_around_offset <./../rules/whitespace/no_spaces_around_offset.rst>`_
 - `no_superfluous_phpdoc_tags <./../rules/phpdoc/no_superfluous_phpdoc_tags.rst>`_ with config:
 
   ``['allow_hidden_params' => true, 'remove_inheritdoc' => true]``
@@ -177,6 +175,7 @@ Rules
 
   ``['remove_in_empty_for_expressions' => true]``
 
+- `spaces_around_offset <./../rules/whitespace/spaces_around_offset.rst>`_
 - `standardize_increment <./../rules/operator/standardize_increment.rst>`_
 - `standardize_not_equals <./../rules/operator/standardize_not_equals.rst>`_
 - `statement_indentation <./../rules/whitespace/statement_indentation.rst>`_ with config:

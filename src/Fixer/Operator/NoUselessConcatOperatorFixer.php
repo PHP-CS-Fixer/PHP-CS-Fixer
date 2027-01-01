@@ -132,7 +132,10 @@ final class NoUselessConcatOperatorFixer extends AbstractFixer implements Config
      */
     private function fixConcatOperation(Tokens $tokens, array $firstOperand, int $concatIndex, array $secondOperand): void
     {
-        if ($this->isValueChangedByMerge($tokens, $firstOperand, $secondOperand)) {
+        if (
+            $this->isOperandOfTighterOperator($tokens, $firstOperand, $secondOperand)
+            || $this->isValueChangedByMerge($tokens, $firstOperand, $secondOperand)
+        ) {
             return;
         }
 
@@ -376,6 +379,27 @@ final class NoUselessConcatOperatorFixer extends AbstractFixer implements Config
         }
 
         return true;
+    }
+
+    /**
+     * Checks whether an operator binding tighter than concatenation takes one of the two strings on its own.
+     *
+     * @param _ConcatOperandType $firstOperand
+     * @param _ConcatOperandType $secondOperand
+     */
+    private function isOperandOfTighterOperator(Tokens $tokens, array $firstOperand, array $secondOperand): bool
+    {
+        $arithmetic = ['+', '-', '*', '/', '%', [\T_POW], [\T_SL], [\T_SR]];
+
+        $before = $tokens[$tokens->getPrevMeaningfulToken($firstOperand['start'])];
+
+        if ($before->equalsAny([...$arithmetic, '!', '~', '@']) || $before->isCast()) {
+            return true;
+        }
+
+        $after = $tokens[$tokens->getNextMeaningfulToken($secondOperand['end'])];
+
+        return $after->equalsAny([...$arithmetic, '[', '(', [\T_DOUBLE_COLON], [\T_INSTANCEOF]]) || $after->isObjectOperator();
     }
 
     /**

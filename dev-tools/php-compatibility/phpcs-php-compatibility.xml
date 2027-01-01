@@ -30,7 +30,7 @@
     <rule ref="PHPCompatibilitySymfonyPolyfillPHP84"/>
     <rule ref="PHPCompatibilitySymfonyPolyfillPHP85"/>
 
-    <config name="testVersion" value="7.4-8.5"/>
+    <config name="testVersion" value="7.4-8.6"/>
 
     <file>../../src/</file>
     <file>../../tests/</file>

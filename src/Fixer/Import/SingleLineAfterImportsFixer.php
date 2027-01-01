@@ -144,10 +144,10 @@ final class SingleLineAfterImportsFixer extends AbstractFixer implements Whitesp
                     $nextMeaningfulAfterUseIndex = $tokens->getNextMeaningfulToken($insertIndex);
                     if (null !== $nextMeaningfulAfterUseIndex && $tokens[$nextMeaningfulAfterUseIndex]->isGivenKind(\T_USE)) {
                         if (substr_count($nextToken->getContent(), "\n") < 1) {
-                            $tokens[$insertIndex] = new Token([\T_WHITESPACE, $newline.$indent.ltrim($nextToken->getContent(), TrimCharacters::PRE_8_6_DEFAULT)]);
+                            $tokens[$insertIndex] = new Token([\T_WHITESPACE, $newline.$indent.ltrim($nextToken->getContent(), TrimCharacters::DEFAULT)]);
                         }
                     } else {
-                        $tokens[$insertIndex] = new Token([\T_WHITESPACE, $newline.$indent.ltrim($nextToken->getContent(), TrimCharacters::PRE_8_6_DEFAULT)]);
+                        $tokens[$insertIndex] = new Token([\T_WHITESPACE, $newline.$indent.ltrim($nextToken->getContent(), TrimCharacters::DEFAULT)]);
                     }
                 } else {
                     $tokens->insertAt($insertIndex, new Token([\T_WHITESPACE, $newline.$indent]));
