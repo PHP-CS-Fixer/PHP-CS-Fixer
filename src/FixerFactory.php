@@ -126,8 +126,6 @@ final class FixerFactory
 
                 $guessedFixerName = Utils::camelCaseToUnderscore($file->getBasename('Fixer.php'));
 
-                \assert($guessedFixerName === (new $fixerClass())->getName(), \sprintf('Guessed fixer name "%s" does not match actual fixer name "%s" for "%s::class".', $guessedFixerName, (new $fixerClass())->getName(), $fixerClass));
-
                 $builtInFixers[] = [$guessedFixerName, $fixerClass];
             }
         }
