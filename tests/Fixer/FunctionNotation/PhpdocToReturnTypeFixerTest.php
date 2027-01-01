@@ -685,6 +685,38 @@ final class PhpdocToReturnTypeFixerTest extends AbstractFixerTestCase
                 }
                 PHP,
         ];
+
+        yield 'closure with `use`' => [
+            '<?php $f = /** @return int */ function ($a) use ($b): int { return $a + $b; };',
+            '<?php $f = /** @return int */ function ($a) use ($b) { return $a + $b; };',
+        ];
+
+        yield 'static closure with `use` on multiple lines and comments' => [
+            <<<'PHP'
+                <?php
+                $f = /** @return Foo */ static function ( // 1
+                    $a
+                ) /* 2 */ use ( // 3
+                    &$b
+                ): Foo /* 4 */ {
+                    return $b($a);
+                };
+                PHP,
+            <<<'PHP'
+                <?php
+                $f = /** @return Foo */ static function ( // 1
+                    $a
+                ) /* 2 */ use ( // 3
+                    &$b
+                ) /* 4 */ {
+                    return $b($a);
+                };
+                PHP,
+        ];
+
+        yield 'skip closure with `use` and return type' => [
+            '<?php $f = /** @return int */ function ($a) use ($b): string { return $a . $b; };',
+        ];
     }
 
     /**
