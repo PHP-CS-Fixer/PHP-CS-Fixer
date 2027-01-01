@@ -429,14 +429,12 @@ echo DocumentStats::DRAFT->getStatusName();
                 final protected int $a;
                 protected final int $b;
                 final public private(set) int $c;
-                public function __construct(final protected int $d, protected final int $e) {}
             }',
             '<?php
             final class Foo {
                 final protected int $a;
                 protected final int $b;
                 final public protected(set) int $c;
-                public function __construct(final protected int $d, protected final int $e) {}
             }',
         ];
 
@@ -463,6 +461,35 @@ echo DocumentStats::DRAFT->getStatusName();
                 public protected(set) int $a;
                 protected protected(set) int $b;
                 protected private(set) int $c;
+            }',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix85Cases
+     *
+     * @requires PHP >= 8.5.0
+     */
+    #[DataProvider('provideFix85Cases')]
+    #[RequiresPhp('>= 8.5.0')]
+    public function testFix85(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix85Cases(): iterable
+    {
+        yield 'final promoted property' => [
+            '<?php
+            final class Foo {
+                public function __construct(final protected int $a, protected final int $b, final public private(set) int $c) {}
+            }',
+            '<?php
+            final class Foo {
+                public function __construct(final protected int $a, protected final int $b, final public protected(set) int $c) {}
             }',
         ];
     }
