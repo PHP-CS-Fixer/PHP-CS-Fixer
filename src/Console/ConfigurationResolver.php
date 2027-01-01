@@ -81,7 +81,7 @@ use Symfony\Component\Finder\Finder as SymfonyFinder;
  *     using-cache: null|string,
  *     allow-unsupported-php-version: null|bool,
  *     verbosity: null|string,
- *  }
+ * }
  *
  * @author Fabien Potencier <fabien@symfony.com>
  * @author Katsuhiro Ogawa <ko.fivestar@gmail.com>
