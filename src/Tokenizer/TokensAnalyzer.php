@@ -126,7 +126,7 @@ final class TokensAnalyzer
             $token = $tokens[$index];
 
             if ($token->isGivenKind(\T_NAMESPACE)) {
-                $nextTokenIndex = $tokens->getNextTokenOfKind($index, [';', '{']);
+                $nextTokenIndex = $tokens->getNextTokenOfKind($index, [';', '{', [\T_CLOSE_TAG]]);
                 $nextToken = $tokens[$nextTokenIndex];
 
                 if ($nextToken->equals('{')) {

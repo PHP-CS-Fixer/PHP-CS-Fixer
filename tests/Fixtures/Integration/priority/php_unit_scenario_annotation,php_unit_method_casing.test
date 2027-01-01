@@ -1,0 +1,23 @@
+--TEST--
+Integration of fixers: php_unit_scenario_annotation,php_unit_method_casing.
+--RULESET--
+{"php_unit_scenario_annotation": true, "php_unit_method_casing": {"case": "snake_case"}}
+--EXPECT--
+<?php
+class ExampleTest extends \PHPUnit\Framework\TestCase
+{
+    /**
+     * @test
+     */
+    public function it_works() {}
+}
+
+--INPUT--
+<?php
+class ExampleTest extends \PHPUnit\Framework\TestCase
+{
+    /**
+     * @scenario
+     */
+    public function itWorks() {}
+}

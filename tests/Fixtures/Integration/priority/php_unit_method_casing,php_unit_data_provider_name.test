@@ -1,0 +1,41 @@
+--TEST--
+Integration of fixers: php_unit_method_casing,php_unit_data_provider_name.
+--RULESET--
+{"php_unit_method_casing": true, "php_unit_data_provider_name": true}
+--EXPECT--
+<?php
+class FooTest extends TestCase
+{
+    /**
+     * @dataProvider provideAddsTwoNumbersCases
+     */
+    public function testAddsTwoNumbers(int $a, int $b, int $expected) {}
+
+    public static function provideAddsTwoNumbersCases() {}
+
+    /**
+     * @dataProvider provideSubtractsTwoNumbersCases
+     */
+    public function testSubtractsTwoNumbers(int $a, int $b, int $expected) {}
+
+    public static function provideSubtractsTwoNumbersCases() {}
+}
+
+--INPUT--
+<?php
+class FooTest extends TestCase
+{
+    /**
+     * @dataProvider additionProvider
+     */
+    public function test_adds_two_numbers(int $a, int $b, int $expected) {}
+
+    public static function additionProvider() {}
+
+    /**
+     * @dataProvider test_subtraction_data
+     */
+    public function test_subtracts_two_numbers(int $a, int $b, int $expected) {}
+
+    public static function test_subtraction_data() {}
+}

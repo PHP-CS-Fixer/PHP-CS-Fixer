@@ -85,7 +85,7 @@ final class PhpUnitTestAnnotationFixer extends AbstractPhpUnitFixer implements C
             ],
             null,
             'This fixer may change the name of your tests, and could cause incompatibility with'
-            .' abstract classes or interfaces.',
+                .' abstract classes or interfaces.',
         );
     }
 
@@ -93,6 +93,7 @@ final class PhpUnitTestAnnotationFixer extends AbstractPhpUnitFixer implements C
      * {@inheritdoc}
      *
      * Must run before NoEmptyPhpdocFixer, PhpUnitMethodCasingFixer, PhpdocTrimFixer.
+     * Must run after PhpUnitScenarioAnnotationFixer.
      */
     public function getPriority(): int
     {
