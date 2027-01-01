@@ -899,38 +899,41 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
      */
     private function replacePlaceholders(Tokens $tokens, string $alignStrategy): string
     {
-        $tmpCode = $tokens->generateCode();
+        $lines = explode("\n", $tokens->generateCode());
+        $linesByLevel = [];
 
-        for ($j = 0; $j <= $this->deepestLevel; ++$j) {
-            $placeholder = \sprintf(self::ALIGN_PLACEHOLDER, $j);
+        foreach ($lines as $index => $line) {
+            Preg::matchAll('/'.str_replace('%d', '(\d+)', self::ALIGN_PLACEHOLDER).'/', $line, $matches);
 
-            if (!str_contains($tmpCode, $placeholder)) {
-                continue;
+            \assert(isset($matches[1]));
+            foreach ($matches[1] as $level) {
+                $linesByLevel[(int) $level][$index] = $index;
             }
+        }
 
-            $lines = explode("\n", $tmpCode);
+        ksort($linesByLevel);
+
+        foreach ($linesByLevel as $level => $indices) {
+            $placeholder = \sprintf(self::ALIGN_PLACEHOLDER, $level);
             $groups = [];
             $groupIndex = 0;
-            $groups[$groupIndex] = [];
+            $previousIndex = -1;
 
-            foreach ($lines as $index => $line) {
-                if (substr_count($line, $placeholder) > 0) {
-                    $groups[$groupIndex][] = $index;
-                } elseif (
-                    self::ALIGN_BY_SCOPE !== $alignStrategy
+            foreach ($indices as $index) {
+                if (
+                    $previousIndex + 1 !== $index
+                    && self::ALIGN_BY_SCOPE !== $alignStrategy
                     && self::ALIGN_SINGLE_SPACE_BY_SCOPE !== $alignStrategy
                     && self::ALIGN_SINGLE_SPACE_MINIMAL_BY_SCOPE !== $alignStrategy
                 ) {
                     ++$groupIndex;
-                    $groups[$groupIndex] = [];
                 }
+
+                $groups[$groupIndex][] = $index;
+                $previousIndex = $index;
             }
 
             foreach ($groups as $group) {
-                if (\count($group) < 1) {
-                    continue;
-                }
-
                 if (self::ALIGN !== $alignStrategy) {
                     // move placeholders to match strategy
                     foreach ($group as $index) {
@@ -978,10 +981,13 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
                 }
             }
 
-            $tmpCode = str_replace($placeholder, '', implode("\n", $lines));
+            foreach ($indices as $index) {
+                \assert(isset($lines[$index]));
+                $lines[$index] = str_replace($placeholder, '', $lines[$index]);
+            }
         }
 
-        return $tmpCode;
+        return implode("\n", $lines);
     }
 
     private function getSubstringWidth(string $haystack, string $needle): int
