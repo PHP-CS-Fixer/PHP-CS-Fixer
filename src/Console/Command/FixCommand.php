@@ -106,9 +106,10 @@ use Symfony\Component\Stopwatch\Stopwatch;
 
                 <info>$ php %command.full_name% --path-mode=intersection /path/to/dir_or_file</info>
 
-            The <comment>--format</comment> option for the output format. Supported formats are `@auto` (default one on v4+), `txt` (default one on v3), `ai`, `json`, `json_v4`, `xml`, `checkstyle`, `junit`, `gitlab` and `raw`.
+            The <comment>--format</comment> option for the output format. Supported formats are `@auto` (default one on v4+), `txt` (default one on v3), `ai`, `json`, `json_v4`, `xml`, `checkstyle`, `junit`, `github`, `gitlab` and `raw`.
 
             * `@auto` aims to auto-select best reporter for given CI or local execution (resolution into best format is outside of BC promise and is future-ready)
+              * `github` for GitHub Actions
               * `gitlab` for GitLab
             * `@auto,{format}` takes `@auto` under CI, and {format} otherwise
             * `raw` prints the resulting file instead of a report about it, it is available for STDIN only
@@ -116,6 +117,7 @@ use Symfony\Component\Stopwatch\Stopwatch;
             NOTE: the output for the following formats are generated in accordance with schemas
 
             * `checkstyle` follows the common `"checkstyle" XML schema </doc/schemas/fix/checkstyle.xsd>`_
+            * `github` follows the `GitHub Actions workflow commands <https://docs.github.com/en/actions/using-workflows/workflow-commands-for-github-actions#setting-an-error-message>`_
             * `gitlab` follows the `codeclimate JSON schema </doc/schemas/fix/codeclimate.json>`_
             * `json` follows the `own JSON schema </doc/schemas/fix/schema.json>`_
             * `json_v4` follows the `own JSON schema </doc/schemas/fix/json.json>`_

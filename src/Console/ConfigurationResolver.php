@@ -698,6 +698,10 @@ final class ConfigurationResolver
         }
 
         if ('@auto' === $parts[0]) {
+            if (filter_var(getenv('GITHUB_ACTIONS'), \FILTER_VALIDATE_BOOL)) {
+                return 'github';
+            }
+
             if (filter_var(getenv('GITLAB_CI'), \FILTER_VALIDATE_BOOL)) {
                 return 'gitlab';
             }
