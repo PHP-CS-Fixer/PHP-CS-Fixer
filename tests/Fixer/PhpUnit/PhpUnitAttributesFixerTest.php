@@ -54,6 +54,202 @@ final class PhpUnitAttributesFixerTest extends AbstractFixerTestCase
      */
     public static function provideFixCases(): iterable
     {
+        yield 'leave PHPDoc before a statement' => [<<<'PHP'
+            <?php
+            class FooTest extends \PHPUnit\Framework\TestCase {
+                public function testFoo() {
+                    /** @ticket 123 */
+                    $order = new Order();
+                }
+            }
+            PHP];
+
+        yield 'leave PHPDoc before a closure passed as an argument' => [<<<'PHP'
+            <?php
+            class FooTest extends \PHPUnit\Framework\TestCase {
+                public function testFoo() {
+                    consume(
+                        /** @group slow */
+                        static function & () {}
+                    );
+                }
+            }
+            PHP];
+
+        yield 'leave PHPDoc before an arrow function' => [<<<'PHP'
+            <?php
+            class FooTest extends \PHPUnit\Framework\TestCase {
+                public function testFoo() {
+                    $callback = /** @group slow */ static fn () => true;
+                }
+            }
+            PHP];
+
+        yield 'leave property PHPDoc' => [<<<'PHP'
+            <?php
+            class FooTest extends \PHPUnit\Framework\TestCase {
+                /** @group slow */
+                private static $property;
+            }
+            PHP];
+
+        yield 'leave constant PHPDoc' => [<<<'PHP'
+            <?php
+            class FooTest extends \PHPUnit\Framework\TestCase {
+                /** @group slow */
+                private const VALUE = 1;
+            }
+            PHP];
+
+        yield 'leave trait use PHPDoc' => [<<<'PHP'
+            <?php
+            class FooTest extends \PHPUnit\Framework\TestCase {
+                /** @group slow */
+                use FooTrait;
+            }
+            PHP];
+
+        yield 'leave PHPDoc after a modifier' => [<<<'PHP'
+            <?php
+            class FooTest extends \PHPUnit\Framework\TestCase {
+                public /** @ticket 123 */ function testFoo() {}
+            }
+            PHP];
+
+        yield 'convert PHPDoc of an anonymous class' => [
+            <<<'PHP'
+                <?php
+                $test = new /** @group slow */
+                #[\PHPUnit\Framework\Attributes\Group('slow')]
+                class extends \PHPUnit\Framework\TestCase {};
+                PHP,
+            <<<'PHP'
+                <?php
+                $test = new /** @group slow */
+                class extends \PHPUnit\Framework\TestCase {};
+                PHP,
+            ['keep_annotations' => true],
+        ];
+
+        yield 'convert named method PHPDoc inside an anonymous class' => [
+            <<<'PHP'
+                <?php
+                class FooTest extends \PHPUnit\Framework\TestCase {
+                    public function testFoo() {
+                        $object = new class {
+                            /** @group nested */
+                            #[\PHPUnit\Framework\Attributes\Group('nested')]
+                            public function helper() {}
+                        };
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class FooTest extends \PHPUnit\Framework\TestCase {
+                    public function testFoo() {
+                        $object = new class {
+                            /** @group nested */
+                            public function helper() {}
+                        };
+                    }
+                }
+                PHP,
+            ['keep_annotations' => true],
+        ];
+
+        yield 'convert method PHPDoc before attributes, comments and modifiers' => [
+            <<<'PHP'
+                <?php
+                class FooTest extends \PHPUnit\Framework\TestCase {
+                    /** @ticket 123 */
+                    #[\PHPUnit\Framework\Attributes\Ticket('123')]
+                    #[First(
+                        ['a', 'b'],
+                    )]
+                    /* comment */
+                    #[Second]
+                    static final public function testFoo() {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class FooTest extends \PHPUnit\Framework\TestCase {
+                    /** @ticket 123 */
+                    #[First(
+                        ['a', 'b'],
+                    )]
+                    /* comment */
+                    #[Second]
+                    static final public function testFoo() {}
+                }
+                PHP,
+            ['keep_annotations' => true],
+        ];
+
+        yield 'convert PHPDoc before a class attribute using the existing annotation scope' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @group slow
+                 * @small
+                 */
+                #[\PHPUnit\Framework\Attributes\Group('slow')]
+                #[First]
+                final class FooTest extends \PHPUnit\Framework\TestCase {}
+                PHP,
+            <<<'PHP'
+                <?php
+                /**
+                 * @group slow
+                 * @small
+                 */
+                #[First]
+                final class FooTest extends \PHPUnit\Framework\TestCase {}
+                PHP,
+            ['keep_annotations' => true],
+        ];
+
+        yield 'convert the first of two PHPDocs of a method' => [
+            <<<'PHP'
+                <?php
+                class FooTest extends \PHPUnit\Framework\TestCase {
+                    /** @group slow */
+                    #[\PHPUnit\Framework\Attributes\Group('slow')]
+                    /** Description. */
+                    public function testFoo() {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class FooTest extends \PHPUnit\Framework\TestCase {
+                    /** @group slow */
+                    /** Description. */
+                    public function testFoo() {}
+                }
+                PHP,
+            ['keep_annotations' => true],
+        ];
+
+        yield 'convert PHPDoc for a method returning by reference' => [
+            <<<'PHP'
+                <?php
+                class FooTest extends \PHPUnit\Framework\TestCase {
+                    /** @ticket 123 */
+                    #[\PHPUnit\Framework\Attributes\Ticket('123')]
+                    public function &testReference() {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class FooTest extends \PHPUnit\Framework\TestCase {
+                    /** @ticket 123 */
+                    public function &testReference() {}
+                }
+                PHP,
+            ['keep_annotations' => true],
+        ];
+
         yield 'do not fix with wrong values' => [<<<'PHP'
             <?php
             /**
