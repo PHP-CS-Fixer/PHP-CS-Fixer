@@ -27,6 +27,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\FixerDefinition\VersionSpecification;
 use PhpCsFixer\FixerDefinition\VersionSpecificCodeSample;
 use PhpCsFixer\Future;
+use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
 use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
@@ -206,6 +207,7 @@ final class TrailingCommaInMultilineFixer extends AbstractFixer implements Confi
 
             if ($tokens[$prevIndex]->isGivenKind([\T_FN, \T_FUNCTION, CT::T_RETURN_REF])
                 || ($tokens[$prevIndex]->isGivenKind(\T_STRING) && $tokens[$prevPrevIndex]->isGivenKind([\T_FUNCTION, CT::T_RETURN_REF]))
+                || FunctionsAnalyzer::isSetPropertyHook($tokens, $prevIndex)
             ) {
                 if ($fixParameters) {
                     $this->fixBlock($tokens, $index, true);
