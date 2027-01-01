@@ -141,7 +141,7 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
      * {@inheritdoc}
      *
      * Must run before PhpUnitDataProviderNameFixer.
-     * Must run after PhpUnitTestAnnotationFixer.
+     * Must run after PhpUnitScenarioAnnotationFixer, PhpUnitTestAnnotationFixer.
      */
     public function getPriority(): int
     {
