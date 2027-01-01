@@ -21,8 +21,10 @@ use PhpCsFixer\Documentation\RuleSetDocumentationGenerator;
 use PhpCsFixer\Fixer\FixerInterface;
 use PhpCsFixer\FixerFactory;
 use PhpCsFixer\Preg;
+use PhpCsFixer\RuleSet\RuleSetDefinitionInterface;
 use PhpCsFixer\RuleSet\RuleSets;
 use PhpCsFixer\Tests\TestCase;
+use PhpCsFixer\TrimCharacters;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -147,7 +149,7 @@ final class DocumentationTest extends TestCase
         $fixers = self::getFixers();
         $paths = [];
 
-        foreach (RuleSets::getBuiltInSetDefinitions() as $name => $definition) {
+        foreach (self::getDocumentedRuleSetDefinitions() as $name => $definition) {
             $path = $locator->getRuleSetsDocumentationFilePath($name);
             $paths[$path] = $definition;
 
@@ -172,7 +174,7 @@ final class DocumentationTest extends TestCase
         $generator = new DocumentationLocator();
 
         self::assertCount(
-            \count(RuleSets::getBuiltInSetDefinitions()) + 1,
+            \count(self::getDocumentedRuleSetDefinitions()) + 1,
             (new Finder())->files()->in($generator->getRuleSetsDocumentationDirectoryPath()),
         );
     }
@@ -207,7 +209,7 @@ final class DocumentationTest extends TestCase
         $expectedCiIntegrationContent = file_get_contents(__DIR__.'/../../doc/examples/ci-integration.sh');
         self::assertIsString($expectedCiIntegrationContent);
 
-        $expectedCiIntegrationContent = trim(str_replace(['#!/bin/sh', 'set -eu'], ['', ''], $expectedCiIntegrationContent));
+        $expectedCiIntegrationContent = trim(str_replace(['#!/bin/sh', 'set -eu'], ['', ''], $expectedCiIntegrationContent), TrimCharacters::DEFAULT);
         $expectedCiIntegrationContent = '    '.implode("\n    ", explode("\n", $expectedCiIntegrationContent));
 
         self::assertStringContainsString($expectedCiIntegrationContent, $usage);
@@ -262,5 +264,20 @@ final class DocumentationTest extends TestCase
         $fixerFactory->registerBuiltInFixers();
 
         return $fixerFactory->getFixers();
+    }
+
+    /**
+     * @return array<string, RuleSetDefinitionInterface>
+     */
+    private static function getDocumentedRuleSetDefinitions(): array
+    {
+        $ruleSetDefinitions = RuleSets::getBuiltInSetDefinitions();
+
+        // @phpstan-ignore-next-line foreach.emptyArray for empty HIDDEN_RULE_SETS
+        foreach (RuleSetDocumentationGenerator::HIDDEN_RULE_SETS as $hiddenRuleSet) {
+            unset($ruleSetDefinitions[$hiddenRuleSet]);
+        }
+
+        return $ruleSetDefinitions;
     }
 }

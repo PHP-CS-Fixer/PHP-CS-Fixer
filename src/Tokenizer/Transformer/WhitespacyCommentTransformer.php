@@ -17,6 +17,7 @@ namespace PhpCsFixer\Tokenizer\Transformer;
 use PhpCsFixer\Tokenizer\AbstractTransformer;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 
 /**
  * Move trailing whitespaces from comments and docs into following T_WHITESPACE token.
@@ -39,28 +40,36 @@ final class WhitespacyCommentTransformer extends AbstractTransformer
         return $tokens->isAnyTokenKindsFound([\T_COMMENT, \T_DOC_COMMENT]);
     }
 
-    public function processToken(Tokens $tokens, Token $token, int $index): void
+    public function process(Tokens $tokens): void
     {
-        if (!$token->isComment()) {
-            return;
+        $slices = [];
+
+        foreach ($tokens as $index => $token) {
+            if (!$token->isComment()) {
+                continue;
+            }
+
+            $content = $token->getContent();
+            $trimmedContent = rtrim($content, TrimCharacters::PRESERVE_FORM_FEED);
+
+            // nothing trimmed, nothing to do
+            if ($content === $trimmedContent) {
+                continue;
+            }
+
+            $whitespaces = substr($content, \strlen($trimmedContent));
+
+            $tokens[$index] = new Token([$token->getId(), $trimmedContent]);
+
+            if (isset($tokens[$index + 1]) && $tokens[$index + 1]->isWhitespace()) {
+                $tokens[$index + 1] = new Token([\T_WHITESPACE, $whitespaces.$tokens[$index + 1]->getContent()]);
+            } else {
+                $slices[$index + 1] = new Token([\T_WHITESPACE, $whitespaces]);
+            }
         }
 
-        $content = $token->getContent();
-        $trimmedContent = rtrim($content);
-
-        // nothing trimmed, nothing to do
-        if ($content === $trimmedContent) {
-            return;
-        }
-
-        $whitespaces = substr($content, \strlen($trimmedContent));
-
-        $tokens[$index] = new Token([$token->getId(), $trimmedContent]);
-
-        if (isset($tokens[$index + 1]) && $tokens[$index + 1]->isWhitespace()) {
-            $tokens[$index + 1] = new Token([\T_WHITESPACE, $whitespaces.$tokens[$index + 1]->getContent()]);
-        } else {
-            $tokens->insertAt($index + 1, new Token([\T_WHITESPACE, $whitespaces]));
+        if ([] !== $slices) {
+            $tokens->insertSlices($slices);
         }
     }
 

@@ -44,7 +44,7 @@ final class ImportProcessorTest extends TestCase
             $symbol,
             implode(
                 '',
-                array_map(
+                \array_map(
                     static fn (Token $token): string => $token->getContent(),
                     ImportProcessor::tokenizeName($symbol),
                 ),
@@ -74,10 +74,10 @@ final class ImportProcessorTest extends TestCase
 
     /**
      * @param array{
-     *      const?: array<int|string, non-empty-string>,
-     *      class?: array<int|string, non-empty-string>,
-     *      function?: array<int|string, non-empty-string>
-     *  } $imports
+     *     const?: array<int|string, non-empty-string>,
+     *     class?: array<int|string, non-empty-string>,
+     *     function?: array<int|string, non-empty-string>
+     * } $imports
      *
      * @dataProvider provideInsertImportsCases
      */

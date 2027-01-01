@@ -44,6 +44,7 @@ use PhpCsFixer\Runner\Parallel\ProcessFactory;
 use PhpCsFixer\Runner\Parallel\ProcessIdentifier;
 use PhpCsFixer\Runner\Parallel\ProcessPool;
 use PhpCsFixer\Runner\Parallel\WorkerException;
+use PhpCsFixer\StdinFileInfo;
 use PhpCsFixer\Tokenizer\Analyzer\FixerAnnotationAnalyzer;
 use PhpCsFixer\Tokenizer\Tokens;
 use React\EventLoop\StreamSelectLoop;
@@ -55,7 +56,7 @@ use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Contracts\EventDispatcher\Event;
 
 /**
- * @phpstan-type _RunResult array<string, array{appliedFixers: list<string>, diff: string}>
+ * @phpstan-type _RunResult array<string, array{appliedFixers: list<string>, diff: string, newContent?: string}>
  *
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
  * @author Greg Korba <greg@codito.dev>
@@ -252,7 +253,7 @@ final class Runner
         }
 
         /** @TODO v3.999 check if rule is deprecated and show the replacement rules as well */
-        $missingRulesDesc = implode("\n", array_map(
+        $missingRulesDesc = implode("\n", \array_map(
             static function (string $name) use ($fixersByName): string {
                 $extra = '';
                 if ('' === $name) {
@@ -282,6 +283,13 @@ final class Runner
     {
         $this->dispatchEvent(AnalysisStarted::NAME, new AnalysisStarted(AnalysisStarted::MODE_PARALLEL, $this->isDryRun));
 
+        $fileIterator = $this->getFilteringFileIterator();
+        $fileIterator->rewind();
+
+        if (!$fileIterator->valid()) {
+            return [];
+        }
+
         $changed = [];
         $streamSelectLoop = new StreamSelectLoop();
         $server = new TcpServer('127.0.0.1:0', $streamSelectLoop);
@@ -301,8 +309,6 @@ final class Runner
             },
         );
         $maxFilesPerProcess = $this->parallelConfig->getFilesPerProcess();
-        $fileIterator = $this->getFilteringFileIterator();
-        $fileIterator->rewind();
 
         $getFileChunk = static function () use ($fileIterator, $maxFilesPerProcess): array {
             $files = [];
@@ -492,13 +498,10 @@ final class Runner
                 },
 
                 // [REACT] Handle worker's shutdown
-                static function ($exitCode, string $output) use ($processPool, $identifier): void {
-                    // @codeCoverageIgnoreStart
+                static function (?int $exitCode, string $output, ?int $termSignal) use ($processPool, $identifier): void {
+                    // Workers that finished (or were ended on purpose) are already removed from the pool
+                    $wasExpected = !$processPool->isKnown($identifier);
                     $processPool->endProcessIfKnown($identifier);
-
-                    if (0 === $exitCode || null === $exitCode) {
-                        return;
-                    }
 
                     $errorsReported = Preg::matchAll(
                         \sprintf('/^(?:%s)([^\n]+)+/m', WorkerCommand::ERROR_PREFIX),
@@ -506,12 +509,18 @@ final class Runner
                         $matches,
                     );
 
-                    if ($errorsReported > 0) {
+                    if ($errorsReported > 0 && 0 !== $exitCode && null !== $exitCode) {
                         throw WorkerException::fromRaw(
                             json_decode($matches[1][0], true, 512, \JSON_THROW_ON_ERROR),
                         );
                     }
-                    // @codeCoverageIgnoreEnd
+
+                    // Even a zero exit code can leave files unprocessed if the worker was still active.
+                    if (!$wasExpected) {
+                        $processPool->endAll();
+
+                        throw ParallelisationException::forUnexpectedWorkerExit($exitCode, $termSignal, $output);
+                    }
                 },
             );
         }
@@ -538,8 +547,13 @@ final class Runner
             Tokens::clearCache();
 
             if (null !== $fixInfo) {
-                $relativePath = $this->directory->getRelativePathTo($file->__toString());
-                $changed[$relativePath] = $fixInfo;
+                // `php://stdin` is a stream URI, not a filesystem path, so it must not be run through
+                // path normalisation, which would report it as `php:\stdin` on Windows.
+                $path = $file instanceof StdinFileInfo
+                    ? $file->getRealPath()
+                    : $this->directory->getRelativePathTo($file->__toString());
+
+                $changed[$path] = $fixInfo;
 
                 if ($this->stopOnViolation) {
                     break;
@@ -551,7 +565,7 @@ final class Runner
     }
 
     /**
-     * @return null|array{appliedFixers: list<string>, diff: string}
+     * @return null|array{appliedFixers: list<string>, diff: string, newContent?: string}
      */
     private function fixFile(\SplFileInfo $file, LintingResultInterface $lintingResult): ?array
     {
@@ -700,6 +714,12 @@ final class Runner
                 'appliedFixers' => $appliedFixers,
                 'diff' => $this->differ->diff($old, $new, $file),
             ];
+
+            if ($file instanceof StdinFileInfo) {
+                // Required by the `raw` reporter, which is available for STDIN only.
+                // It is not collected for regular files, as that would keep the whole fixed codebase in memory.
+                $fixInfo['newContent'] = $new;
+            }
 
             try {
                 $this->linter->lintSource($new)->check();

@@ -60,11 +60,11 @@ final class SimpleToComplexStringVariableFixer extends AbstractFixer
     /**
      * {@inheritdoc}
      *
-     * Must run after ExplicitStringVariableFixer.
+     * Must run before EscapeImplicitBackslashesFixer, StringImplicitBackslashesFixer.
      */
     public function getPriority(): int
     {
-        return -10;
+        return 17;
     }
 
     public function isCandidate(Tokens $tokens): bool

@@ -362,6 +362,38 @@ final class PhpdocToPropertyTypeFixerTest extends AbstractFixerTestCase
             '<?php class Foo { /** @var int */ public $foo = 1; }',
         ];
 
+        yield 'with `null` as default value' => [
+            '<?php class Foo { /** @var string */ private ?string $foo = null; }',
+            '<?php class Foo { /** @var string */ private $foo = null; }',
+        ];
+
+        yield 'with `NULL` as default value of a static property' => [
+            '<?php class Foo { /** @var Bar */ private static ?Bar $foo = NULL; }',
+            '<?php class Foo { /** @var Bar */ private static $foo = NULL; }',
+        ];
+
+        yield 'nullable type with `null` as default value' => [
+            '<?php class Foo { /** @var null|Bar */ private ?Bar $foo = null; }',
+            '<?php class Foo { /** @var null|Bar */ private $foo = null; }',
+        ];
+
+        yield 'multiple properties, one with `null` as default value' => [
+            '<?php class Foo {
+                    /**
+                     * @var string $foo
+                     * @var string $bar
+                     */
+                    public ?string $foo = "a", $bar = null;
+                }',
+            '<?php class Foo {
+                    /**
+                     * @var string $foo
+                     * @var string $bar
+                     */
+                    public $foo = "a", $bar = null;
+                }',
+        ];
+
         yield 'multiple properties of the same type' => [
             '<?php class Foo {
                     /**
@@ -611,6 +643,19 @@ final class PhpdocToPropertyTypeFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'types defined with "phpstan-import-type" with alias followed by a form feed' => [
+            <<<PHP
+                <?php
+                /**
+                 * @phpstan-import-type User from Types as UserData\f
+                 */
+                class Foo {
+                    /** @var UserData */
+                    private \$x;
+                }
+                PHP,
+        ];
+
         yield 'types defined with "psalm-type"' => [
             <<<'PHP'
                 <?php
@@ -685,6 +730,19 @@ final class PhpdocToPropertyTypeFixerTest extends AbstractFixerTestCase
                 }
                 PHP,
         ];
+
+        yield 'types defined with "psalm-import-type" with alias followed by a form feed' => [
+            <<<PHP
+                <?php
+                /**
+                 * @psalm-import-type User from Types as UserData\f
+                 */
+                class Foo {
+                    /** @var UserData */
+                    private \$x;
+                }
+                PHP,
+        ];
     }
 
     /**
@@ -730,7 +788,7 @@ final class PhpdocToPropertyTypeFixerTest extends AbstractFixerTestCase
     }
 
     /**
-     * @return iterable<string, array{string, string}>
+     * @return iterable<string, array{0: string, 1?: string}>
      */
     public static function provideFix80Cases(): iterable
     {
@@ -744,6 +802,26 @@ final class PhpdocToPropertyTypeFixerTest extends AbstractFixerTestCase
             '<?php class Foo { /** @var Foo|Bar */ private $foo; }',
         ];
 
+        yield 'union types with `null` as default value' => [
+            '<?php class Foo { /** @var int|float */ private int|float|null $foo = null; }',
+            '<?php class Foo { /** @var int|float */ private $foo = null; }',
+        ];
+
+        yield 'union types including nullable with `null` as default value' => [
+            '<?php class Foo { /** @var null|Foo|Bar */ private Foo|Bar|null $foo = null; }',
+            '<?php class Foo { /** @var null|Foo|Bar */ private $foo = null; }',
+        ];
+
+        yield 'mixed with `null` as default value' => [
+            '<?php class Foo { /** @var mixed */ private mixed $foo = null; }',
+            '<?php class Foo { /** @var mixed */ private $foo = null; }',
+        ];
+
+        yield 'mixed in another case with `null` as default value' => [
+            '<?php class Foo { /** @var Mixed */ private Mixed $foo = null; }',
+            '<?php class Foo { /** @var Mixed */ private $foo = null; }',
+        ];
+
         yield 'union types including nullable' => [
             '<?php class Foo { /** @var null|Foo|Bar */ private Foo|Bar|null $foo; }',
             '<?php class Foo { /** @var null|Foo|Bar */ private $foo; }',
@@ -752,6 +830,34 @@ final class PhpdocToPropertyTypeFixerTest extends AbstractFixerTestCase
         yield 'union types including generics' => [
             '<?php class Foo { /** @var string|array<int, bool> */ private string|array $foo; }',
             '<?php class Foo { /** @var string|array<int, bool> */ private $foo; }',
+        ];
+
+        yield 'skip union types with mixed' => [
+            '<?php class Foo { /** @var mixed|string */ private $foo; }',
+        ];
+
+        yield 'skip union types with callable' => [
+            '<?php class Foo { /** @var callable|int */ private $foo; }',
+        ];
+
+        yield 'skip nullable callable union types' => [
+            '<?php class Foo { /** @var callable|string|null */ private $foo; }',
+        ];
+
+        yield 'skip union types with object and a class' => [
+            '<?php class Foo { /** @var object|Bar */ private $foo; }',
+        ];
+
+        yield 'skip union types with object and self' => [
+            '<?php class Foo { /** @var object|self */ private $foo; }',
+        ];
+
+        yield 'skip union types with object and a class in different case' => [
+            '<?php class Foo { /** @var Object|Bar */ private $foo; }',
+        ];
+
+        yield 'skip union types with callable in different case' => [
+            '<?php class Foo { /** @var Callable|int */ private $foo; }',
         ];
     }
 

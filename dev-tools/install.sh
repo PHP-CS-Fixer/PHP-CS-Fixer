@@ -19,8 +19,8 @@ cd "$(dirname "$0")"
 
 mkdir -p bin
 
-VERSION_CB="v2.26.11"
-VERSION_SC="v0.11.0"
+VERSION_CB="v2.26.18"
+VERSION_SC="v0.12.0"
 
 OS_KERNEL=$(uname -s | tr '[:upper:]' '[:lower:]')
 

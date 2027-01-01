@@ -55,7 +55,7 @@ final class ImportTransformerTest extends AbstractTransformerTestCase
     }
 
     /**
-     * @return iterable<int, array{string, _TransformerTestExpectedKindsUnderIndex}>
+     * @return iterable<array{string, _TransformerTestExpectedKindsUnderIndex}>
      */
     public static function provideProcessCases(): iterable
     {
@@ -145,6 +145,56 @@ final class ImportTransformerTest extends AbstractTransformerTestCase
                 27 => CT::T_CONST_IMPORT,
                 32 => CT::T_FUNCTION_IMPORT,
                 37 => CT::T_CONST_IMPORT,
+            ],
+        ];
+
+        yield 'function declaration after import' => [
+            '<?php use Foo; function bar() {}',
+            [
+                6 => \T_FUNCTION,
+            ],
+        ];
+
+        yield 'closure use' => [
+            '<?php $a = function () use ($b) {};',
+            [
+                5 => \T_FUNCTION,
+            ],
+        ];
+
+        yield 'trait use with constant and function declarations' => [
+            '<?php class Foo { use Bar; const BAZ = 1; function bar() {} }',
+            [
+                12 => \T_CONST,
+                21 => \T_FUNCTION,
+            ],
+        ];
+
+        yield 'multiple import statements' => [
+            '<?php namespace A; use function Foo\bar; use const Foo\BAZ;',
+            [
+                8 => CT::T_FUNCTION_IMPORT,
+                17 => CT::T_CONST_IMPORT,
+            ],
+        ];
+
+        yield 'mixed grouped imports with aliases' => [
+            '<?php use Foo\{function bar as baz, const BAZ as QUX, ClassName};',
+            [
+                6 => CT::T_FUNCTION_IMPORT,
+                15 => CT::T_CONST_IMPORT,
+            ],
+        ];
+
+        yield 'grouped imports followed by declarations' => [
+            '<?php namespace A; use Foo\{function bar as baz, const BAZ as QUX, ClassName}; function after() {} const AFTER = 1; use function Other\{one, two}; use const Another\{THREE, FOUR};',
+            [
+                11 => CT::T_FUNCTION_IMPORT,
+                20 => CT::T_CONST_IMPORT,
+                33 => \T_FUNCTION,
+                42 => \T_CONST,
+                53 => CT::T_FUNCTION_IMPORT,
+                67 => CT::T_CONST_IMPORT,
             ],
         ];
     }

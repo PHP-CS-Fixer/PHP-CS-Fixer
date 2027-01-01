@@ -3,6 +3,128 @@ CHANGELOG for PHP CS Fixer
 
 This file contains changelogs for stable releases only.
 
+Changelog for v3.95.33
+----------------------
+
+* fix: Typo in `FixCommand` help to correctly display usage (#9955)
+* fix: `FullyQualifiedStrictTypesFixer` - do not import class with reserved short name (#9972)
+* test: `ProjectCodeTest` - pass `null` when invoking static data providers (#9945)
+* docs: Fix dead PHPUnit docs link in CONTRIBUTING.md (#9968)
+* chore: apply `native_function_invocation` to `array_map` and `printf` calls (#9976)
+* chore: fix typo in `DocBlockLine` (#9940)
+* deps: Allow installation of `ergebnis/agent-detector:^3.0.0` (#9964)
+* deps: bump ergebnis/composer-normalize from 2.56.0 to 2.57.0 in /dev-tools (#9953)
+* deps: bump ergebnis/composer-normalize from 2.57.0 to 2.58.0 in /dev-tools (#9961)
+* deps: bump phpcompatibility/phpcompatibility-symfony from 2.0.0-alpha3 to 2.0.0-alpha4 in /dev-tools (#9960)
+* deps: bump the phpstan group across 1 directory with 5 updates (#9965)
+
+Changelog for v3.95.32
+----------------------
+
+* docs: fix the dead Doctrine Annotations link in `@DoctrineAnnotation` (#9938)
+* fix: `SimplifiedIfReturnFixer` - do not merge the `return` after an `elseif` chain into the last branch (#9905)
+* fix: `UseArrowFunctionsFixer` - do not convert closures that are operands of the pipe operator (#9881)
+
+Changelog for v3.95.31
+----------------------
+
+* fix: `FullyQualifiedStrictTypesFixer` - do not treat function references in `@see` as types (#9937)
+* fix: `SingleSpaceAroundConstructFixer` - do not add space after `clone` followed by `(` (#9900)
+* perf: Optimize `BracesPositionFixer` performance (#9924)
+* perf: Skip ampersand special-casing in `Token::equals()` for other tokens (#9891)
+* deps: bump crate-ci/typos from 1.52.0 to 1.52.2 in /.github/workflows in the all group across 1 directory (#9935)
+
+Changelog for v3.95.30
+----------------------
+
+* Revert "refactor: no need for /u for new-line regex" (#9930)
+
+Changelog for v3.95.29
+----------------------
+
+* fix(parallel-runner): Fail loud when child process exit unexpectedly (#9926)
+* fix: `UseTransformer` - skip anonymous class constructor arguments when looking for class body (#9929)
+* deps: bump crate-ci/typos from 1.51.1 to 1.52.0 in /.github/workflows in the all group across 1 directory (#9927)
+* deps: upgrade dev dependencies (#9922)
+* DX: add Benchmark test for e2e file processing (#9914)
+* refactor: no need for /u for new-line regex (#9925)
+
+Changelog for v3.95.28
+----------------------
+
+* CI: check PHPUnit configuration only for test-related jobs (#9920)
+* deps: bump crate-ci/typos from 1.50.2 to 1.50.3 in /.github/workflows in the all group across 1 directory (#9876)
+* deps: bump crate-ci/typos from 1.50.3 to 1.51.1 in /.github/workflows in the all group across 1 directory (#9886)
+* deps: bump phpstan/phpstan-phpunit from 2.0.18 to 2.0.19 in /dev-tools in the phpstan group (#9874)
+* deps: bump shipmonk/phpstan-baseline-per-identifier from 2.3.0 to 2.4.0 in /dev-tools in the shipmonk group across 1 directory (#9875)
+* deps: bump `phpstan/phpstan-phpunit` (#9903)
+* deps: update dev deps (#9864)
+* deps: update`ergebnis/agent-detector:^2.0.0` (#9910)
+* deps: upgrade Symfony (#9919)
+* fix: Fix `SwitchCaseSpaceFixer` not fixing if default case is fine (#9912)
+* fix: `ComposerJsonReader` - read PHP version from `php-64bit` requirement (#9868)
+* fix: `NewWithParenthesesFixer` - do not move parentheses past `.`, `??` and `}` (#9883)
+* fix: `NumericLiteralSeparatorFixer` - do not drop exponent with explicit plus sign (#9909)
+* fix: `NumericLiteralSeparatorFixer` - do not treat floats with leading zero and exponent as octal (#9908)
+* fix: `StatementIndentationFixer` - handle comment right after open tag inside block (#9902)
+* fix: `SwitchContinueToBreakFixer` - handle parentheses in loop condition (#9872)
+* perf: filter BraceTransformer work by token kind (#9880)
+* perf: `WhitespacyCommentTransformer` should insert tokens as bulk slices (#9879)
+* refactor: `AbstractTypeTransformer` - reduce logic (#9861)
+* refactor: `BraceTransformer` - convert following ifs to elseifs (#9884)
+* refactor: `Transformers` - use `process()` instead of `processToken()` (#9803)
+
+Changelog for v3.95.27
+----------------------
+
+* fix: refuse a symlinked cache path in FileHandler to avoid arbitrary file overwrite (#9856)
+* fix: validate value types in Cache::fromJson so a corrupt cache rebuilds instead of crashing (#9855)
+* fix: `SimplifiedIfReturnFixer` - fix whitespace before `;` as well (#9857)
+* refactor: more moderate permissions for newly created cache file/directory (#9852)
+* chore: add TODO to split class with too many responsibilities (#9853)
+* docs: `FullyQualifiedStrictTypesFixer` - document attribute handling in example (#9859)
+
+Changelog for v3.95.26
+----------------------
+
+* perf: Use dedicated sequence matcher in `simplified_if_return` (#9763)
+* DX: add XDEBUG for PHP 8.5 docker build (#9841)
+* chore: ConfigInterface - document TODO for v4 (#9845)
+* chore: drop `benchmark.sh` in favour of `phpbench` (#9849)
+* chore: stalebot - exclude RTM labels (#9843)
+* deps: bump dev-deps (#9840)
+* deps: explicitly expect PHPUnit 13.3+ over 13.0.x (#9842)
+* deps: update dev deps (#9848)
+* docs: do not promote deprecated `path` argument usage with `--path-mode=override` (#9850)
+* docs: simpler docs for parallel execution, as it's default one nowadays (#9851)
+
+Changelog for v3.95.25
+----------------------
+
+* fix: handle missing terminator after `??` in `AssignNullCoalescingToCoalesceEqualFixer` (#9831)
+* fix: `IsNullFixer` - do not fix is_null() calls using argument unpacking (#9830)
+* fix: `IsNullFixer` - handle is_null() calls using named arguments (#9828)
+* UX: init - use outlined messages (#9826)
+* deps: bump crate-ci/typos from 1.49.0 to 1.50.1 in /.github/workflows in the all group across 1 directory (#9824)
+* deps: bump phpstan/phpstan from 2.2.9 to 2.2.12 in /dev-tools in the phpstan group (#9822)
+* deps: bump shipmonk/dead-code-detector from 1.3.3 to 1.4.0 in /dev-tools in the shipmonk group across 1 directory (#9823)
+
+Changelog for v3.95.24
+----------------------
+
+* fix: `ControlStructureBracesFixer` - do not read a body starting with a parenthesis as a condition (#9815)
+* UX: init - add handling of `.gitignore` (#9813)
+* UX: init - add sections (#9819)
+* UX: init - command improvements (#9807)
+* UX: init - fix typos and improve wording (#9820)
+* UX: init command - suggest php_unit_test_case_static_method_calls rule (#9810)
+* chore: Fixer name must not be empty (#9756)
+* chore: `DescribeCommand` - replace dynamic method calls with explicit ones (#9817)
+* chore: `PhpdocOrderFixer` - fix type of duplicated tags passed to `naturalLanguageJoin` (#9818)
+* CI: fix warning - Unexpected input(s) 'extensions' (#9809)
+* CI: introduce PHPBench (#9755)
+* refactor: init - move content preparation to helper method (#9812)
+
 Changelog for v3.95.23
 ----------------------
 

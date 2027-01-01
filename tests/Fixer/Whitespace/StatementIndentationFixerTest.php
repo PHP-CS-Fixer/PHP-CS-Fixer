@@ -570,6 +570,73 @@ class Foo {
  }',
         ];
 
+        yield 'multiline group import' => [
+            '<?php
+use Vendor\Package\{
+    First,
+    Second as Alias,
+    Third,
+};',
+            '<?php
+use Vendor\Package\{
+ First,
+       Second as Alias,
+   Third,
+};',
+        ];
+
+        yield 'multiline destructuring assignment' => [
+            '<?php
+[
+    $foo,
+    $bar,
+] = $values;',
+            '<?php
+[
+  $foo,
+       $bar,
+   ] = $values;',
+        ];
+
+        yield 'multiline nested destructuring assignment' => [
+            '<?php
+
+[
+    $a,
+    [$b],
+    $c,
+] = foo();',
+        ];
+
+        yield 'correct indentation in a multiline nested destructuring assignment' => [
+            '<?php
+
+[
+    $a,
+    [$b],
+    $c,
+] = foo();',
+            '<?php
+
+[
+  $a,
+      [$b],
+$c,
+  ] = foo();',
+        ];
+
+        yield 'multiline destructuring assignment with two levels of nesting' => [
+            '<?php
+[
+    $a,
+    [
+        [$b],
+        $c,
+    ],
+    $d,
+] = foo();',
+        ];
+
         yield 'chained method call with argument' => [
             '<?php
 $foo
@@ -652,6 +719,39 @@ switch ($foo) {
   case 3:
    default:
     echo "baz";
+}',
+        ];
+
+        yield 'nested alternative-syntax switch inside switch case' => [
+            '<?php
+switch ($outer) {
+    case 1:
+        switch ($inner):
+            case 1:
+                first();
+                break;
+            default:
+                second();
+        endswitch;
+        third();
+        break;
+    default:
+        fourth();
+}',
+            '<?php
+switch ($outer) {
+ case 1:
+   switch ($inner):
+     case 1:
+       first();
+     break;
+      default:
+          second();
+    endswitch;
+    third();
+  break;
+ default:
+    fourth();
 }',
         ];
 
@@ -768,6 +868,16 @@ foreach ($array as [
 }',
         ];
 
+        yield 'multiline nested list in foreach' => [
+            '<?php
+foreach ($rows as [
+    $a,
+    [$b],
+    $c,
+]) {
+}',
+        ];
+
         yield 'switch case with control structure' => [
             '<?php
 switch ($foo) {
@@ -835,6 +945,60 @@ switch (true) {
         <div></div>
     <?php endif; ?>
 <?php endif; ?>
+',
+        ];
+
+        yield 'alternative syntax with nested `if` with braces' => [
+            <<<'PHP'
+                <?php
+                if ($a):
+                    if ($b) {
+                        b();
+                    } elseif ($c) {
+                        c();
+                    } else {
+                        d();
+                    }
+                    e();
+                endif;
+                PHP,
+        ];
+
+        yield 'alternative syntax with nested `if` with alternative syntax' => [
+            <<<'PHP'
+                <?php
+                if ($a):
+                    if ($b):
+                        b();
+                    else:
+                        c();
+                    endif;
+                    d();
+                else:
+                    if ($b):
+                        b();
+                    endif;
+                    e();
+                endif;
+                PHP,
+        ];
+
+        yield 'comment right after open tag inside block' => [
+            '<?php if ($a) { ?>
+<?php
+    // c
+    $t = 1;
+    ?>
+<div></div>
+<?php } ?>
+',
+            '<?php if ($a) { ?>
+<?php
+// c
+$t = 1;
+?>
+<div></div>
+<?php } ?>
 ',
         ];
 
@@ -1084,6 +1248,282 @@ if ($foo) {
     // baz
 }',
             ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comments before next case/default WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        // about one
+        // still about one
+        echo "one";
+        // no break
+    // about two
+    // still about two
+    case 2:
+        # No break
+    case 3:
+        // NO BREAK
+    // about default
+    default:
+        echo "other";
+}',
+            '<?php
+switch ($foo) {
+    case 1:
+            // about one
+  // still about one
+        echo "one";
+          // no break
+    // about two
+  // still about two
+    case 2:
+  # No break
+    case 3:
+        // NO BREAK
+   // about default
+    default:
+        echo "other";
+}',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comments at the end of a case body WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        echo "one";
+        // about the end of one
+    case 2:
+        echo "two";
+        break;
+        // after break
+    case 3:
+        echo "three";
+        // about the end of three
+    // about four
+    case 4:
+        echo "four";
+        break;
+        // before default
+    default:
+        echo "other";
+}',
+            '<?php
+switch ($foo) {
+    case 1:
+        echo "one";
+          // about the end of one
+    case 2:
+        echo "two";
+        break;
+            // after break
+    case 3:
+        echo "three";
+        // about the end of three
+    // about four
+    case 4:
+        echo "four";
+        break;
+      // before default
+    default:
+        echo "other";
+}',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comments before next case after a blank line WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        break;
+
+    // about two
+    case 2:
+        break;
+
+        // about the end of two
+
+    // about three
+
+    case 3:
+        break;
+}',
+            '<?php
+switch ($foo) {
+    case 1:
+        break;
+
+  // about two
+    case 2:
+        break;
+
+          // about the end of two
+
+   // about three
+
+    case 3:
+        break;
+}',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'block comments and PHPDoc before next case WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        break;
+    /* about two */
+    case 2:
+        break;
+    /*
+     * about three
+     */
+    case 3:
+        break;
+        /*
+         * about the end of three
+         */
+    case 4:
+        break;
+        /** about the end of four */
+    default:
+}',
+            '<?php
+switch ($foo) {
+    case 1:
+        break;
+  /* about two */
+    case 2:
+        break;
+  /*
+   * about three
+   */
+    case 3:
+        break;
+      /*
+       * about the end of three
+       */
+    case 4:
+        break;
+    /** about the end of four */
+    default:
+}',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comments before next case in nested switch WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        switch ($bar) {
+            case 1:
+                break;
+            // about nested two
+            case 2:
+                break;
+                // about the end of nested two
+        }
+        // about the end of one
+    // about two
+    case 2:
+        break;
+}',
+            '<?php
+switch ($foo) {
+    case 1:
+        switch ($bar) {
+        case 1:
+            break;
+        // about nested two
+        case 2:
+            break;
+        // about the end of nested two
+        }
+      // about the end of one
+    // about two
+    case 2:
+        break;
+}',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comments before next case and endswitch WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo):
+    case 1:
+        break;
+        // about the end of one
+    // about two
+    case 2:
+        break;
+        // about the end of two
+endswitch;',
+            '<?php
+switch ($foo):
+    case 1:
+        break;
+      // about the end of one
+  // about two
+    case 2:
+        break;
+// about the end of two
+endswitch;',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comments before next case indented with tabs WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        break;
+        // about the end of one
+    // about two
+    case 2:
+        break;
+}',
+            '<?php
+switch ($foo) {
+	case 1:
+		break;
+		// about the end of one
+	// about two
+	case 2:
+		break;
+}',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comment before closing parenthesis WITH stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+foo(
+    $bar,
+    // about the arguments
+);',
+            '<?php
+foo(
+    $bar,
+// about the arguments
+);',
+            ['stick_comment_to_next_continuous_control_statement' => true],
+        ];
+
+        yield 'comment before next case WITHOUT stick_comment_to_next_continuous_control_statement' => [
+            '<?php
+switch ($foo) {
+    case 1:
+        // about the body of one
+    case 2:
+        echo "two";
+}',
+            '<?php
+switch ($foo) {
+    case 1:
+    // about the body of one
+    case 2:
+        echo "two";
+}',
+            ['stick_comment_to_next_continuous_control_statement' => false],
         ];
 
         yield 'if-elseif-else without braces' => [
@@ -1627,6 +2067,98 @@ if ($foo) {
             [],
             new WhitespacesFixerConfig("\t"),
         ];
+
+        yield 'multi-line ternary with closure in true branch' => [
+            '<?php
+$handler = $useDefault
+    ? static function (int $value): int {
+        return $value * 2;
+    }
+    : null;
+',
+        ];
+
+        yield 'multi-line ternary with closures in both branches' => [
+            '<?php
+$handler = $useDefault
+    ? static function () {
+        return 1;
+    }
+    : static function () {
+        return 2;
+    };
+',
+        ];
+
+        yield 'multi-line ternary with closure in true branch in function body' => [
+            '<?php
+function foo($flag) {
+    return $flag
+        ? static function () {
+            return 1;
+        }
+        : null;
+}
+',
+        ];
+
+        yield 'binary operator after anonymous class' => [
+            '<?php
+$foo = new class {
+    public $bar;
+}
+    ?? null;
+',
+        ];
+
+        yield 'block followed by statement starting with unary operator' => [
+            '<?php
+if ($foo) {
+    bar();
+}
+-$baz;
+',
+            '<?php
+if ($foo) {
+    bar();
+}
+    -$baz;
+',
+        ];
+
+        yield 'braced block in brace-less if followed by statement starting with unary plus' => [
+            '<?php
+if ($a)
+    if ($b) {
+        foo();
+    }
++$baz;
+',
+            '<?php
+if ($a)
+    if ($b) {
+        foo();
+    }
+    +$baz;
+',
+        ];
+
+        yield 'braced block in brace-less if followed by statement starting with unary operator' => [
+            '<?php
+if ($a)
+    if ($b) {
+        foo();
+    }
+-$baz;
+',
+            '<?php
+if ($a)
+    if ($b) {
+        foo();
+    }
+    -$baz;
+',
+        ];
     }
 
     /**
@@ -1662,6 +2194,38 @@ return match ($bool) {
       1 => true,
    default => throw new Exception(),
 };',
+        ];
+
+        yield 'multi-line ternary with match expression in true branch' => [
+            '<?php
+$label = $isKnown
+    ? match ($code) {
+        1 => \'one\',
+        default => \'other\',
+    }
+    : \'unknown\';
+',
+        ];
+
+        yield 'multi-line ternary after match expression' => [
+            '<?php
+$label = match ($code) {
+    1 => true,
+    default => false,
+}
+    ? \'yes\'
+    : \'no\';
+',
+        ];
+
+        yield 'concatenation after match expression' => [
+            '<?php
+$label = match ($code) {
+    1 => \'one\',
+    default => \'other\',
+}
+    . \'suffix\';
+',
         ];
 
         yield 'attribute' => [
@@ -1847,6 +2411,94 @@ class Foo
                             }
                     }
                 }
+                PHP,
+        ];
+
+        yield 'nullsafe operator after anonymous class' => [
+            '<?php
+$value = new class {
+}
+    ?->foo();
+$next = true;
+',
+            '<?php
+    $value = new class {
+    }
+        ?->foo();
+        $next = true;
+',
+        ];
+
+        yield 'anonymous class expressions followed by object, static, and instanceof operators' => [
+            '<?php
+$result = new class {
+    public function foo(): int {
+        return 1;
+    }
+}
+    ->foo();
+$class = new class {
+}
+    ::class;
+$isObject = new class {
+}
+    instanceof stdClass;
+',
+            '<?php
+    $result = new class {
+        public function foo(): int {
+            return 1;
+        }
+    }
+        ->foo();
+    $class = new class {
+    }
+        ::class;
+    $isObject = new class {
+    }
+        instanceof stdClass;
+',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix85Cases
+     *
+     * @requires PHP >= 8.5.0
+     */
+    #[DataProvider('provideFix85Cases')]
+    #[RequiresPhp('>= 8.5.0')]
+    public function testFix85(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix85Cases(): iterable
+    {
+        yield 'pipe operator after match expression' => [
+            <<<'PHP'
+                <?php
+                $label = match ($code) {
+                    1 => ' one ',
+                    default => 'other',
+                }
+                    |> trim(...)
+                    |> strtoupper(...);
+                $next = true;
+                PHP,
+        ];
+
+        yield 'pipe operator after closure' => [
+            <<<'PHP'
+                <?php
+                $double = function (int $value): int {
+                    return 2 * $value;
+                }
+                    |> memoize(...);
+                $next = true;
                 PHP,
         ];
     }

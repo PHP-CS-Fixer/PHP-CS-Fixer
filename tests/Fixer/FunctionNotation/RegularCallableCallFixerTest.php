@@ -224,6 +224,78 @@ final class RegularCallableCallFixerTest extends AbstractFixerTestCase
             '<?php call_user_func(" padded  ", 1,);',
         ];
 
+        yield 'hexadecimal escape in a function name' => [
+            '<?php call_user_func("\x73trlen", "abc");',
+        ];
+
+        yield 'octal escape in a function name' => [
+            '<?php call_user_func_array("\163trlen", ["abc"]);',
+        ];
+
+        yield 'escaped namespace separator before a lowercase name' => [
+            '<?php Acme\run();',
+            '<?php call_user_func("Acme\\\run");',
+        ];
+
+        yield 'single quoted namespace separator before a lowercase name' => [
+            '<?php Acme\run();',
+            '<?php call_user_func(\'Acme\run\');',
+        ];
+
+        yield 'carriage return escape in a double quoted string' => [
+            '<?php call_user_func("Acme\run");',
+        ];
+
+        yield 'uppercase hexadecimal escape' => [
+            '<?php call_user_func("\X73trlen", "abc");',
+        ];
+
+        yield 'unicode escape' => [
+            '<?php call_user_func("\u{73}trlen", "abc");',
+        ];
+
+        yield 'form feed after a function name' => [
+            "<?php call_user_func('strlen\f', 'abc');",
+        ];
+
+        yield 'whitespace inside a function name' => [
+            '<?php call_user_func("str len", "abc");',
+        ];
+
+        yield 'subtraction instead of a function name' => [
+            '<?php call_user_func("foo-bar", 1);',
+        ];
+
+        yield 'expression instead of a function name' => [
+            '<?php call_user_func_array("foo()", $args);',
+        ];
+
+        yield 'multiple static method separators' => [
+            '<?php call_user_func("Foo::bar::baz");',
+        ];
+
+        yield 'invalid method name' => [
+            '<?php call_user_func("Foo::123");',
+        ];
+
+        yield 'reserved word instead of a function name' => [
+            '<?php call_user_func("echo", "abc");',
+        ];
+
+        yield 'language construct instead of a function name' => [
+            '<?php call_user_func("exit", 1);',
+        ];
+
+        yield 'reserved word as a method name' => [
+            '<?php Acme\Foo::new();',
+            '<?php call_user_func("Acme\Foo::new");',
+        ];
+
+        yield 'non-ASCII function name' => [
+            '<?php тест();',
+            '<?php call_user_func("тест");',
+        ];
+
         yield 'binary string lower double quote' => [
             '<?php call_user_func(b"foo", 1,);',
         ];
@@ -271,6 +343,28 @@ class Foo {
     }
 
     /**
+     * @dataProvider provideFix80Cases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testFix80(string $expected): void
+    {
+        $this->doTest($expected);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideFix80Cases(): iterable
+    {
+        yield 'named arguments array' => [
+            '<?php $result = call_user_func_array("strlen", args: ["abc"]);',
+        ];
+    }
+
+    /**
      * @dataProvider provideFix81Cases
      *
      * @requires PHP >= 8.1.0
@@ -289,6 +383,49 @@ class Foo {
     {
         yield [
             '<?php \call_user_func(...) ?>',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'named arguments array containing a partial call' => [
+            '<?php $result = call_user_func_array("count", args: [[trim(?)]]);',
+        ];
+
+        yield 'partial call_user_func' => [
+            '<?php $f = call_user_func("strlen", ?);',
+        ];
+
+        yield 'placeholder in a named argument' => [
+            '<?php $f = call_user_func_array("strlen", args: ?);',
+        ];
+
+        yield 'placeholder in a nested call' => [
+            '<?php $result = strlen(...buildArgs(trim(?)));',
+            '<?php $result = call_user_func_array("strlen", buildArgs(trim(?)));',
+        ];
+
+        yield 'placeholder for arguments' => [
+            '<?php $f = call_user_func_array("strlen", ?);',
+        ];
+
+        yield 'variadic placeholder for arguments' => [
+            '<?php $f = call_user_func_array($callback, ...);',
         ];
     }
 }
