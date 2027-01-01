@@ -89,6 +89,12 @@ final class DeclareEqualNormalizeFixerTest extends AbstractFixerTestCase
             ['space' => 'single'],
         ];
 
+        yield 'repeating case add whitespace, last one at the end of the file' => [
+            '<?php declare(ticks = 1); declare(ticks = 1); declare(ticks = 1);',
+            '<?php declare(ticks=1); declare(ticks=1); declare(ticks=1);',
+            ['space' => 'single'],
+        ];
+
         yield 'minimal case add whitespace comments, single' => [
             '<?php declare(ticks#
 = #
