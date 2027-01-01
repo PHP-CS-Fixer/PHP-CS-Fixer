@@ -146,7 +146,7 @@ final class AttributeAnalyzer
         // End last element at newline if it exists and there's no trailing comma
         --$index;
         while ($tokens[$index]->isWhitespace()) {
-            if (Preg::match('/\R/', $tokens[$index]->getContent())) {
+            if (Preg::match('/\R/', $tokens[$index]->content)) {
                 $lastElementKey = array_key_last($elements);
                 $elements[$lastElementKey]['end'] = $index - 1;
 

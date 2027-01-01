@@ -139,9 +139,9 @@ final class PhpdocTrailingCommaInMultilineShapeFixer extends AbstractFixer imple
                 continue;
             }
 
-            $content = $this->fixDocBlock($token->getContent());
+            $content = $this->fixDocBlock($token->content);
 
-            if ($content !== $token->getContent()) {
+            if ($content !== $token->content) {
                 $tokens[$index] = new Token([\T_DOC_COMMENT, $content]);
             }
         }

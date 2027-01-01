@@ -118,7 +118,7 @@ final class PhpdocNoUselessInheritdocFixer extends AbstractFixer
         $content = Preg::replaceCallback(
             '#(\h*(?:@{*|{*\h*@)\h*inheritdoc\h*)([^}]*)((?:}*)\h*)#i',
             static fn (array $matches): string => ' '.$matches[2],
-            $tokens[$tokenIndex]->getContent(),
+            $tokens[$tokenIndex]->content,
             -1,
             $count,
         );

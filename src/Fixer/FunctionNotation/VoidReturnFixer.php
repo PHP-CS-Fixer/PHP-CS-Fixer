@@ -301,7 +301,7 @@ final class VoidReturnFixer extends AbstractFixer implements ConfigurableFixerIn
             return [];
         }
 
-        $doc = new DocBlock($tokens[$index]->getContent());
+        $doc = new DocBlock($tokens[$index]->content);
 
         return $doc->getAnnotationsOfType('return');
     }

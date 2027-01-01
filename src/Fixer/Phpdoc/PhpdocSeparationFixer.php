@@ -152,7 +152,7 @@ final class PhpdocSeparationFixer extends AbstractFixer implements ConfigurableF
                 continue;
             }
 
-            $doc = new DocBlock($token->getContent());
+            $doc = new DocBlock($token->content);
             $this->fixDescription($doc);
             $this->fixAnnotations($doc);
 

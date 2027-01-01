@@ -194,7 +194,7 @@ final class OrderedTraitsFixer extends AbstractFixer implements ConfigurableFixe
                 }
 
                 if ($token->isGivenKind([\T_NS_SEPARATOR, \T_STRING])) {
-                    $string .= $token->getContent();
+                    $string .= $token->content;
                 }
             }
 

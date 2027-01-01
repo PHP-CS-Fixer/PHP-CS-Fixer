@@ -236,7 +236,7 @@ final class EchoTagSyntaxFixer extends AbstractFixer implements ConfigurableFixe
                 return false;
             }
 
-            if (';' === $token->getContent()) {
+            if (';' === $token->content) {
                 $semicolonFound = true;
             } elseif ($semicolonFound && !$token->isWhitespace()) {
                 return true;
@@ -257,7 +257,7 @@ final class EchoTagSyntaxFixer extends AbstractFixer implements ConfigurableFixe
         $prevWhitespaceBeforeEchoPrintIndex = $tokens->getNonEmptySibling($whitespaceBeforeEchoPrintIndex, -1);
         if (
             $tokens[$prevWhitespaceBeforeEchoPrintIndex]->isGivenKind(\T_COMMENT)
-            && !Preg::match('/\*\/$/', $tokens[$prevWhitespaceBeforeEchoPrintIndex]->getContent())
+            && !Preg::match('/\*\/$/', $tokens[$prevWhitespaceBeforeEchoPrintIndex]->content)
         ) {
             return;
         }

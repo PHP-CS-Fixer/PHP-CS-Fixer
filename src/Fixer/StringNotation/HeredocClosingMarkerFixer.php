@@ -150,7 +150,7 @@ final class HeredocClosingMarkerFixer extends AbstractFixer implements Configura
             }
 
             if (null !== $startIndex && $token->isGivenKind(\T_END_HEREDOC)) {
-                $existingClosingMarker = trim($token->getContent(), TrimCharacters::DEFAULT);
+                $existingClosingMarker = trim($token->content, TrimCharacters::DEFAULT);
 
                 if (null === $reservedClosingMarkersMap) {
                     $reservedClosingMarkersMap = [];
@@ -191,18 +191,18 @@ final class HeredocClosingMarkerFixer extends AbstractFixer implements Configura
      */
     private function convertClosingMarker(Token $startToken, Token $endToken, string $newClosingMarker): array
     {
-        $isNowdoc = str_contains($startToken->getContent(), '\'');
+        $isNowdoc = str_contains($startToken->content, '\'');
 
         $markerQuote = $isNowdoc
             ? '\''
             : (true === $this->configuration['explicit_heredoc_style'] ? '"' : '');
 
         return [new Token([
-            $startToken->getId(),
-            Preg::replace('/<<<\h*\K["\']?[^\s"\']+["\']?/', $markerQuote.$newClosingMarker.$markerQuote, $startToken->getContent()),
+            $startToken->id,
+            Preg::replace('/<<<\h*\K["\']?[^\s"\']+["\']?/', $markerQuote.$newClosingMarker.$markerQuote, $startToken->content),
         ]), new Token([
-            $endToken->getId(),
-            Preg::replace('/\S+/', $newClosingMarker, $endToken->getContent()),
+            $endToken->id,
+            Preg::replace('/\S+/', $newClosingMarker, $endToken->content),
         ])];
     }
 }

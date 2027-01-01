@@ -146,7 +146,7 @@ final class PhpdocToParamTypeFixer extends AbstractPhpdocToTypeDeclarationFixer 
 
         foreach ($tokens as $index => $token) {
             if ($token->isGivenKind(\T_DOC_COMMENT)) {
-                $typesToExclude = array_merge($typesToExclude, self::getTypesToExclude($token->getContent()));
+                $typesToExclude = array_merge($typesToExclude, self::getTypesToExclude($token->content));
 
                 continue;
             }
@@ -264,7 +264,7 @@ final class PhpdocToParamTypeFixer extends AbstractPhpdocToTypeDeclarationFixer 
             if ($index === $endIndex || $tokens[$index]->equals(',')) {
                 foreach ($docCommentIndices as $docCommentIndex) {
                     foreach ($this->getAnnotationsFromDocComment('param', $tokens, $docCommentIndex) as $annotation) {
-                        if (null !== $variableIndex && $annotation->getVariableName() === $tokens[$variableIndex]->getContent()) {
+                        if (null !== $variableIndex && $annotation->getVariableName() === $tokens[$variableIndex]->content) {
                             yield $variableIndex => $annotation;
                         }
                     }
@@ -305,7 +305,7 @@ final class PhpdocToParamTypeFixer extends AbstractPhpdocToTypeDeclarationFixer 
                 continue;
             }
 
-            $variableName = $tokens[$index]->getContent();
+            $variableName = $tokens[$index]->content;
 
             if ($paramTypeAnnotation->getVariableName() === $variableName) {
                 return $index;

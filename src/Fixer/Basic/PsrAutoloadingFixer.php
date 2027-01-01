@@ -199,7 +199,7 @@ final class PsrAutoloadingFixer extends AbstractFixer implements ConfigurableFix
                 }
 
                 $classyIndex = $tokens->getNextMeaningfulToken($index);
-                $classyName = $tokens[$classyIndex]->getContent();
+                $classyName = $tokens[$classyIndex]->content;
             }
         }
 

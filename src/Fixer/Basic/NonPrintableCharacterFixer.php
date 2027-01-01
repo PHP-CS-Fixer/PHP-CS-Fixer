@@ -128,7 +128,7 @@ final class NonPrintableCharacterFixer extends AbstractFixer implements Configur
         }
 
         foreach ($tokens as $index => $token) {
-            $content = $token->getContent();
+            $content = $token->content;
 
             if (
                 true === $this->configuration['use_escape_sequences_in_strings']
@@ -143,7 +143,7 @@ final class NonPrintableCharacterFixer extends AbstractFixer implements Configur
                 $swapQuotes = false;
 
                 if ($previousToken->isGivenKind(\T_START_HEREDOC)) {
-                    $previousTokenContent = $previousToken->getContent();
+                    $previousTokenContent = $previousToken->content;
 
                     if (str_contains($previousTokenContent, '\'')) {
                         $tokens[$index - 1] = new Token([\T_START_HEREDOC, str_replace('\'', '', $previousTokenContent)]);
@@ -168,7 +168,7 @@ final class NonPrintableCharacterFixer extends AbstractFixer implements Configur
                     $content = Preg::replace('/^\'(.*)\'$/s', '"$1"', $content);
                 }
 
-                $tokens[$index] = new Token([$token->getId(), strtr($content, $escapeSequences)]);
+                $tokens[$index] = new Token([$token->id, strtr($content, $escapeSequences)]);
 
                 continue;
             }
@@ -186,7 +186,7 @@ final class NonPrintableCharacterFixer extends AbstractFixer implements Configur
                     continue;
                 }
 
-                $tokens[$index] = new Token([$token->getId(), $newContent]);
+                $tokens[$index] = new Token([$token->id, $newContent]);
             }
         }
     }
