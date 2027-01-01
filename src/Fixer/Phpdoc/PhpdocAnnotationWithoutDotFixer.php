@@ -104,8 +104,8 @@ final class PhpdocAnnotationWithoutDotFixer extends AbstractFixer
                 $content = $annotation->getContent();
 
                 if (
-                    !Preg::match('/[.。]\h*$/u', $content)
-                    || Preg::match('/[.。](?!\h*$)/u', $content, $matches)
+                    !Preg::match('/[.。]\h*\r?$/u', $content)
+                    || Preg::match('/[.。](?!\h*\r?$)/u', $content, $matches)
                 ) {
                     continue;
                 }
