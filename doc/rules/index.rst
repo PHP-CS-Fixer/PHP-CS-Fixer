@@ -480,6 +480,9 @@ Import
 - `group_import <./import/group_import.rst>`_ *(configurable)*
 
   There MUST be group use for the same namespaces.
+- `import_group_depth <./import/import_group_depth.rst>`_ *(configurable)*
+
+  Grouped imports must not exceed the configured depth.
 - `no_leading_import_slash <./import/no_leading_import_slash.rst>`_
 
   Remove leading slashes in ``use`` clauses.
