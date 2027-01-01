@@ -217,6 +217,16 @@ final class MbStrFunctionsFixer extends AbstractFixer implements ConfigurableFix
                     }
                 }
 
+                if ('substr' === $lowercasedContent) {
+                    // The parameter `$offset` of `substr()` is named `$start` in `mb_substr()`.
+                    foreach (array_keys($arguments) as $start) {
+                        $argumentIndex = $tokens->getNextMeaningfulToken($start - 1);
+                        if ($tokens[$argumentIndex]->equals([CT::T_NAMED_ARGUMENT_NAME, 'offset'])) {
+                            $tokens[$argumentIndex] = new Token([CT::T_NAMED_ARGUMENT_NAME, 'start']);
+                        }
+                    }
+                }
+
                 $tokens[$index] = new Token([\T_STRING, $this->functions[$lowercasedContent]['alternativeName']]);
 
                 continue;
