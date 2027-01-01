@@ -106,6 +106,45 @@ A is equal to 5
             "<?= '1_'; ?> <?php ?><?= 1; ?>",
             "<?= '1_' ?> <?php ?><?= 1; ?>",
         ];
+
+        yield 'closing tag before else' => [
+            <<<'PHP'
+                <?php if ($a) echo 1 ?>
+                <?php else echo 2; ?>
+                PHP,
+            <<<'PHP'
+                <?php if ($a) echo 1 ?>
+                <?php else echo 2 ?>
+                PHP,
+        ];
+
+        yield 'closing tag before elseif, else if and else' => [
+            <<<'PHP'
+                <?php if ($a) echo 1 ?>
+                <?php elseif ($b) foreach ($c as $d) echo $d /* foo */ ?>
+                <?php else if ($e) echo 3 ?><?php /* bar */ else echo 4; ?>
+                PHP,
+            <<<'PHP'
+                <?php if ($a) echo 1 ?>
+                <?php elseif ($b) foreach ($c as $d) echo $d /* foo */ ?>
+                <?php else if ($e) echo 3 ?><?php /* bar */ else echo 4 ?>
+                PHP,
+        ];
+
+        yield 'closing tag before other statements' => [
+            <<<'PHP'
+                <?php if ($a) echo 1; ?>
+                <?php echo 2; ?>
+                <?= 3; ?>
+                <?php // foo
+                PHP,
+            <<<'PHP'
+                <?php if ($a) echo 1 ?>
+                <?php echo 2 ?>
+                <?= 3 ?>
+                <?php // foo
+                PHP,
+        ];
     }
 
     /**
