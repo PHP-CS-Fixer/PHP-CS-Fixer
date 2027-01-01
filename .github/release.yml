@@ -10,7 +10,7 @@ changelog:
     - title: Breaking Changes 💀
       labels:
         # following kind/* instead of type/*, as it's a meta kind of the PRs
-        - kind/BC break
+        - kind/BC-break
     - title: Deprecations 👀
       labels:
         - type/depr
@@ -20,9 +20,15 @@ changelog:
     - title: Bug Fixes 🐛
       labels:
         - type/fix
+    - title: Performance ⚡
+      labels:
+        - type/perf
     - title: Documentation 📚
       labels:
         - type/docs
+    - title: UX 🎨
+      labels:
+        - type/UX
     - title: Tests 🧪
       labels:
         - type/test

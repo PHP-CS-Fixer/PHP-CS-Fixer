@@ -40,9 +40,9 @@ final class PRTypeLabelsTest extends TestCase
         $expectedTypes = [
             ...$prLintTypes,
             '*',
-            'BC-break',
+            'kind/BC-break',
             'dependencies', // @TODO @MARKER-7305 remove me
-            'revert',
+            'kind/revert',
         ];
 
         sort($expectedTypes);
