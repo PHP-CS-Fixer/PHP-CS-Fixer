@@ -83,6 +83,7 @@ List of Available Rule sets
 - `@PHPUnit10x0Migration:risky <./PHPUnit10x0MigrationRisky.rst>`_
 - `@PHPUnit11x0Migration:risky <./PHPUnit11x0MigrationRisky.rst>`_
 - `@PHPUnit12x0Migration:risky <./PHPUnit12x0MigrationRisky.rst>`_
+- `@PHPUnit13x0Migration:risky <./PHPUnit13x0MigrationRisky.rst>`_
 - `@PHPUnit30Migration:risky <./PHPUnit30MigrationRisky.rst>`_ *(deprecated)*
 - `@PHPUnit32Migration:risky <./PHPUnit32MigrationRisky.rst>`_ *(deprecated)*
 - `@PHPUnit35Migration:risky <./PHPUnit35MigrationRisky.rst>`_ *(deprecated)*
