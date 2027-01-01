@@ -24,6 +24,7 @@ use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
@@ -206,6 +207,13 @@ final class YodaStyleFixer extends AbstractFixer implements ConfigurableFixerInt
                 break;
             }
 
+            if ($token->isGivenKind(\T_CLASS)) {
+                // anonymous class, the commas of its `implements` list do not end the comparison
+                $index = $this->findClassBodyStart($tokens, $index);
+
+                continue;
+            }
+
             $block = Tokens::detectBlockType($token);
 
             if (null === $block) {
@@ -268,6 +276,17 @@ final class YodaStyleFixer extends AbstractFixer implements ConfigurableFixerInt
                 continue;
             }
 
+            if (!$block['isStart'] && Tokens::BLOCK_TYPE_BRACE === $block['type']) {
+                $keywordIndex = $this->findKeywordOfExpressionBody($tokens, $index);
+
+                if (null !== $keywordIndex) {
+                    $index = $keywordIndex - 1;
+                    $nonBlockFound = true;
+
+                    continue;
+                }
+            }
+
             if (
                 $block['isStart']
                 || ($nonBlockFound && Tokens::BLOCK_TYPE_BRACE === $block['type']) // closing of structure not related to the comparison
@@ -279,6 +298,53 @@ final class YodaStyleFixer extends AbstractFixer implements ConfigurableFixerInt
         }
 
         return $tokens->getNextMeaningfulToken($index);
+    }
+
+    private function findClassBodyStart(Tokens $tokens, int $index): int
+    {
+        while (!$tokens[$index]->equals('{')) {
+            $index = $tokens->getNextMeaningfulToken($index);
+
+            if ($tokens[$index]->equals('(')) {
+                $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $index);
+            }
+        }
+
+        return $index;
+    }
+
+    /**
+     * Finds the `class`, `function` or `match` keyword of the body closed by the
+     * brace at the given index, when that body is a part of an expression.
+     *
+     * @return null|int The index of the keyword, or null if the brace closes something else
+     */
+    private function findKeywordOfExpressionBody(Tokens $tokens, int $closeIndex): ?int
+    {
+        $index = $tokens->findBlockStart(Tokens::BLOCK_TYPE_BRACE, $closeIndex);
+
+        do {
+            $index = $tokens->getPrevMeaningfulToken($index);
+
+            if ($tokens[$index]->equals(')')) {
+                $index = $tokens->findBlockStart(Tokens::BLOCK_TYPE_PARENTHESIS, $index);
+            }
+
+            if ($tokens[$index]->equalsAny([';', '{', '}', [\T_OPEN_TAG]])) {
+                return null;
+            }
+        } while (!$tokens[$index]->isGivenKind([\T_CLASS, \T_FUNCTION, FCT::T_MATCH]));
+
+        if ($tokens[$index]->isGivenKind(FCT::T_MATCH)) {
+            return $index;
+        }
+
+        $tokensAnalyzer = new TokensAnalyzer($tokens);
+        $isExpression = $tokens[$index]->isGivenKind(\T_CLASS)
+            ? $tokensAnalyzer->isAnonymousClass($index)
+            : $tokensAnalyzer->isLambda($index);
+
+        return $isExpression ? $index : null;
     }
 
     private function fixTokens(Tokens $tokens): Tokens
