@@ -38,7 +38,7 @@ final class Token
     /**
      * Kind of token prototype. Equals to $id ?? $content.
      *
-     * @var _PhpTokenKind
+     * @var int|string
      *
      * @experimental
      *
