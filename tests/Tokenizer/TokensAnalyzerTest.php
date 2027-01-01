@@ -3146,6 +3146,12 @@ namespace b { use D\C; }
         ];
 
         yield [
+            [1 => [8]],
+            '<?php namespace Foo ?> <?php use Bar ?>',
+            true,
+        ];
+
+        yield [
             [1, 8],
             '<?php use D\B; use A\C?>',
         ];
