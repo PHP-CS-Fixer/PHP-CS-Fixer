@@ -3,6 +3,12 @@ CHANGELOG for PHP CS Fixer
 
 This file contains changelogs for stable releases only.
 
+Changelog for v3.96.2
+---------------------
+
+* fix: `CommentToPhpdocFixer` - do not change comments that ignore errors in the next line (#10189)
+* fix: `FullyQualifiedStrictTypesFixer` - do not import symbols that are already imported more than once (#10157)
+
 Changelog for v3.96.1
 ---------------------
 
