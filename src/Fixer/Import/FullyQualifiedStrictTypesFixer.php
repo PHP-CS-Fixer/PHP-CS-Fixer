@@ -965,7 +965,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
 
         while (true) {
             $index = $tokens->getPrevMeaningfulToken($index);
-            if ($tokens[$index]->isObjectOperator()) {
+            if ($tokens[$index]->isObjectOperator() || $tokens[$index]->isGivenKind(\T_DOUBLE_COLON)) {
                 break;
             }
 

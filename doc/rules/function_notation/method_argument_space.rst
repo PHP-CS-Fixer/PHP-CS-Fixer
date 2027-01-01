@@ -20,7 +20,8 @@ This rule is CONFIGURABLE
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
 You can configure this rule using the following options: ``after_heredoc``,
-``attribute_placement``, ``keep_multiple_spaces_after_comma``, ``on_multiline``.
+``attribute_placement``, ``keep_multiple_spaces_after_comma``,
+``minimum_number_of_parameters``, ``on_multiline``.
 
 Configuration
 -------------
@@ -53,6 +54,17 @@ Whether keep multiple spaces after comma.
 Allowed types: ``bool``
 
 Default value: ``false``
+
+``minimum_number_of_parameters``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Minimum number of parameters of a named function or method declaration for its
+parameters to be placed on separate lines, even when the declaration is on a
+single line; ``null`` to disable. Closures and arrow functions are not affected.
+
+Allowed types: ``int`` and ``null``
+
+Default value: ``null``
 
 ``on_multiline``
 ~~~~~~~~~~~~~~~~
@@ -298,6 +310,25 @@ With configuration: ``['on_multiline' => 'ensure_single_line_for_single_argument
     );
 
 Example #12
+~~~~~~~~~~~
+
+With configuration: ``['minimum_number_of_parameters' => 2]``.
+
+.. code-block:: diff
+
+   --- Original
+   +++ New
+    <?php
+   -function foo($a, $b) {}
+   +function foo(
+   +    $a,
+   +    $b
+   +) {}
+    function bar($a) {}
+    $baz = function ($a, $b) {};
+    foo(1, 2);
+
+Example #13
 ~~~~~~~~~~~
 
 With configuration: ``['after_heredoc' => true]``.
