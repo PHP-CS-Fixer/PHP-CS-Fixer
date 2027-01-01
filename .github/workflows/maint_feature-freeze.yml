@@ -1,7 +1,7 @@
 name: Maintenance
 
 on:
-  pull_request:
+  pull_request_target: ## DO NOT checkout code, as it will come from fork but run on origin permissions
     branches: [master]
     types: [opened, synchronize, reopened, labeled, unlabeled]
 
