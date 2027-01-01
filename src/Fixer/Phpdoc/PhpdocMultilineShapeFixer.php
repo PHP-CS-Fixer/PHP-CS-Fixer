@@ -160,7 +160,7 @@ final class PhpdocMultilineShapeFixer extends AbstractFixer implements Configura
     /**
      * {@inheritdoc}
      *
-     * Must run before PhpdocAlignFixer.
+     * Must run before PhpdocAlignFixer, PhpdocTrailingCommaInMultilineShapeFixer.
      * Must run after AlignMultilineCommentFixer, CommentToPhpdocFixer, PhpdocIndentFixer, PhpdocScalarFixer, PhpdocToCommentFixer, PhpdocTypesFixer.
      */
     public function getPriority(): int
