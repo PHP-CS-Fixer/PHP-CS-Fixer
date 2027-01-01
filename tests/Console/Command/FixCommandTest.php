@@ -14,14 +14,14 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Console\Command;
 
-use PhpCsFixer\ConfigInterface;
 use PhpCsFixer\ConfigurationException\InvalidConfigurationException;
 use PhpCsFixer\Console\Application;
 use PhpCsFixer\Console\Command\FixCommand;
 use PhpCsFixer\Console\ConfigurationResolver;
-use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
+use PhpCsFixer\Metadata;
 use PhpCsFixer\Tests\TestCase;
 use PhpCsFixer\ToolInfo;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -33,6 +33,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(FixCommand::class)]
 final class FixCommandTest extends TestCase
 {
     public function testIntersectionPathMode(): void
@@ -41,25 +42,29 @@ final class FixCommandTest extends TestCase
             '--path-mode' => 'intersection',
             '--show-progress' => 'none',
             '--config' => __DIR__.'/../../Fixtures/.php-cs-fixer.vanilla.php',
+            '--allow-unsupported-php-version' => 'yes',
         ]);
 
         self::assertSame(
             Command::SUCCESS,
-            $cmdTester->getStatusCode()
+            $cmdTester->getStatusCode(),
         );
     }
 
     public function testEmptyRulesValue(): void
     {
         $this->expectException(
-            InvalidConfigurationException::class
+            InvalidConfigurationException::class,
         );
         $this->expectExceptionMessageMatches(
-            '#^Empty rules value is not allowed\.$#'
+            '#^Empty rules value is not allowed\.$#',
         );
 
         $this->doTestExecute(
-            ['--rules' => '']
+            [
+                '--rules' => '',
+                '--allow-unsupported-php-version' => 'yes',
+            ],
         );
     }
 
@@ -72,7 +77,8 @@ final class FixCommandTest extends TestCase
             [
                 '--using-cache' => 'not today',
                 '--rules' => 'switch_case_semicolon_to_colon',
-            ]
+                '--allow-unsupported-php-version' => 'yes',
+            ],
         );
 
         $cmdTester->getStatusCode();
@@ -101,15 +107,11 @@ final class FixCommandTest extends TestCase
             [
                 '--config' => $tmpFile,
                 'path' => [__DIR__],
-            ]
+                '--allow-unsupported-php-version' => 'yes',
+            ],
         );
 
-        $availableMaxProcesses = ParallelConfigFactory::detect()->getMaxProcesses();
-
         self::assertStringContainsString('Running analysis on 1 core sequentially.', $cmdTester->getDisplay());
-        if ($availableMaxProcesses > 1) {
-            self::assertStringContainsString('You can enable parallel runner and speed up the analysis!', $cmdTester->getDisplay());
-        }
         self::assertStringContainsString('(header_comment)', $cmdTester->getDisplay());
         self::assertSame(8, $cmdTester->getStatusCode());
     }
@@ -141,11 +143,11 @@ final class FixCommandTest extends TestCase
             [
                 '--config' => $tmpFile,
                 'path' => [__DIR__],
-            ]
+                '--allow-unsupported-php-version' => 'yes',
+            ],
         );
 
         self::assertStringContainsString('Running analysis on 2 cores with 1 file per process.', $cmdTester->getDisplay());
-        self::assertStringContainsString('Parallel runner is an experimental feature and may be unstable, use it at your own risk. Feedback highly appreciated!', $cmdTester->getDisplay());
         self::assertStringContainsString('(header_comment)', $cmdTester->getDisplay());
         self::assertSame(8, $cmdTester->getStatusCode());
     }
@@ -155,8 +157,8 @@ final class FixCommandTest extends TestCase
      */
     public function testUnsupportedVersionWarningRun(): void
     {
-        if (version_compare(\PHP_VERSION, ConfigInterface::PHP_VERSION_SYNTAX_SUPPORTED.'.99', '<=')) {
-            self::markTestSkipped('This test requires version of PHP higher than '.ConfigInterface::PHP_VERSION_SYNTAX_SUPPORTED);
+        if (version_compare(\PHP_VERSION, Metadata::PHP_MAX_VERSION_SUPPORTED.'.99', '<=')) {
+            self::markTestSkipped('This test requires version of PHP higher than '.Metadata::PHP_MAX_VERSION_SUPPORTED);
         }
 
         $pathToDistConfig = __DIR__.'/../../Fixtures/.php-cs-fixer.vanilla.php';
@@ -175,17 +177,17 @@ final class FixCommandTest extends TestCase
             [
                 '--config' => $tmpFile,
                 'path' => [__DIR__],
-            ]
+            ],
         );
 
-        self::assertStringContainsString('PHP CS Fixer currently supports PHP syntax only up to PHP '.ConfigInterface::PHP_VERSION_SYNTAX_SUPPORTED, $cmdTester->getDisplay());
+        self::assertStringContainsString('PHP CS Fixer currently supports PHP syntax only up to PHP '.Metadata::PHP_MAX_VERSION_SUPPORTED, $cmdTester->getDisplay());
         self::assertStringContainsString('Execution may be unstable. You may experience code modified in a wrong way.', $cmdTester->getDisplay());
     }
 
     public function testUnsupportedVersionErrorRun(): void
     {
-        if (version_compare(\PHP_VERSION, ConfigInterface::PHP_VERSION_SYNTAX_SUPPORTED.'.99', '<=')) {
-            self::markTestSkipped('This test requires version of PHP higher than '.ConfigInterface::PHP_VERSION_SYNTAX_SUPPORTED);
+        if (version_compare(\PHP_VERSION, Metadata::PHP_MAX_VERSION_SUPPORTED.'.99', '<=')) {
+            self::markTestSkipped('This test requires version of PHP higher than '.Metadata::PHP_MAX_VERSION_SUPPORTED);
         }
 
         $pathToDistConfig = __DIR__.'/../../Fixtures/.php-cs-fixer.vanilla.php';
@@ -204,10 +206,10 @@ final class FixCommandTest extends TestCase
             [
                 '--config' => $tmpFile,
                 'path' => [__DIR__],
-            ]
+            ],
         );
 
-        self::assertStringContainsString('PHP CS Fixer currently supports PHP syntax only up to PHP '.ConfigInterface::PHP_VERSION_SYNTAX_SUPPORTED, $cmdTester->getDisplay());
+        self::assertStringContainsString('PHP CS Fixer currently supports PHP syntax only up to PHP '.Metadata::PHP_MAX_VERSION_SUPPORTED, $cmdTester->getDisplay());
         self::assertStringContainsString('Add `Config::setUnsupportedPhpVersionAllowed(true)` to allow executions on unsupported PHP versions.', $cmdTester->getDisplay());
         self::assertSame(1, $cmdTester->getStatusCode());
     }
@@ -227,13 +229,13 @@ final class FixCommandTest extends TestCase
             array_merge(
                 ['command' => $command->getName()],
                 $this->getDefaultArguments(),
-                $arguments
+                $arguments,
             ),
             [
                 'interactive' => false,
                 'decorated' => false,
                 'verbosity' => OutputInterface::VERBOSITY_DEBUG,
-            ]
+            ],
         );
 
         return $commandTester;

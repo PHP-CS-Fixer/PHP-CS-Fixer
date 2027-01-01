@@ -14,7 +14,11 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Fixer\ListNotation;
 
+use PhpCsFixer\Fixer\ListNotation\ListSyntaxFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -27,6 +31,7 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(ListSyntaxFixer::class)]
 final class ListSyntaxFixerTest extends AbstractFixerTestCase
 {
     /**
@@ -34,6 +39,7 @@ final class ListSyntaxFixerTest extends AbstractFixerTestCase
      *
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null, array $configuration = []): void
     {
         $this->fixer->configure($configuration);
@@ -96,8 +102,8 @@ class Test
         ];
 
         yield [
+            '<?php list($b[$a]) = $foo();',
             '<?php [$b[$a]] = $foo();',
-            null,
             ['syntax' => 'long'],
         ];
 
@@ -106,13 +112,39 @@ class Test
             '<?php [$iHaveList => [$x, $y] = getList()];',
             ['syntax' => 'long'],
         ];
+
+        yield 'nested with keys' => [
+            '<?php list("a" => list("b" => $b)) = $array;',
+            '<?php ["a" => ["b" => $b]] = $array;',
+            ['syntax' => 'long'],
+        ];
+
+        yield 'nested next to an index' => [
+            '<?php list("a" => list("b" => $b), "c" => $c[0]) = $array;',
+            '<?php ["a" => ["b" => $b], "c" => $c[0]] = $array;',
+            ['syntax' => 'long'],
+        ];
+
+        yield 'arrays in an index' => [
+            '<?php list($a[["k" => [1]]["k"][0]] => $b) = $c;',
+            '<?php [$a[["k" => [1]]["k"][0]] => $b] = $c;',
+            ['syntax' => 'long'],
+        ];
+
+        yield 'foreach with a property as key' => [
+            '<?php foreach ($a as $b->c => list($d)) {}',
+            '<?php foreach ($a as $b->c => [$d]) {}',
+            ['syntax' => 'long'],
+        ];
     }
 
     /**
      * @dataProvider provideFix81Cases
      *
-     * @requires PHP 8.1
+     * @requires PHP >= 8.1.0
      */
+    #[DataProvider('provideFix81Cases')]
+    #[RequiresPhp('>= 8.1.0')]
     public function testFix81(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -213,11 +245,6 @@ $a;#
         yield [
             '<?php foreach ($z as [$a, $b]) {}',
             '<?php foreach ($z as list($a, $b)) {}',
-        ];
-
-        yield [
-            '<?php [$a, $b,, [$c, $d]] = $a;',
-            '<?php list($a, $b,, list($c, $d)) = $a;',
         ];
 
         yield [

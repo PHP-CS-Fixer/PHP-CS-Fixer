@@ -21,6 +21,7 @@ use PhpCsFixer\RuleSet\RuleSet;
 use PhpCsFixer\RuleSet\RuleSetDefinitionInterface;
 use PhpCsFixer\RuleSet\RuleSets;
 use PhpCsFixer\Tests\TestCase;
+use PhpCsFixer\TrimCharacters;
 
 /**
  * @internal
@@ -56,14 +57,14 @@ abstract class AbstractSetTestCase extends TestCase
                     $setDescription,
                 ),
             ),
-            \sprintf('Ruleset description of "%s" must not contain inline code marked with backticks other than link ("`desc <link>`_") or reference ("vide ``@OtherSet``"). Got:%s> %s', $setName, "\n", $setDescription)
+            \sprintf('Ruleset description of "%s" must not contain inline code marked with backticks other than link ("`desc <link>`_") or reference ("vide ``@OtherSet``"). Got:%s> %s', $setName, "\n", $setDescription),
         );
 
         if (Preg::match('/(\d+)(\d)Migration/', \get_class($set), $matches)) {
             self::assertStringEndsWith(
-                \sprintf(' %d.%d compatibility.', $matches[1], $matches[2]),
+                \sprintf(' %d.%d compatibility.', (int) $matches[1], (int) $matches[2]),
                 $setDescription,
-                \sprintf('Set %s has incorrect description: "%s".', $setName, $setDescription)
+                \sprintf('Set %s has incorrect description: "%s".', $setName, $setDescription),
             );
         }
 
@@ -87,7 +88,7 @@ abstract class AbstractSetTestCase extends TestCase
 
     protected static function assertSanityString(string $string): void
     {
-        self::assertSame(trim($string), $string);
+        self::assertSame(trim($string, TrimCharacters::DEFAULT), $string);
         self::assertNotSame('', $string);
     }
 

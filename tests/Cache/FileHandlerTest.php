@@ -19,8 +19,11 @@ use PhpCsFixer\Cache\CacheInterface;
 use PhpCsFixer\Cache\FileHandler;
 use PhpCsFixer\Cache\Signature;
 use PhpCsFixer\Cache\SignatureInterface;
+use PhpCsFixer\Tests\Test\TestCaseUtils;
 use PhpCsFixer\Tests\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Filesystem\Exception\IOException;
+use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * @author Andreas Möller <am@localheinz.com>
@@ -31,6 +34,7 @@ use Symfony\Component\Filesystem\Exception\IOException;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(FileHandler::class)]
 final class FileHandlerTest extends TestCase
 {
     protected function tearDown(): void
@@ -98,7 +102,7 @@ final class FileHandlerTest extends TestCase
         $this->expectException(IOException::class);
         $this->expectExceptionMessageMatches(\sprintf(
             '#^Directory of cache file "%s" does not exists and couldn\'t be created\.#',
-            preg_quote($file, '#')
+            preg_quote($file, '#'),
         ));
 
         $cache = new Cache($this->createSignature());
@@ -134,7 +138,7 @@ final class FileHandlerTest extends TestCase
         $this->expectException(IOException::class);
         $this->expectExceptionMessageMatches(\sprintf(
             '#^%s$#',
-            preg_quote('Cannot write cache file "'.realpath($dir).'" as the location exists as directory.', '#')
+            preg_quote('Cannot write cache file "'.realpath($dir).'" as the location exists as directory.', '#'),
         ));
 
         $handler->write(new Cache($this->createSignature()));
@@ -152,7 +156,7 @@ final class FileHandlerTest extends TestCase
         $this->expectException(IOException::class);
         $this->expectExceptionMessageMatches(\sprintf(
             '#^%s$#',
-            preg_quote('Cannot write to file "'.realpath($file).'" as it is not writable.', '#')
+            preg_quote('Cannot write to file "'.realpath($file).'" as it is not writable.', '#'),
         ));
 
         $handler->write(new Cache($this->createSignature()));
@@ -178,27 +182,52 @@ final class FileHandlerTest extends TestCase
 
     public function testCachePathIsCreated(): void
     {
-        $dir = __DIR__.'/../Fixtures/cache-file-handler/one/two/three';
+        $tmpDir = TestCaseUtils::createTemporaryDirectory();
+        $dir = $tmpDir.'/one/two/three';
         $file = $dir.'/cache.json';
-        $cleanPath = static function () use ($dir, $file): void {
-            @unlink($file);
-            for ($i = 0; $i <= 2; ++$i) {
-                @rmdir(0 === $i ? $dir : \dirname($dir, $i));
-            }
-        };
 
-        $cleanPath();
+        try {
+            self::assertDirectoryDoesNotExist($dir);
+            self::assertFileDoesNotExist($file);
 
-        self::assertDirectoryDoesNotExist($dir);
-        self::assertFileDoesNotExist($file);
+            $handler = new FileHandler($file);
+            $handler->write(new Cache($this->createSignature()));
 
-        $handler = new FileHandler($file);
-        $handler->write(new Cache($this->createSignature()));
+            self::assertDirectoryExists($dir);
+            self::assertFileExists($file);
+        } finally {
+            (new Filesystem())->remove($tmpDir);
+        }
+    }
 
-        self::assertDirectoryExists($dir);
-        self::assertFileExists($file);
+    public function testReadIgnoresAndWriteRefusesSymlinkedCachePathWithoutOverwritingTarget(): void
+    {
+        $dir = __DIR__.'/../Fixtures/cache-file-handler';
+        $victim = $dir.'/symlink-victim.test';
+        $link = $dir.'/symlinked-cache.test';
+        @unlink($link);
+        @unlink($victim);
+        file_put_contents($victim, 'do not overwrite me');
 
-        $cleanPath();
+        if (!@symlink($victim, $link)) {
+            @unlink($victim);
+            self::markTestSkipped('Cannot create symbolic links on this system.');
+        }
+
+        $handler = new FileHandler($link);
+
+        self::assertNull($handler->read());
+
+        try {
+            $handler->write(new Cache($this->createSignature()));
+            self::fail('Expected IOException was not thrown.');
+        } catch (IOException $e) {
+            self::assertStringContainsString('is a symbolic link', $e->getMessage());
+        } finally {
+            self::assertStringEqualsFile($victim, 'do not overwrite me', 'The symlink target must not be overwritten.');
+            @unlink($link);
+            @unlink($victim);
+        }
     }
 
     private function getFile(): string
@@ -214,6 +243,7 @@ final class FileHandlerTest extends TestCase
             '    ',
             \PHP_EOL,
             ['foo' => true, 'bar' => false],
+            'baz',
         );
     }
 }

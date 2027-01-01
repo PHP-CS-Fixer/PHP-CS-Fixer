@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace PhpCsFixer\DocBlock;
 
 use PhpCsFixer\Preg;
+use PhpCsFixer\TrimCharacters;
 
 /**
  * This represents a line of a docblock.
@@ -61,7 +62,7 @@ final class Line implements \Stringable
      */
     public function containsUsefulContent(): bool
     {
-        return Preg::match('/\*\s*\S+/', $this->content) && '' !== trim(str_replace(['/', '*'], ' ', $this->content));
+        return Preg::match('/\*\s*\S+/', $this->content) && '' !== trim(str_replace(['/', '*'], ' ', $this->content), TrimCharacters::PRESERVE_FORM_FEED);
     }
 
     /**
@@ -79,7 +80,7 @@ final class Line implements \Stringable
      */
     public function isTheStart(): bool
     {
-        return str_contains($this->content, '/**');
+        return str_starts_with(ltrim($this->content, TrimCharacters::PRESERVE_FORM_FEED), '/**');
     }
 
     /**
@@ -101,7 +102,7 @@ final class Line implements \Stringable
     /**
      * Remove this line by clearing its contents.
      *
-     * Note that this method technically brakes the internal state of the
+     * Note that this method technically breaks the internal state of the
      * docblock, but is useful when we need to retain the indices of lines
      * during the execution of an algorithm.
      */
@@ -113,7 +114,7 @@ final class Line implements \Stringable
     /**
      * Append a blank docblock line to this line's contents.
      *
-     * Note that this method technically brakes the internal state of the
+     * Note that this method technically breaks the internal state of the
      * docblock, but is useful when we need to retain the indices of lines
      * during the execution of an algorithm.
      */

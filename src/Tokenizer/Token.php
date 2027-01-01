@@ -22,8 +22,8 @@ use PhpCsFixer\Future;
  * Also, this class exposes PHPStan types. (hint: string in those types shall ideally not be empty - yet we are not there yet).
  *
  * @phpstan-type _PhpTokenKind int|string
- * @phpstan-type _PhpTokenArray array{0: int, 1: string}
- * @phpstan-type _PhpTokenArrayPartial array{0: int, 1?: string}
+ * @phpstan-type _PhpTokenArray array{0: int, 1: string, 2?: int}
+ * @phpstan-type _PhpTokenArrayPartial array{0: int, 1?: string, 2?: int}
  * @phpstan-type _PhpTokenPrototype _PhpTokenArray|string
  * @phpstan-type _PhpTokenPrototypePartial _PhpTokenArrayPartial|string
  *
@@ -35,6 +35,17 @@ use PhpCsFixer\Future;
  */
 final class Token
 {
+    /**
+     * Kind of token prototype. Equals to $id ?? $content.
+     *
+     * @var int|string
+     *
+     * @experimental
+     *
+     * @readonly
+     */
+    public $kind;
+
     /**
      * Content of token prototype.
      */
@@ -59,16 +70,18 @@ final class Token
             if (!\is_int($token[0])) {
                 throw new \InvalidArgumentException(\sprintf(
                     'Id must be an int, got "%s".',
-                    get_debug_type($token[0])
+                    get_debug_type($token[0]),
                 ));
             }
 
             if (!\is_string($token[1])) {
                 throw new \InvalidArgumentException(\sprintf(
                     'Content must be a string, got "%s".',
-                    get_debug_type($token[1])
+                    get_debug_type($token[1]),
                 ));
             }
+
+            \assert(!isset($token[2]) || \is_int($token[2])); // only assertion as we do not use the value anywhere
 
             if ('' === $token[1]) {
                 throw new \InvalidArgumentException('Cannot set empty content for id-based Token.');
@@ -77,10 +90,12 @@ final class Token
             $this->isArray = true;
             $this->id = $token[0];
             $this->content = $token[1];
+            $this->kind = $token[0];
         } elseif (\is_string($token)) {
             $this->isArray = false;
             $this->id = null;
             $this->content = $token;
+            $this->kind = $token;
         } else {
             throw new \InvalidArgumentException(\sprintf('Cannot recognize input value as valid Token prototype, got "%s".', get_debug_type($token)));
         }
@@ -115,68 +130,83 @@ final class Token
     }
 
     /**
-     * Check if token is equals to given one.
+     * Check if token is equal to given one.
      *
      * If tokens are arrays, then only keys defined in parameter token are checked.
      *
-     * @param _PhpTokenPrototypePartial|Token $other         token or it's prototype
+     * @param _PhpTokenPrototypePartial|Token $other         token or its prototype
      * @param bool                            $caseSensitive perform a case sensitive comparison
      */
     public function equals($other, bool $caseSensitive = true): bool
     {
-        if ('&' === $other) {
-            return '&' === $this->content && (null === $this->id || $this->isGivenKind([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG]));
-        }
-        if (null === $this->id && '&' === $this->content) {
-            return $other instanceof self && '&' === $other->content && (null === $other->id || $other->isGivenKind([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG]));
+        /**
+         * @TODO v4: remove this logic @MARKER_AMPERSAND_HANDLING
+         *
+         * (whole `if ('&' === $this->content) {..}` section).
+         *
+         * Between PHP 7.x and 8.1, the '&' was started to behave differently. Following code aims to handle it between different versions.
+         * Now, it's time to clean up and cut off this legacy comparison and rely on explicit equality.
+         *
+         * @see https://github.com/PHP-CS-Fixer/PHP-CS-Fixer/pull/5776#discussion_r725613264
+         */
+        if ('&' === $this->content) {
+            if ('&' === $other) {
+                return null === $this->id || $this->isAnyKind([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG]);
+            }
+
+            if (null === $this->id) {
+                return $other instanceof self && '&' === $other->content && (null === $other->id || $other->isAnyKind([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG]));
+            }
         }
 
         if ($other instanceof self) {
-            // Inlined getPrototype() on this very hot path.
             // We access the private properties of $other directly to save function call overhead.
             // This is only possible because $other is of the same class as `self`.
-            if (!$other->isArray) {
-                $otherPrototype = $other->content;
-            } else {
-                $otherPrototype = [
-                    $other->id,
-                    $other->content,
-                ];
+            if ($this->isArray !== $other->isArray) {
+                return false;
             }
-        } else {
-            $otherPrototype = $other;
+
+            if (!$this->isArray) {
+                return $this->content === $other->content;
+            }
+
+            if ($this->id !== $other->id) {
+                return false;
+            }
+
+            return !$caseSensitive
+                ? 0 === strcasecmp($this->content, $other->content)
+                : $this->content === $other->content;
         }
 
-        if ($this->isArray !== \is_array($otherPrototype)) {
+        if ($this->isArray !== \is_array($other)) {
             return false;
         }
 
         if (!$this->isArray) {
-            return $this->content === $otherPrototype;
+            return $this->content === $other;
         }
 
-        if ($this->id !== $otherPrototype[0]) {
+        if ($this->id !== $other[0]) {
             return false;
         }
 
-        if (isset($otherPrototype[1])) {
+        if (isset($other[1])) {
             if ($caseSensitive) {
-                if ($this->content !== $otherPrototype[1]) {
+                if ($this->content !== $other[1]) {
                     return false;
                 }
-            } elseif (0 !== strcasecmp($this->content, $otherPrototype[1])) {
+            } elseif (0 !== strcasecmp($this->content, $other[1])) {
                 return false;
             }
         }
 
-        // detect unknown keys
-        unset($otherPrototype[0], $otherPrototype[1]);
-
-        return [] === $otherPrototype;
+        // detect and forbid unknown keys
+        return 2 === \count($other) || !isset($other[2]);
     }
 
     /**
-     * Check if token is equals to one of given.
+     * Check if token is equal to one of given.
      *
      * @param list<_PhpTokenPrototypePartial|Token> $others        array of tokens or token prototypes
      * @param bool                                  $caseSensitive perform a case sensitive comparison
@@ -206,7 +236,7 @@ final class Token
     {
         Future::triggerDeprecation(new \InvalidArgumentException(\sprintf(
             'Method "%s" is deprecated and will be removed in the next major version.',
-            __METHOD__
+            __METHOD__,
         )));
 
         if (\is_array($caseSensitive)) {
@@ -290,7 +320,7 @@ final class Token
     /**
      * Generate array containing all keywords that exists in PHP version in use.
      *
-     * @return non-empty-list<int>
+     * @return non-empty-array<int, int>
      */
     public static function getKeywords(): array
     {
@@ -368,7 +398,7 @@ final class Token
      */
     public function isCast(): bool
     {
-        return $this->isGivenKind(self::getCastTokenKinds());
+        return $this->isAnyKind(self::getCastTokenKinds());
     }
 
     /**
@@ -378,7 +408,7 @@ final class Token
      */
     public function isClassy(): bool
     {
-        return $this->isGivenKind(self::getClassyTokenKinds());
+        return $this->isAnyKind(self::getClassyTokenKinds());
     }
 
     /**
@@ -388,7 +418,7 @@ final class Token
      */
     public function isComment(): bool
     {
-        return $this->isGivenKind([\T_COMMENT, \T_DOC_COMMENT]);
+        return $this->isAnyKind([\T_COMMENT, \T_DOC_COMMENT]);
     }
 
     /**
@@ -398,7 +428,7 @@ final class Token
      */
     public function isObjectOperator(): bool
     {
-        return $this->isGivenKind(self::getObjectOperatorKinds());
+        return $this->isAnyKind(self::getObjectOperatorKinds());
     }
 
     /**
@@ -408,10 +438,24 @@ final class Token
      *
      * @phpstan-assert-if-true !=null $this->getId()
      * @phpstan-assert-if-true !='' $this->getContent()
+     *
+     * @TODO v3.99+|v4.0: @MARKER_KIND_CLEANUP deprecate me as "kind===id", use `->kind === ...` or `->isAnyKind(...)`
      */
     public function isGivenKind($possibleKind): bool
     {
         return $this->isArray && (\is_array($possibleKind) ? \in_array($this->id, $possibleKind, true) : $this->id === $possibleKind);
+    }
+
+    /**
+     * Check if token is one of given kind.
+     *
+     * @param list<_PhpTokenKind> $possibleKind kind or array of kinds
+     *
+     * @experimental
+     */
+    public function isAnyKind(array $possibleKind): bool
+    {
+        return \in_array($this->kind, $possibleKind, true);
     }
 
     /**
@@ -461,7 +505,7 @@ final class Token
             $whitespaces = " \t\n\r\0\x0B";
         }
 
-        if ($this->isArray && !$this->isGivenKind(\T_WHITESPACE)) {
+        if ($this->isArray && \T_WHITESPACE !== $this->kind) {
             return false;
         }
 
@@ -501,7 +545,7 @@ final class Token
                     'errorDescription' => 'Cannot encode Tokens to JSON.',
                     'rawErrorMessage' => $e->getMessage(),
                 ],
-                \JSON_THROW_ON_ERROR | \JSON_PRETTY_PRINT | \JSON_NUMERIC_CHECK
+                \JSON_THROW_ON_ERROR | \JSON_PRETTY_PRINT | \JSON_NUMERIC_CHECK,
             );
         }
     }

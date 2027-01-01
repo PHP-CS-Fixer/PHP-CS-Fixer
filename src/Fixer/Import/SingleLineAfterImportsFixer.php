@@ -22,6 +22,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
+use PhpCsFixer\TrimCharacters;
 use PhpCsFixer\Utils;
 
 /**
@@ -55,7 +56,7 @@ final class SingleLineAfterImportsFixer extends AbstractFixer implements Whitesp
                         {
                         }
 
-                        PHP
+                        PHP,
                 ),
                 new CodeSample(
                     <<<'PHP'
@@ -70,9 +71,9 @@ final class SingleLineAfterImportsFixer extends AbstractFixer implements Whitesp
                         {
                         }
 
-                        PHP
+                        PHP,
                 ),
-            ]
+            ],
         );
     }
 
@@ -143,10 +144,10 @@ final class SingleLineAfterImportsFixer extends AbstractFixer implements Whitesp
                     $nextMeaningfulAfterUseIndex = $tokens->getNextMeaningfulToken($insertIndex);
                     if (null !== $nextMeaningfulAfterUseIndex && $tokens[$nextMeaningfulAfterUseIndex]->isGivenKind(\T_USE)) {
                         if (substr_count($nextToken->getContent(), "\n") < 1) {
-                            $tokens[$insertIndex] = new Token([\T_WHITESPACE, $newline.$indent.ltrim($nextToken->getContent())]);
+                            $tokens[$insertIndex] = new Token([\T_WHITESPACE, $newline.$indent.ltrim($nextToken->getContent(), TrimCharacters::DEFAULT)]);
                         }
                     } else {
-                        $tokens[$insertIndex] = new Token([\T_WHITESPACE, $newline.$indent.ltrim($nextToken->getContent())]);
+                        $tokens[$insertIndex] = new Token([\T_WHITESPACE, $newline.$indent.ltrim($nextToken->getContent(), TrimCharacters::DEFAULT)]);
                     }
                 } else {
                     $tokens->insertAt($insertIndex, new Token([\T_WHITESPACE, $newline.$indent]));

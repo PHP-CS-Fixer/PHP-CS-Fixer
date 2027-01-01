@@ -20,7 +20,7 @@ Configuration
 
 List of control statements to fix.
 
-Allowed values: a subset of ``['break', 'clone', 'continue', 'echo_print', 'negative_instanceof', 'others', 'return', 'switch_case', 'yield', 'yield_from']``
+Allowed values: a subset of ``['break', 'clone', 'continue', 'echo_print', 'negative_instanceof', 'others', 'return', 'switch_case', 'ternary_condition', 'yield', 'yield_from']``
 
 Default value: ``['break', 'clone', 'continue', 'echo_print', 'return', 'switch_case', 'yield']``
 
@@ -72,6 +72,19 @@ With configuration: ``['statements' => ['break', 'continue']]``.
    -while ($y) { continue (2); }
    +while ($y) { continue 2; }
 
+Example #3
+~~~~~~~~~~
+
+With configuration: ``['statements' => ['ternary_condition']]``.
+
+.. code-block:: diff
+
+   --- Original
+   +++ New
+    <?php
+   -$x = (isset($a)) ? $a : $b;
+   +$x = isset($a) ? $a : $b;
+
 Rule sets
 ---------
 
@@ -83,7 +96,7 @@ The rule is part of the following rule sets:
 
 - `@Symfony <./../../ruleSets/Symfony.rst>`_ with config:
 
-  ``['statements' => ['break', 'clone', 'continue', 'echo_print', 'others', 'return', 'switch_case', 'yield', 'yield_from']]``
+  ``['statements' => ['break', 'clone', 'continue', 'echo_print', 'negative_instanceof', 'others', 'return', 'switch_case', 'yield', 'yield_from']]``
 
 References
 ----------

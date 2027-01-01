@@ -18,6 +18,7 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
 use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -42,9 +43,9 @@ final class SimplifiedNullReturnFixer extends AbstractFixer
                         function baz(): ?int { return null; }
                         function xyz(): void { return null; }
 
-                        EOT
+                        EOT,
                 ),
-            ]
+            ],
         );
     }
 
@@ -65,13 +66,38 @@ final class SimplifiedNullReturnFixer extends AbstractFixer
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
-        foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind(\T_RETURN)) {
+        $this->fixRange($tokens, 1, $tokens->count() - 1);
+    }
+
+    private function fixRange(Tokens $tokens, int $startIndex, int $endIndex): void
+    {
+        for ($index = $startIndex; $index < $endIndex; ++$index) {
+            if ($tokens[$index]->isGivenKind(CT::T_PROPERTY_HOOK_BRACE_OPEN)) {
+                $propertyHookCloseIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PROPERTY_HOOK, $index);
+                $this->scanRange($tokens, $index, $propertyHookCloseIndex);
+                $index = $propertyHookCloseIndex;
+
+                continue;
+            }
+
+            if (!$tokens[$index]->isGivenKind(\T_RETURN)) {
                 continue;
             }
 
             if ($this->needFixing($tokens, $index)) {
                 $this->clear($tokens, $index);
+            }
+        }
+    }
+
+    private function scanRange(Tokens $tokens, int $startIndex, int $endIndex): void
+    {
+        for ($index = $startIndex; $index < $endIndex; ++$index) {
+            if ($tokens[$index]->isGivenKind(\T_FUNCTION)) {
+                $braceOpenIndex = $tokens->getNextTokenOfKind($index, ['{']);
+                $braceCloseIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $braceOpenIndex);
+                $this->fixRange($tokens, $braceOpenIndex, $braceCloseIndex);
+                $index = $braceCloseIndex;
             }
         }
     }
@@ -125,18 +151,18 @@ final class SimplifiedNullReturnFixer extends AbstractFixer
             if (null === $functionIndex) {
                 return false;
             }
-            $openingCurlyBraceIndex = $tokens->getNextTokenOfKind($functionIndex, ['{']);
-            $closingCurlyBraceIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_CURLY_BRACE, $openingCurlyBraceIndex);
+            $bodyStartIndex = $tokens->getNextTokenOfKind($functionIndex, ['{', ';']);
+            if (null === $bodyStartIndex || $tokens[$bodyStartIndex]->equals(';')) {
+                $closingCurlyBraceIndex = $functionIndex;
+
+                continue;
+            }
+            $closingCurlyBraceIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $bodyStartIndex);
         } while ($closingCurlyBraceIndex < $returnIndex);
 
-        $possibleVoidIndex = $tokens->getPrevMeaningfulToken($openingCurlyBraceIndex);
-        $isStrictReturnType = $tokens[$possibleVoidIndex]->isGivenKind([\T_STRING, CT::T_ARRAY_TYPEHINT])
-            && 'void' !== $tokens[$possibleVoidIndex]->getContent();
+        $returnType = (new FunctionsAnalyzer())->getFunctionReturnType($tokens, $functionIndex);
 
-        $nullableTypeIndex = $tokens->getNextTokenOfKind($functionIndex, [[CT::T_NULLABLE_TYPE]]);
-        $isNullableReturnType = null !== $nullableTypeIndex && $nullableTypeIndex < $openingCurlyBraceIndex;
-
-        return $isStrictReturnType || $isNullableReturnType;
+        return null !== $returnType && 'void' !== strtolower($returnType->getName());
     }
 
     /**
@@ -147,6 +173,7 @@ final class SimplifiedNullReturnFixer extends AbstractFixer
      * - token is whitespace that is immediately before a comment
      * - token is whitespace that is immediately before the PHP close tag
      * - token is whitespace that is immediately after a comment and before a semicolon
+     * - token is whitespace that ends a single-line comment
      */
     private function shouldClearToken(Tokens $tokens, int $index): bool
     {
@@ -164,6 +191,7 @@ final class SimplifiedNullReturnFixer extends AbstractFixer
             $tokens[$index + 1]->isComment()
             || $tokens[$index + 1]->isGivenKind(\T_CLOSE_TAG)
             || ($tokens[$index - 1]->isComment() && $tokens[$index + 1]->equals(';'))
+            || ($tokens[$index - 1]->isGivenKind(\T_COMMENT) && !str_starts_with($tokens[$index - 1]->getContent(), '/*'))
         ) {
             return false;
         }

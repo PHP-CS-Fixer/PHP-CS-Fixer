@@ -16,8 +16,11 @@ namespace PhpCsFixer\Tests\Console\Command;
 
 use PhpCsFixer\Console\Application;
 use PhpCsFixer\Console\Command\ListFilesCommand;
+use PhpCsFixer\Tests\Test\TestCaseUtils;
 use PhpCsFixer\Tests\TestCase;
 use PhpCsFixer\ToolInfo;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Filesystem\Path;
@@ -29,6 +32,7 @@ use Symfony\Component\Filesystem\Path;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(ListFilesCommand::class)]
 final class ListFilesCommandTest extends TestCase
 {
     private static ?Filesystem $filesystem;
@@ -66,11 +70,26 @@ final class ListFilesCommandTest extends TestCase
      *
      * Skip test on Windows as `getcwd()` includes the drive letter with a colon `:` which is illegal in filenames.
      */
+    #[RequiresOperatingSystem('Linux|Darwin')]
     public function testListFilesDoesNotCorruptListWithGetcwdInName(): void
     {
+        $tmpDir = TestCaseUtils::createTemporaryDirectory();
+
         try {
-            $tmpDir = __DIR__.'/../../Fixtures/ListFilesTest/using-getcwd';
-            $tmpFile = $tmpDir.'/'.ltrim((string) getcwd(), '/').'-out.php';
+            $configFile = $tmpDir.'/.php-cs-fixer.php';
+            self::$filesystem->dumpFile(
+                $configFile,
+                <<<'PHP'
+                    <?php
+
+                    return (new PhpCsFixer\Config())
+                        ->setFinder((new PhpCsFixer\Finder())->ignoreDotFiles(false)->in([__DIR__.'/using-getcwd']))
+                    ;
+
+                    PHP,
+            );
+
+            $tmpFile = $tmpDir.'/using-getcwd/'.ltrim((string) getcwd(), '/').'-out.php';
             self::$filesystem->dumpFile($tmpFile, '<?php function a() {  }');
 
             $tmpFile = realpath($tmpFile);
@@ -78,7 +97,7 @@ final class ListFilesCommandTest extends TestCase
             self::assertFileExists($tmpFile);
 
             $commandTester = $this->doTestExecute([
-                '--config' => __DIR__.'/../../Fixtures/ListFilesTest/.php-cs-fixer.using-getcwd.php',
+                '--config' => $configFile,
             ]);
             $expectedPath = str_replace('/', \DIRECTORY_SEPARATOR, './'.Path::makeRelative($tmpFile, (string) getcwd()));
             self::assertSame(0, $commandTester->getStatusCode());

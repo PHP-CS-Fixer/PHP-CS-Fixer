@@ -2,9 +2,14 @@
 
 $ignoreErrors = [];
 $ignoreErrors[] = [
-    'rawMessage' => 'Property PhpCsFixer\\FixerConfiguration\\FixerOption::$allowedValues (non-empty-list<bool|(callable(mixed): bool)|float|int|string|null>|null) does not accept non-empty-array<int<0, max>, bool|(callable(mixed): bool)|Closure|float|int|string|null>|null.',
+    'rawMessage' => 'Static property PhpCsFixer\\Tests\\AutoReview\\ProjectCodeTest::$srcClassCases (array<string, array{class-string}>|null) does not accept array<class-string, array{class-string}>|false.',
     'count' => 1,
-    'path' => __DIR__ . '/../../../src/FixerConfiguration/FixerOption.php',
+    'path' => __DIR__ . '/../../../tests/AutoReview/ProjectCodeTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Static property PhpCsFixer\\Tests\\AutoReview\\ProjectCodeTest::$testClassCases (array<string, array{class-string<PhpCsFixer\\Tests\\TestCase>}>|null) does not accept array<class-string<PhpCsFixer\\Tests\\TestCase>, array{class-string<PhpCsFixer\\Tests\\TestCase>}>|false.',
+    'count' => 1,
+    'path' => __DIR__ . '/../../../tests/AutoReview/ProjectCodeTest.php',
 ];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];

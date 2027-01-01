@@ -33,7 +33,7 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
             'String tests for empty must be done against `\'\'`, not with `strlen`.',
             [new CodeSample("<?php \$a = 0 === strlen(\$b) || \\STRLEN(\$c) < 1;\n")],
             null,
-            'Risky when `strlen` is overridden, when called using a `stringable` object, also no longer triggers warning when called using non-string(able).'
+            'Risky when `strlen` is overridden, when called using a `stringable` object, also no longer triggers warning when called using non-string(able).',
         );
     }
 
@@ -56,8 +56,13 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
             [$functionNameIndex, $openParenthesisIndex, $closeParenthesisIndex] = $candidate;
             $arguments = $argumentsAnalyzer->getArguments($tokens, $openParenthesisIndex, $closeParenthesisIndex);
 
-            if (1 !== \count($arguments)) {
-                continue; // must be one argument
+            if (
+                1 !== \count($arguments)
+                || $argumentsAnalyzer->hasNamedArgument($tokens, $arguments)
+                || $argumentsAnalyzer->hasPartialFunctionApplicationPlaceholder($tokens, $arguments)
+                || $argumentsAnalyzer->hasUnpackedArgument($tokens, $arguments)
+            ) {
+                continue;
             }
 
             // test for leading `\` before `strlen` call
@@ -120,7 +125,11 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
                 continue;
             }
 
-            // prepare for fixing
+            $lastIndex = $tokens->getPrevMeaningfulToken($closeParenthesisIndex);
+
+            if ($tokens[$lastIndex]->equals(',')) {
+                $tokens->clearTokenAndMergeSurroundingWhitespace($lastIndex);
+            }
 
             $keepParentheses = $this->keepParentheses($tokens, $openParenthesisIndex, $closeParenthesisIndex);
 
@@ -300,7 +309,10 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
         return false;
     }
 
-    private function findStrLengthCalls(Tokens $tokens): \Generator
+    /**
+     * @return iterable<array{int, int, int}>
+     */
+    private function findStrLengthCalls(Tokens $tokens): iterable
     {
         $candidates = [];
         $count = \count($tokens);

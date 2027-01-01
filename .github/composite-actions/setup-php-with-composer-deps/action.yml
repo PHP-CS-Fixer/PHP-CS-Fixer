@@ -11,6 +11,9 @@ inputs:
     description: Enable coverage driver
     required: false
     default: 'no'
+  extensions:
+    description: PHP extensions
+    required: false
   tools:
     description: tools
     required: false
@@ -29,7 +32,7 @@ runs:
   using: composite
   steps:
     - name: Resolve PHP tools flag
-      uses: actions/github-script@v7
+      uses: actions/github-script@v9
       id: setup-php-resolve-tools
       with:
         script: |
@@ -37,7 +40,7 @@ runs:
         result-encoding: string
 
     - name: Resolve PHP coverage flag
-      uses: actions/github-script@v7
+      uses: actions/github-script@v9
       id: setup-php-resolve-coverage
       with:
         script: |
@@ -50,6 +53,7 @@ runs:
         version: ${{ inputs.php }}
         coverage: ${{ steps.setup-php-resolve-coverage.outputs.result }}
         tools: ${{ steps.setup-php-resolve-tools.outputs.result }}, ${{ inputs.tools }}
+        extensions: ${{ inputs.extensions }}
 
     - name: Configure Symfony Flex
       if: inputs.composer-flex-with-symfony-version

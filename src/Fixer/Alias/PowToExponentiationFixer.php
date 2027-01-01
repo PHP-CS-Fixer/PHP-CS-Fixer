@@ -40,11 +40,11 @@ final class PowToExponentiationFixer extends AbstractFunctionReferenceFixer
             'Converts `pow` to the `**` operator.',
             [
                 new CodeSample(
-                    "<?php\n pow(\$a, 1);\n"
+                    "<?php\n pow(\$a, 1);\n",
                 ),
             ],
             null,
-            'Risky when the function `pow` is overridden.'
+            'Risky when the function `pow` is overridden.',
         );
     }
 
@@ -62,39 +62,29 @@ final class PowToExponentiationFixer extends AbstractFunctionReferenceFixer
     {
         $candidates = $this->findPowCalls($tokens);
         $argumentsAnalyzer = new ArgumentsAnalyzer();
-        $numberOfTokensAdded = 0;
-        $previousCloseParenthesisIndex = \count($tokens);
 
-        foreach (array_reverse($candidates) as $candidate) {
-            // if in the previous iteration(s) tokens were added to the collection and this is done within the tokens
-            // indices of the current candidate than the index of the close ')' of the candidate has moved and so
-            // the index needs to be updated
-            if ($previousCloseParenthesisIndex < $candidate[2]) {
-                $previousCloseParenthesisIndex = $candidate[2];
-                $candidate[2] += $numberOfTokensAdded;
-            } else {
-                $previousCloseParenthesisIndex = $candidate[2];
-                $numberOfTokensAdded = 0;
-            }
+        foreach (array_reverse($candidates) as [$functionNameIndex, $openParenthesisIndex]) {
+            // fixing calls nested in this one may have moved its closing parenthesis
+            $closeParenthesisIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openParenthesisIndex);
 
-            $arguments = $argumentsAnalyzer->getArguments($tokens, $candidate[1], $candidate[2]);
+            $arguments = $argumentsAnalyzer->getArguments($tokens, $openParenthesisIndex, $closeParenthesisIndex);
 
-            if (2 !== \count($arguments)) {
+            if (2 !== \count($arguments) || $argumentsAnalyzer->hasNamedArgument($tokens, $arguments)) {
                 continue;
             }
 
-            for ($i = $candidate[1]; $i < $candidate[2]; ++$i) {
-                if ($tokens[$i]->isGivenKind(\T_ELLIPSIS)) {
+            for ($i = $openParenthesisIndex; $i < $closeParenthesisIndex; ++$i) {
+                if ($tokens[$i]->isGivenKind([\T_ELLIPSIS, CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER, CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS])) {
                     continue 2;
                 }
             }
 
-            $numberOfTokensAdded += $this->fixPowToExponentiation(
+            $this->fixPowToExponentiation(
                 $tokens,
-                $candidate[0], // functionNameIndex,
-                $candidate[1], // openParenthesisIndex,
-                $candidate[2], // closeParenthesisIndex,
-                $arguments
+                $functionNameIndex,
+                $openParenthesisIndex,
+                $closeParenthesisIndex,
+                $arguments,
             );
         }
     }
@@ -126,48 +116,53 @@ final class PowToExponentiationFixer extends AbstractFunctionReferenceFixer
 
     /**
      * @param array<int, int> $arguments
-     *
-     * @return int number of tokens added to the collection
      */
-    private function fixPowToExponentiation(Tokens $tokens, int $functionNameIndex, int $openParenthesisIndex, int $closeParenthesisIndex, array $arguments): int
+    private function fixPowToExponentiation(Tokens $tokens, int $functionNameIndex, int $openParenthesisIndex, int $closeParenthesisIndex, array $arguments): void
     {
         // find the argument separator ',' directly after the last token of the first argument;
         // replace it with T_POW '**'
+        \assert(false !== reset($arguments));
         $tokens[$tokens->getNextTokenOfKind(reset($arguments), [','])] = new Token([\T_POW, '**']);
 
+        // `**` is right-associative, so `pow(1, 2) ** 3` has to keep its parentheses
+        $keepParentheses = $tokens[$tokens->getNextMeaningfulToken($closeParenthesisIndex)]->isGivenKind(\T_POW);
+
         // clean up the function call tokens prt. I
-        $tokens->clearAt($closeParenthesisIndex);
+        if (!$keepParentheses) {
+            $tokens->clearAt($closeParenthesisIndex);
+        }
+
         $previousIndex = $tokens->getPrevMeaningfulToken($closeParenthesisIndex);
 
         if ($tokens[$previousIndex]->equals(',')) {
             $tokens->clearAt($previousIndex); // trailing ',' in function call (PHP 7.3)
         }
 
-        $added = 0;
-
         // check if the arguments need to be wrapped in parentheses
         foreach (array_reverse($arguments, true) as $argumentStartIndex => $argumentEndIndex) {
-            if ($this->isParenthesisNeeded($tokens, $argumentStartIndex, $argumentEndIndex)) {
+            $isBase = array_key_first($arguments) === $argumentStartIndex;
+
+            if ($this->isParenthesisNeeded($tokens, $argumentStartIndex, $argumentEndIndex, $isBase)) {
                 $tokens->insertAt($argumentEndIndex + 1, new Token(')'));
                 $tokens->insertAt($argumentStartIndex, new Token('('));
-                $added += 2;
             }
         }
 
         // clean up the function call tokens prt. II
-        $tokens->clearAt($openParenthesisIndex);
-        $tokens->clearAt($functionNameIndex);
+        if (!$keepParentheses) {
+            $tokens->clearAt($openParenthesisIndex);
+        }
+
+        $tokens->clearTokenAndMergeSurroundingWhitespace($functionNameIndex);
 
         $prevMeaningfulTokenIndex = $tokens->getPrevMeaningfulToken($functionNameIndex);
 
         if ($tokens[$prevMeaningfulTokenIndex]->isGivenKind(\T_NS_SEPARATOR)) {
             $tokens->clearAt($prevMeaningfulTokenIndex);
         }
-
-        return $added;
     }
 
-    private function isParenthesisNeeded(Tokens $tokens, int $argumentStartIndex, int $argumentEndIndex): bool
+    private function isParenthesisNeeded(Tokens $tokens, int $argumentStartIndex, int $argumentEndIndex, bool $isBase): bool
     {
         static $allowedKinds = null;
 
@@ -176,6 +171,10 @@ final class PowToExponentiationFixer extends AbstractFunctionReferenceFixer
         }
 
         for ($i = $argumentStartIndex; $i <= $argumentEndIndex; ++$i) {
+            if ($isBase && $tokens[$i]->isCast()) {
+                return true; // `(int) $a ** 2` casts the result, not `$a`
+            }
+
             if ($tokens[$i]->isGivenKind($allowedKinds) || $tokens->isEmptyAt($i)) {
                 continue;
             }

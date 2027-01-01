@@ -13,7 +13,14 @@ namespace Acme;
 
 declare(ticks=1);
 
+function makeHandler($id)
+{
+    return static function () {
+        return 1;
+    };
+}
+
 final class MyClass
 {
-    function finalMethod(){}
+    function finalMethod(): void{}
 }

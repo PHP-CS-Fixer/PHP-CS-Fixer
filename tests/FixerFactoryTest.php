@@ -18,6 +18,8 @@ use PhpCsFixer\ConfigurationException\InvalidFixerConfigurationException;
 use PhpCsFixer\Fixer\ConfigurableFixerInterface;
 use PhpCsFixer\Fixer\FixerInterface;
 use PhpCsFixer\Fixer\InternalFixerInterface;
+use PhpCsFixer\Fixer\Strict\StrictComparisonFixer;
+use PhpCsFixer\Fixer\Strict\StrictParamFixer;
 use PhpCsFixer\Fixer\WhitespacesAwareFixerInterface;
 use PhpCsFixer\FixerConfiguration\FixerConfigurationResolverInterface;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
@@ -26,6 +28,10 @@ use PhpCsFixer\RuleSet\RuleSet;
 use PhpCsFixer\RuleSet\RuleSetInterface;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\WhitespacesFixerConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 /**
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
@@ -36,6 +42,7 @@ use PhpCsFixer\WhitespacesFixerConfig;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(FixerFactory::class)]
 final class FixerFactoryTest extends TestCase
 {
     public function testInterfaceIsFluent(): void
@@ -46,14 +53,14 @@ final class FixerFactoryTest extends TestCase
         self::assertSame($factory, $testInstance);
 
         $testInstance = $factory->registerCustomFixers(
-            [$this->createFixerDouble('Foo/f1'), $this->createFixerDouble('Foo/f2')]
+            [$this->createFixerDouble('Foo/f1'), $this->createFixerDouble('Foo/f2')],
         );
 
         self::assertSame($factory, $testInstance);
 
         $testInstance = $factory->registerFixer(
             $this->createFixerDouble('f3'),
-            false
+            false,
         );
 
         self::assertSame($factory, $testInstance);
@@ -85,7 +92,7 @@ final class FixerFactoryTest extends TestCase
         };
 
         $testInstance = $factory->useRuleSet(
-            $ruleSet
+            $ruleSet,
         );
 
         self::assertSame($factory, $testInstance);
@@ -99,6 +106,13 @@ final class FixerFactoryTest extends TestCase
         $factory = new FixerFactory();
         $factory->registerBuiltInFixers();
 
+        // Discover classes independently, even if registration skipped a file.
+        $files = glob(__DIR__.'/../src/Fixer/*/*Fixer.php');
+        self::assertIsArray($files);
+        foreach ($files as $file) {
+            require_once $file;
+        }
+
         $fixerClasses = array_filter(
             get_declared_classes(),
             static function (string $className): bool {
@@ -109,19 +123,125 @@ final class FixerFactoryTest extends TestCase
                     && $class->implementsInterface(FixerInterface::class)
                     && !$class->implementsInterface(InternalFixerInterface::class)
                     && str_starts_with($class->getNamespaceName(), 'PhpCsFixer\Fixer\\');
-            }
+            },
         );
 
         sort($fixerClasses);
 
-        $fixers = array_map(
+        $fixers = \array_map(
             static fn (FixerInterface $fixer): string => \get_class($fixer),
-            $factory->getFixers()
+            $factory->getFixers(),
         );
 
         sort($fixers);
 
         self::assertSame($fixerClasses, $fixers);
+    }
+
+    /**
+     * @covers \PhpCsFixer\FixerFactory::getFixer
+     * @covers \PhpCsFixer\FixerFactory::hasRule
+     * @covers \PhpCsFixer\FixerFactory::registerBuiltInFixers
+     */
+    public function testBuiltInFixersAreRegisteredByTheirNames(): void
+    {
+        $fixers = (new FixerFactory())->registerBuiltInFixers()->getFixers();
+        $factory = (new FixerFactory())->registerBuiltInFixers();
+
+        foreach ($fixers as $fixer) {
+            self::assertTrue($factory->hasRule($fixer->getName()));
+            self::assertSame(\get_class($fixer), \get_class($factory->getFixer($fixer->getName())));
+        }
+
+        self::assertCount(\count($fixers), $factory->getFixers());
+    }
+
+    /**
+     * @runInSeparateProcess
+     *
+     * @preserveGlobalState disabled
+     */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testOnlySelectedFixersAreLoaded(): void
+    {
+        $factory = (new FixerFactory())->registerBuiltInFixers();
+
+        self::assertTrue($factory->hasRule('strict_comparison'));
+        self::assertFalse(class_exists(StrictComparisonFixer::class, false));
+
+        $factory->useRuleSet(new RuleSet(['strict_comparison' => true]));
+
+        self::assertSame([$factory->getFixer('strict_comparison')], $factory->getFixers());
+        self::assertTrue(class_exists(StrictComparisonFixer::class, false));
+        self::assertFalse(class_exists(StrictParamFixer::class, false));
+    }
+
+    /**
+     * @covers \PhpCsFixer\FixerFactory::getFixer
+     */
+    public function testGetFixerReturnsTheSameInstance(): void
+    {
+        $factory = (new FixerFactory())->registerBuiltInFixers();
+
+        $fixer = $factory->getFixer('strict_comparison');
+
+        self::assertSame($fixer, $factory->getFixer('strict_comparison'));
+        self::assertContains($fixer, $factory->getFixers());
+
+        $factory->useRuleSet(new RuleSet(['strict_comparison' => true]));
+
+        self::assertSame([$fixer], $factory->getFixers());
+    }
+
+    /**
+     * @covers \PhpCsFixer\FixerFactory::getFixer
+     */
+    public function testGetFixerWithNonExistingRule(): void
+    {
+        $this->expectException(\UnexpectedValueException::class);
+        $this->expectExceptionMessage('Rule "non_existing_rule" does not exist.');
+
+        (new FixerFactory())->registerBuiltInFixers()->getFixer('non_existing_rule');
+    }
+
+    /**
+     * @covers \PhpCsFixer\FixerFactory::registerBuiltInFixers
+     */
+    public function testRegisterBuiltInFixersTwice(): void
+    {
+        $this->expectException(\UnexpectedValueException::class);
+        $this->expectExceptionMessage('is already registered.');
+
+        (new FixerFactory())->registerBuiltInFixers()->registerBuiltInFixers();
+    }
+
+    /**
+     * @covers \PhpCsFixer\FixerFactory::registerFixer
+     */
+    public function testRegisterFixerWithNameOfBuiltInFixer(): void
+    {
+        $this->expectException(\UnexpectedValueException::class);
+        $this->expectExceptionMessage('Fixer named "strict_comparison" is already registered.');
+
+        (new FixerFactory())
+            ->registerBuiltInFixers()
+            ->registerFixer($this->createFixerDouble('strict_comparison'), false)
+        ;
+    }
+
+    /**
+     * @covers \PhpCsFixer\FixerFactory::useRuleSet
+     */
+    public function testUseRuleSetDropsOtherBuiltInFixers(): void
+    {
+        $factory = (new FixerFactory())
+            ->registerBuiltInFixers()
+            ->useRuleSet(new RuleSet(['strict_comparison' => true]))
+        ;
+
+        self::assertTrue($factory->hasRule('strict_comparison'));
+        self::assertFalse($factory->hasRule('strict_param'));
     }
 
     /**
@@ -308,6 +428,7 @@ final class FixerFactoryTest extends TestCase
     /**
      * @dataProvider provideConflictingFixersCases
      */
+    #[DataProvider('provideConflictingFixersCases')]
     public function testConflictingFixers(RuleSet $ruleSet): void
     {
         $this->expectException(\UnexpectedValueException::class);
@@ -438,6 +559,7 @@ final class FixerFactoryTest extends TestCase
      *
      * @dataProvider provideConfigureFixerWithNonArrayCases
      */
+    #[DataProvider('provideConfigureFixerWithNonArrayCases')]
     public function testConfigureFixerWithNonArray($value): void
     {
         $factory = new FixerFactory();
@@ -494,7 +616,7 @@ final class FixerFactoryTest extends TestCase
         $this->expectException(InvalidFixerConfigurationException::class);
 
         $this->expectExceptionMessage(
-            '[foo] Rule must be enabled (true), disabled (false) or configured (non-empty, assoc array). Other values are not allowed.'
+            '[foo] Rule must be enabled (true), disabled (false) or configured (non-empty, assoc array). Other values are not allowed.',
         );
 
         $factory->useRuleSet(new RuleSet([
@@ -572,12 +694,22 @@ final class FixerFactoryTest extends TestCase
         ]));
     }
 
+    /**
+     * @param non-empty-string $name
+     */
     private function createFixerDouble(string $name, int $priority = 0): FixerInterface
     {
         return new class($name, $priority) implements FixerInterface {
+            /**
+             * @var non-empty-string
+             */
             private string $name;
+
             private int $priority;
 
+            /**
+             * @param non-empty-string $name
+             */
             public function __construct(string $name, int $priority)
             {
                 $this->name = $name;

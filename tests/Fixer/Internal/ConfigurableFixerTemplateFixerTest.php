@@ -14,7 +14,11 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Fixer\Internal;
 
+use PhpCsFixer\Fixer\Internal\ConfigurableFixerTemplateFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
 
 /**
  * @internal
@@ -29,21 +33,40 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(ConfigurableFixerTemplateFixer::class)]
+#[RequiresOperatingSystem('Linux|Darwin')]
 final class ConfigurableFixerTemplateFixerTest extends AbstractFixerTestCase
 {
     /**
      * @dataProvider provideFixCases
      */
-    public function testFix(): void
+    #[DataProvider('provideFixCases')]
+    public function testFix(string $expected, string $input): void
     {
-        self::markTestIncomplete('Tests not implemented for this class, run the rule on codebase and check if PHPStan accepts the changes.');
+        $this->doTest($expected, $input, new \SplFileInfo('SingleLineAfterImportsFixerTest.php'));
     }
 
     /**
-     * @return iterable<int, array{}>
+     * @return iterable<string, array{string, string}>
      */
     public static function provideFixCases(): iterable
     {
-        yield []; // no tests implemented
+        yield 'use the covered class name without the line ending' => [
+            <<<'PHP'
+                <?php
+                /**
+                 * @covers \PhpCsFixer\Fixer\Import\SingleLineAfterImportsFixer
+                 * @extends AbstractFixerTestCase<\PhpCsFixer\Fixer\Import\SingleLineAfterImportsFixer>
+                 */
+                final class SingleLineAfterImportsFixerTest extends AbstractFixerTestCase {}
+                PHP,
+            <<<'PHP'
+                <?php
+                /**
+                 * @covers \PhpCsFixer\Fixer\Import\SingleLineAfterImportsFixer
+                 */
+                final class SingleLineAfterImportsFixerTest extends AbstractFixerTestCase {}
+                PHP,
+        ];
     }
 }

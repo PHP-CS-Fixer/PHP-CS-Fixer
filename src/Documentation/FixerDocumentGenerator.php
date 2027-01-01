@@ -21,9 +21,11 @@ use PhpCsFixer\Fixer\FixerInterface;
 use PhpCsFixer\FixerConfiguration\AliasedFixerOption;
 use PhpCsFixer\FixerConfiguration\AllowedValueSubset;
 use PhpCsFixer\FixerConfiguration\DeprecatedFixerOptionInterface;
+use PhpCsFixer\FixerConfiguration\FixerOptionInterface;
 use PhpCsFixer\FixerDefinition\CodeSampleInterface;
 use PhpCsFixer\FixerDefinition\FileSpecificCodeSampleInterface;
 use PhpCsFixer\FixerDefinition\VersionSpecificCodeSampleInterface;
+use PhpCsFixer\Future;
 use PhpCsFixer\Preg;
 use PhpCsFixer\RuleSet\AutomaticRuleSetDefinitionInterface;
 use PhpCsFixer\RuleSet\DeprecatedRuleSetDefinitionInterface;
@@ -32,6 +34,7 @@ use PhpCsFixer\RuleSet\RuleSetDefinitionInterface;
 use PhpCsFixer\RuleSet\RuleSets;
 use PhpCsFixer\StdinFileInfo;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 use PhpCsFixer\Utils;
 
 /**
@@ -54,7 +57,14 @@ final class FixerDocumentGenerator
     {
         $this->locator = $locator;
         $this->differ = new FullDiffer();
-        $this->ruleSetDefinitions = RuleSets::getSetDefinitions();
+
+        $ruleSetDefinitions = RuleSets::getSetDefinitions();
+        if ([] !== RuleSetDocumentationGenerator::HIDDEN_RULE_SETS) { // @phpstan-ignore-line
+            foreach (RuleSetDocumentationGenerator::HIDDEN_RULE_SETS as $hiddenRuleSet) {
+                unset($ruleSetDefinitions[$hiddenRuleSet]);
+            }
+        }
+        $this->ruleSetDefinitions = $ruleSetDefinitions;
     }
 
     public function generateFixerDocumentation(FixerInterface $fixer): string
@@ -88,7 +98,7 @@ final class FixerDocumentGenerator
         };
 
         $tags = DocumentationTagGenerator::analyseRule($fixer);
-        $warnings = array_map(
+        $warnings = \array_map(
             static function (DocumentationTag $tag): string {
                 $titleLine = str_repeat('~', \strlen($tag->title));
 
@@ -96,10 +106,10 @@ final class FixerDocumentGenerator
                     "\n%s\n%s\n\n%s",
                     $tag->title,
                     $titleLine,
-                    null === $tag->description ? '' : RstUtils::toRst($tag->description, 0)
+                    null === $tag->description ? '' : RstUtils::toRst($tag->description, 0),
                 );
             },
-            $tags
+            $tags,
         );
 
         if ([] !== $warnings) {
@@ -109,6 +119,8 @@ final class FixerDocumentGenerator
         }
 
         if ($fixer instanceof ConfigurableFixerInterface) {
+            $fixerInFutureMode = self::createFixerInFutureMode($fixer);
+
             $doc .= <<<'RST'
 
 
@@ -139,14 +151,14 @@ final class FixerDocumentGenerator
                     $allowedKind = 'Allowed types';
                     $allowedTypes = $option->getAllowedTypes();
                     if (null !== $allowedTypes) {
-                        $allowed = array_map(
+                        $allowed = \array_map(
                             static fn (string $value): string => '``'.Utils::convertArrayTypeToList($value).'``',
                             $allowedTypes,
                         );
                     }
                 } else {
                     $allowedKind = 'Allowed values';
-                    $allowed = array_map(static fn ($value): string => $value instanceof AllowedValueSubset
+                    $allowed = \array_map(static fn ($value): string => $value instanceof AllowedValueSubset
                         ? 'a subset of ``'.Utils::toString($value->getAllowedValues()).'``'
                         : '``'.Utils::toString($value).'``', $allowed);
                 }
@@ -157,8 +169,16 @@ final class FixerDocumentGenerator
                 }
 
                 if ($option->hasDefault()) {
-                    $default = Utils::toString($option->getDefault());
-                    $optionInfo .= "\n\nDefault value: ``{$default}``";
+                    $optionInfo .= \sprintf("\n\nDefault value: ``%s``", Utils::toString($option->getDefault()));
+
+                    $optionInFutureMode = array_find(
+                        $fixerInFutureMode->getConfigurationDefinition()->getOptions(),
+                        static fn (FixerOptionInterface $opt): bool => $option->getName() === $opt->getName(),
+                    );
+                    \assert(null !== $optionInFutureMode); // if rule exist in v3, shall exist in future mode too, as it does not remove options
+                    if ($optionInFutureMode->getDefault() !== $option->getDefault()) {
+                        $optionInfo .= \sprintf("\n\nDefault value (future-mode): ``%s``", Utils::toString($optionInFutureMode->getDefault()));
+                    }
                 } else {
                     $optionInfo .= "\n\nThis option is required.";
                 }
@@ -188,7 +208,7 @@ final class FixerDocumentGenerator
                     } else {
                         $doc .= \sprintf(
                             "\n\nWith configuration: ``%s``.",
-                            Utils::toString($sample->getConfiguration())
+                            Utils::toString($sample->getConfiguration()),
                         );
                     }
                 }
@@ -212,6 +232,7 @@ final class FixerDocumentGenerator
 
             foreach ($ruleSetConfigs as $set => $config) {
                 $ruleSetPath = $this->locator->getRuleSetsDocumentationFilePath($set);
+                \assert(false !== strrpos($ruleSetPath, '/'));
                 $ruleSetPath = substr($ruleSetPath, strrpos($ruleSetPath, '/'));
 
                 \assert(isset($this->ruleSetDefinitions[$set]));
@@ -232,12 +253,13 @@ final class FixerDocumentGenerator
                     RST;
             }
 
-            $doc = trim($doc);
+            $doc = trim($doc, TrimCharacters::DEFAULT);
         }
 
         $reflectionObject = new \ReflectionObject($fixer);
         $className = str_replace('\\', '\\\\', $reflectionObject->getName());
         $fileName = $reflectionObject->getFileName();
+        \assert(false !== $fileName);
         $fileName = str_replace('\\', '/', $fileName);
         $fileName = substr($fileName, (int) strrpos($fileName, '/src/Fixer/') + 1);
         $fileName = "`{$className} <./../../../{$fileName}>`_";
@@ -273,12 +295,18 @@ final class FixerDocumentGenerator
         static $ruleSetCache = null;
 
         if (null === $ruleSetCache) {
+            $definitionNames = array_keys(
+                array_filter(
+                    RuleSets::getBuiltInSetDefinitions(),
+                    static fn (RuleSetDefinitionInterface $definition): bool => !$definition instanceof AutomaticRuleSetDefinitionInterface && !\in_array($definition->getName(), RuleSetDocumentationGenerator::HIDDEN_RULE_SETS, true), // @phpstan-ignore-line foreach.emptyArray for empty HIDDEN_RULE_SETS
+                ),
+            );
             $ruleSetCache = array_combine(
-                RuleSets::getSetDefinitionNames(),
-                array_map(
+                $definitionNames,
+                \array_map(
                     static fn (string $name): RuleSet => new RuleSet([$name => true]),
-                    RuleSets::getSetDefinitionNames()
-                )
+                    $definitionNames,
+                ),
             );
         }
 
@@ -327,9 +355,9 @@ final class FixerDocumentGenerator
 
             $path = './'.$this->locator->getFixerDocumentationFileRelativePath($fixer);
 
-            $tags = array_map(
+            $tags = \array_map(
                 static fn (DocumentationTag $tag): string => $tag->type,
-                DocumentationTagGenerator::analyseRule($fixer)
+                DocumentationTagGenerator::analyseRule($fixer),
             );
 
             $attributes = 0 === \count($tags)
@@ -347,6 +375,24 @@ final class FixerDocumentGenerator
         }
 
         return "{$documentation}\n";
+    }
+
+    /**
+     * @template T of FixerInterface
+     *
+     * @param T $fixer
+     *
+     * @return T
+     */
+    private static function createFixerInFutureMode(FixerInterface $fixer): FixerInterface
+    {
+        $object = Future::runWithEnforcedFutureMode(
+            static fn (): object => (new \ReflectionObject($fixer))->newInstance(),
+        );
+
+        \assert($object instanceof $fixer);
+
+        return $object;
     }
 
     private function generateSampleDiff(FixerInterface $fixer, CodeSampleInterface $sample, int $sampleNumber, string $ruleName): string

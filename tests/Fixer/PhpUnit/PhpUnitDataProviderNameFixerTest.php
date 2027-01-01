@@ -14,7 +14,11 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Fixer\PhpUnit;
 
+use PhpCsFixer\Fixer\PhpUnit\PhpUnitDataProviderNameFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -27,6 +31,7 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(PhpUnitDataProviderNameFixer::class)]
 final class PhpUnitDataProviderNameFixerTest extends AbstractFixerTestCase
 {
     /**
@@ -34,6 +39,7 @@ final class PhpUnitDataProviderNameFixerTest extends AbstractFixerTestCase
      *
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null, array $configuration = []): void
     {
         $this->fixer->configure($configuration);
@@ -402,13 +408,161 @@ class FooTest extends TestCase {
                 $config,
             ];
         }
+
+        yield 'data providers called in the class' => [
+            <<<'PHP'
+                <?php
+                class FooTest extends TestCase {
+                    /**
+                     * @dataProvider provideValidCases
+                     */
+                    public function testValid(string $value): void {}
+                    public static function provideValidCases(): iterable {
+                        yield from self::provideShortCases();
+                        yield from static::provideShortCases();
+                    }
+                    /**
+                     * @dataProvider provideShortCases
+                     */
+                    public function testShort(string $value): void {}
+                    public static function provideShortCases(): iterable {}
+                    public function testAll(): array {
+                        foreach ($this->provideValidCases() as [$value]) {}
+                        return iterator_to_array(SELF::provideShortCases());
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class FooTest extends TestCase {
+                    /**
+                     * @dataProvider getValidValues
+                     */
+                    public function testValid(string $value): void {}
+                    public static function getValidValues(): iterable {
+                        yield from self::getShortValues();
+                        yield from static::getShortValues();
+                    }
+                    /**
+                     * @dataProvider getShortValues
+                     */
+                    public function testShort(string $value): void {}
+                    public static function getShortValues(): iterable {}
+                    public function testAll(): array {
+                        foreach ($this->getValidValues() as [$value]) {}
+                        return iterator_to_array(SELF::getshortvalues());
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'data provider called in the constructor arguments of an anonymous class' => [
+            <<<'PHP'
+                <?php
+                class FooTest extends TestCase {
+                    /**
+                     * @dataProvider provideFooCases
+                     */
+                    public function testFoo(): void {
+                        new class($this->provideFooCases()) {};
+                    }
+                    public static function provideFooCases(): iterable {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class FooTest extends TestCase {
+                    /**
+                     * @dataProvider values
+                     */
+                    public function testFoo(): void {
+                        new class($this->values()) {};
+                    }
+                    public static function values(): iterable {}
+                }
+                PHP,
+        ];
+
+        yield 'data provider called in a closure in the constructor arguments of an anonymous class' => [
+            <<<'PHP'
+                <?php
+                class FooTest extends TestCase {
+                    /**
+                     * @dataProvider provideFooCases
+                     */
+                    public function testFoo(): void {
+                        new class(function () { return self::provideFooCases(); }) extends Foo {
+                            public function bar() { return $this->values(); }
+                        };
+                    }
+                    public static function provideFooCases(): iterable {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class FooTest extends TestCase {
+                    /**
+                     * @dataProvider values
+                     */
+                    public function testFoo(): void {
+                        new class(function () { return self::values(); }) extends Foo {
+                            public function bar() { return $this->values(); }
+                        };
+                    }
+                    public static function values(): iterable {}
+                }
+                PHP,
+        ];
+
+        yield 'methods, functions and properties with the name of the data provider' => [
+            <<<'PHP'
+                <?php
+                class FooTest extends TestCase {
+                    private $values;
+                    /**
+                     * @dataProvider provideFooCases
+                     */
+                    public function testFoo(): void {
+                        $this->values = values();
+                        $this->values->values();
+                        Foo::values();
+                        parent::values();
+                        new class {
+                            public function values() { return $this->values(); }
+                        };
+                    }
+                    public static function provideFooCases(): iterable {}
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class FooTest extends TestCase {
+                    private $values;
+                    /**
+                     * @dataProvider values
+                     */
+                    public function testFoo(): void {
+                        $this->values = values();
+                        $this->values->values();
+                        Foo::values();
+                        parent::values();
+                        new class {
+                            public function values() { return $this->values(); }
+                        };
+                    }
+                    public static function values(): iterable {}
+                }
+                PHP,
+        ];
     }
 
     /**
-     * @requires PHP ^8.0
+     * @requires PHP ^8.0.0
      *
      * @dataProvider provideFix80Cases
      */
+    #[RequiresPhp('^8.0.0')]
+    #[DataProvider('provideFix80Cases')]
     public function testFix80(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);

@@ -22,6 +22,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 
 /**
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
@@ -48,7 +49,7 @@ final class PhpdocAnnotationWithoutDotFixer extends AbstractFixer
                          */
                         function foo ($bar) {}
 
-                        PHP
+                        PHP,
                 ),
             ],
         );
@@ -93,7 +94,7 @@ final class PhpdocAnnotationWithoutDotFixer extends AbstractFixer
 
                 $lineAfterAnnotation = $doc->getLine($annotation->getEnd() + 1);
                 if (null !== $lineAfterAnnotation) {
-                    $lineAfterAnnotationTrimmed = ltrim($lineAfterAnnotation->getContent());
+                    $lineAfterAnnotationTrimmed = ltrim($lineAfterAnnotation->getContent(), TrimCharacters::DEFAULT);
                     if ('' === $lineAfterAnnotationTrimmed || !str_starts_with($lineAfterAnnotationTrimmed, '*')) {
                         // malformed PHPDoc, missing asterisk !
                         continue;
@@ -120,7 +121,7 @@ final class PhpdocAnnotationWithoutDotFixer extends AbstractFixer
                     '/^(\s*\*\s*@\w+\s+'.$optionalTypeRegEx.')(\p{Lu}?(?=\p{Ll}|\p{Zs}))(.*)$/',
                     static fn (array $matches): string => $matches[1].mb_strtolower($matches[2]).$matches[3],
                     $startLine->getContent(),
-                    1
+                    1,
                 );
                 $startLine->setContent($content);
             }

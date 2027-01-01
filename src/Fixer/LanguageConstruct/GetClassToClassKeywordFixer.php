@@ -38,15 +38,15 @@ final class GetClassToClassKeywordFixer extends AbstractFixer
             [
                 new VersionSpecificCodeSample(
                     "<?php\nget_class(\$a);\n",
-                    new VersionSpecification(8_00_00)
+                    new VersionSpecification(8_00_00),
                 ),
                 new VersionSpecificCodeSample(
                     "<?php\n\n\$date = new \\DateTimeImmutable();\n\$class = get_class(\$date);\n",
-                    new VersionSpecification(8_00_00)
+                    new VersionSpecification(8_00_00),
                 ),
             ],
             null,
-            'Risky if the `get_class` function is overridden.'
+            'Risky if the `get_class` function is overridden.',
         );
     }
 
@@ -87,7 +87,7 @@ final class GetClassToClassKeywordFixer extends AbstractFixer
             }
 
             $braceOpenIndex = $tokens->getNextMeaningfulToken($index);
-            $braceCloseIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $braceOpenIndex);
+            $braceCloseIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $braceOpenIndex);
 
             if ($braceCloseIndex === $tokens->getNextMeaningfulToken($braceOpenIndex)) {
                 continue; // get_class with no arguments
@@ -99,6 +99,10 @@ final class GetClassToClassKeywordFixer extends AbstractFixer
             for ($i = $braceOpenIndex + 1; $i < $braceCloseIndex; ++$i) {
                 if (!$tokens[$i]->equalsAny([[\T_WHITESPACE], [\T_COMMENT], [\T_DOC_COMMENT], '(', ')'])) {
                     ++$meaningfulTokensCount;
+                }
+
+                if ([] !== $variableTokensIndices && $tokens[$i]->equals('(')) {
+                    continue 2; // get_class($foo())
                 }
 
                 if (!$tokens[$i]->isGivenKind(\T_VARIABLE)) {

@@ -72,8 +72,8 @@ final class SymfonySet extends AbstractRuleSetDefinition
             'include' => true,
             'increment_style' => true,
             'integer_literal_case' => true,
-            'lambda_not_used_import' => true,
             'linebreak_after_opening_tag' => true,
+            'long_to_shorthand_operator' => true,
             'magic_constant_casing' => true,
             'magic_method_casing' => true,
             'method_argument_space' => [ // overrides @PER-CS2.0
@@ -110,12 +110,10 @@ final class SymfonySet extends AbstractRuleSetDefinition
             'no_null_property_initialization' => true,
             'no_short_bool_cast' => true,
             'no_singleline_whitespace_before_semicolons' => true,
-            'no_spaces_around_offset' => true,
             'no_superfluous_phpdoc_tags' => [
                 'allow_hidden_params' => true,
                 'remove_inheritdoc' => true,
             ],
-            'no_trailing_comma_in_singleline' => true,
             'no_unneeded_braces' => [
                 'namespaces' => true,
             ],
@@ -125,6 +123,7 @@ final class SymfonySet extends AbstractRuleSetDefinition
                     'clone',
                     'continue',
                     'echo_print',
+                    'negative_instanceof',
                     'others',
                     'return',
                     'switch_case',
@@ -136,7 +135,9 @@ final class SymfonySet extends AbstractRuleSetDefinition
             'no_unset_cast' => true,
             'no_unused_imports' => true,
             'no_useless_concat_operator' => true,
+            'no_useless_else' => true,
             'no_useless_nullsafe_operator' => true,
+            'no_useless_return' => true,
             'no_whitespace_before_comma_in_array' => ['after_heredoc' => true],
             'normalize_index_brace' => true,
             'nullable_type_declaration_for_default_null_value' => true,
@@ -158,6 +159,7 @@ final class SymfonySet extends AbstractRuleSetDefinition
             'phpdoc_annotation_without_dot' => true,
             'phpdoc_indent' => true,
             'phpdoc_inline_tag_normalizer' => true,
+            'phpdoc_multiline_throws' => true,
             'phpdoc_no_access' => true,
             'phpdoc_no_alias_tag' => [
                 'replacements' => [
@@ -217,6 +219,7 @@ final class SymfonySet extends AbstractRuleSetDefinition
             ],
             'phpdoc_var_annotation_correct_order' => true,
             'phpdoc_var_without_name' => true,
+            'protected_to_private' => true,
             'semicolon_after_instruction' => true,
             'simple_to_complex_string_variable' => true,
             'single_import_per_statement' => true,
@@ -233,6 +236,7 @@ final class SymfonySet extends AbstractRuleSetDefinition
             'space_after_semicolon' => [
                 'remove_in_empty_for_expressions' => true,
             ],
+            'spaces_around_offset' => true,
             'standardize_increment' => true,
             'standardize_not_equals' => true,
             'statement_indentation' => [

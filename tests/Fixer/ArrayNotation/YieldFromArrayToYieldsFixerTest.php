@@ -14,7 +14,10 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tests\Fixer\ArrayNotation;
 
+use PhpCsFixer\Fixer\ArrayNotation\YieldFromArrayToYieldsFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @internal
@@ -25,11 +28,13 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(YieldFromArrayToYieldsFixer::class)]
 final class YieldFromArrayToYieldsFixerTest extends AbstractFixerTestCase
 {
     /**
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -303,6 +308,37 @@ final class YieldFromArrayToYieldsFixerTest extends AbstractFixerTestCase
                 yield from [1, 2];
                 yield from [];
             }',
+        ];
+
+        yield 'skip arrays that are a part of an expression' => [
+            '<?php
+            function foo1() { yield from ["a" => 1, "b" => 2] + bar(); }
+            function foo2()
+            {
+                yield from [
+                    "a" => 1,
+                    "b" => 2,
+                ] + bar();
+            }
+            function foo3() { yield from array("a" => 1) + ["b" => 2]; }
+            function foo4() { yield from ["a" => [1], "b" => [2]][$x]; }
+            function foo5() { yield from [1, 2] ?: $x; }
+            ',
+        ];
+
+        yield 'skip arrays with unpacked items' => [
+            '<?php
+            function foo1() { yield from [...$a]; }
+            function foo2() { yield from [1, ...$a, 2]; }
+            function foo3() { yield from array(1, /* foo */ ...$a); }
+            function foo4() {  yield [...$a, 1]; yield foo(...$b); }
+            ',
+            '<?php
+            function foo1() { yield from [...$a]; }
+            function foo2() { yield from [1, ...$a, 2]; }
+            function foo3() { yield from array(1, /* foo */ ...$a); }
+            function foo4() { yield from [[...$a, 1], foo(...$b)]; }
+            ',
         ];
     }
 }

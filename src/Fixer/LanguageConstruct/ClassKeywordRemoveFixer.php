@@ -20,9 +20,11 @@ use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
+use PhpCsFixer\TrimCharacters;
 
 /**
  * @deprecated
@@ -51,9 +53,9 @@ final class ClassKeywordRemoveFixer extends AbstractFixer implements DeprecatedF
 
                         $className = Baz::class;
 
-                        PHP
+                        PHP,
                 ),
-            ]
+            ],
         );
     }
 
@@ -111,12 +113,12 @@ final class ClassKeywordRemoveFixer extends AbstractFixer implements DeprecatedF
             // Imports group (PHP 7 spec)
             if ($tokens[$index]->isGivenKind(CT::T_GROUP_IMPORT_BRACE_OPEN)) {
                 $groupEndIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_GROUP_IMPORT_BRACE, $index);
-                $groupImports = array_map(
-                    static fn (string $import): string => trim($import),
-                    explode(',', $tokens->generatePartialCode($index + 1, $groupEndIndex - 1))
+                $groupImports = \array_map(
+                    static fn (string $import): string => trim($import, TrimCharacters::DEFAULT),
+                    explode(',', $tokens->generatePartialCode($index + 1, $groupEndIndex - 1)),
                 );
                 foreach ($groupImports as $groupImport) {
-                    $groupImportParts = array_map(static fn (string $import): string => trim($import), explode(' as ', $groupImport));
+                    $groupImportParts = \array_map(static fn (string $import): string => trim($import, TrimCharacters::DEFAULT), explode(' as ', $groupImport));
                     if (2 === \count($groupImportParts)) {
                         $this->imports[$groupImportParts[1]] = $import.$groupImportParts[0];
                     } else {
@@ -170,11 +172,16 @@ final class ClassKeywordRemoveFixer extends AbstractFixer implements DeprecatedF
             $classBeginIndex = $prev;
         }
 
+        // `Foo::BAR::class` and `$foo->bar::class` have a constant or a property in front of `::class`, not a class name
+        if ($tokens[$prev]->isGivenKind([\T_DOUBLE_COLON, \T_OBJECT_OPERATOR, FCT::T_NULLSAFE_OBJECT_OPERATOR])) {
+            return;
+        }
+
         $classString = $tokens->generatePartialCode(
             $tokens[$classBeginIndex]->isGivenKind(\T_NS_SEPARATOR)
                 ? $tokens->getNextMeaningfulToken($classBeginIndex)
                 : $classBeginIndex,
-            $classEndIndex
+            $classEndIndex,
         );
 
         $classImport = false;
@@ -231,7 +238,7 @@ final class ClassKeywordRemoveFixer extends AbstractFixer implements DeprecatedF
 
         return implode('\\', array_merge(
             \array_slice($classImportArray, 0, $classImportLength - $classStringLength + 1),
-            $classStringArray
+            $classStringArray,
         ));
     }
 }

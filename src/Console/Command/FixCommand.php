@@ -28,14 +28,13 @@ use PhpCsFixer\Console\Report\FixReport\ReportSummary;
 use PhpCsFixer\Error\ErrorsManager;
 use PhpCsFixer\Fixer\FixerInterface;
 use PhpCsFixer\FixerFactory;
+use PhpCsFixer\Metadata;
 use PhpCsFixer\RuleSet\RuleSets;
 use PhpCsFixer\Runner\Event\FileProcessed;
-use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
 use PhpCsFixer\Runner\Runner;
 use PhpCsFixer\ToolInfoInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Formatter\OutputFormatter;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -63,12 +62,6 @@ use Symfony\Component\Stopwatch\Stopwatch;
 #[AsCommand(name: 'fix', description: 'Fixes a directory or a file.')]
 /* final */ class FixCommand extends Command
 {
-    /** @TODO PHP 8.0 - remove the property */
-    protected static $defaultName = 'fix';
-
-    /** @TODO PHP 8.0 - remove the property */
-    protected static $defaultDescription = 'Fixes a directory or a file.';
-
     private EventDispatcherInterface $eventDispatcher;
 
     private ErrorsManager $errorsManager;
@@ -83,7 +76,8 @@ use Symfony\Component\Stopwatch\Stopwatch;
 
     public function __construct(ToolInfoInterface $toolInfo)
     {
-        parent::__construct();
+        parent::__construct('fix');
+        $this->setDescription('Fixes a directory or a file.');
 
         $this->eventDispatcher = new EventDispatcher();
         $this->errorsManager = new ErrorsManager();
@@ -101,29 +95,30 @@ use Symfony\Component\Stopwatch\Stopwatch;
     public function getHelp(): string
     {
         return <<<'EOF'
-            The <info>%command.name%</info> command tries to %command.name% as much coding standards
-            problems as possible on a given file or files in a given directory and its subdirectories:
+            The <info>%command.name%</info> command executes a %command.name% of coding standards problems:
 
-                <info>$ php %command.full_name% /path/to/dir</info>
-                <info>$ php %command.full_name% /path/to/file</info>
+                <info>$ php %command.full_name%</info>
 
-            By default <comment>--path-mode</comment> is set to `override`, which means, that if you specify the path to a file or a directory via
-            command arguments, then the paths provided to a `Finder` in config file will be ignored. You can use <comment>--path-mode=intersection</comment>
-            to merge paths from the config file and from the argument:
+            You can also specify a path to execute a command only over a nested directory or a file.
+            By default <comment>--path-mode</comment> is set to `override`, which means, that if you specify the path to a directory or a file via
+            command arguments, then the paths provided to a `Finder` in config file will be ignored. You can also use <comment>--path-mode=intersection</comment>,
+            which will use the intersection of the paths from the config file and from the argument:
 
-                <info>$ php %command.full_name% --path-mode=intersection /path/to/dir</info>
+                <info>$ php %command.full_name% --path-mode=intersection /path/to/dir_or_file</info>
 
-            The <comment>--format</comment> option for the output format. Supported formats are `@auto` (default one on v4+), `txt` (default one on v3), `json`, `xml`, `checkstyle`, `junit` and `gitlab`.
+            The <comment>--format</comment> option for the output format. Supported formats are `@auto` (default one on v4+), `txt` (default one on v3), `ai`, `json`, `json_v4`, `xml`, `checkstyle`, `junit`, `gitlab` and `raw`.
 
             * `@auto` aims to auto-select best reporter for given CI or local execution (resolution into best format is outside of BC promise and is future-ready)
               * `gitlab` for GitLab
             * `@auto,{format}` takes `@auto` under CI, and {format} otherwise
+            * `raw` prints the resulting file instead of a report about it, it is available for STDIN only
 
             NOTE: the output for the following formats are generated in accordance with schemas
 
             * `checkstyle` follows the common `"checkstyle" XML schema </doc/schemas/fix/checkstyle.xsd>`_
             * `gitlab` follows the `codeclimate JSON schema </doc/schemas/fix/codeclimate.json>`_
             * `json` follows the `own JSON schema </doc/schemas/fix/schema.json>`_
+            * `json_v4` follows the `own JSON schema </doc/schemas/fix/json.json>`_
             * `junit` follows the `JUnit XML schema from Jenkins </doc/schemas/fix/junit-10.xsd>`_
             * `xml` follows the `own XML schema </doc/schemas/fix/xml.xsd>`_
 
@@ -176,10 +171,20 @@ use Symfony\Component\Stopwatch\Stopwatch;
             By using <comment>--using-cache</comment> option with `yes` or `no` you can set if the caching
             mechanism should be used.
 
-            The command can also read from standard input, in which case it won't
-            automatically fix anything:
+            The command can also read from standard input, by passing `-` as the path. The file on STDIN cannot be
+            written to, so the analysis is always done as if <comment>--dry-run</comment> was passed and the outcome is
+            available in the report only:
 
+                <info>$ php %command.full_name% --diff - < foo.php</info>
                 <info>$ cat foo.php | php %command.full_name% --diff -</info>
+
+            With `--format=raw` the fixed file is printed to STDOUT instead of a report, which makes the tool usable
+            as a step of a formatting pipeline, for example for format-on-save in an editor:
+
+                <info>$ php %command.full_name% --format=raw - < foo.php</info>
+
+            The `raw` format is the default one for STDIN when `PHP_CS_FIXER_FUTURE_MODE` is enabled, and it will
+            become the default one for STDIN in the next MAJOR release.
 
             Finally, if you don't need BC kept on CLI level, you might use `PHP_CS_FIXER_FUTURE_MODE` to start using options that
             would be default in next MAJOR release and to forbid using deprecated configuration:
@@ -218,10 +223,10 @@ use Symfony\Component\Stopwatch\Stopwatch;
                 new InputOption('allow-risky', '', InputOption::VALUE_REQUIRED, HelpCommand::getDescriptionWithAllowedValues('Are risky fixers allowed (%s).', ConfigurationResolver::BOOL_VALUES), null, ConfigurationResolver::BOOL_VALUES),
                 new InputOption('config', '', InputOption::VALUE_REQUIRED, 'The path to a config file.'),
                 new InputOption('dry-run', '', InputOption::VALUE_NONE, 'Only shows which files would have been modified.'),
-                new InputOption('rules', '', InputOption::VALUE_REQUIRED, 'List of rules that should be run against configured paths.', null, static function () {
+                new InputOption('rules', '', InputOption::VALUE_REQUIRED, 'List of rules that should be run against configured paths.', null, static function (): array {
                     $fixerFactory = new FixerFactory();
                     $fixerFactory->registerBuiltInFixers();
-                    $fixers = array_map(static fn (FixerInterface $fixer) => $fixer->getName(), $fixerFactory->getFixers());
+                    $fixers = \array_map(static fn (FixerInterface $fixer): string => $fixer->getName(), $fixerFactory->getFixers());
 
                     return array_merge(RuleSets::getSetDefinitionNames(), $fixers);
                 }),
@@ -233,7 +238,7 @@ use Symfony\Component\Stopwatch\Stopwatch;
                 new InputOption('stop-on-violation', '', InputOption::VALUE_NONE, 'Stop execution on first violation.'),
                 new InputOption('show-progress', '', InputOption::VALUE_REQUIRED, HelpCommand::getDescriptionWithAllowedValues('Type of progress indicator (%s).', $progressOutputTypes), null, $progressOutputTypes),
                 new InputOption('sequential', '', InputOption::VALUE_NONE, 'Enforce sequential analysis.'),
-            ]
+            ],
         );
     }
 
@@ -268,10 +273,14 @@ use Symfony\Component\Stopwatch\Stopwatch;
                 'sequential' => $input->getOption('sequential'),
             ],
             getcwd(), // @phpstan-ignore argument.type
-            $this->toolInfo
+            $this->toolInfo,
         );
 
         $reporter = $resolver->getReporter();
+
+        // The `raw` report is the analysed file itself and is meant to be piped, so it is never decorated,
+        // no matter what the output says. Decoration of STDERR is not affected.
+        $isReportDecorated = $output->isDecorated() && 'raw' !== $reporter->getFormat();
 
         $stdErr = $output instanceof ConsoleOutputInterface
             ? $output->getErrorOutput()
@@ -280,18 +289,18 @@ use Symfony\Component\Stopwatch\Stopwatch;
         if (null !== $stdErr) {
             $stdErr->writeln(Application::getAboutWithRuntime(true));
 
-            if (version_compare(\PHP_VERSION, ConfigInterface::PHP_VERSION_SYNTAX_SUPPORTED.'.99', '>')) {
+            if (version_compare(\PHP_VERSION, Metadata::PHP_MAX_VERSION_SUPPORTED.'.99', '>')) {
                 $message = \sprintf(
                     'PHP CS Fixer currently supports PHP syntax only up to PHP %s, current PHP version: %s.',
-                    ConfigInterface::PHP_VERSION_SYNTAX_SUPPORTED,
-                    \PHP_VERSION
+                    Metadata::PHP_MAX_VERSION_SUPPORTED,
+                    \PHP_VERSION,
                 );
 
                 if (!$resolver->getUnsupportedPhpVersionAllowed()) {
                     $message .= ' Add `Config::setUnsupportedPhpVersionAllowed(true)` to allow executions on unsupported PHP versions. Such execution may be unstable and you may experience code modified in a wrong way.';
                     $stdErr->writeln(\sprintf(
                         $stdErr->isDecorated() ? '<bg=red;fg=white;>%s</>' : '%s',
-                        $message
+                        $message,
                     ));
 
                     return 1;
@@ -299,20 +308,20 @@ use Symfony\Component\Stopwatch\Stopwatch;
                 $message .= ' Execution may be unstable. You may experience code modified in a wrong way. Please report such cases at https://github.com/PHP-CS-Fixer/PHP-CS-Fixer. Remove Config::setUnsupportedPhpVersionAllowed(true) to allow executions only on supported PHP versions.';
                 $stdErr->writeln(\sprintf(
                     $stdErr->isDecorated() ? '<bg=yellow;fg=black;>%s</>' : '%s',
-                    $message
+                    $message,
                 ));
             }
 
             $configFile = $resolver->getConfigFile();
             $stdErr->writeln(\sprintf('Loaded config <comment>%s</comment>%s.', $resolver->getConfig()->getName(), null === $configFile ? '' : ' from "'.$configFile.'"'));
 
-            if (null === $configFile) {
+            if (null === $configFile && ConfigurationResolver::IGNORE_CONFIG_FILE !== $passedConfig && null === $passedRules) {
                 if (false === $input->isInteractive()) {
                     $stdErr->writeln(
                         \sprintf(
                             $stdErr->isDecorated() ? '<bg=yellow;fg=black;>%s</>' : '%s',
-                            'No config file found. Please create one using `php-cs-fixer init`.'
-                        )
+                            'No config file found. Please create one using `php-cs-fixer init`.',
+                        ),
                     );
                 } else {
                     $io = new SymfonyStyle($input, $stdErr);
@@ -335,34 +344,15 @@ use Symfony\Component\Stopwatch\Stopwatch;
                 }
             }
 
-            $isParallel = $resolver->getParallelConfig()->getMaxProcesses() > 1;
-
             $stdErr->writeln(\sprintf(
                 'Running analysis on %d core%s.',
                 $resolver->getParallelConfig()->getMaxProcesses(),
-                $isParallel ? \sprintf(
+                $resolver->getParallelConfig()->getMaxProcesses() > 1 ? \sprintf(
                     's with %d file%s per process',
                     $resolver->getParallelConfig()->getFilesPerProcess(),
-                    $resolver->getParallelConfig()->getFilesPerProcess() > 1 ? 's' : ''
-                ) : ' sequentially'
+                    $resolver->getParallelConfig()->getFilesPerProcess() > 1 ? 's' : '',
+                ) : ' sequentially',
             ));
-
-            /** @TODO v4 remove warnings related to parallel runner */
-            $availableMaxProcesses = ParallelConfigFactory::detect()->getMaxProcesses();
-            if ($isParallel || $availableMaxProcesses > 1) {
-                $usageDocs = 'https://cs.symfony.com/doc/usage.html';
-                $stdErr->writeln(\sprintf(
-                    $stdErr->isDecorated() ? '<bg=yellow;fg=black;>%s</>' : '%s',
-                    $isParallel
-                        ? 'Parallel runner is an experimental feature and may be unstable, use it at your own risk. Feedback highly appreciated!'
-                        : \sprintf(
-                            'You can enable parallel runner and speed up the analysis! Please see %s for more information.',
-                            $stdErr->isDecorated()
-                                ? \sprintf('<href=%s;bg=yellow;fg=red;bold>usage docs</>', OutputFormatter::escape($usageDocs))
-                                : $usageDocs
-                        )
-                ));
-            }
 
             if ($resolver->getUsingCache()) {
                 $cacheFile = $resolver->getCacheFile();
@@ -375,19 +365,19 @@ use Symfony\Component\Stopwatch\Stopwatch;
 
         $finder = new \ArrayIterator(array_filter(
             iterator_to_array($resolver->getFinder()),
-            static fn (\SplFileInfo $fileInfo) => false !== $fileInfo->getRealPath(),
+            static fn (\SplFileInfo $fileInfo): bool => false !== $fileInfo->getRealPath(),
         ));
 
         if (null !== $stdErr) {
             if ($resolver->configFinderIsOverridden()) {
                 $stdErr->writeln(
-                    \sprintf($stdErr->isDecorated() ? '<bg=yellow;fg=black;>%s</>' : '%s', 'Paths from configuration have been overridden by paths provided as command arguments.')
+                    \sprintf($stdErr->isDecorated() ? '<bg=yellow;fg=black;>%s</>' : '%s', 'Paths from configuration have been overridden by paths provided as command arguments.'),
                 );
             }
 
             if ($resolver->configRulesAreOverridden()) {
                 $stdErr->writeln(
-                    \sprintf($stdErr->isDecorated() ? '<bg=yellow;fg=black;>%s</>' : '%s', 'Rules from configuration have been overridden by rules provided as command argument.')
+                    \sprintf($stdErr->isDecorated() ? '<bg=yellow;fg=black;>%s</>' : '%s', 'Rules from configuration have been overridden by rules provided as command argument.'),
                 );
             }
         }
@@ -398,8 +388,8 @@ use Symfony\Component\Stopwatch\Stopwatch;
             new OutputContext(
                 $stdErr,
                 (new Terminal())->getWidth(),
-                \count($finder)
-            )
+                \count($finder),
+            ),
         );
 
         $runner = new Runner(
@@ -415,7 +405,8 @@ use Symfony\Component\Stopwatch\Stopwatch;
             $resolver->shouldStopOnViolation(),
             $resolver->getParallelConfig(),
             $input,
-            $resolver->getConfigFile()
+            $resolver->getConfigFile(),
+            $resolver->getRuleCustomisationPolicy(),
         );
 
         $this->eventDispatcher->addListener(FileProcessed::NAME, [$progressOutput, 'onFixerFileProcessed']);
@@ -432,13 +423,13 @@ use Symfony\Component\Stopwatch\Stopwatch;
             $changed,
             \count($finder),
             (int) $fixEvent->getDuration(), // ignore microseconds fraction
-            $fixEvent->getMemory(),
+            memory_get_peak_usage(true) + $runner->getWorkersMemoryUsage(),
             OutputInterface::VERBOSITY_VERBOSE <= $verbosity,
             $resolver->isDryRun(),
-            $output->isDecorated()
+            $isReportDecorated,
         );
 
-        $output->isDecorated()
+        $isReportDecorated
             ? $output->write($reporter->generate($reportSummary))
             : $output->write($reporter->generate($reportSummary), false, OutputInterface::OUTPUT_RAW);
 
@@ -455,7 +446,7 @@ use Symfony\Component\Stopwatch\Stopwatch;
 
             if (\count($exceptionErrors) > 0) {
                 $errorOutput->listErrors('fixing', $exceptionErrors);
-                if ($isParallel) {
+                if ($resolver->getParallelConfig()->getMaxProcesses() > 1) {
                     $stdErr->writeln('To see details of the error(s), re-run the command with `--sequential -vvv [file]`');
                 }
             }
@@ -472,7 +463,7 @@ use Symfony\Component\Stopwatch\Stopwatch;
             \count($changed) > 0,
             \count($invalidErrors) > 0,
             \count($exceptionErrors) > 0,
-            \count($lintErrors) > 0
+            \count($lintErrors) > 0,
         );
     }
 

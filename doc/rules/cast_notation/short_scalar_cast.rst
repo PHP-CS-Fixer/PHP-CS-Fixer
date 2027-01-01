@@ -47,6 +47,7 @@ The rule is part of the following rule sets:
 - `@PHP8x3Migration <./../../ruleSets/PHP8x3Migration.rst>`_
 - `@PHP8x4Migration <./../../ruleSets/PHP8x4Migration.rst>`_
 - `@PHP8x5Migration <./../../ruleSets/PHP8x5Migration.rst>`_
+- `@PHP8x6Migration <./../../ruleSets/PHP8x6Migration.rst>`_
 - `@PHP74Migration <./../../ruleSets/PHP74Migration.rst>`_ *(deprecated)*
 - `@PHP80Migration <./../../ruleSets/PHP80Migration.rst>`_ *(deprecated)*
 - `@PHP81Migration <./../../ruleSets/PHP81Migration.rst>`_ *(deprecated)*
@@ -54,8 +55,8 @@ The rule is part of the following rule sets:
 - `@PHP83Migration <./../../ruleSets/PHP83Migration.rst>`_ *(deprecated)*
 - `@PHP84Migration <./../../ruleSets/PHP84Migration.rst>`_ *(deprecated)*
 - `@PHP85Migration <./../../ruleSets/PHP85Migration.rst>`_ *(deprecated)*
-- `@PSR12 <./../../ruleSets/PSR12.rst>`_
 - `@PhpCsFixer <./../../ruleSets/PhpCsFixer.rst>`_
+- `@PSR12 <./../../ruleSets/PSR12.rst>`_
 - `@Symfony <./../../ruleSets/Symfony.rst>`_
 
 References

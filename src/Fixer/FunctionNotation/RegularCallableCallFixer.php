@@ -18,8 +18,11 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Analyzer\ArgumentsAnalyzer;
 use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
+use PhpCsFixer\Tokenizer\Analyzer\NamespacesAnalyzer;
+use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -44,7 +47,7 @@ final class RegularCallableCallFixer extends AbstractFixer
 
                             call_user_func_array($callback, [1, 2]);
 
-                        PHP
+                        PHP,
                 ),
                 new CodeSample(
                     <<<'PHP'
@@ -53,11 +56,11 @@ final class RegularCallableCallFixer extends AbstractFixer
 
                         call_user_func(static function ($a, $b) { var_dump($a, $b); }, 1, 2);
 
-                        PHP
+                        PHP,
                 ),
             ],
             null,
-            'Risky when the `call_user_func` or `call_user_func_array` function is overridden or when are used in constructions that should be avoided, like `call_user_func_array(\'foo\', [\'bar\' => \'baz\'])` or `call_user_func($foo, $foo = \'bar\')`.'
+            'Risky when the `call_user_func` or `call_user_func_array` function is overridden or when are used in constructions that should be avoided, like `call_user_func_array(\'foo\', [\'bar\' => \'baz\'])` or `call_user_func($foo, $foo = \'bar\')`.',
         );
     }
 
@@ -97,11 +100,24 @@ final class RegularCallableCallFixer extends AbstractFixer
             }
 
             $openParenthesis = $tokens->getNextMeaningfulToken($index);
-            $closeParenthesis = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $openParenthesis);
+            $closeParenthesis = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openParenthesis);
             $arguments = $argumentsAnalyzer->getArguments($tokens, $openParenthesis, $closeParenthesis);
 
             if (1 > \count($arguments)) {
                 return; // no arguments!
+            }
+
+            if ($argumentsAnalyzer->hasPartialFunctionApplicationPlaceholder($tokens, $arguments)) {
+                continue;
+            }
+
+            // A named args: argument cannot be prefixed with the unpacking operator.
+            if ($tokens[$index]->equals([\T_STRING, 'call_user_func_array'], false)) {
+                $argsIndex = $tokens->getNextMeaningfulToken(array_key_last($arguments) - 1);
+
+                if ($tokens[$argsIndex]->isGivenKind(CT::T_NAMED_ARGUMENT_NAME)) {
+                    continue;
+                }
             }
 
             $this->processCall($tokens, $index, $arguments);
@@ -114,7 +130,7 @@ final class RegularCallableCallFixer extends AbstractFixer
     private function processCall(Tokens $tokens, int $index, array $arguments): void
     {
         $firstArgIndex = $tokens->getNextMeaningfulToken(
-            $tokens->getNextMeaningfulToken($index)
+            $tokens->getNextMeaningfulToken($index),
         );
 
         $firstArgToken = $tokens[$firstArgIndex];
@@ -126,17 +142,20 @@ final class RegularCallableCallFixer extends AbstractFixer
                 return; // first argument is an expression like `call_user_func("foo"."bar", ...)`, not supported!
             }
 
-            $firstArgTokenContent = $firstArgToken->getContent();
-
-            if (!$this->isValidFunctionInvoke($firstArgTokenContent)) {
+            $newCallTokens = $this->getLiteralCallbackTokens($firstArgToken->getContent());
+            if (null === $newCallTokens) {
                 return;
             }
 
-            $newCallTokens = Tokens::fromCode('<?php '.substr(str_replace('\\\\', '\\', $firstArgToken->getContent()), 1, -1).'();');
-            $newCallTokensSize = $newCallTokens->count();
-            $newCallTokens->clearAt(0);
-            $newCallTokens->clearRange($newCallTokensSize - 3, $newCallTokensSize - 1);
-            $newCallTokens->clearEmptyTokens();
+            // a name in a string is always fully qualified, but in the code it is relative to the namespace
+            if (
+                $newCallTokens->count() > 1
+                && $newCallTokens[0]->isGivenKind(\T_STRING)
+                && !$newCallTokens[0]->equalsAny([[\T_STRING, 'self'], [\T_STRING, 'parent']], false)
+                && !(new NamespacesAnalyzer())->getNamespaceAt($tokens, $index)->isGlobalNamespace()
+            ) {
+                $newCallTokens->insertAt(0, new Token([\T_NS_SEPARATOR, '\\']));
+            }
 
             $this->replaceCallUserFuncWithCallback($tokens, $index, $newCallTokens, $firstArgIndex, $firstArgIndex);
         } elseif (
@@ -147,8 +166,8 @@ final class RegularCallableCallFixer extends AbstractFixer
             )
         ) {
             $firstArgEndIndex = $tokens->findBlockEnd(
-                Tokens::BLOCK_TYPE_CURLY_BRACE,
-                $tokens->getNextTokenOfKind($firstArgIndex, ['{'])
+                Tokens::BLOCK_TYPE_BRACE,
+                $tokens->getNextTokenOfKind($firstArgIndex, ['{']),
             );
 
             $newCallTokens = $this->getTokensSubcollection($tokens, $firstArgIndex, $firstArgEndIndex);
@@ -184,7 +203,7 @@ final class RegularCallableCallFixer extends AbstractFixer
 
                 $blockType = Tokens::detectBlockType($newCallTokens[$newCallIndex]);
 
-                if (null !== $blockType && (Tokens::BLOCK_TYPE_ARRAY_INDEX_CURLY_BRACE === $blockType['type'] || Tokens::BLOCK_TYPE_INDEX_SQUARE_BRACE === $blockType['type'])) {
+                if (null !== $blockType && (Tokens::BLOCK_TYPE_INDEX_BRACE === $blockType['type'] || Tokens::BLOCK_TYPE_INDEX_BRACKET === $blockType['type'])) {
                     $newCallIndex = $newCallTokens->findBlockStart($blockType['type'], $newCallIndex);
 
                     continue;
@@ -243,18 +262,34 @@ final class RegularCallableCallFixer extends AbstractFixer
         return $subCollection;
     }
 
-    private function isValidFunctionInvoke(string $name): bool
+    private function getLiteralCallbackTokens(string $literal): ?Tokens
     {
-        if (\strlen($name) < 3 || 'b' === $name[0] || 'B' === $name[0]) {
-            return false;
+        if ('b' === $literal[0] || 'B' === $literal[0]) {
+            return null;
         }
 
-        $name = substr($name, 1, -1);
-
-        if ($name !== trim($name)) {
-            return false;
+        // Ignore escaped backslashes when looking for double-quoted escape sequences.
+        if ('"' === $literal[0] && Preg::match('/\\\(?:[efnrtv0-7]|[xX][0-9a-fA-F]|u\{)/', str_replace('\\\\', '', $literal))) {
+            return null;
         }
 
-        return true;
+        $name = str_replace('\\\\', '\\', substr($literal, 1, -1));
+        $identifier = '(?![0-9])(?:[a-zA-Z0-9_]|[^\x00-\x7f])++';
+        if (!Preg::match('/\A\\\?'.$identifier.'(?:\\\\'.$identifier.')*+(?:::'.$identifier.')?\z/', $name)) {
+            return null;
+        }
+
+        try {
+            $tokens = Tokens::fromCode('<?php '.$name.'();');
+        } catch (\ParseError $e) {
+            return null; // A reserved word such as "echo" cannot be called directly.
+        }
+
+        // Language constructs such as exit() also parse successfully.
+        if (!$tokens[1]->isGivenKind([\T_STRING, \T_NS_SEPARATOR, \T_STATIC])) {
+            return null;
+        }
+
+        return $this->getTokensSubcollection($tokens, 1, $tokens->count() - 4);
     }
 }

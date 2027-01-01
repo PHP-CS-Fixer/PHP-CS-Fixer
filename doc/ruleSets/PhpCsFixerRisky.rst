@@ -20,7 +20,9 @@ Rules
 - `@PER-CS:risky <./PER-CSRisky.rst>`_
 - `@Symfony:risky <./SymfonyRisky.rst>`_
 - `comment_to_phpdoc <./../rules/comment/comment_to_phpdoc.rst>`_
+- `declare_strict_types <./../rules/strict/declare_strict_types.rst>`_
 - `final_internal_class <./../rules/class_notation/final_internal_class.rst>`_
+- `long_to_shorthand_operator_for_complex_targets <./../rules/operator/long_to_shorthand_operator_for_complex_targets.rst>`_
 - `native_constant_invocation <./../rules/constant_notation/native_constant_invocation.rst>`_ with config:
 
   ``['fix_built_in' => false, 'include' => ['DIRECTORY_SEPARATOR', 'PHP_INT_SIZE', 'PHP_SAPI', 'PHP_VERSION_ID'], 'scope' => 'namespaced', 'strict' => true]``
@@ -42,9 +44,9 @@ Rules
 
   ``['call_type' => 'self']``
 
-- `static_lambda <./../rules/function_notation/static_lambda.rst>`_
 - `strict_comparison <./../rules/strict/strict_comparison.rst>`_
 - `strict_param <./../rules/strict/strict_param.rst>`_
+- `void_return <./../rules/function_notation/void_return.rst>`_
 - `yield_from_array_to_yields <./../rules/array_notation/yield_from_array_to_yields.rst>`_
 
 Disabled rules

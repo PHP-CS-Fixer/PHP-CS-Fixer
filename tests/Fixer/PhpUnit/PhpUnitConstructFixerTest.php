@@ -15,7 +15,11 @@ declare(strict_types=1);
 namespace PhpCsFixer\Tests\Fixer\PhpUnit;
 
 use PhpCsFixer\ConfigurationException\InvalidFixerConfigurationException;
+use PhpCsFixer\Fixer\PhpUnit\PhpUnitConstructFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -30,6 +34,7 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(PhpUnitConstructFixer::class)]
 final class PhpUnitConstructFixerTest extends AbstractFixerTestCase
 {
     /**
@@ -37,6 +42,7 @@ final class PhpUnitConstructFixerTest extends AbstractFixerTestCase
      *
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null, ?array $configuration = null): void
     {
         if (null !== $configuration) {
@@ -49,7 +55,7 @@ final class PhpUnitConstructFixerTest extends AbstractFixerTestCase
                 $this->fixer->configure(['assertions' => [$method]]);
                 $this->doTest(
                     $expected,
-                    null !== $input && str_contains($input, $method) ? $input : null
+                    null !== $input && str_contains($input, $method) ? $input : null,
                 );
             }
         }
@@ -130,7 +136,7 @@ final class PhpUnitConstructFixerTest extends AbstractFixerTestCase
                 if (isset($case[1])) {
                     $case[1] = self::generateTest($case[1]);
                 }
-            }
+            },
         );
 
         yield from array_merge(
@@ -155,7 +161,7 @@ final class PhpUnitConstructFixerTest extends AbstractFixerTestCase
             self::generateCases('$this->assert%s%s($a, "%s", "%s");', '$this->assert%s(%s, $a, "%s", "%s");'),
             self::generateCases('static::assert%s%s($a); //%s %s', 'static::assert%s(%s, $a); //%s %s'),
             self::generateCases('STATIC::assert%s%s($a); //%s %s', 'STATIC::assert%s(%s, $a); //%s %s'),
-            self::generateCases('self::assert%s%s($a); //%s %s', 'self::assert%s(%s, $a); //%s %s')
+            self::generateCases('self::assert%s%s($a); //%s %s', 'self::assert%s(%s, $a); //%s %s'),
         );
 
         yield [
@@ -184,10 +190,52 @@ final class PhpUnitConstructFixerTest extends AbstractFixerTestCase
     }
 
     /**
+     * @dataProvider provideFix80Cases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideFix80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testFix80(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix80Cases(): iterable
+    {
+        yield 'assertTrue has no actual parameter' => [
+            self::generateTest('self::assertSame(true, actual: $value);'),
+        ];
+
+        yield 'named actual after the message' => [
+            self::generateTest('$this->assertNotEquals(false, message: "check", actual: $value);'),
+        ];
+
+        yield 'unpacking can supply the actual parameter by name' => [
+            self::generateTest('self::assertSame(true, ...["actual" => true]);'),
+        ];
+
+        yield 'assertNull preserves the actual parameter name' => [
+            self::generateTest('self::assertNull(actual: $value);'),
+            self::generateTest('self::assertSame(null, actual: $value);'),
+        ];
+
+        yield 'the message parameter keeps its name' => [
+            self::generateTest('$this->assertTrue($value, message: "check");'),
+            self::generateTest('$this->assertSame(true, $value, message: "check");'),
+        ];
+    }
+
+    /**
      * @dataProvider provideFix81Cases
      *
-     * @requires PHP 8.1
+     * @requires PHP >= 8.1.0
      */
+    #[DataProvider('provideFix81Cases')]
+    #[RequiresPhp('>= 8.1.0')]
     public function testFix81(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
@@ -200,6 +248,45 @@ final class PhpUnitConstructFixerTest extends AbstractFixerTestCase
     {
         yield [
             self::generateTest('$this->assertEquals(...);'),
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix86Cases
+     *
+     * @requires PHP >= 8.6.0
+     */
+    #[DataProvider('provideFix86Cases')]
+    #[RequiresPhp('>= 8.6.0')]
+    public function testFix86(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix86Cases(): iterable
+    {
+        yield 'preserve the name of the actual parameter' => [
+            self::generateTest('$f = self::assertSame(true, ?); $f(actual: true);'),
+        ];
+
+        yield 'named placeholders in a different order' => [
+            self::generateTest('$f = $this->assertEquals(false, message: ?, actual: ?);'),
+        ];
+
+        yield 'variadic placeholder' => [
+            self::generateTest('$f = static::assertNotSame(false, ...);'),
+        ];
+
+        yield 'placeholder after a bound actual value' => [
+            self::generateTest('$f = $this->assertNotEquals(null, $value, ?);'),
+        ];
+
+        yield 'nested partial application' => [
+            self::generateTest('$this->assertTrue(check(trim(?)));'),
+            self::generateTest('$this->assertSame(true, check(trim(?)));'),
         ];
     }
 

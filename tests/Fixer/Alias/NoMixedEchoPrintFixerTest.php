@@ -17,6 +17,8 @@ namespace PhpCsFixer\Tests\Fixer\Alias;
 use PhpCsFixer\ConfigurationException\InvalidFixerConfigurationException;
 use PhpCsFixer\Fixer\Alias\NoMixedEchoPrintFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @internal
@@ -31,6 +33,7 @@ use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
  */
+#[CoversClass(NoMixedEchoPrintFixer::class)]
 final class NoMixedEchoPrintFixerTest extends AbstractFixerTestCase
 {
     /**
@@ -38,6 +41,7 @@ final class NoMixedEchoPrintFixerTest extends AbstractFixerTestCase
      *
      * @dataProvider provideFixCases
      */
+    #[DataProvider('provideFixCases')]
     public function testFix(string $expected, ?string $input = null, array $configuration = []): void
     {
         $this->fixer->configure($configuration);
@@ -49,6 +53,26 @@ final class NoMixedEchoPrintFixerTest extends AbstractFixerTestCase
      */
     public static function provideFixCases(): iterable
     {
+        yield ['<?php print "test" and die;', null, ['use' => 'echo']];
+
+        yield ['<?php print foo($a and $b) or bar();', null, ['use' => 'echo']];
+
+        yield ['<?php print "test" xor $a ?>', null, ['use' => 'echo']];
+
+        yield ['<?php echo "test" and die;', null, ['use' => 'print']];
+
+        yield [
+            '<?php echo foo($a and $b); $c and $d;',
+            '<?php print foo($a and $b); $c and $d;',
+            ['use' => 'echo'],
+        ];
+
+        yield [
+            '<?php print foo($a and $b); $c and $d;',
+            '<?php echo foo($a and $b); $c and $d;',
+            ['use' => 'print'],
+        ];
+
         yield [
             '<?php
                 print "test";
@@ -80,6 +104,32 @@ final class NoMixedEchoPrintFixerTest extends AbstractFixerTestCase
                 echo "This ", "string ", "was ", "made ", "with multiple parameters.";
                 ',
             null,
+            ['use' => 'print'],
+        ];
+
+        yield [
+            '<?php echo render(static function () { return "a"; }), PHP_EOL;',
+            null,
+            ['use' => 'print'],
+        ];
+
+        yield [
+            '<?php print render(static function () { return "a"; });',
+            '<?php echo render(static function () { return "a"; });',
+            ['use' => 'print'],
+        ];
+
+        yield [
+            '<?php print new class {
+                private const A = "a", B = "b";
+
+                public function __toString(): string { return self::A.self::B; }
+            };',
+            '<?php echo new class {
+                private const A = "a", B = "b";
+
+                public function __toString(): string { return self::A.self::B; }
+            };',
             ['use' => 'print'],
         ];
 
@@ -347,12 +397,13 @@ final class NoMixedEchoPrintFixerTest extends AbstractFixerTestCase
      *
      * @dataProvider provideInvalidConfigurationCases
      */
+    #[DataProvider('provideInvalidConfigurationCases')]
     public function testInvalidConfiguration(array $wrongConfig, string $expectedMessage): void
     {
         $this->expectException(InvalidFixerConfigurationException::class);
         $this->expectExceptionMessageMatches($expectedMessage);
 
-        $this->fixer->configure($wrongConfig);
+        $this->fixer->configure($wrongConfig); // @phpstan-ignore argument.type
     }
 
     /**

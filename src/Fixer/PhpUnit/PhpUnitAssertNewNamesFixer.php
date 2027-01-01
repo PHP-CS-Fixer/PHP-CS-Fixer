@@ -50,11 +50,11 @@ final class PhpUnitAssertNewNamesFixer extends AbstractPhpUnitFixer
                             }
                         }
 
-                        PHP
+                        PHP,
                 ),
             ],
             null,
-            'Fixer could be risky if one is overriding PHPUnit\'s native methods.'
+            'Fixer could be risky if one is overriding PHPUnit\'s native methods.',
         );
     }
 
@@ -91,9 +91,9 @@ final class PhpUnitAssertNewNamesFixer extends AbstractPhpUnitFixer
             'assertdirectorynotexists' => 'assertDirectoryDoesNotExist',
             'assertfilenotexists' => 'assertFileDoesNotExist',
             'assertdirectorynotisreadable' => 'assertDirectoryIsNotReadable',
-            'assertdirectorynotiswritable' => 'assertDirectoryIsNotWriteable',
+            'assertdirectorynotiswritable' => 'assertDirectoryIsNotWritable',
             'assertfilenotisreadable' => 'assertFileIsNotReadable',
-            'assertfilenotiswritable' => 'assertFileIsNotWriteable',
+            'assertfilenotiswritable' => 'assertFileIsNotWritable',
             'assertregexp' => 'assertMatchesRegularExpression',
             'assertnotregexp' => 'assertDoesNotMatchRegularExpression',
         ];

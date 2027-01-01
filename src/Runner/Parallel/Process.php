@@ -65,12 +65,20 @@ final class Process
     }
 
     /**
-     * @param callable(array<array-key, mixed> $json): void  $onData  callback to be called when data is received from the parallelisation operator
-     * @param callable(\Throwable $exception): void          $onError callback to be called when an exception occurs
-     * @param callable(?int $exitCode, string $output): void $onExit  callback to be called when the process exits
+     * @param callable(array<array-key, mixed> $json): void                    $onData  callback to be called when data is received from the parallelisation operator
+     * @param callable(\Throwable $exception): void                            $onError callback to be called when an exception occurs
+     * @param callable(?int $exitCode, string $output, ?int $termSignal): void $onExit  callback to be called when the process exits
      */
     public function start(callable $onData, callable $onError, callable $onExit): void
     {
+        $sysTempDir = sys_get_temp_dir();
+        if (!is_writable($sysTempDir)) {
+            throw new ParallelisationException(\sprintf(
+                'Failed creating temp file as sys_get_temp_dir="%s" is not writable.',
+                $sysTempDir,
+            ));
+        }
+
         $stdOut = tmpfile();
         if (false === $stdOut) {
             throw new ParallelisationException('Failed creating temp file for stdOut.');
@@ -86,12 +94,20 @@ final class Process
         $this->onData = $onData;
         $this->onError = $onError;
 
-        $this->process = new ReactProcess($this->command, null, null, [
+        $descriptors = [
             1 => $this->stdOut,
             2 => $this->stdErr,
-        ]);
+        ];
+
+        // Nothing is written to this pipe, the worker watches it to know when the runner is gone.
+        // Process pipes are not supported on Windows.
+        if ('\\' !== \DIRECTORY_SEPARATOR) {
+            $descriptors[0] = ['pipe', 'r'];
+        }
+
+        $this->process = new ReactProcess($this->command, null, null, $descriptors);
         $this->process->start($this->loop);
-        $this->process->on('exit', function ($exitCode) use ($onExit): void {
+        $this->process->on('exit', function ($exitCode, $termSignal = null) use ($onExit): void {
             $this->cancelTimer();
 
             $output = '';
@@ -107,7 +123,7 @@ final class Process
                 $output .= $stdErr;
             }
 
-            $onExit($exitCode, $output);
+            $onExit($exitCode, $output, $termSignal);
 
             fclose($this->stdOut);
             fclose($this->stdErr);
@@ -125,7 +141,7 @@ final class Process
 
         if (null === $this->in) {
             throw new ParallelisationException(
-                'Process not connected with parallelisation operator, ensure `bindConnection()` was called'
+                'Process not connected with parallelisation operator, ensure `bindConnection()` was called',
             );
         }
 
@@ -135,8 +151,8 @@ final class Process
                 new \Exception(
                     \sprintf(
                         'Child process timed out after %d seconds. Try making it longer using `ParallelConfig`.',
-                        $this->timeoutSeconds
-                    )
+                        $this->timeoutSeconds,
+                    ),
                 )
             );
         });
@@ -153,7 +169,10 @@ final class Process
             $pipe->close();
         }
 
+        // Worker that is not connected yet can't be told that there is nothing to do
         if (null === $this->in) {
+            $this->process->terminate();
+
             return;
         }
 

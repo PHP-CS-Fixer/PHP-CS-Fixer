@@ -93,29 +93,27 @@ final class ComposerJsonReader
 
     private static function getMinSemVer(?string $version): ?string
     {
-        if ('' === $version || null === $version) {
+        $version = trim($version ?? '', TrimCharacters::DEFAULT);
+        if ('' === $version) {
             return null;
         }
 
         /** @var non-empty-list<string> $arr */
-        $arr = Preg::split('/\s*\|\|?\s*/', trim($version));
+        $arr = Preg::split('/\s*\|\|?\s*/', $version);
 
-        $arr = array_map(static function ($v) {
-            $v = ltrim($v, '^~>= ');
+        $arr = \array_map(static function ($v) {
+            $v = ltrim($v, 'v^~>= ');
+
+            $v = substr($v, 0, strcspn($v, ' ,-'));
 
             if (str_ends_with($v, '.*')) {
                 $v = substr($v, 0, -\strlen('.*'));
             }
 
-            $space = strpos($v, ' ');
-            if (false !== $space) {
-                $v = substr($v, 0, $space);
-            }
-
             return $v;
         }, $arr);
 
-        $textVersion = array_find($arr, static fn ($v) => true === Preg::match('/^\D/', $v));
+        $textVersion = array_find($arr, static fn ($v): bool => true === Preg::match('/^\D/', $v));
 
         if (null !== $textVersion) {
             return null;
@@ -137,16 +135,20 @@ final class ComposerJsonReader
     {
         $version = [];
 
-        if (isset($composerJson['config']['platform']['php'])) {
-            $version[] = $composerJson['config']['platform']['php'];
-        }
+        // @see https://getcomposer.org/doc/articles/composer-platform-dependencies.md#different-types-of-platform-packages
+        foreach (['php', 'php-64bit', 'php-ipv6', 'php-zts', 'php-debug'] as $platform) {
+            $platformVersion = $composerJson['config']['platform'][$platform] ?? null;
+            if (\is_string($platformVersion)) {
+                $version[] = $platformVersion;
+            }
 
-        if (isset($composerJson['require-dev']['php'])) {
-            $version[] = $composerJson['require-dev']['php'];
-        }
+            if (isset($composerJson['require-dev'][$platform])) {
+                $version[] = $composerJson['require-dev'][$platform];
+            }
 
-        if (isset($composerJson['require']['php'])) {
-            $version[] = $composerJson['require']['php'];
+            if (isset($composerJson['require'][$platform])) {
+                $version[] = $composerJson['require'][$platform];
+            }
         }
 
         if (\count($version) > 0) {

@@ -24,6 +24,8 @@ Allowed types: ``bool``
 
 Default value: ``false``
 
+Default value (future-mode): ``true``
+
 Examples
 --------
 
@@ -90,6 +92,10 @@ The rule is part of the following rule sets:
   ``['after_heredoc' => true]``
 
 - `@PHP8x5Migration <./../../ruleSets/PHP8x5Migration.rst>`_ with config:
+
+  ``['after_heredoc' => true]``
+
+- `@PHP8x6Migration <./../../ruleSets/PHP8x6Migration.rst>`_ with config:
 
   ``['after_heredoc' => true]``
 

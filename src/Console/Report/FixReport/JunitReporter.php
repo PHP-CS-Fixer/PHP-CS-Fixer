@@ -16,6 +16,7 @@ namespace PhpCsFixer\Console\Report\FixReport;
 
 use PhpCsFixer\Console\Application;
 use PhpCsFixer\Preg;
+use PhpCsFixer\TrimCharacters;
 use Symfony\Component\Console\Formatter\OutputFormatter;
 
 /**
@@ -66,8 +67,8 @@ final class JunitReporter implements ReporterInterface
                 'time',
                 \sprintf(
                     '%.3f',
-                    $reportSummary->getTime() / 1_000
-                )
+                    $reportSummary->getTime() / 1_000,
+                ),
             );
         }
 
@@ -102,7 +103,7 @@ final class JunitReporter implements ReporterInterface
                 $dom,
                 $file,
                 $fixResult,
-                $reportSummary->shouldAddAppliedFixers()
+                $reportSummary->shouldAddAppliedFixers(),
             );
             $testsuite->appendChild($testcase);
             $assertionsCount += (int) $testcase->getAttribute('assertions');
@@ -115,7 +116,7 @@ final class JunitReporter implements ReporterInterface
     }
 
     /**
-     * @param array{appliedFixers: list<string>, diff: string} $fixResult
+     * @param array{appliedFixers: list<string>, diff: string, newContent?: string} $fixResult
      */
     private function createFailedTestCase(\DOMDocument $dom, string $file, array $fixResult, bool $shouldAddAppliedFixers): \DOMElement
     {
@@ -146,7 +147,7 @@ final class JunitReporter implements ReporterInterface
             $failureContent .= "\nDiff:\n---------------\n\n".$fixResult['diff'];
         }
 
-        $failure->appendChild($dom->createCDATASection(trim($failureContent)));
+        $failure->appendChild($dom->createCDATASection(trim($failureContent, TrimCharacters::DEFAULT)));
 
         return $testcase;
     }

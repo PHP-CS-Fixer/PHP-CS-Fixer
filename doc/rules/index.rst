@@ -14,12 +14,12 @@ Alias
 - `ereg_to_preg <./alias/ereg_to_preg.rst>`_ *(risky)*
 
   Replace deprecated ``ereg`` regular expression functions with ``preg``.
-- `mb_str_functions <./alias/mb_str_functions.rst>`_ *(risky)*
+- `mb_str_functions <./alias/mb_str_functions.rst>`_ *(risky, configurable)*
 
   Replace non multibyte-safe functions with corresponding mb function.
 - `modernize_strpos <./alias/modernize_strpos.rst>`_ *(risky, configurable)*
 
-  Replace ``strpos()`` and ``stripos()`` calls with ``str_starts_with()`` or ``str_contains()`` if possible.
+  Replace ``strpos()|mb_strpos()`` and ``stripos()|mb_stripos()`` calls with ``str_starts_with()`` or ``str_contains()`` if possible.
 - `no_alias_functions <./alias/no_alias_functions.rst>`_ *(risky, configurable)*
 
   Master functions shall be used instead of aliases.
@@ -45,6 +45,9 @@ Array Notation
 - `array_syntax <./array_notation/array_syntax.rst>`_ *(configurable)*
 
   PHP arrays should be declared using the configured syntax.
+- `fully_multiline_array <./array_notation/fully_multiline_array.rst>`_
+
+  An array that spans multiple lines must have each element on its own line, with the opening bracket at the end of its line and the closing bracket on a line of its own.
 - `no_multiline_whitespace_around_double_arrow <./array_notation/no_multiline_whitespace_around_double_arrow.rst>`_
 
   Operator ``=>`` should not be surrounded by multi-line whitespaces.
@@ -54,6 +57,9 @@ Array Notation
 - `no_whitespace_before_comma_in_array <./array_notation/no_whitespace_before_comma_in_array.rst>`_ *(configurable)*
 
   In array declaration, there MUST NOT be a whitespace before each comma.
+- `no_whitespace_in_empty_array <./array_notation/no_whitespace_in_empty_array.rst>`_
+
+  Empty arrays should not contain only whitespace.
 - `normalize_index_brace <./array_notation/normalize_index_brace.rst>`_
 
   Array index should always be written by using square braces.
@@ -73,6 +79,9 @@ Array Notation
 Attribute Notation
 ------------------
 
+- `attribute_block_no_spaces <./attribute_notation/attribute_block_no_spaces.rst>`_
+
+  Remove spaces before and after the attributes block.
 - `attribute_empty_parentheses <./attribute_notation/attribute_empty_parentheses.rst>`_ *(configurable)*
 
   PHP attributes declared without arguments must (not) be followed by empty parentheses.
@@ -194,6 +203,9 @@ Class Notation
 - `final_public_method_for_abstract_class <./class_notation/final_public_method_for_abstract_class.rst>`_ *(risky)*
 
   All ``public`` methods of ``abstract`` classes should be ``final``.
+- `modern_serialization_methods <./class_notation/modern_serialization_methods.rst>`_ *(risky)*
+
+  Use new serialization methods ``__serialize`` and ``__unserialize`` instead of deprecated ones ``__sleep`` and ``__wakeup``.
 - `modifier_keywords <./class_notation/modifier_keywords.rst>`_ *(configurable)*
 
   Classes, constants, properties, and methods MUST have visibility declared, and keyword modifiers MUST be in the following order: inheritance modifier (``abstract`` or ``final``), visibility modifier (``public``, ``protected``, or ``private``), set-visibility modifier (``public(set)``, ``protected(set)``, or ``private(set)``), scope modifier (``static``), mutation modifier (``readonly``), type declaration, name.
@@ -206,6 +218,9 @@ Class Notation
 - `no_php4_constructor <./class_notation/no_php4_constructor.rst>`_ *(risky)*
 
   Convert PHP4-style constructors to ``__construct``.
+- `no_redundant_readonly_property <./class_notation/no_redundant_readonly_property.rst>`_
+
+  Removes redundant readonly from properties in readonly classes.
 - `no_unneeded_final_method <./class_notation/no_unneeded_final_method.rst>`_ *(risky, configurable)*
 
   Removes ``final`` from methods where possible.
@@ -309,6 +324,9 @@ Control Structure
 - `include <./control_structure/include.rst>`_
 
   Include/Require and file path should be divided with a single space. File path should not be placed within parentheses.
+- `multiline_control_structure_condition <./control_structure/multiline_control_structure_condition.rst>`_ *(configurable)*
+
+  A control structure condition with multiple predicates must have each predicate on its own line, with the opening parenthesis at the end of its line and the closing parenthesis on a line of its own.
 - `no_alternative_syntax <./control_structure/no_alternative_syntax.rst>`_ *(configurable)*
 
   Replace control structure alternative syntax to use braces.
@@ -339,7 +357,7 @@ Control Structure
 - `switch_case_semicolon_to_colon <./control_structure/switch_case_semicolon_to_colon.rst>`_
 
   A case should be followed by a colon and not a semicolon.
-- `switch_case_space <./control_structure/switch_case_space.rst>`_
+- `switch_case_space <./control_structure/switch_case_space.rst>`_ *(deprecated)*
 
   Removes extra spaces between colon and case value.
 - `switch_continue_to_break <./control_structure/switch_continue_to_break.rst>`_
@@ -347,7 +365,7 @@ Control Structure
   Switch case must not be ended with ``continue`` but with ``break``.
 - `trailing_comma_in_multiline <./control_structure/trailing_comma_in_multiline.rst>`_ *(configurable)*
 
-  Arguments lists, array destructuring lists, arrays that are multi-line, ``match``-lines and parameters lists must have a trailing comma.
+  Arguments lists, array destructuring lists, arrays that are multi-line, closure ``use`` lists, ``match``-lines and parameters lists must have a trailing comma.
 - `yoda_style <./control_structure/yoda_style.rst>`_ *(configurable)*
 
   Write conditions in Yoda style (``true``), non-Yoda style (``['equal' => false, 'identical' => false, 'less_and_greater' => false]``) or ignore those conditions (``null``) based on configuration.
@@ -377,6 +395,9 @@ Function Notation
 - `date_time_create_from_format_call <./function_notation/date_time_create_from_format_call.rst>`_ *(risky)*
 
   The first argument of ``DateTime::createFromFormat`` method must start with ``!``.
+- `define_call <./function_notation/define_call.rst>`_ *(risky)*
+
+  Function ``define`` must not be called with the deprecated ``case_insensitive`` argument.
 - `fopen_flag_order <./function_notation/fopen_flag_order.rst>`_ *(risky)*
 
   Order the flags in ``fopen`` calls, ``b`` and ``t`` must be last.
@@ -392,7 +413,7 @@ Function Notation
 - `implode_call <./function_notation/implode_call.rst>`_ *(risky)*
 
   Function ``implode`` must be called with 2 arguments in the documented order.
-- `lambda_not_used_import <./function_notation/lambda_not_used_import.rst>`_
+- `lambda_not_used_import <./function_notation/lambda_not_used_import.rst>`_ *(risky)*
 
   Lambda must not import variables it doesn't use.
 - `method_argument_space <./function_notation/method_argument_space.rst>`_ *(configurable)*
@@ -434,7 +455,7 @@ Function Notation
 - `regular_callable_call <./function_notation/regular_callable_call.rst>`_ *(risky)*
 
   Callables must be called without using ``call_user_func*`` when possible.
-- `return_type_declaration <./function_notation/return_type_declaration.rst>`_ *(configurable)*
+- `return_type_declaration <./function_notation/return_type_declaration.rst>`_ *(deprecated, configurable)*
 
   Adjust spacing around colon in return type declarations and backed enum types.
 - `single_line_throw <./function_notation/single_line_throw.rst>`_
@@ -446,7 +467,7 @@ Function Notation
 - `use_arrow_functions <./function_notation/use_arrow_functions.rst>`_ *(risky)*
 
   Anonymous functions with return as the only statement must use arrow functions.
-- `void_return <./function_notation/void_return.rst>`_ *(risky)*
+- `void_return <./function_notation/void_return.rst>`_ *(risky, configurable)*
 
   Add ``void`` return type to functions with missing or empty return statements, but priority is given to ``@return`` annotations.
 
@@ -508,6 +529,9 @@ Language Construct
 - `error_suppression <./language_construct/error_suppression.rst>`_ *(risky, configurable)*
 
   Error control operator should be added to deprecation notices and/or removed from other cases.
+- `exit_parentheses <./language_construct/exit_parentheses.rst>`_
+
+  Language constructs ``exit`` and ``die`` must be called with parentheses.
 - `explicit_indirect_variable <./language_construct/explicit_indirect_variable.rst>`_
 
   Add curly braces to indirect variables to make them clear to understand.
@@ -587,9 +611,12 @@ Operator
 - `logical_operators <./operator/logical_operators.rst>`_ *(risky)*
 
   Use ``&&`` and ``||`` logical operators instead of ``and`` and ``or``.
-- `long_to_shorthand_operator <./operator/long_to_shorthand_operator.rst>`_ *(risky)*
+- `long_to_shorthand_operator <./operator/long_to_shorthand_operator.rst>`_
 
   Shorthand notation for operators should be used if possible.
+- `long_to_shorthand_operator_for_complex_targets <./operator/long_to_shorthand_operator_for_complex_targets.rst>`_ *(risky)*
+
+  Shorthand notation for operators should be used if possible, also for non-plain-variable assignment targets (member access, offsets, ...).
 - `new_expression_parentheses <./operator/new_expression_parentheses.rst>`_ *(configurable)*
 
   All ``new`` expressions with a further call must (not) be wrapped in parentheses.
@@ -664,7 +691,7 @@ PHPUnit
 - `php_unit_assert_new_names <./php_unit/php_unit_assert_new_names.rst>`_ *(risky)*
 
   Rename deprecated PHPUnit assertions like ``assertFileNotExists`` to new methods like ``assertFileDoesNotExist``.
-- `php_unit_attributes <./php_unit/php_unit_attributes.rst>`_ *(configurable)*
+- `php_unit_attributes <./php_unit/php_unit_attributes.rst>`_ *(risky, configurable)*
 
   PHPUnit attributes must be used over their respective PHPDoc-based annotations.
 - `php_unit_construct <./php_unit/php_unit_construct.rst>`_ *(risky, configurable)*
@@ -672,7 +699,7 @@ PHPUnit
   PHPUnit assertion method calls like ``->assertSame(true, $foo)`` should be written with dedicated method like ``->assertTrue($foo)``.
 - `php_unit_data_provider_method_order <./php_unit/php_unit_data_provider_method_order.rst>`_ *(configurable)*
 
-  Data provider method must be placed after/before the last/first test where used.
+  Data provider methods must be grouped with the tests that use them.
 - `php_unit_data_provider_name <./php_unit/php_unit_data_provider_name.rst>`_ *(risky, configurable)*
 
   Data provider names must match the name of the test.
@@ -688,6 +715,9 @@ PHPUnit
 - `php_unit_dedicate_assert_internal_type <./php_unit/php_unit_dedicate_assert_internal_type.rst>`_ *(risky, configurable)*
 
   PHPUnit assertions like ``assertIsArray`` should be used over ``assertInternalType``.
+- `php_unit_does_not_perform_assertions_annotation <./php_unit/php_unit_does_not_perform_assertions_annotation.rst>`_ *(risky)*
+
+  Usages of the ``@doesNotPerformAssertions`` annotation MUST be replaced by the ``->expectNotToPerformAssertions()`` method.
 - `php_unit_expectation <./php_unit/php_unit_expectation.rst>`_ *(risky, configurable)*
 
   Usages of ``->setExpectedException*`` methods MUST be replaced by ``->expectException*`` methods.
@@ -712,6 +742,9 @@ PHPUnit
 - `php_unit_no_expectation_annotation <./php_unit/php_unit_no_expectation_annotation.rst>`_ *(risky, configurable)*
 
   Usages of ``@expectedException*`` annotations MUST be replaced by ``->setExpectedException*`` methods.
+- `php_unit_scenario_annotation <./php_unit/php_unit_scenario_annotation.rst>`_ *(risky)*
+
+  Replace legacy PHPUnit ``@scenario`` annotations with ``@test``.
 - `php_unit_set_up_tear_down_visibility <./php_unit/php_unit_set_up_tear_down_visibility.rst>`_ *(risky)*
 
   Changes the visibility of the ``setUp()`` and ``tearDown()`` functions of PHPUnit to ``protected``, to match the PHPUnit TestCase.
@@ -726,7 +759,7 @@ PHPUnit
   Adds or removes @test annotations from tests, following configuration.
 - `php_unit_test_case_static_method_calls <./php_unit/php_unit_test_case_static_method_calls.rst>`_ *(risky, configurable)*
 
-  Calls to ``PHPUnit\Framework\TestCase`` static methods must all be of the same type, either ``$this->``, ``self::`` or ``static::``.
+  Calls to ``PHPUnit\Framework\TestCase`` static methods (like assertions) must all be of the same type, either ``$this->``, ``self::`` or ``static::``.
 - `php_unit_test_class_requires_covers <./php_unit/php_unit_test_class_requires_covers.rst>`_
 
   Adds a default ``@coversNothing`` annotation to PHPUnit test classes that have no ``@covers*`` annotation.
@@ -772,16 +805,25 @@ PHPDoc
   Fixes PHPDoc inline tags.
 - `phpdoc_line_span <./phpdoc/phpdoc_line_span.rst>`_ *(configurable)*
 
-  Changes doc blocks from single to multi line, or reversed. Works for class constants, properties and methods only.
+  Changes doc blocks from single to multi line, or reversed.
 - `phpdoc_list_type <./phpdoc/phpdoc_list_type.rst>`_ *(risky)*
 
   PHPDoc ``list`` type must be used instead of ``array`` without a key.
+- `phpdoc_multiline_shape <./phpdoc/phpdoc_multiline_shape.rst>`_ *(configurable)*
+
+  A PHPDoc array, list or object shape must have each item on its own line.
+- `phpdoc_multiline_throws <./phpdoc/phpdoc_multiline_throws.rst>`_ *(configurable)*
+
+  Throws annotations should be either in union or multiline format.
 - `phpdoc_no_access <./phpdoc/phpdoc_no_access.rst>`_
 
   ``@access`` annotations must be removed from PHPDoc.
 - `phpdoc_no_alias_tag <./phpdoc/phpdoc_no_alias_tag.rst>`_ *(configurable)*
 
   No alias PHPDoc tags should be used.
+- `phpdoc_no_duplicate_types <./phpdoc/phpdoc_no_duplicate_types.rst>`_
+
+  Removes duplicate PHPDoc types.
 - `phpdoc_no_empty_return <./phpdoc/phpdoc_no_empty_return.rst>`_
 
   ``@return void`` and ``@return null`` annotations must be removed from PHPDoc.
@@ -791,6 +833,9 @@ PHPDoc
 - `phpdoc_no_useless_inheritdoc <./phpdoc/phpdoc_no_useless_inheritdoc.rst>`_
 
   Classy that does not inherit must not have ``@inheritdoc`` tags.
+- `phpdoc_nullable_type <./phpdoc/phpdoc_nullable_type.rst>`_ *(configurable)*
+
+  Nullable PHPDoc types should be standardised using configured syntax.
 - `phpdoc_order_by_value <./phpdoc/phpdoc_order_by_value.rst>`_ *(configurable)*
 
   Order PHPDoc tags by value.
@@ -809,6 +854,9 @@ PHPDoc
 - `phpdoc_separation <./phpdoc/phpdoc_separation.rst>`_ *(configurable)*
 
   Annotations in PHPDoc should be grouped together so that annotations of the same type immediately follow each other. Annotations of a different type are separated by a single blank line.
+- `phpdoc_shape_key_order <./phpdoc/phpdoc_shape_key_order.rst>`_ *(configurable)*
+
+  The keys of a PHPDoc array shape and the properties of a PHPDoc object shape must be sorted alphabetically.
 - `phpdoc_single_line_var_spacing <./phpdoc/phpdoc_single_line_var_spacing.rst>`_
 
   Single line ``@var`` PHPDoc should have proper spacing.
@@ -827,15 +875,24 @@ PHPDoc
 - `phpdoc_to_comment <./phpdoc/phpdoc_to_comment.rst>`_ *(configurable)*
 
   Docblocks should only be used on structural elements.
+- `phpdoc_trailing_comma_in_multiline_shape <./phpdoc/phpdoc_trailing_comma_in_multiline_shape.rst>`_ *(configurable)*
+
+  A PHPDoc array, list or object shape that spans multiple lines must have a trailing comma after its last item.
 - `phpdoc_trim_consecutive_blank_line_separation <./phpdoc/phpdoc_trim_consecutive_blank_line_separation.rst>`_
 
   Removes extra blank lines after summary and after description in PHPDoc.
 - `phpdoc_trim <./phpdoc/phpdoc_trim.rst>`_
 
   PHPDoc should start and end with content, excluding the very first and last line of the docblocks.
+- `phpdoc_type_indentation <./phpdoc/phpdoc_type_indentation.rst>`_
+
+  A PHPDoc type that spans multiple lines must be indented by one level for each line that opens a bracket which is not yet closed.
 - `phpdoc_types <./phpdoc/phpdoc_types.rst>`_ *(configurable)*
 
   The correct case must be used for standard PHP types in PHPDoc.
+- `phpdoc_types_no_duplicates <./phpdoc/phpdoc_types_no_duplicates.rst>`_ *(deprecated)*
+
+  Removes duplicate PHPDoc types.
 - `phpdoc_types_order <./phpdoc/phpdoc_types_order.rst>`_ *(configurable)*
 
   Sorts PHPDoc types.
@@ -852,7 +909,7 @@ Return Notation
 - `no_useless_return <./return_notation/no_useless_return.rst>`_
 
   There should not be an empty ``return`` statement at the end of a function.
-- `return_assignment <./return_notation/return_assignment.rst>`_
+- `return_assignment <./return_notation/return_assignment.rst>`_ *(configurable)*
 
   Local, dynamic and directly referenced variables should not be assigned and directly returned by a function or method.
 - `simplified_null_return <./return_notation/simplified_null_return.rst>`_
@@ -883,7 +940,7 @@ Strict
 
 - `declare_strict_types <./strict/declare_strict_types.rst>`_ *(risky, configurable)*
 
-  Force strict types declaration in all files.
+  Force a strict types mode in all files.
 - `strict_comparison <./strict/strict_comparison.rst>`_ *(risky)*
 
   Comparisons should be strict.
@@ -937,12 +994,21 @@ Whitespace
 - `array_indentation <./whitespace/array_indentation.rst>`_
 
   Each element of an array must be indented exactly once.
+- `blank_line_after_statement <./whitespace/blank_line_after_statement.rst>`_ *(configurable)*
+
+  An empty line feed must follow any configured statement.
 - `blank_line_before_statement <./whitespace/blank_line_before_statement.rst>`_ *(configurable)*
 
   An empty line feed must precede any configured statement.
 - `blank_line_between_import_groups <./whitespace/blank_line_between_import_groups.rst>`_
 
   Putting blank lines between ``use`` statement groups.
+- `blank_line_between_statement_groups <./whitespace/blank_line_between_statement_groups.rst>`_
+
+  Groups of statements of different kinds, and invocations on different targets, must be separated by a blank line.
+- `colon_space <./whitespace/colon_space.rst>`_ *(configurable)*
+
+  Adjust spacing around the colon in return type declarations, backed enum types, named arguments, and switch case statements.
 - `compact_nullable_type_declaration <./whitespace/compact_nullable_type_declaration.rst>`_
 
   Remove extra spaces in a nullable type declaration.
@@ -964,7 +1030,7 @@ Whitespace
 - `no_extra_blank_lines <./whitespace/no_extra_blank_lines.rst>`_ *(configurable)*
 
   Removes extra blank lines and/or blank lines following configuration.
-- `no_spaces_around_offset <./whitespace/no_spaces_around_offset.rst>`_ *(configurable)*
+- `no_spaces_around_offset <./whitespace/no_spaces_around_offset.rst>`_ *(deprecated, configurable)*
 
   There MUST NOT be spaces around offset braces.
 - `no_spaces_inside_parenthesis <./whitespace/no_spaces_inside_parenthesis.rst>`_ *(deprecated)*
@@ -979,6 +1045,9 @@ Whitespace
 - `single_blank_line_at_eof <./whitespace/single_blank_line_at_eof.rst>`_
 
   A PHP file without end tag must always end with a single empty line feed.
+- `spaces_around_offset <./whitespace/spaces_around_offset.rst>`_ *(configurable)*
+
+  There must be no space, or a single space, inside and outside of offset braces, as configured.
 - `spaces_inside_parentheses <./whitespace/spaces_inside_parentheses.rst>`_ *(configurable)*
 
   Parentheses must be declared using the configured whitespace.

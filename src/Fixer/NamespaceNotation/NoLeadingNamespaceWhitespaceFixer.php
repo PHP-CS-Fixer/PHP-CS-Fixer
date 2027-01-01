@@ -21,6 +21,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 
 /**
  * @author Bram Gotink <bram@gotink.me>
@@ -46,9 +47,9 @@ final class NoLeadingNamespaceWhitespaceFixer extends AbstractFixer implements W
                          namespace Test8a;
                             namespace Test8b;
 
-                        PHP
+                        PHP,
                 ),
-            ]
+            ],
         );
     }
 
@@ -94,6 +95,6 @@ final class NoLeadingNamespaceWhitespaceFixer extends AbstractFixer implements W
             return false;
         }
 
-        return '' === trim(substr($str, -1));
+        return '' === trim(substr($str, -1), TrimCharacters::DEFAULT);
     }
 }

@@ -21,6 +21,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 
 /**
  * @author Ceeram <ceeram@cakephp.org>
@@ -33,7 +34,7 @@ final class BlankLineAfterOpeningTagFixer extends AbstractFixer implements White
     {
         return new FixerDefinition(
             'Ensure there is no code on the same line as the PHP open tag and it is followed by a blank line.',
-            [new CodeSample("<?php \$a = 1;\n\$b = 1;\n")]
+            [new CodeSample("<?php \$a = 1;\n\$b = 1;\n")],
         );
     }
 
@@ -75,7 +76,7 @@ final class BlankLineAfterOpeningTagFixer extends AbstractFixer implements White
         $token = $tokens[$openTagIndex];
 
         if (!str_contains($token->getContent(), "\n")) {
-            $tokens[$openTagIndex] = new Token([$token->getId(), rtrim($token->getContent()).$lineEnding]);
+            $tokens[$openTagIndex] = new Token([$token->getId(), rtrim($token->getContent(), TrimCharacters::DEFAULT).$lineEnding]);
         }
 
         $newLineIndex = $openTagIndex + 1;

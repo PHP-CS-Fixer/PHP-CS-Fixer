@@ -20,7 +20,8 @@ This rule is CONFIGURABLE
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
 You can configure this rule using the following options: ``after_heredoc``,
-``attribute_placement``, ``keep_multiple_spaces_after_comma``, ``on_multiline``.
+``attribute_placement``, ``keep_multiple_spaces_after_comma``,
+``minimum_number_of_parameters``, ``on_multiline``.
 
 Configuration
 -------------
@@ -33,6 +34,8 @@ Whether the whitespace between heredoc end and comma should be removed.
 Allowed types: ``bool``
 
 Default value: ``false``
+
+Default value (future-mode): ``true``
 
 ``attribute_placement``
 ~~~~~~~~~~~~~~~~~~~~~~~
@@ -52,12 +55,23 @@ Allowed types: ``bool``
 
 Default value: ``false``
 
+``minimum_number_of_parameters``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Minimum number of parameters of a named function or method declaration for its
+parameters to be placed on separate lines, even when the declaration is on a
+single line; ``null`` to disable. Closures and arrow functions are not affected.
+
+Allowed types: ``int`` and ``null``
+
+Default value: ``null``
+
 ``on_multiline``
 ~~~~~~~~~~~~~~~~
 
 Defines how to handle function arguments lists that contain newlines.
 
-Allowed values: ``'ensure_fully_multiline'``, ``'ensure_single_line'`` and ``'ignore'``
+Allowed values: ``'ensure_fully_multiline'``, ``'ensure_single_line'``, ``'ensure_single_line_for_single_argument'`` and ``'ignore'``
 
 Default value: ``'ensure_fully_multiline'``
 
@@ -275,6 +289,48 @@ With configuration: ``['on_multiline' => 'ensure_fully_multiline', 'attribute_pl
 Example #11
 ~~~~~~~~~~~
 
+With configuration: ``['on_multiline' => 'ensure_single_line_for_single_argument']``.
+
+.. code-block:: diff
+
+   --- Original
+   +++ New
+    <?php
+   -function sample(
+   -    $a
+   -) {}
+   -sample(
+   -    1
+   -);
+   +function sample($a) {}
+   +sample(1);
+    sample(
+        1,
+        2
+    );
+
+Example #12
+~~~~~~~~~~~
+
+With configuration: ``['minimum_number_of_parameters' => 2]``.
+
+.. code-block:: diff
+
+   --- Original
+   +++ New
+    <?php
+   -function foo($a, $b) {}
+   +function foo(
+   +    $a,
+   +    $b
+   +) {}
+    function bar($a) {}
+    $baz = function ($a, $b) {};
+    foo(1, 2);
+
+Example #13
+~~~~~~~~~~~
+
 With configuration: ``['after_heredoc' => true]``.
 
 .. code-block:: diff
@@ -360,6 +416,10 @@ The rule is part of the following rule sets:
 
   ``['after_heredoc' => true]``
 
+- `@PHP8x6Migration <./../../ruleSets/PHP8x6Migration.rst>`_ with config:
+
+  ``['after_heredoc' => true]``
+
 - `@PHP73Migration <./../../ruleSets/PHP73Migration.rst>`_ *(deprecated)* with config:
 
   ``['after_heredoc' => true]``
@@ -392,6 +452,10 @@ The rule is part of the following rule sets:
 
   ``['after_heredoc' => true]``
 
+- `@PhpCsFixer <./../../ruleSets/PhpCsFixer.rst>`_ with config:
+
+  ``['after_heredoc' => true, 'on_multiline' => 'ensure_fully_multiline']``
+
 - `@PSR2 <./../../ruleSets/PSR2.rst>`_ with config:
 
   ``['after_heredoc' => false, 'attribute_placement' => 'ignore', 'on_multiline' => 'ensure_fully_multiline']``
@@ -399,10 +463,6 @@ The rule is part of the following rule sets:
 - `@PSR12 <./../../ruleSets/PSR12.rst>`_ with config:
 
   ``['after_heredoc' => false, 'attribute_placement' => 'ignore', 'on_multiline' => 'ensure_fully_multiline']``
-
-- `@PhpCsFixer <./../../ruleSets/PhpCsFixer.rst>`_ with config:
-
-  ``['after_heredoc' => true, 'on_multiline' => 'ensure_fully_multiline']``
 
 - `@Symfony <./../../ruleSets/Symfony.rst>`_ with config:
 

@@ -37,6 +37,8 @@ Allowed types: ``bool``
 
 Default value: ``false``
 
+Default value (future-mode): ``true``
+
 Examples
 --------
 
@@ -58,11 +60,11 @@ Example #1
      * @custom Test!
      *
      * @throws Exception|RuntimeException foo
-   + *
-     * @param string $foo
-   + * @param bool   $bar Bar
+   - * @param string $foo
      *
-   - * @param bool   $bar Bar
+   + * @param string $foo
+     * @param bool   $bar Bar
+   + *
      * @return int  Return the number of changes.
      */
 
@@ -106,9 +108,9 @@ With configuration: ``['groups' => [['author', 'throws', 'custom'], ['return', '
      *
      * @author John Doe
      * @custom Test!
-   + * @throws Exception|RuntimeException foo
-     *
-   - * @throws Exception|RuntimeException foo
+   - *
+     * @throws Exception|RuntimeException foo
+   + *
      * @param string $foo
    - *
      * @param bool   $bar Bar
@@ -127,9 +129,9 @@ With configuration: ``['groups' => [['ORM\\*'], ['Assert\\*']]]``.
     <?php
     /**
      * @ORM\Id
-   + * @ORM\GeneratedValue
-     *
-   - * @ORM\GeneratedValue
+   - *
+     * @ORM\GeneratedValue
+   + *
      * @Assert\NotNull
    - *
      * @Assert\Type("string")

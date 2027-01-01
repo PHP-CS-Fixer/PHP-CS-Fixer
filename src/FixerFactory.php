@@ -33,6 +33,8 @@ use Symfony\Component\Finder\SplFileInfo;
  *
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
  *
+ * @TODO split this class into 2: one representing the factory itself and one representing the collection of fixers
+ *
  * @internal
  *
  * @no-named-arguments Parameter names are not covered by the backward compatibility promise.
@@ -42,12 +44,16 @@ final class FixerFactory
     private FixerNameValidator $nameValidator;
 
     /**
+     * Lazy-loaded, use `getFixers()`.
+     *
      * @var list<FixerInterface>
      */
-    private array $fixers = [];
+    private ?array $fixers = null;
 
     /**
-     * @var array<string, FixerInterface>
+     * Built-in fixers are kept as class names until they are needed.
+     *
+     * @var array<string, class-string<FixerInterface>|FixerInterface>
      */
     private array $fixersByName = [];
 
@@ -58,7 +64,7 @@ final class FixerFactory
 
     public function setWhitespacesConfig(WhitespacesFixerConfig $config): self
     {
-        foreach ($this->fixers as $fixer) {
+        foreach ($this->resolveFixers() as $fixer) {
             if ($fixer instanceof WhitespacesAwareFixerInterface) {
                 $fixer->setWhitespacesConfig($config);
             }
@@ -72,9 +78,25 @@ final class FixerFactory
      */
     public function getFixers(): array
     {
-        $this->fixers = Utils::sortFixers($this->fixers);
+        $this->fixers = Utils::sortFixers($this->resolveFixers());
 
         return $this->fixers;
+    }
+
+    /**
+     * Get fixer by its name. A built-in fixer is instantiated when it is first needed.
+     */
+    public function getFixer(string $name): FixerInterface
+    {
+        if (!isset($this->fixersByName[$name])) {
+            throw new \UnexpectedValueException(\sprintf('Rule "%s" does not exist.', $name));
+        }
+
+        if (\is_string($this->fixersByName[$name])) {
+            $this->fixersByName[$name] = new $this->fixersByName[$name]();
+        }
+
+        return $this->fixersByName[$name];
     }
 
     /**
@@ -85,7 +107,7 @@ final class FixerFactory
         static $builtInFixers = null;
 
         if (null === $builtInFixers) {
-            /** @var list<class-string<FixerInterface>> */
+            /** @var list<array{string, class-string<FixerInterface>}> */
             $builtInFixers = [];
 
             $finder = SymfonyFinder::create()->files()
@@ -98,15 +120,19 @@ final class FixerFactory
             /** @var SplFileInfo $file */
             foreach ($finder as $file) {
                 $relativeNamespace = $file->getRelativePath();
+
+                /** @var class-string<FixerInterface> $fixerClass */
                 $fixerClass = 'PhpCsFixer\Fixer\\'.('' !== $relativeNamespace ? $relativeNamespace.'\\' : '').$file->getBasename('.php');
-                $builtInFixers[] = $fixerClass;
+
+                $guessedFixerName = Utils::camelCaseToUnderscore($file->getBasename('Fixer.php'));
+
+                $builtInFixers[] = [$guessedFixerName, $fixerClass];
             }
         }
 
-        foreach ($builtInFixers as $class) {
-            /** @var FixerInterface */
-            $fixer = new $class();
-            $this->registerFixer($fixer, false);
+        foreach ($builtInFixers as [$name, $fixerClass]) {
+            // we provide class-name for built-in fixers as performance optimization
+            $this->register($name, $fixerClass, false);
         }
 
         return $this;
@@ -131,18 +157,7 @@ final class FixerFactory
      */
     public function registerFixer(FixerInterface $fixer, bool $isCustom): self
     {
-        $name = $fixer->getName();
-
-        if (isset($this->fixersByName[$name])) {
-            throw new \UnexpectedValueException(\sprintf('Fixer named "%s" is already registered.', $name));
-        }
-
-        if (!$this->nameValidator->isValid($name, $isCustom)) {
-            throw new \UnexpectedValueException(\sprintf('Fixer named "%s" has invalid name.', $name));
-        }
-
-        $this->fixers[] = $fixer;
-        $this->fixersByName[$name] = $fixer;
+        $this->register($fixer->getName(), $fixer, $isCustom);
 
         return $this;
     }
@@ -154,17 +169,12 @@ final class FixerFactory
      */
     public function useRuleSet(RuleSetInterface $ruleSet): self
     {
-        $fixers = [];
         $fixersByName = [];
         $fixerConflicts = [];
 
         $fixerNames = array_keys($ruleSet->getRules());
         foreach ($fixerNames as $name) {
-            if (!\array_key_exists($name, $this->fixersByName)) {
-                throw new \UnexpectedValueException(\sprintf('Rule "%s" does not exist.', $name));
-            }
-
-            $fixer = $this->fixersByName[$name];
+            $fixer = $this->getFixer($name);
             $config = $ruleSet->getRuleConfiguration($name);
 
             if (null !== $config) {
@@ -179,7 +189,6 @@ final class FixerFactory
                 }
             }
 
-            $fixers[] = $fixer;
             $fixersByName[$name] = $fixer;
             $conflicts = array_values(array_intersect($this->getFixersConflicts($fixer), $fixerNames));
 
@@ -192,7 +201,7 @@ final class FixerFactory
             throw new \UnexpectedValueException($this->generateConflictMessage($fixerConflicts));
         }
 
-        $this->fixers = $fixers;
+        $this->fixers = null;
         $this->fixersByName = $fixersByName;
 
         return $this;
@@ -204,6 +213,33 @@ final class FixerFactory
     public function hasRule(string $name): bool
     {
         return isset($this->fixersByName[$name]);
+    }
+
+    /**
+     * @param class-string<FixerInterface>|FixerInterface $fixer
+     */
+    private function register(string $name, $fixer, bool $isCustom): void
+    {
+        if ($this->hasRule($name)) {
+            throw new \UnexpectedValueException(\sprintf('Fixer named "%s" is already registered.', $name));
+        }
+
+        if (!$this->nameValidator->isValid($name, $isCustom)) {
+            throw new \UnexpectedValueException(\sprintf('Fixer named "%s" has invalid name.', $name));
+        }
+
+        $this->fixers = null;
+        $this->fixersByName[$name] = $fixer;
+    }
+
+    /**
+     * @return list<FixerInterface>
+     */
+    private function resolveFixers(): array
+    {
+        $this->fixers ??= \array_map(fn (string $name): FixerInterface => $this->getFixer($name), array_keys($this->fixersByName));
+
+        return $this->fixers;
     }
 
     /**
@@ -233,7 +269,7 @@ final class FixerFactory
             // filter mutual conflicts
             $report[$fixer] = array_values(array_filter(
                 $fixers,
-                static fn (string $candidate): bool => !\array_key_exists($candidate, $report) || !\in_array($fixer, $report[$candidate], true)
+                static fn (string $candidate): bool => !\array_key_exists($candidate, $report) || !\in_array($fixer, $report[$candidate], true),
             ));
 
             if (\count($report[$fixer]) > 0) {

@@ -2,8 +2,8 @@
 Rule ``modernize_strpos``
 =========================
 
-Replace ``strpos()`` and ``stripos()`` calls with ``str_starts_with()`` or
-``str_contains()`` if possible.
+Replace ``strpos()|mb_strpos()`` and ``stripos()|mb_stripos()`` calls with
+``str_starts_with()`` or ``str_contains()`` if possible.
 
 Warnings
 --------
@@ -11,8 +11,9 @@ Warnings
 This rule is RISKY
 ~~~~~~~~~~~~~~~~~~
 
-Risky if ``strpos``, ``stripos``, ``str_starts_with``, ``str_contains`` or
-``strtolower`` functions are overridden.
+Risky if ``strpos``, ``stripos``, ``mb_strpos``, ``mb_stripos``,
+``str_starts_with``, ``str_contains``, ``strtolower`` or ``mb_strtolower``
+functions are overridden.
 
 This rule is CONFIGURABLE
 ~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -31,6 +32,8 @@ Allowed types: ``bool``
 
 Default value: ``false``
 
+Default value (future-mode): ``true``
+
 Examples
 --------
 
@@ -48,6 +51,14 @@ Example #1
    -if (strpos($haystack, $needle) !== 0) {}
    -if (strpos($haystack, $needle) !== false) {}
    -if (strpos($haystack, $needle) === false) {}
+   -if (mb_strpos($haystack, $needle) === 0) {}
+   -if (mb_strpos($haystack, $needle) !== 0) {}
+   -if (mb_strpos($haystack, $needle) !== false) {}
+   -if (mb_strpos($haystack, $needle) === false) {}
+   +if (str_starts_with($haystack, $needle)  ) {}
+   +if (!str_starts_with($haystack, $needle)  ) {}
+   +if (str_contains($haystack, $needle)  ) {}
+   +if (!str_contains($haystack, $needle)  ) {}
    +if (str_starts_with($haystack, $needle)  ) {}
    +if (!str_starts_with($haystack, $needle)  ) {}
    +if (str_contains($haystack, $needle)  ) {}
@@ -71,6 +82,14 @@ With configuration: ``['modernize_stripos' => true]``.
    -if (stripos($haystack, $needle) !== 0) {}
    -if (stripos($haystack, $needle) !== false) {}
    -if (stripos($haystack, $needle) === false) {}
+   -if (mb_strpos($haystack, $needle) === 0) {}
+   -if (mb_strpos($haystack, $needle) !== 0) {}
+   -if (mb_strpos($haystack, $needle) !== false) {}
+   -if (mb_strpos($haystack, $needle) === false) {}
+   -if (mb_stripos($haystack, $needle) === 0) {}
+   -if (mb_stripos($haystack, $needle) !== 0) {}
+   -if (mb_stripos($haystack, $needle) !== false) {}
+   -if (mb_stripos($haystack, $needle) === false) {}
    +if (str_starts_with($haystack, $needle)  ) {}
    +if (!str_starts_with($haystack, $needle)  ) {}
    +if (str_contains($haystack, $needle)  ) {}
@@ -79,6 +98,14 @@ With configuration: ``['modernize_stripos' => true]``.
    +if (!str_starts_with(strtolower($haystack), strtolower($needle))  ) {}
    +if (str_contains(strtolower($haystack), strtolower($needle))  ) {}
    +if (!str_contains(strtolower($haystack), strtolower($needle))  ) {}
+   +if (str_starts_with($haystack, $needle)  ) {}
+   +if (!str_starts_with($haystack, $needle)  ) {}
+   +if (str_contains($haystack, $needle)  ) {}
+   +if (!str_contains($haystack, $needle)  ) {}
+   +if (str_starts_with(mb_strtolower($haystack), mb_strtolower($needle))  ) {}
+   +if (!str_starts_with(mb_strtolower($haystack), mb_strtolower($needle))  ) {}
+   +if (str_contains(mb_strtolower($haystack), mb_strtolower($needle))  ) {}
+   +if (!str_contains(mb_strtolower($haystack), mb_strtolower($needle))  ) {}
 
 Rule sets
 ---------
@@ -91,6 +118,7 @@ The rule is part of the following rule sets:
 - `@PHP8x3Migration:risky <./../../ruleSets/PHP8x3MigrationRisky.rst>`_
 - `@PHP8x4Migration:risky <./../../ruleSets/PHP8x4MigrationRisky.rst>`_
 - `@PHP8x5Migration:risky <./../../ruleSets/PHP8x5MigrationRisky.rst>`_
+- `@PHP8x6Migration:risky <./../../ruleSets/PHP8x6MigrationRisky.rst>`_
 - `@PHP80Migration:risky <./../../ruleSets/PHP80MigrationRisky.rst>`_ *(deprecated)*
 - `@PHP82Migration:risky <./../../ruleSets/PHP82MigrationRisky.rst>`_ *(deprecated)*
 - `@Symfony:risky <./../../ruleSets/SymfonyRisky.rst>`_

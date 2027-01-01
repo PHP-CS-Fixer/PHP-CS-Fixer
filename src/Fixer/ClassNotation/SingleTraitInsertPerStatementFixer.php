@@ -41,20 +41,20 @@ final class SingleTraitInsertPerStatementFixer extends AbstractFixer
                             use Foo, Bar;
                         }
 
-                        PHP
+                        PHP,
                 ),
-            ]
+            ],
         );
     }
 
     /**
      * {@inheritdoc}
      *
-     * Must run before BracesFixer, SpaceAfterSemicolonFixer.
+     * Must run before BracesFixer, ClassAttributesSeparationFixer, SpaceAfterSemicolonFixer.
      */
     public function getPriority(): int
     {
-        return 36;
+        return 56;
     }
 
     public function isCandidate(Tokens $tokens): bool

@@ -44,11 +44,11 @@ final class YieldFromArrayToYieldsFixer extends AbstractFixer
                             ];
                         }
 
-                        PHP
+                        PHP,
                 ),
             ],
             'The conversion will make the array in `yield from` changed in arrays of 1 less dimension.',
-            'The rule is risky in case of `yield from` being used multiple times within single function scope, while using list-alike data sources (e.g. `function foo() { yield from ["a"]; yield from ["b"]; }`). It only matters when consuming such iterator with key-value context, because set of yielded keys may be changed after applying this rule.'
+            'The rule is risky in case of `yield from` being used multiple times within single function scope, while using list-alike data sources (e.g. `function foo() { yield from ["a"]; yield from ["b"]; }`). It only matters when consuming such iterator with key-value context, because set of yielded keys may be changed after applying this rule.',
         );
     }
 
@@ -142,16 +142,16 @@ final class YieldFromArrayToYieldsFixer extends AbstractFixer
 
             $arrayStartIndex = $tokens->getNextMeaningfulToken($index);
 
-            if (!$tokens[$arrayStartIndex]->isGivenKind([\T_ARRAY, CT::T_ARRAY_SQUARE_BRACE_OPEN])) {
+            if (!$tokens[$arrayStartIndex]->isGivenKind([\T_ARRAY, CT::T_ARRAY_BRACKET_OPEN])) {
                 continue;
             }
 
             if ($tokens[$arrayStartIndex]->isGivenKind(\T_ARRAY)) {
                 $startIndex = $tokens->getNextTokenOfKind($arrayStartIndex, ['(']);
-                $endIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS_BRACE, $startIndex);
+                $endIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $startIndex);
             } else {
                 $startIndex = $arrayStartIndex;
-                $endIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_ARRAY_SQUARE_BRACE, $startIndex);
+                $endIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_ARRAY_BRACKET, $startIndex);
             }
 
             // is there empty "yield from []" ?
@@ -164,8 +164,34 @@ final class YieldFromArrayToYieldsFixer extends AbstractFixer
                 continue;
             }
 
+            // is the array only a part of the yielded expression, for example "yield from [1, 2] + $foo"?
+            if (!$tokens[$tokens->getNextMeaningfulToken($endIndex)]->equals(';')) {
+                continue;
+            }
+
+            if ($this->hasUnpackedItem($tokens, $startIndex, $endIndex)) {
+                continue;
+            }
+
             yield $index => [$startIndex, $endIndex];
         }
+    }
+
+    private function hasUnpackedItem(Tokens $tokens, int $startIndex, int $endIndex): bool
+    {
+        $firstItemIndex = $tokens->getNextMeaningfulToken($startIndex);
+
+        if ($tokens[$firstItemIndex]->isGivenKind(\T_ELLIPSIS)) {
+            return true;
+        }
+
+        foreach ($this->findArrayItemCommaIndex($tokens, $firstItemIndex, $endIndex) as $commaIndex) {
+            if ($tokens[$tokens->getNextMeaningfulToken($commaIndex)]->isGivenKind(\T_ELLIPSIS)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

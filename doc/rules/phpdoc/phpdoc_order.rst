@@ -24,6 +24,8 @@ Allowed types: ``list<string>``
 
 Default value: ``['param', 'throws', 'return']``
 
+Default value (future-mode): ``['param', 'return', 'throws']``
+
 Examples
 --------
 
@@ -106,14 +108,14 @@ With configuration: ``['order' => ['param', 'custom', 'throws', 'return']]``.
     /**
      * Hello there!
      *
-   + * @param string $foo
-   + * @param bool   $bar Bar
-   + * @custom Test!
-     * @throws Exception|RuntimeException foo
+   - * @throws Exception|RuntimeException foo
    - * @custom Test!
-     * @return int  Return the number of changes.
-   - * @param string $foo
-   - * @param bool   $bar Bar
+   - * @return int  Return the number of changes.
+     * @param string $foo
+     * @param bool   $bar Bar
+   + * @custom Test!
+   + * @throws Exception|RuntimeException foo
+   + * @return int  Return the number of changes.
      */
 
 Rule sets

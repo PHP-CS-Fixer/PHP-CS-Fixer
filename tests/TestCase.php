@@ -81,13 +81,13 @@ abstract class TestCase extends BaseTestCase
                 function (
                     int $code,
                     string $message
-                ) {
+                ): bool {
                     if (\E_USER_DEPRECATED === $code || \E_DEPRECATED === $code) {
                         $this->actualDeprecations[] = $message;
                     }
 
                     return true;
-                }
+                },
             );
         }
     }
