@@ -64,7 +64,7 @@ final class NoWhitespaceInBlankLineFixer extends AbstractFixer implements Whites
 
     private function fixWhitespaceToken(Tokens $tokens, int $index): void
     {
-        $content = $tokens[$index]->getContent();
+        $content = $tokens[$index]->content;
         $lines = Preg::split("/(\r\n|\n)/", $content);
         $lineCount = \count($lines);
 
@@ -77,7 +77,7 @@ final class NoWhitespaceInBlankLineFixer extends AbstractFixer implements Whites
             $lMax = isset($tokens[$index + 1]) ? $lineCount - 1 : $lineCount;
 
             $lStart = 1;
-            if ($tokens[$index - 1]->isGivenKind(\T_OPEN_TAG) && "\n" === substr($tokens[$index - 1]->getContent(), -1)) {
+            if ($tokens[$index - 1]->isGivenKind(\T_OPEN_TAG) && "\n" === substr($tokens[$index - 1]->content, -1)) {
                 $lStart = 0;
             }
 

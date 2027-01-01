@@ -65,6 +65,14 @@ final class ReturnToYieldFromFixerTest extends AbstractFixerTestCase
 
         yield ['<?php function foo(): ?iterable { return [1, 2, 3]; }'];
 
+        yield ['<?php function foo(): iterable { if (bar()) { return baz(); } return []; }'];
+
+        yield ['<?php function foo(): iterable { foreach (bar() as $x) { if ($x) { return [$x]; } } return []; }'];
+
+        yield ['<?php function foo(): iterable { yield 1; return [2]; }'];
+
+        yield ['<?php function foo(): iterable { yield from bar(); return [2]; }'];
+
         yield ['<?php
             abstract class Foo {
                 abstract public function bar(): iterable;
@@ -127,6 +135,11 @@ final class ReturnToYieldFromFixerTest extends AbstractFixerTestCase
                 function bar(): iterable { return [1, 2]; }
                 function baz(): int { return 5; }
             ',
+        ];
+
+        yield [
+            '<?php function foo(): iterable { $f = function () { return 1; }; $g = new class { public function bar() { yield 2; } }; yield from [$f, $g]; }',
+            '<?php function foo(): iterable { $f = function () { return 1; }; $g = new class { public function bar() { yield 2; } }; return [$f, $g]; }',
         ];
     }
 

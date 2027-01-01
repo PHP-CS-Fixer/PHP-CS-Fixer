@@ -27,6 +27,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 use Symfony\Component\OptionsResolver\Options;
 
 /**
@@ -159,7 +160,7 @@ final class BlankLinesBeforeNamespaceFixer extends AbstractFixer implements Whit
                 if ($token->isGivenKind(\T_OPEN_TAG)) {
                     $openingToken = $token;
                     $openingTokenIndex = $index - $i;
-                    $newlineInOpening = str_contains($token->getContent(), "\n");
+                    $newlineInOpening = str_contains($token->content, "\n");
 
                     if ($newlineInOpening) {
                         ++$precedingNewlines;
@@ -172,7 +173,7 @@ final class BlankLinesBeforeNamespaceFixer extends AbstractFixer implements Whit
                     break;
                 }
 
-                $precedingNewlines += substr_count($token->getContent(), "\n");
+                $precedingNewlines += substr_count($token->content, "\n");
             }
         }
 
@@ -191,7 +192,7 @@ final class BlankLinesBeforeNamespaceFixer extends AbstractFixer implements Whit
 
             // Remove new lines in opening token
             if ($newlineInOpening) {
-                $tokens[$openingTokenIndex] = new Token([\T_OPEN_TAG, rtrim($openingToken->getContent()).' ']);
+                $tokens[$openingTokenIndex] = new Token([\T_OPEN_TAG, rtrim($openingToken->content, TrimCharacters::DEFAULT).' ']);
             }
 
             return;
@@ -209,7 +210,7 @@ final class BlankLinesBeforeNamespaceFixer extends AbstractFixer implements Whit
 
         if (null !== $openingToken) {
             // Use the configured line ending for the PHP opening tag
-            $content = rtrim($openingToken->getContent());
+            $content = rtrim($openingToken->content, TrimCharacters::DEFAULT);
             $newContent = $content.$lineEnding;
             $tokens[$openingTokenIndex] = new Token([\T_OPEN_TAG, $newContent]);
             --$newlinesForWhitespaceToken;
@@ -227,7 +228,7 @@ final class BlankLinesBeforeNamespaceFixer extends AbstractFixer implements Whit
 
         if ($previous->isWhitespace()) {
             // Fix the previous whitespace token
-            $content = $previous->getContent();
+            $content = $previous->content;
             $pos = strrpos($content, "\n");
             $content = false === $pos ? '' : substr($content, $pos + 1);
             $tokens[$previousIndex] = new Token([\T_WHITESPACE, str_repeat($lineEnding, $newlinesForWhitespaceToken).$content]);

@@ -54,6 +54,11 @@ final class CommentToPhpdocFixerTest extends AbstractFixerTestCase
     public static function provideFixCases(): iterable
     {
         yield [
+            "<?php function f() {} /** \f@var bool \$value */ \$value = false;",
+            "<?php function f() {} /*\f@var bool \$value*/ \$value = false;",
+        ];
+
+        yield [
             '<?php /* header comment */ $foo = true; /* string $bar */ $bar = "baz";',
         ];
 

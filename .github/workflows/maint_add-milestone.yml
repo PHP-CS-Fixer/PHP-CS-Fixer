@@ -3,7 +3,7 @@ name: Maintenance
 on:
   issues:
     types: [labeled]
-  pull_request_target:
+  pull_request_target: ## DO NOT checkout code, as it will come from fork but run on origin permissions
     types: [labeled]
 
 permissions:
@@ -32,3 +32,14 @@ jobs:
 
     steps:
       - run: gh pr edit "$PR_URL" --milestone 'PHP 8.6 initial compatibility'
+
+  add-to-milestone-8x7:
+    name: Add milestone PHP 8.7
+    runs-on: ubuntu-slim
+    if: ${{ github.event.label.name == 'topic/PHP8.7' }}
+    env:
+      PR_URL: ${{github.event.pull_request.html_url}}
+      GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
+
+    steps:
+      - run: gh pr edit "$PR_URL" --milestone 'PHP 8.7 initial compatibility'

@@ -29,6 +29,7 @@ use PhpCsFixer\Preg;
 use PhpCsFixer\PregException;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 use Symfony\Component\OptionsResolver\Options;
 
 /**
@@ -208,7 +209,7 @@ final class HeaderCommentFixer extends AbstractFixer implements ConfigurableFixe
                 if (null === $headerCurrentIndex) {
                     continue;
                 }
-                $currentHeaderComment = $tokens[$headerCurrentIndex]->getContent();
+                $currentHeaderComment = $tokens[$headerCurrentIndex]->content;
 
                 if ($this->doesTokenFulfillValidator($tokens[$headerCurrentIndex])) {
                     $headerAsComment = $currentHeaderComment;
@@ -233,7 +234,7 @@ final class HeaderCommentFixer extends AbstractFixer implements ConfigurableFixe
                 continue;
             }
 
-            $currentHeaderComment = $tokens[$headerCurrentIndex]->getContent();
+            $currentHeaderComment = $tokens[$headerCurrentIndex]->content;
             $sameComment = $headerAsComment === $currentHeaderComment;
             $expectedLocation = $possibleLocation === $location;
 
@@ -265,7 +266,7 @@ final class HeaderCommentFixer extends AbstractFixer implements ConfigurableFixe
             (new FixerOptionBuilder('header', 'Proper header content.'))
                 ->setAllowedTypes(['string'])
                 ->setNormalizer(static function (Options $options, string $value) use ($fixerName): string {
-                    if ('' === trim($value)) {
+                    if ('' === trim($value, TrimCharacters::PRESERVE_FORM_FEED)) {
                         return '';
                     }
 
@@ -311,7 +312,7 @@ final class HeaderCommentFixer extends AbstractFixer implements ConfigurableFixe
         if (null === $this->configuration['validator']) {
             throw new \LogicException(\sprintf("Cannot call '%s' method while missing config:validator.", __METHOD__));
         }
-        $currentHeaderComment = $token->getContent();
+        $currentHeaderComment = $token->content;
 
         $lines = implode("\n", \array_map(
             static fn (string $line): string => ' *' === $line ? '' : (str_starts_with($line, ' * ') ? substr($line, 3) : $line),
@@ -331,7 +332,7 @@ final class HeaderCommentFixer extends AbstractFixer implements ConfigurableFixe
         $lines = explode("\n", str_replace("\r", '', $this->configuration['header']));
 
         foreach ($lines as $line) {
-            $comment .= rtrim(' * '.$line).$lineEnding;
+            $comment .= rtrim(' * '.$line, TrimCharacters::PRESERVE_FORM_FEED).$lineEnding;
         }
 
         return $comment.' */';
@@ -352,7 +353,7 @@ final class HeaderCommentFixer extends AbstractFixer implements ConfigurableFixe
         }
 
         if ($tokens[$next]->isWhitespace()) {
-            if (!Preg::match('/^\h*\R\h*$/D', $tokens[$next]->getContent())) {
+            if (!Preg::match('/^\h*\R\h*$/D', $tokens[$next]->content)) {
                 return $index;
             }
 
@@ -364,7 +365,7 @@ final class HeaderCommentFixer extends AbstractFixer implements ConfigurableFixe
         }
 
         if (
-            $headerAsComment === $tokens[$index]->getContent()
+            $headerAsComment === $tokens[$index]->content
             || (null !== $this->configuration['validator'] && $this->doesTokenFulfillValidator($tokens[$index]))
         ) {
             return $index;
@@ -456,7 +457,7 @@ final class HeaderCommentFixer extends AbstractFixer implements ConfigurableFixe
                 $missing = str_repeat($lineEnding, $expectedLineCount - $lineBreakCount);
 
                 if ($tokens[$headerIndex + 1]->isWhitespace()) {
-                    $tokens[$headerIndex + 1] = new Token([\T_WHITESPACE, $missing.$tokens[$headerIndex + 1]->getContent()]);
+                    $tokens[$headerIndex + 1] = new Token([\T_WHITESPACE, $missing.$tokens[$headerIndex + 1]->content]);
                 } else {
                     $tokens->insertAt($headerIndex + 1, new Token([\T_WHITESPACE, $missing]));
                 }
@@ -464,7 +465,7 @@ final class HeaderCommentFixer extends AbstractFixer implements ConfigurableFixe
                 $newLinesToRemove = $lineBreakCount - $expectedLineCount;
                 $tokens[$headerIndex + 1] = new Token([
                     \T_WHITESPACE,
-                    Preg::replace("/^\\R{{$newLinesToRemove}}/", '', $tokens[$headerIndex + 1]->getContent()),
+                    Preg::replace("/^\\R{{$newLinesToRemove}}/", '', $tokens[$headerIndex + 1]->content),
                 ]);
             }
         }
@@ -475,8 +476,8 @@ final class HeaderCommentFixer extends AbstractFixer implements ConfigurableFixe
 
         $regex = '/\h$/';
 
-        if ($tokens[$prev]->isGivenKind(\T_OPEN_TAG) && Preg::match($regex, $tokens[$prev]->getContent())) {
-            $tokens[$prev] = new Token([\T_OPEN_TAG, Preg::replace($regex, $lineEnding, $tokens[$prev]->getContent())]);
+        if ($tokens[$prev]->isGivenKind(\T_OPEN_TAG) && Preg::match($regex, $tokens[$prev]->content)) {
+            $tokens[$prev] = new Token([\T_OPEN_TAG, Preg::replace($regex, $lineEnding, $tokens[$prev]->content)]);
         }
 
         $lineBreakCount = $this->getLineBreakCount($tokens, $headerIndex, -1);
@@ -495,16 +496,16 @@ final class HeaderCommentFixer extends AbstractFixer implements ConfigurableFixe
             $token = $tokens[$index];
 
             if ($token->isWhitespace()) {
-                $whitespace .= $token->getContent();
+                $whitespace .= $token->content;
 
                 continue;
             }
 
             if (-1 === $direction && $token->isGivenKind(\T_OPEN_TAG)) {
-                $whitespace .= $token->getContent();
+                $whitespace .= $token->content;
             }
 
-            if ('' !== $token->getContent()) {
+            if ('' !== $token->content) {
                 break;
             }
         }
@@ -519,7 +520,7 @@ final class HeaderCommentFixer extends AbstractFixer implements ConfigurableFixe
         $newlineRemoved = false;
 
         if ($prevToken->isWhitespace()) {
-            $content = $prevToken->getContent();
+            $content = $prevToken->content;
 
             if (Preg::match('/\R/', $content)) {
                 $newlineRemoved = true;
@@ -534,7 +535,7 @@ final class HeaderCommentFixer extends AbstractFixer implements ConfigurableFixe
         $nextToken = $tokens[$nextIndex] ?? null;
 
         if (!$newlineRemoved && null !== $nextToken && $nextToken->isWhitespace()) {
-            $content = Preg::replace('/^\R/', '', $nextToken->getContent());
+            $content = Preg::replace('/^\R/', '', $nextToken->content);
 
             $tokens->ensureWhitespaceAtIndex($nextIndex, 0, $content);
         }

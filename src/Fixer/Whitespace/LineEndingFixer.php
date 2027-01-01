@@ -19,6 +19,7 @@ use PhpCsFixer\Fixer\WhitespacesAwareFixerInterface;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
@@ -62,25 +63,44 @@ final class LineEndingFixer extends AbstractFixer implements WhitespacesAwareFix
         for ($index = 0, $count = \count($tokens); $index < $count; ++$index) {
             $token = $tokens[$index];
 
-            if ($token->isGivenKind(\T_ENCAPSED_AND_WHITESPACE)) {
-                $nextIndex = $tokens->getNextMeaningfulToken($index);
-
-                if (null === $nextIndex || !$tokens[$nextIndex]->isGivenKind(\T_END_HEREDOC)) {
-                    continue;
-                }
-            } elseif (!$token->isGivenKind([\T_CLOSE_TAG, \T_COMMENT, \T_DOC_COMMENT, \T_OPEN_TAG, \T_START_HEREDOC, \T_WHITESPACE])) {
-                continue;
+            if ($token->isGivenKind(\T_START_HEREDOC)) {
+                $this->fixHeredocBody($tokens, $index, $lineEndings);
             }
 
-            $content = $token->getContent();
-            $newContent = strtr($content, $lineEndings);
-
-            if ($content !== $newContent) {
-                $tokens[$index] = new Token([
-                    $token->getId(),
-                    $newContent,
-                ]);
+            if ($token->isGivenKind([\T_CLOSE_TAG, \T_COMMENT, \T_DOC_COMMENT, \T_OPEN_TAG, \T_START_HEREDOC, \T_WHITESPACE])) {
+                $this->fixToken($tokens, $index, $lineEndings);
             }
+        }
+    }
+
+    /**
+     * @param non-empty-array<non-empty-string, non-empty-string> $lineEndings
+     */
+    private function fixHeredocBody(Tokens $tokens, int $index, array $lineEndings): void
+    {
+        $interpolationLevel = 0;
+
+        for (++$index; $interpolationLevel > 0 || !$tokens[$index]->isGivenKind(\T_END_HEREDOC); ++$index) {
+            if ($tokens[$index]->isGivenKind([\T_CURLY_OPEN, \T_DOLLAR_OPEN_CURLY_BRACES])) {
+                ++$interpolationLevel;
+            } elseif ($tokens[$index]->isGivenKind([CT::T_CURLY_CLOSE, CT::T_DOLLAR_CLOSE_CURLY_BRACES])) {
+                --$interpolationLevel;
+            } elseif (0 === $interpolationLevel && $tokens[$index]->isGivenKind(\T_ENCAPSED_AND_WHITESPACE)) {
+                $this->fixToken($tokens, $index, $lineEndings);
+            }
+        }
+    }
+
+    /**
+     * @param non-empty-array<non-empty-string, non-empty-string> $lineEndings
+     */
+    private function fixToken(Tokens $tokens, int $index, array $lineEndings): void
+    {
+        $content = $tokens[$index]->content;
+        $newContent = strtr($content, $lineEndings);
+
+        if ($content !== $newContent) {
+            $tokens[$index] = new Token([$tokens[$index]->id, $newContent]);
         }
     }
 }

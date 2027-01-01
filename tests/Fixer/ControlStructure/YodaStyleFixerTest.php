@@ -566,6 +566,20 @@ if ($a = $obj instanceof A === true) {
             ['always_move_variable' => true],
         ];
 
+        yield 'comparison followed by closing tag and HTML' => [
+            '<?php $a = null === $b ?>
+<p><?= 1 == $c->d ?></p>
+<?php foo(); ?>',
+            '<?php $a = $b === null ?>
+<p><?= $c->d == 1 ?></p>
+<?php foo(); ?>',
+        ];
+
+        yield 'comparison followed by closing tag and HTML at the end of the file' => [
+            '<?php $a = null === $b ?> <p>foo</p>',
+            '<?php $a = $b === null ?> <p>foo</p>',
+        ];
+
         yield [
             '<?php $a = ($c === ((null === $b)));',
             '<?php $a = ($c === (($b === null)));',
@@ -1148,6 +1162,21 @@ switch ($a) {
             '<?php $b = [$a] = 7 === [7];', // makes no sense, but valid PHP syntax
             '<?php $b = [$a] = [7] === 7;',
         ];
+
+        yield 'comparison in unpacked array element' => [
+            '<?php $a = [1, ...null === $b ? [] : [$b], 2];',
+            '<?php $a = [1, ...$b === null ? [] : [$b], 2];',
+        ];
+
+        yield 'comparisons in several unpacked array elements' => [
+            '<?php $a = [...1 === $b ? $c : $d, ...2 != $e->f ? $g : $h];',
+            '<?php $a = [...$b === 1 ? $c : $d, ...$e->f != 2 ? $g : $h];',
+        ];
+
+        yield 'comparison in unpacked argument, with comment' => [
+            '<?php foo($a, ... /* bar */ null === $b[0] ? [] : $b);',
+            '<?php foo($a, ... /* bar */ $b[0] === null ? [] : $b);',
+        ];
     }
 
     /**
@@ -1168,6 +1197,11 @@ switch ($a) {
         yield [
             '<?php $a = (3 > $b) || $d;',
             '<?php $a = ($b < 3) || $d;',
+        ];
+
+        yield [
+            '<?php $a = [...3 > $b ? $c : $d];',
+            '<?php $a = [...$b < 3 ? $c : $d];',
         ];
     }
 }

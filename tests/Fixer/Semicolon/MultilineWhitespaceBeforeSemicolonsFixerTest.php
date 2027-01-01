@@ -182,6 +182,15 @@ final class MultilineWhitespaceBeforeSemicolonsFixerTest extends AbstractFixerTe
             "<?php\n;",
         ];
 
+        yield 'constant followed by closing tag at the end of the file' => [
+            '<?php foo(); const A = 1 ?>',
+        ];
+
+        yield 'constant followed by closing tag and more code' => [
+            "<?php const A = 1 ?>\n<?php foo();",
+            "<?php const A = 1 ?>\n<?php foo()\n;",
+        ];
+
         yield [
             '<?= $a; ?>',
         ];
@@ -661,7 +670,7 @@ $seconds = $minutes
                     $service
                         ->method1(null, null, [
                             null => null,
-                            1 => $data->getId() > 0,
+                            1 => $data->id > 0,
                         ])
                         ->method2(4, Type::class)
                     ;
@@ -671,7 +680,7 @@ $seconds = $minutes
                     $service
                         ->method1(null, null, [
                             null => null,
-                            1 => $data->getId() > 0,
+                            1 => $data->id > 0,
                         ])
                         ->method2(4, Type::class);
 ',
@@ -965,7 +974,7 @@ $this
                     Service
                         ::method1(null, null, [
                             null => null,
-                            1 => $data->getId() > 0,
+                            1 => $data->id > 0,
                         ])
                         ->method2(4, Type::class)
                     ;
@@ -975,7 +984,7 @@ $this
                     Service
                         ::method1(null, null, [
                             null => null,
-                            1 => $data->getId() > 0,
+                            1 => $data->id > 0,
                         ])
                         ->method2(4, Type::class);
 ',
@@ -1054,6 +1063,12 @@ Service
                             ->baz();
                     }
                 ?>',
+            ['strategy' => MultilineWhitespaceBeforeSemicolonsFixer::STRATEGY_NEW_LINE_FOR_CHAINED_CALLS],
+        ];
+
+        yield [
+            "<?php\n".str_repeat("\$foo->bar()\n    ->baz()\n;\n", 15),
+            "<?php\n".str_repeat("\$foo->bar()\n    ->baz();\n", 15),
             ['strategy' => MultilineWhitespaceBeforeSemicolonsFixer::STRATEGY_NEW_LINE_FOR_CHAINED_CALLS],
         ];
 

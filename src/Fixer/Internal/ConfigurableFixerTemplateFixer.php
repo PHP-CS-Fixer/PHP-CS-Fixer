@@ -56,6 +56,7 @@ use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 use PhpCsFixer\Utils;
 
 /**
@@ -141,7 +142,7 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
             ]);
         }
 
-        $doc = new DocBlock($tokens[$docBlockIndex]->getContent());
+        $doc = new DocBlock($tokens[$docBlockIndex]->content);
         if (!$doc->isMultiLine()) {
             throw new \RuntimeException('Non-multiline docblock not expected, please convert it manually!');
         }
@@ -150,7 +151,7 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
             static function ($annotation): string {
                 $parts = explode(' ', $annotation->getContent());
 
-                return trim(array_pop($parts));
+                return trim(array_pop($parts), TrimCharacters::DEFAULT);
             },
             $doc->getAnnotationsOfType(['covers']),
         );
@@ -232,9 +233,9 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
 
             $lastLine->setContent(
                 ''
-                .(!$expectedAnnotationPresent ? ' * @'.$expectedAnnotation."\n" : '')
-                .(!$expectedTypeImportPresent ? ' * @'.$expectedTypeImport."\n" : '')
-                .$lastLine->getContent(),
+                    .(!$expectedAnnotationPresent ? ' * @'.$expectedAnnotation."\n" : '')
+                    .(!$expectedTypeImportPresent ? ' * @'.$expectedTypeImport."\n" : '')
+                    .$lastLine->getContent(),
             );
         }
 
@@ -362,7 +363,7 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
             ]);
         }
 
-        $doc = new DocBlock($tokens[$docBlockIndex]->getContent());
+        $doc = new DocBlock($tokens[$docBlockIndex]->content);
         if (!$doc->isMultiLine()) {
             throw new \RuntimeException('Non-multiline docblock not expected, please convert it manually!');
         }
@@ -430,10 +431,10 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
 
             $lastLine->setContent(
                 ''
-                .(!$templateTypeInputPresent ? ' * @'.$expectedTemplateTypeInputAnnotation."\n" : '')
-                .(!$templateTypeComputedPresent ? ' * @'.$expectedTemplateTypeComputedAnnotation."\n" : '')
-                .(!$implementsWithTypesPresent ? ' * @'.$expectedImplementsWithTypesAnnotation."\n" : '')
-                .$lastLine->getContent(),
+                    .(!$templateTypeInputPresent ? ' * @'.$expectedTemplateTypeInputAnnotation."\n" : '')
+                    .(!$templateTypeComputedPresent ? ' * @'.$expectedTemplateTypeComputedAnnotation."\n" : '')
+                    .(!$implementsWithTypesPresent ? ' * @'.$expectedImplementsWithTypesAnnotation."\n" : '')
+                    .$lastLine->getContent(),
             );
         }
 

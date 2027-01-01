@@ -20,6 +20,7 @@ use PhpCsFixer\Fixer\Operator\LongToShorthandOperatorFixer;
 use PhpCsFixer\Tests\Test\AbstractFixerTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @internal
@@ -291,6 +292,37 @@ EOD
         yield 'alternative syntax' => [
             '<?php foreach([1, 2, 3] as $i): $a += $i; endforeach;',
             '<?php foreach([1, 2, 3] as $i): $a = $a + $i; endforeach;',
+        ];
+    }
+
+    /**
+     * @dataProvider provideFix85Cases
+     *
+     * @requires PHP >= 8.5.0
+     */
+    #[DataProvider('provideFix85Cases')]
+    #[RequiresPhp('>= 8.5.0')]
+    public function testFix85(string $expected, ?string $input = null): void
+    {
+        $this->doTest($expected, $input);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1?: string}>
+     */
+    public static function provideFix85Cases(): iterable
+    {
+        yield 'concatenation has higher precedence than pipe operator' => [
+            '<?php $a = $a . $b |> trim(...);',
+        ];
+
+        yield 'addition has higher precedence than pipe operator' => [
+            '<?php $a = $a + $b |> abs(...) |> round(...);',
+        ];
+
+        yield 'pipe operator in parentheses' => [
+            '<?php $a .= ($b |> trim(...));',
+            '<?php $a = $a . ($b |> trim(...));',
         ];
     }
 }

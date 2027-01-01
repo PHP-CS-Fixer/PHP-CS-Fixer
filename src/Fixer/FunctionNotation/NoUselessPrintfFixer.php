@@ -74,7 +74,7 @@ final class NoUselessPrintfFixer extends AbstractFixer
                 continue;
             }
 
-            if ('printf' !== strtolower($tokens[$index]->getContent())) {
+            if ('printf' !== strtolower($tokens[$index]->content)) {
                 continue;
             }
 
@@ -136,7 +136,7 @@ final class NoUselessPrintfFixer extends AbstractFixer
             return false;
         }
 
-        if (str_contains($tokens[$argumentIndex]->getContent(), '%')) {
+        if (str_contains($tokens[$argumentIndex]->content, '%')) {
             return false;
         }
 

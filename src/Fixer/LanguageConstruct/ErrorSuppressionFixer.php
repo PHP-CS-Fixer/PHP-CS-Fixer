@@ -164,7 +164,7 @@ final class ErrorSuppressionFixer extends AbstractFixer implements ConfigurableF
                 continue;
             }
 
-            if (true === $this->configuration[self::OPTION_NOISE_REMAINING_USAGES] && !\in_array($tokens[$functionIndex]->getContent(), $excludedFunctions, true)) {
+            if (true === $this->configuration[self::OPTION_NOISE_REMAINING_USAGES] && !\in_array($tokens[$functionIndex]->content, $excludedFunctions, true)) {
                 $tokens->clearAt($index);
             }
         }
@@ -172,7 +172,7 @@ final class ErrorSuppressionFixer extends AbstractFixer implements ConfigurableF
 
     private function isDeprecationErrorCall(Tokens $tokens, int $index): bool
     {
-        if ('trigger_error' !== strtolower($tokens[$index]->getContent())) {
+        if ('trigger_error' !== strtolower($tokens[$index]->content)) {
             return false;
         }
 

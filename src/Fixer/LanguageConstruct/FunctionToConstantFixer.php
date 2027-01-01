@@ -188,7 +188,7 @@ final class FunctionToConstantFixer extends AbstractFixer implements Configurabl
 
         if (
             $replacements[0]->isGivenKind([\T_CLASS_C, \T_STATIC])
-            || ($replacements[0]->isGivenKind(\T_STRING) && 'self' === $replacements[0]->getContent())
+            || ($replacements[0]->isGivenKind(\T_STRING) && 'self' === $replacements[0]->content)
         ) {
             $prevIndex = $tokens->getPrevMeaningfulToken($index);
             $prevToken = $tokens[$prevIndex];
@@ -213,7 +213,7 @@ final class FunctionToConstantFixer extends AbstractFixer implements Configurabl
             return null;
         }
 
-        $lowerContent = strtolower($tokens[$index]->getContent());
+        $lowerContent = strtolower($tokens[$index]->content);
 
         if ('get_class' === $lowerContent) {
             return $this->fixGetClassCall($tokens, $functionAnalyzer, $index);
@@ -270,7 +270,7 @@ final class FunctionToConstantFixer extends AbstractFixer implements Configurabl
                     continue;
                 }
 
-                if ($tokens[$i]->isGivenKind(\T_VARIABLE) && '$this' === strtolower($tokens[$i]->getContent())) {
+                if ($tokens[$i]->isGivenKind(\T_VARIABLE) && '$this' === strtolower($tokens[$i]->content)) {
                     $isThis = true;
 
                     continue;
