@@ -17,5 +17,5 @@ incorporating them into your code base.
 Rules
 -----
 
-- `@PHPUnit6x0Migration:risky <./PHPUnit6x0MigrationRisky.rst>`_
+- `@PHPUnit7x0Migration:risky <./PHPUnit7x0MigrationRisky.rst>`_
 - `php_unit_does_not_perform_assertions_annotation <./../rules/php_unit/php_unit_does_not_perform_assertions_annotation.rst>`_
