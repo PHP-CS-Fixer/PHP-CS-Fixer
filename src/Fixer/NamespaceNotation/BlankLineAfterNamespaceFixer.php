@@ -80,7 +80,7 @@ final class BlankLineAfterNamespaceFixer extends AbstractFixer implements Whites
             $indexToEnsureBlankLine = $tokens->getNonEmptySibling($indexToEnsureBlankLineAfter, 1);
 
             if (null !== $indexToEnsureBlankLine && $tokens[$indexToEnsureBlankLine]->isWhitespace()) {
-                $tokens[$indexToEnsureBlankLine] = $this->getTokenToInsert($tokens[$indexToEnsureBlankLine]->getContent(), $indexToEnsureBlankLine === $lastIndex);
+                $tokens[$indexToEnsureBlankLine] = $this->getTokenToInsert($tokens[$indexToEnsureBlankLine]->content, $indexToEnsureBlankLine === $lastIndex);
             } else {
                 $tokens->insertAt($indexToEnsureBlankLineAfter + 1, $this->getTokenToInsert('', $indexToEnsureBlankLineAfter === $lastIndex));
             }
@@ -96,7 +96,7 @@ final class BlankLineAfterNamespaceFixer extends AbstractFixer implements Whites
             $token = $tokens[$nextIndex];
 
             if ($token->isWhitespace()) {
-                if (Preg::match('/\R/', $token->getContent())) {
+                if (Preg::match('/\R/', $token->content)) {
                     break;
                 }
                 $nextNextIndex = $tokens->getNonEmptySibling($nextIndex, 1);

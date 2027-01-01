@@ -105,6 +105,16 @@ final class OperatorLinebreakFixer extends AbstractFixer implements Configurable
         );
     }
 
+    /**
+     * {@inheritdoc}
+     *
+     * Must run after MultilineControlStructureConditionFixer.
+     */
+    public function getPriority(): int
+    {
+        return 0;
+    }
+
     public function isCandidate(Tokens $tokens): bool
     {
         return true;
@@ -222,10 +232,10 @@ final class OperatorLinebreakFixer extends AbstractFixer implements Configurable
         $nextIndex = $tokens->getNextMeaningfulToken(max($operatorIndices));
 
         for ($i = $nextIndex - 1; $i > max($operatorIndices); --$i) {
-            if ($tokens[$i]->isWhitespace() && Preg::match('/\R/', $tokens[$i]->getContent())) {
+            if ($tokens[$i]->isWhitespace() && Preg::match('/\R/', $tokens[$i]->content)) {
                 $isWhitespaceBefore = $tokens[$prevIndex]->isWhitespace();
                 $inserts = $this->getReplacementsAndClear($tokens, $operatorIndices, -1);
-                if ($isWhitespaceBefore) {
+                if ($isWhitespaceBefore || $this->isWhitespaceRequired($inserts[\count($inserts) - 1], $tokens[$nextIndex])) {
                     $inserts[] = new Token([\T_WHITESPACE, ' ']);
                 }
                 $tokens->insertAt($nextIndex, $inserts);
@@ -247,10 +257,10 @@ final class OperatorLinebreakFixer extends AbstractFixer implements Configurable
         $nextIndex = $tokens->getNonEmptySibling(max($operatorIndices), 1);
 
         for ($i = $prevIndex + 1; $i < max($operatorIndices); ++$i) {
-            if ($tokens[$i]->isWhitespace() && Preg::match('/\R/', $tokens[$i]->getContent())) {
+            if ($tokens[$i]->isWhitespace() && Preg::match('/\R/', $tokens[$i]->content)) {
                 $isWhitespaceAfter = $tokens[$nextIndex]->isWhitespace();
                 $inserts = $this->getReplacementsAndClear($tokens, $operatorIndices, 1);
-                if ($isWhitespaceAfter) {
+                if ($isWhitespaceAfter || $this->isWhitespaceRequired($tokens[$prevIndex], $inserts[0])) {
                     array_unshift($inserts, new Token([\T_WHITESPACE, ' ']));
                 }
                 $tokens->insertAt($prevIndex + 1, $inserts);
@@ -261,9 +271,9 @@ final class OperatorLinebreakFixer extends AbstractFixer implements Configurable
     }
 
     /**
-     * @param list<int> $indices
+     * @param non-empty-list<int> $indices
      *
-     * @return list<Token>
+     * @return non-empty-list<Token>
      */
     private function getReplacementsAndClear(Tokens $tokens, array $indices, int $direction): array
     {
@@ -283,10 +293,31 @@ final class OperatorLinebreakFixer extends AbstractFixer implements Configurable
         );
     }
 
+    /**
+     * Without whitespace between them, some tokens would become different ones, e.g. `.` and `1` a float, or `-` and `-$a` a decrement.
+     */
+    private function isWhitespaceRequired(Token $left, Token $right): bool
+    {
+        if ($left->equals('.')) {
+            return $right->isGivenKind([\T_LNUMBER, \T_DNUMBER]);
+        }
+
+        if ($right->equals('.')) {
+            return $left->isGivenKind(\T_LNUMBER);
+        }
+
+        // `and`, `or` and `xor` could become part of a name
+        if ($left->isGivenKind([\T_LOGICAL_AND, \T_LOGICAL_OR, \T_LOGICAL_XOR]) || $right->isGivenKind([\T_LOGICAL_AND, \T_LOGICAL_OR, \T_LOGICAL_XOR])) {
+            return true;
+        }
+
+        return $left->equalsAny(['+', '-', '<']) && str_starts_with($right->content, $left->content);
+    }
+
     private function isMultiline(Tokens $tokens, int $indexStart, int $indexEnd): bool
     {
         for ($index = $indexStart; $index <= $indexEnd; ++$index) {
-            if (str_contains($tokens[$index]->getContent(), "\n")) {
+            if (str_contains($tokens[$index]->content, "\n")) {
                 return true;
             }
         }

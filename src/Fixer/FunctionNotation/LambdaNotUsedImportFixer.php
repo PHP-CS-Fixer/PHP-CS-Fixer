@@ -40,7 +40,14 @@ final class LambdaNotUsedImportFixer extends AbstractFixer
         return new FixerDefinition(
             'Lambda must not import variables it doesn\'t use.',
             [new CodeSample("<?php\n\$foo = function() use (\$bar) {};\n")],
+            null,
+            'Risky because removing the last captured variable from a static closure can cause PHP 8.6 and later to reuse the same closure object. This can break code that relies on distinct closure instances, for example when comparing closures with `===` or using them as keys in `WeakMap` or `SplObjectStorage`.',
         );
+    }
+
+    public function isRisky(): bool
+    {
+        return true;
     }
 
     /**
@@ -111,11 +118,18 @@ final class LambdaNotUsedImportFixer extends AbstractFixer
         // figure out where the lambda starts ...
         $lambdaOpenIndex = $tokens->getNextTokenOfKind($lambdaUseCloseBraceIndex, ['{']);
         $curlyBracesLevel = 0;
+        $classBodyStarts = [];
 
         for ($index = $lambdaOpenIndex;; ++$index) { // go through the body of the lambda and keep count of the (possible) usages of the imported variables
             $token = $tokens[$index];
 
             if ($token->equals('{')) {
+                if (isset($classBodyStarts[$index])) {
+                    $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $index);
+
+                    continue;
+                }
+
                 ++$curlyBracesLevel;
 
                 continue;
@@ -136,7 +150,7 @@ final class LambdaNotUsedImportFixer extends AbstractFixer
             }
 
             if ($token->isGivenKind(\T_VARIABLE)) {
-                $content = $token->getContent();
+                $content = $token->content;
 
                 if (isset($imports[$content])) {
                     unset($imports[$content]);
@@ -148,7 +162,7 @@ final class LambdaNotUsedImportFixer extends AbstractFixer
             }
 
             if ($token->isGivenKind(\T_STRING_VARNAME)) {
-                $content = '$'.$token->getContent();
+                $content = '$'.$token->content;
 
                 if (isset($imports[$content])) {
                     unset($imports[$content]);
@@ -159,21 +173,16 @@ final class LambdaNotUsedImportFixer extends AbstractFixer
                 }
             }
 
-            if ($token->isClassy()) { // is anonymous class
-                // check if used as argument in the constructor of the anonymous class
-                $index = $tokens->getNextTokenOfKind($index, ['(', '{']);
+            if ($token->isClassy()) {
+                // Constructor arguments are in the enclosing scope. Skip only the class body.
+                $classBodyStart = $tokens->getNextTokenOfKind($index, ['(', '{']);
 
-                if ($tokens[$index]->equals('(')) {
-                    $closeBraceIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $index);
-                    $arguments = $this->argumentsAnalyzer->getArguments($tokens, $index, $closeBraceIndex);
-
-                    $imports = $this->countImportsUsedAsArgument($tokens, $imports, $arguments);
-
-                    $index = $tokens->getNextTokenOfKind($closeBraceIndex, ['{']);
+                if ($tokens[$classBodyStart]->equals('(')) {
+                    $argumentsEnd = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $classBodyStart);
+                    $classBodyStart = $tokens->getNextTokenOfKind($argumentsEnd, ['{']);
                 }
 
-                // skip body
-                $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $index);
+                $classBodyStarts[$classBodyStart] = true;
 
                 continue;
             }
@@ -277,7 +286,7 @@ final class LambdaNotUsedImportFixer extends AbstractFixer
 
             $argumentCandidate = $tokens[$argument];
 
-            if ('$this' === $argumentCandidate->getContent()) {
+            if ('$this' === $argumentCandidate->content) {
                 continue;
             }
 
@@ -285,7 +294,7 @@ final class LambdaNotUsedImportFixer extends AbstractFixer
                 continue;
             }
 
-            $imports[$argumentCandidate->getContent()] = $argument;
+            $imports[$argumentCandidate->content] = $argument;
         }
 
         return $imports;

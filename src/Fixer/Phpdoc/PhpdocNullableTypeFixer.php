@@ -113,7 +113,7 @@ final class PhpdocNullableTypeFixer extends AbstractFixer implements Configurabl
                 continue;
             }
 
-            $doc = new DocBlock($token->getContent());
+            $doc = new DocBlock($token->content);
 
             foreach ($doc->getAnnotationsOfType(Annotation::TAGS_WITH_TYPES) as $annotation) {
                 $typeExpression = $annotation->getTypeExpression();

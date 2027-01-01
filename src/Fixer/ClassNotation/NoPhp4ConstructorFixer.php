@@ -18,6 +18,7 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
@@ -124,7 +125,7 @@ final class NoPhp4ConstructorFixer extends AbstractFixer
             }
 
             $classNameIndex = $tokens->getNextMeaningfulToken($index);
-            $className = $tokens[$classNameIndex]->getContent();
+            $className = $tokens[$classNameIndex]->content;
             $classStart = $tokens->getNextTokenOfKind($classNameIndex, ['{']);
             $classEnd = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $classStart);
 
@@ -151,6 +152,13 @@ final class NoPhp4ConstructorFixer extends AbstractFixer
 
         if (isset($php4['modifiers'][\T_ABSTRACT]) || isset($php4['modifiers'][\T_STATIC])) {
             return; // PHP4 constructor can't be abstract or static
+        }
+
+        $parenthesisOpenIndex = $tokens->getNextTokenOfKind($php4['nameIndex'], ['(']);
+        $afterParametersIndex = $tokens->getNextMeaningfulToken($tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $parenthesisOpenIndex));
+
+        if (null !== $afterParametersIndex && $tokens[$afterParametersIndex]->isGivenKind(CT::T_TYPE_COLON)) {
+            return; // PHP4 constructor can't have a return type, and neither can `__construct`
         }
 
         $php5 = $this->findFunction($tokens, '__construct', $classStart, $classEnd);
@@ -209,7 +217,7 @@ final class NoPhp4ConstructorFixer extends AbstractFixer
         // check calls to the parent constructor
         foreach ($tokens->findGivenKind(\T_EXTENDS) as $index => $token) {
             $parentIndex = $tokens->getNextMeaningfulToken($index);
-            $parentClass = $tokens[$parentIndex]->getContent();
+            $parentClass = $tokens[$parentIndex]->content;
 
             // using parent::ParentClassName() or ParentClassName::ParentClassName()
             $parentSeq = $tokens->findSequence([
@@ -337,7 +345,7 @@ final class NoPhp4ConstructorFixer extends AbstractFixer
                 }
 
                 // append variable name to the sequence
-                $seq[] = [\T_VARIABLE, $tokens[$index]->getContent()];
+                $seq[] = [\T_VARIABLE, $tokens[$index]->content];
             }
 
             // almost done, close the sequence with ); }
@@ -397,7 +405,8 @@ final class NoPhp4ConstructorFixer extends AbstractFixer
         $prevBlock = $tokens->getPrevMeaningfulToken($function[0]);
 
         while (null !== $prevBlock && $tokens[$prevBlock]->isGivenKind($possibleModifiers)) {
-            $modifiers[$tokens[$prevBlock]->getId()] = $prevBlock;
+            \assert(\is_int($tokens[$prevBlock]->id));
+            $modifiers[$tokens[$prevBlock]->id] = $prevBlock;
             $prevBlock = $tokens->getPrevMeaningfulToken($prevBlock);
         }
 

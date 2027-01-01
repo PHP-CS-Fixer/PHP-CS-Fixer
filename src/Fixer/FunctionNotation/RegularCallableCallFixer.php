@@ -21,6 +21,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Analyzer\ArgumentsAnalyzer;
 use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
+use PhpCsFixer\Tokenizer\Analyzer\NamespacesAnalyzer;
 use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
@@ -141,9 +142,19 @@ final class RegularCallableCallFixer extends AbstractFixer
                 return; // first argument is an expression like `call_user_func("foo"."bar", ...)`, not supported!
             }
 
-            $newCallTokens = $this->getLiteralCallbackTokens($firstArgToken->getContent());
+            $newCallTokens = $this->getLiteralCallbackTokens($firstArgToken->content);
             if (null === $newCallTokens) {
                 return;
+            }
+
+            // a name in a string is always fully qualified, but in the code it is relative to the namespace
+            if (
+                $newCallTokens->count() > 1
+                && $newCallTokens[0]->isGivenKind(\T_STRING)
+                && !$newCallTokens[0]->equalsAny([[\T_STRING, 'self'], [\T_STRING, 'parent']], false)
+                && !(new NamespacesAnalyzer())->getNamespaceAt($tokens, $index)->isGlobalNamespace()
+            ) {
+                $newCallTokens->insertAt(0, new Token([\T_NS_SEPARATOR, '\\']));
             }
 
             $this->replaceCallUserFuncWithCallback($tokens, $index, $newCallTokens, $firstArgIndex, $firstArgIndex);

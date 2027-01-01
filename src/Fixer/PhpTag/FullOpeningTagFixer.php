@@ -89,7 +89,7 @@ final class FullOpeningTagFixer extends AbstractFixer
 
         foreach ($newTokens as $index => $token) {
             if ($token->isGivenKind(\T_OPEN_TAG)) {
-                $tokenContent = $token->getContent();
+                $tokenContent = $token->content;
                 $possibleOpenContent = substr($content, $tokensOldContentLength, 5);
 
                 if (false === $possibleOpenContent || '<?php' !== strtolower($possibleOpenContent)) { /** @phpstan-ignore-line as pre PHP 8.0 `false` might be returned by substr @TODO clean up when PHP8+ is required */
@@ -104,7 +104,7 @@ final class FullOpeningTagFixer extends AbstractFixer
             if ($token->isGivenKind([\T_COMMENT, \T_DOC_COMMENT, \T_CONSTANT_ENCAPSED_STRING, \T_ENCAPSED_AND_WHITESPACE, \T_STRING])) {
                 $tokenContent = '';
                 $tokenContentLength = 0;
-                $parts = explode('<?php', $token->getContent());
+                $parts = explode('<?php', $token->content);
                 $iLast = \count($parts) - 1;
 
                 foreach ($parts as $i => $part) {
@@ -123,11 +123,11 @@ final class FullOpeningTagFixer extends AbstractFixer
                     }
                 }
 
-                $newTokens[$index] = new Token([$token->getId(), $tokenContent]);
+                $newTokens[$index] = new Token([$token->id, $tokenContent]);
                 $token = $newTokens[$index];
             }
 
-            $tokensOldContentLength += \strlen($token->getContent());
+            $tokensOldContentLength += \strlen($token->content);
         }
 
         $tokens->overrideRange(0, $tokens->count() - 1, $newTokens);

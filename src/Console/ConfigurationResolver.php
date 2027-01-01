@@ -22,6 +22,8 @@ use PhpCsFixer\Cache\FileCacheManager;
 use PhpCsFixer\Cache\FileHandler;
 use PhpCsFixer\Cache\NullCacheManager;
 use PhpCsFixer\Cache\Signature;
+use PhpCsFixer\Config\FixerAnnotationAwareConfigInterface;
+use PhpCsFixer\Config\FixerAnnotationMode;
 use PhpCsFixer\Config\NullRuleCustomisationPolicy;
 use PhpCsFixer\Config\RuleCustomisationPolicyAwareConfigInterface;
 use PhpCsFixer\Config\RuleCustomisationPolicyInterface;
@@ -49,6 +51,7 @@ use PhpCsFixer\Runner\Parallel\ParallelConfig;
 use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
 use PhpCsFixer\StdinFileInfo;
 use PhpCsFixer\ToolInfoInterface;
+use PhpCsFixer\TrimCharacters;
 use PhpCsFixer\UnsupportedPhpVersionAllowedConfigInterface;
 use PhpCsFixer\Utils;
 use PhpCsFixer\WhitespacesFixerConfig;
@@ -63,6 +66,7 @@ use Symfony\Component\Finder\Finder as SymfonyFinder;
  *
  * @phpstan-type _Options array{
  *     allow-risky: null|string,
+ *     fixer-annotation-mode: null|string,
  *     cache-file: null|string,
  *     config: null|string,
  *     diff: null|string,
@@ -140,6 +144,7 @@ final class ConfigurationResolver
      */
     private array $options = [
         'allow-risky' => null,
+        'fixer-annotation-mode' => null,
         'cache-file' => null,
         'config' => null,
         'diff' => null,
@@ -194,6 +199,11 @@ final class ConfigurationResolver
     private ?FixerFactory $fixerFactory = null;
 
     /**
+     * @var null|FixerAnnotationMode::ALL|FixerAnnotationMode::FORBIDDEN|FixerAnnotationMode::MATCHING
+     */
+    private ?string $fixerAnnotationMode = null;
+
+    /**
      * @param array<string, mixed> $options
      */
     public function __construct(
@@ -245,6 +255,7 @@ final class ConfigurationResolver
                         $this->getConfig()->getLineEnding(),
                         $this->getRules(),
                         $this->getRuleCustomisationPolicy()->getPolicyVersionForCache(),
+                        $this->getFixerAnnotationMode(),
                     ),
                     $this->isDryRun(),
                     $this->getDirectory(),
@@ -395,7 +406,7 @@ final class ConfigurationResolver
             } else {
                 $this->path = \array_map(
                     static function (string $rawPath) use ($cwd, $filesystem): string {
-                        $path = trim($rawPath);
+                        $path = trim($rawPath, TrimCharacters::PRESERVE_FORM_FEED);
 
                         if ('' === $path) {
                             throw new InvalidConfigurationException("Invalid path: \"{$rawPath}\".");
@@ -552,6 +563,35 @@ final class ConfigurationResolver
         }
 
         return $this->finder;
+    }
+
+    /**
+     * @return FixerAnnotationMode::ALL|FixerAnnotationMode::FORBIDDEN|FixerAnnotationMode::MATCHING
+     */
+    public function getFixerAnnotationMode(): string
+    {
+        if (null === $this->fixerAnnotationMode) {
+            $mode = $this->options['fixer-annotation-mode'];
+
+            if (null === $mode) {
+                $config = $this->getConfig();
+                $mode = $config instanceof FixerAnnotationAwareConfigInterface
+                    ? $config->getFixerAnnotationMode()
+                    : FixerAnnotationMode::getDefault();
+            }
+
+            if (!\in_array($mode, FixerAnnotationMode::all(), true)) {
+                throw new InvalidConfigurationException(\sprintf(
+                    'The fixer annotation mode "%s" is not defined, supported are %s.',
+                    $mode,
+                    Utils::naturalLanguageJoin(FixerAnnotationMode::all()),
+                ));
+            }
+
+            $this->fixerAnnotationMode = $mode;
+        }
+
+        return $this->fixerAnnotationMode;
     }
 
     /**
@@ -752,7 +792,7 @@ final class ConfigurationResolver
             return $this->getConfig()->getRules();
         }
 
-        $rules = trim($this->options['rules']);
+        $rules = trim($this->options['rules'], TrimCharacters::DEFAULT);
         if ('' === $rules) {
             throw new InvalidConfigurationException('Empty rules value is not allowed.');
         }
@@ -768,7 +808,7 @@ final class ConfigurationResolver
         $rules = [];
 
         foreach (explode(',', $this->options['rules']) as $rule) {
-            $rule = trim($rule);
+            $rule = trim($rule, TrimCharacters::DEFAULT);
 
             if ('' === $rule) {
                 throw new InvalidConfigurationException('Empty rule name is not allowed.');
@@ -812,13 +852,13 @@ final class ConfigurationResolver
 
         $configuredFixers = array_keys($ruleSet->getRules());
 
-        $fixers = $this->createFixerFactory()->getFixers();
+        $fixerFactory = $this->createFixerFactory();
 
-        $availableFixers = \array_map(static fn (FixerInterface $fixer): string => $fixer->getName(), $fixers);
-
-        $unknownFixers = array_diff($configuredFixers, $availableFixers);
+        $unknownFixers = array_filter($configuredFixers, static fn (string $name): bool => !$fixerFactory->hasRule($name));
 
         if (\count($unknownFixers) > 0) {
+            $availableFixers = \array_map(static fn (FixerInterface $fixer): string => $fixer->getName(), $fixerFactory->getFixers());
+
             /**
              * @TODO v4: `renamedRulesFromV2ToV3` no longer needed
              * @TODO v3.99: decide how to handle v3 to v4 (where legacy rules are already removed)
@@ -908,9 +948,15 @@ final class ConfigurationResolver
             throw new InvalidConfigurationException($message);
         }
 
-        foreach ($fixers as $fixer) {
-            $fixerName = $fixer->getName();
-            if (isset($rules[$fixerName]) && $fixer instanceof DeprecatedFixerInterface) {
+        $fixers = [];
+
+        foreach (array_keys(array_intersect_key($ruleSet->getRules(), $rules)) as $name) {
+            $fixers[] = $fixerFactory->getFixer($name);
+        }
+
+        foreach (Utils::sortFixers($fixers) as $fixer) {
+            if ($fixer instanceof DeprecatedFixerInterface) {
+                $fixerName = $fixer->getName();
                 $successors = $fixer->getSuccessorsNames();
                 $messageEnd = [] === $successors
                     ? \sprintf(' and will be removed in version %d.0.', Application::getMajorVersion() + 1)

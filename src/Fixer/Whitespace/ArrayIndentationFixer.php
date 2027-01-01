@@ -101,7 +101,7 @@ final class ArrayIndentationFixer extends AbstractFixer implements WhitespacesAw
             \assert(isset($scopes[$currentScope]));
 
             if ($token->isWhitespace()) {
-                if (!Preg::match('/\R/', $token->getContent())) {
+                if (!Preg::match('/\R/', $token->content)) {
                     continue;
                 }
 
@@ -113,7 +113,7 @@ final class ArrayIndentationFixer extends AbstractFixer implements WhitespacesAw
 
                         if (
                             (!$searchEndToken->isWhitespace() && !$searchEndToken->isComment())
-                            || ($searchEndToken->isWhitespace() && Preg::match('/\R/', $searchEndToken->getContent()))
+                            || ($searchEndToken->isWhitespace() && Preg::match('/\R/', $searchEndToken->content))
                         ) {
                             $indent = true;
 
@@ -124,16 +124,16 @@ final class ArrayIndentationFixer extends AbstractFixer implements WhitespacesAw
                     $content = Preg::replace(
                         '/(\R+)\h*$/',
                         '$1'.$scopes[$currentScope]['initial_indent'].($indent ? $this->whitespacesConfig->getIndent() : ''),
-                        $token->getContent(),
+                        $token->content,
                     );
 
-                    $previousLineInitialIndent = $this->extractIndent($token->getContent());
+                    $previousLineInitialIndent = $this->extractIndent($token->content);
                     $previousLineNewIndent = $this->extractIndent($content);
                 } else {
                     $content = Preg::replace(
                         '/(\R)'.preg_quote($scopes[$currentScope]['initial_indent'], '/').'(\h*)$/',
                         '$1'.$scopes[$currentScope]['new_indent'].'$2',
-                        $token->getContent(),
+                        $token->content,
                     );
                 }
 

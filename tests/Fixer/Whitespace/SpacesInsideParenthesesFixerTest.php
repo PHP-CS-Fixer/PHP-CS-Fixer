@@ -325,6 +325,12 @@ function foo($bar, $baz)
         ];
 
         yield [
+            '<?php foo( bar( $a ), function ( $b ) use ( $c ) { return baz( $b, $c ); } );',
+            '<?php foo(bar($a), function ($b) use ($c) { return baz($b, $c); });',
+            ['space' => 'single'],
+        ];
+
+        yield [
             '<?php
 $foo->bar( $arg1, $arg2 );',
             '<?php

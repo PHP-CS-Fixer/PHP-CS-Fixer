@@ -1,0 +1,27 @@
+--TEST--
+Integration of fixers: php_unit_scenario_annotation,php_unit_attributes.
+--RULESET--
+{"php_unit_scenario_annotation": true, "php_unit_attributes": true}
+--REQUIREMENTS--
+{"php": 80000}
+--EXPECT--
+<?php
+class ExampleTest extends \PHPUnit\Framework\TestCase
+{
+    /**
+     * Checks the result.
+     */
+    #[\PHPUnit\Framework\Attributes\Test]
+    public function itWorks() {}
+}
+
+--INPUT--
+<?php
+class ExampleTest extends \PHPUnit\Framework\TestCase
+{
+    /**
+     * Checks the result.
+     * @scenario
+     */
+    public function itWorks() {}
+}

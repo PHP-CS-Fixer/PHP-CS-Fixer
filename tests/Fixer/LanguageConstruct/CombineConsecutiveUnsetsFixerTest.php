@@ -42,7 +42,7 @@ final class CombineConsecutiveUnsetsFixerTest extends AbstractFixerTestCase
     }
 
     /**
-     * @return iterable<int, array{0: string, 1?: string}>
+     * @return iterable<array{0: string, 1?: string}>
      */
     public static function provideFixCases(): iterable
     {
@@ -176,6 +176,49 @@ final class CombineConsecutiveUnsetsFixerTest extends AbstractFixerTestCase
                 unset($array1["foo"],);
 
                 unset($array2["bar2"],);',
+        ];
+
+        yield 'trailing commas in more than two unsets' => [
+            '<?php unset($a,$b,$c,);  foo();',
+            '<?php unset($a,); unset($b,); unset($c,);foo();',
+        ];
+
+        yield 'trailing comma in an unset in the middle' => [
+            '<?php unset($a, $b,$c);  ',
+            '<?php unset($a); unset($b,); unset($c);',
+        ];
+
+        yield 'previous unset is a braceless body: if' => [
+            '<?php
+                if ($c)
+                    unset($a);
+                unset($b);',
+        ];
+
+        yield 'previous unset is a braceless body: else' => [
+            '<?php
+                if ($c) {} else
+                    unset($a);
+                unset($b);',
+        ];
+
+        yield 'previous unset is a braceless body: foreach with comment' => [
+            '<?php
+                foreach ($c as $d) // loop
+                    unset($a);
+                unset($b);',
+        ];
+
+        yield 'previous unset is a braceless body: uppercase ELSE' => [
+            '<?php
+                if ($c) {} ELSE unset($a); unset($b);',
+        ];
+
+        yield 'consecutive unsets after a braceless unset' => [
+            '<?php
+                if ($c) unset($a); unset($b, $d); ',
+            '<?php
+                if ($c) unset($a); unset($b); unset($d);',
         ];
     }
 

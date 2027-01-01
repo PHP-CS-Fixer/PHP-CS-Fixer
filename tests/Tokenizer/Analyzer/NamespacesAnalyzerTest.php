@@ -96,6 +96,17 @@ final class NamespacesAnalyzerTest extends TestCase
             ),
         ]];
 
+        yield ['<?php namespace Foo\Bar ?> <?php class Baz {}', [
+            new NamespaceAnalysis(
+                'Foo\Bar',
+                'Bar',
+                1,
+                7,
+                1,
+                15,
+            ),
+        ]];
+
         yield [
             <<<'PHP'
                 #!/usr/bin/php

@@ -46,7 +46,7 @@ final class FixerAnnotationAnalyzer
         for (0; $index < $count; ++$index) {
             $token = $tokens[$index];
 
-            if ($token->isGivenKind([
+            if ($token->isAnyKind([
                 \T_OPEN_TAG,
                 \T_OPEN_TAG_WITH_ECHO,
                 \T_WHITESPACE,
@@ -62,7 +62,7 @@ final class FixerAnnotationAnalyzer
             }
 
             if ($token->isComment()) {
-                $comments[] = $token->getContent();
+                $comments[] = $token->content;
 
                 continue;
             }
@@ -73,7 +73,7 @@ final class FixerAnnotationAnalyzer
         for ($indexBackwards = $count - 1; $indexBackwards > $index; --$indexBackwards) {
             $token = $tokens[$indexBackwards];
 
-            if ($token->isGivenKind([
+            if ($token->isAnyKind([
                 \T_CLOSE_TAG,
                 \T_WHITESPACE,
             ]) || $token->equals(';')) {
@@ -81,7 +81,7 @@ final class FixerAnnotationAnalyzer
             }
 
             if ($token->isComment()) {
-                $comments[] = $token->getContent();
+                $comments[] = $token->content;
 
                 continue;
             }

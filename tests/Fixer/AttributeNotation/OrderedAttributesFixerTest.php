@@ -1027,5 +1027,44 @@ final class OrderedAttributesFixerTest extends AbstractFixerTestCase
                 'order' => ['Test\A\B\Quux', 'A\B\Bar', 'Test\Corge', 'A\B\Baz', 'A\B\Foo', 'A\B\Qux'],
             ],
         ];
+
+        yield 'Single-line comment after the last attribute without trailing comma' => [
+            <<<'PHP'
+                <?php
+
+                #[
+                    Bar, // comment
+                    Foo
+                ]
+                class Sample {}
+                PHP,
+            <<<'PHP'
+                <?php
+
+                #[
+                    Foo,
+                    Bar // comment
+                ]
+                class Sample {}
+                PHP,
+        ];
+
+        yield 'Single-line comment after the last attribute, all attributes on one line' => [
+            <<<'PHP'
+                <?php
+
+                #[ Bar, # comment
+                Foo
+                ]
+                class Sample {}
+                PHP,
+            <<<'PHP'
+                <?php
+
+                #[Foo, Bar # comment
+                ]
+                class Sample {}
+                PHP,
+        ];
     }
 }

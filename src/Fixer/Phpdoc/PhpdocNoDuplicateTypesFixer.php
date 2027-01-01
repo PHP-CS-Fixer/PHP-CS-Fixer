@@ -71,7 +71,7 @@ final class PhpdocNoDuplicateTypesFixer extends AbstractFixer
                 continue;
             }
 
-            $doc = new DocBlock($token->getContent());
+            $doc = new DocBlock($token->content);
             $annotations = $doc->getAnnotationsOfType(Annotation::TAGS_WITH_TYPES);
 
             if (0 === \count($annotations)) {

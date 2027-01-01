@@ -49,6 +49,15 @@ final class PhpdocSummaryFixerTest extends AbstractFixerTestCase
      */
     public static function provideFixCases(): iterable
     {
+        yield 'form feed after punctuation' => [
+            "<?php\n/**\n * Ready?\f\n */",
+        ];
+
+        yield 'keep a form feed when adding a period' => [
+            "<?php\n/**\n * Ready\f.\n */",
+            "<?php\n/**\n * Ready\f\n */",
+        ];
+
         yield 'with trailing space' => [
             '<?php
 /**

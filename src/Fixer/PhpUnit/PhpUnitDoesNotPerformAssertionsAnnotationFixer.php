@@ -33,17 +33,17 @@ final class PhpUnitDoesNotPerformAssertionsAnnotationFixer extends AbstractPhpUn
     public function getDefinition(): FixerDefinitionInterface
     {
         return new FixerDefinition(
-            'Use PHPUnit assertion `expectNotToPerformAssertion` instead of `@doesNotPerformAssertions` annotation.',
+            'Usages of the `@doesNotPerformAssertions` annotation MUST be replaced by the `->expectNotToPerformAssertions()` method.',
             [
                 new CodeSample(
                     <<<'PHP'
                         <?php
-                        final class MyTest extends \PHPUnit_Framework_TestCase
+                        final class MyTest extends \PHPUnit\Framework\TestCase
                         {
                             /**
                              * @doesNotPerformAssertions
                              */
-                            public function testFix(): void
+                            public function testFoo(): void
                             {
                                 foo();
                             }
@@ -52,7 +52,29 @@ final class PhpUnitDoesNotPerformAssertionsAnnotationFixer extends AbstractPhpUn
                         PHP,
                 ),
             ],
+            'The method was added in PHPUnit 7.2.',
+            'Risky when PHPUnit classes are overridden or not accessible, or when project has PHPUnit incompatibilities.',
         );
+    }
+
+    public function isCandidate(Tokens $tokens): bool
+    {
+        return parent::isCandidate($tokens) && $tokens->isTokenKindFound(\T_DOC_COMMENT);
+    }
+
+    /**
+     * {@inheritdoc}
+     *
+     * Must run before NoEmptyPhpdocFixer, PhpUnitAttributesFixer.
+     */
+    public function getPriority(): int
+    {
+        return 10;
+    }
+
+    public function isRisky(): bool
+    {
+        return true;
     }
 
     protected function applyPhpUnitClassFix(Tokens $tokens, int $startIndex, int $endIndex): void
@@ -60,73 +82,98 @@ final class PhpUnitDoesNotPerformAssertionsAnnotationFixer extends AbstractPhpUn
         $tokensAnalyzer = new TokensAnalyzer($tokens);
         $slices = [];
 
-        for ($i = $endIndex - 1; $i > $startIndex; --$i) {
-            if (!$tokens[$i]->isGivenKind(\T_FUNCTION) || $tokensAnalyzer->isLambda($i)) {
+        for ($index = $endIndex - 1; $index > $startIndex; --$index) {
+            if (!$tokens[$index]->isGivenKind(\T_FUNCTION) || $tokensAnalyzer->isLambda($index)) {
                 continue;
             }
 
-            $functionIndex = $i;
-            $docBlockIndex = $i;
-
-            // ignore abstract functions
-            $braceIndex = $tokens->getNextTokenOfKind($functionIndex, [';', '{']);
+            // ignore abstract methods
+            $braceIndex = $tokens->getNextTokenOfKind($index, [';', '{']);
             if (!$tokens[$braceIndex]->equals('{')) {
                 continue;
             }
 
-            do {
-                $docBlockIndex = $tokens->getPrevNonWhitespace($docBlockIndex);
-            } while ($tokens[$docBlockIndex]->isGivenKind([\T_PUBLIC, \T_PROTECTED, \T_PRIVATE, \T_FINAL, \T_ABSTRACT, \T_COMMENT]));
-
+            // static methods are skipped too, as `$this` is not available in them
+            $docBlockIndex = $this->getDocBlockIndex($tokens, $index);
             if (!$tokens[$docBlockIndex]->isGivenKind(\T_DOC_COMMENT)) {
                 continue;
             }
 
-            $doc = new DocBlock($tokens[$docBlockIndex]->getContent());
-            $found = false;
-
-            foreach ($doc->getAnnotationsOfType([
-                'doesNotPerformAssertions',
-            ]) as $annotation) {
-                $annotation->remove();
-                $found = true;
-            }
-
-            if (!$found) {
+            $doc = new DocBlock($tokens[$docBlockIndex]->content);
+            $annotations = $doc->getAnnotationsOfType('doesNotPerformAssertions');
+            if ([] === $annotations) {
                 continue;
             }
 
-            $originalIndent = WhitespacesAnalyzer::detectIndent($tokens, $docBlockIndex);
-
-            $newMethods = [
-                new Token([
-                    \T_WHITESPACE,
-                    $this->whitespacesConfig->getLineEnding().$originalIndent.$this->whitespacesConfig->getIndent(),
-                ]),
-                new Token([\T_VARIABLE, '$this']),
-                new Token([\T_OBJECT_OPERATOR, '->']),
-                new Token([\T_STRING, 'expectNotToPerformAssertions']),
-                new Token('('),
-                new Token(')'),
-                new Token(';'),
-            ];
-
-            // apply changes
-            $docContent = $doc->getContent();
-            if ('' === $docContent) {
-                $docContent = '/** */';
+            foreach ($annotations as $annotation) {
+                $annotation->remove();
             }
-            $tokens[$docBlockIndex] = new Token([\T_DOC_COMMENT, $docContent]);
-            $slices[$braceIndex + 1] = $newMethods;
 
-            $whitespaceIndex = $braceIndex + 1;
-            $tokens[$whitespaceIndex] = new Token([
-                \T_WHITESPACE,
-                $this->whitespacesConfig->getLineEnding().$tokens[$whitespaceIndex]->getContent(),
-            ]);
+            $docContent = $doc->getContent();
+            $tokens[$docBlockIndex] = new Token([\T_DOC_COMMENT, '' === $docContent ? '/** */' : $docContent]);
 
-            $i = $docBlockIndex;
+            $closeBraceIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $braceIndex);
+            if (!$this->callsExpectNotToPerformAssertions($tokens, $braceIndex, $closeBraceIndex)) {
+                $slices[$braceIndex + 1] = $this->createCall($tokens, $braceIndex, WhitespacesAnalyzer::detectIndent($tokens, $docBlockIndex));
+            }
+
+            $index = $docBlockIndex;
         }
+
         $tokens->insertSlices($slices);
+    }
+
+    private function callsExpectNotToPerformAssertions(Tokens $tokens, int $openBraceIndex, int $closeBraceIndex): bool
+    {
+        for ($index = $openBraceIndex + 1; $index < $closeBraceIndex; ++$index) {
+            if ($tokens[$index]->equals([\T_STRING, 'expectNotToPerformAssertions'], false)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Returns the tokens to insert after the opening brace, and adjusts the whitespace that follows it.
+     *
+     * @return list<Token>
+     */
+    private function createCall(Tokens $tokens, int $openBraceIndex, string $methodIndent): array
+    {
+        $lineEnding = $this->whitespacesConfig->getLineEnding();
+        $bodyIndent = $methodIndent.$this->whitespacesConfig->getIndent();
+
+        $nextIndex = $openBraceIndex + 1;
+        $nextMeaningfulIndex = $tokens->getNextNonWhitespace($openBraceIndex);
+        \assert(null !== $nextMeaningfulIndex);
+
+        if ($tokens[$nextMeaningfulIndex]->equals('}')) {
+            // empty body: the call takes the whole body
+            $separator = $lineEnding.$methodIndent;
+        } elseif ($tokens[$nextIndex]->isWhitespace() && str_contains($tokens[$nextIndex]->content, "\n")) {
+            // keep the indentation of the body, with a blank line after the call
+            $separator = $lineEnding.$tokens[$nextIndex]->content;
+        } else {
+            $separator = $lineEnding.$lineEnding.$bodyIndent;
+        }
+
+        $call = [
+            new Token([\T_WHITESPACE, $lineEnding.$bodyIndent]),
+            new Token([\T_VARIABLE, '$this']),
+            new Token([\T_OBJECT_OPERATOR, '->']),
+            new Token([\T_STRING, 'expectNotToPerformAssertions']),
+            new Token('('),
+            new Token(')'),
+            new Token(';'),
+        ];
+
+        if ($tokens[$nextIndex]->isWhitespace()) {
+            $tokens[$nextIndex] = new Token([\T_WHITESPACE, $separator]);
+        } else {
+            $call[] = new Token([\T_WHITESPACE, $separator]);
+        }
+
+        return $call;
     }
 }

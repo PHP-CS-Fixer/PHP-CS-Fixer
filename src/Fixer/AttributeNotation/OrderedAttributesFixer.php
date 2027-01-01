@@ -26,6 +26,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\FixerDefinition\VersionSpecification;
 use PhpCsFixer\FixerDefinition\VersionSpecificCodeSample;
 use PhpCsFixer\Future;
+use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\AttributeAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceUseAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\AttributeAnalyzer;
@@ -320,14 +321,32 @@ final class OrderedAttributesFixer extends AbstractFixer implements Configurable
     private function sortTokens(Tokens $tokens, int $startIndex, int $endIndex, array $elements, ?Token $delimiter = null): void
     {
         $replaceTokens = [];
+        $isAfterSingleLineComment = false;
 
         foreach ($elements as $pos => $element) {
+            if ($isAfterSingleLineComment && !Preg::match('/^\R/', $tokens[$element['start']]->content)) {
+                $replaceTokens[] = clone $tokens[$endIndex + 1];
+            }
+            $isAfterSingleLineComment = false;
+
             for ($i = $element['start']; $i <= $element['end']; ++$i) {
                 $replaceTokens[] = clone $tokens[$i];
             }
-            if (null !== $delimiter && $pos !== \count($elements) - 1) {
-                $replaceTokens[] = clone $delimiter;
+            if (null === $delimiter || $pos === \count($elements) - 1) {
+                continue;
             }
+
+            if (!$tokens[$element['end']]->isGivenKind(\T_COMMENT) || str_starts_with($tokens[$element['end']]->content, '/*')) {
+                $replaceTokens[] = clone $delimiter;
+
+                continue;
+            }
+
+            // The delimiter and the next attribute must not become part of the single-line comment. Only the last
+            // attribute can end with one, and the line break after it is not part of the attribute.
+            $lastMeaningfulIndex = $tokens->getPrevMeaningfulToken($element['end']);
+            array_splice($replaceTokens, $lastMeaningfulIndex - $element['end'], 0, [clone $delimiter]);
+            $isAfterSingleLineComment = true;
         }
 
         $tokens->overrideRange($startIndex, $endIndex, $replaceTokens);

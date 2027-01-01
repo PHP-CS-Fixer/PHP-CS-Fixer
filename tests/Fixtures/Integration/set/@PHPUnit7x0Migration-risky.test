@@ -1,0 +1,4 @@
+--TEST--
+Integration of @PHPUnit7x0Migration:risky.
+--RULESET--
+{"@PHPUnit7x0Migration:risky": true}
