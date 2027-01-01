@@ -326,7 +326,7 @@ final class FixerFactoryTest extends TestCase
         $factory->registerBuiltInFixers();
         $fixers = $factory->getFixers();
 
-        $fixerNamesWithTests = \array_map(static fn () => true, self::getFixerWithFixedPosition());
+        $fixerNamesWithTests = \array_map(static fn (): bool => true, self::getFixerWithFixedPosition());
 
         foreach ([
             self::getFixersPriorityGraph(),
@@ -603,6 +603,9 @@ final class FixerFactoryTest extends TestCase
             'modifier_keywords' => [
                 'class_attributes_separation',
             ],
+            'multiline_control_structure_condition' => [
+                'operator_linebreak',
+            ],
             'multiline_promoted_properties' => [
                 'braces_position',
                 'trailing_comma_in_multiline',
@@ -834,6 +837,10 @@ final class FixerFactoryTest extends TestCase
                 'no_unused_imports',
                 'php_unit_assert_new_names',
                 'php_unit_dedicate_assert_internal_type',
+            ],
+            'php_unit_does_not_perform_assertions_annotation' => [
+                'no_empty_phpdoc',
+                'php_unit_attributes',
             ],
             'php_unit_fqcn_annotation' => [
                 'no_unused_imports',

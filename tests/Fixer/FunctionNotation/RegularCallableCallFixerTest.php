@@ -313,6 +313,49 @@ class Foo {
   }
 }',
         ];
+
+        yield 'names in a namespace' => [
+            '<?php
+namespace App;
+\Foo::bar(1);
+\Foo\Bar::baz(1);
+\Foo\bar(...$args);
+\Foo::bar(1);
+strtolower("A");',
+            '<?php
+namespace App;
+call_user_func("Foo::bar", 1);
+call_user_func("Foo\Bar::baz", 1);
+call_user_func_array(\'Foo\bar\', $args);
+\call_user_func("\Foo::bar", 1);
+call_user_func("strtolower", "A");',
+        ];
+
+        yield 'relative class names in a namespace' => [
+            '<?php
+namespace App;
+class Foo extends Bar {
+    public function baz() {
+        return [self::a(), parent::b(), static::c()];
+    }
+}',
+            '<?php
+namespace App;
+class Foo extends Bar {
+    public function baz() {
+        return [call_user_func("self::a"), call_user_func("parent::b"), call_user_func("static::c")];
+    }
+}',
+        ];
+
+        yield 'global and named namespace in one file' => [
+            '<?php
+namespace App { \Foo::bar(); }
+namespace { Foo::bar(); }',
+            '<?php
+namespace App { call_user_func("Foo::bar"); }
+namespace { call_user_func("Foo::bar"); }',
+        ];
     }
 
     /**

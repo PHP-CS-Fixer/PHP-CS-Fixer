@@ -34,6 +34,7 @@ use PhpCsFixer\RuleSet\RuleSetDefinitionInterface;
 use PhpCsFixer\RuleSet\RuleSets;
 use PhpCsFixer\StdinFileInfo;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 use PhpCsFixer\Utils;
 
 /**
@@ -252,7 +253,7 @@ final class FixerDocumentGenerator
                     RST;
             }
 
-            $doc = trim($doc);
+            $doc = trim($doc, TrimCharacters::DEFAULT);
         }
 
         $reflectionObject = new \ReflectionObject($fixer);
@@ -297,7 +298,7 @@ final class FixerDocumentGenerator
             $definitionNames = array_keys(
                 array_filter(
                     RuleSets::getBuiltInSetDefinitions(),
-                    static fn (RuleSetDefinitionInterface $definition): bool => !$definition instanceof AutomaticRuleSetDefinitionInterface && !\in_array($definition->getName(), RuleSetDocumentationGenerator::HIDDEN_RULE_SETS, true),
+                    static fn (RuleSetDefinitionInterface $definition): bool => !$definition instanceof AutomaticRuleSetDefinitionInterface && !\in_array($definition->getName(), RuleSetDocumentationGenerator::HIDDEN_RULE_SETS, true), // @phpstan-ignore-line foreach.emptyArray for empty HIDDEN_RULE_SETS
                 ),
             );
             $ruleSetCache = array_combine(
@@ -386,7 +387,7 @@ final class FixerDocumentGenerator
     private static function createFixerInFutureMode(FixerInterface $fixer): FixerInterface
     {
         $object = Future::runWithEnforcedFutureMode(
-            static fn () => (new \ReflectionObject($fixer))->newInstance(),
+            static fn (): object => (new \ReflectionObject($fixer))->newInstance(),
         );
 
         \assert($object instanceof $fixer);

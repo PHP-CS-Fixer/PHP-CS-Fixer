@@ -1414,6 +1414,31 @@ Bar3:
                 EOF,
         ];
 
+        yield 'grouped imports of different types' => [
+            <<<'EOF'
+                <?php
+                use Foo\{ClassA, function fn_a, const CONST_A};
+                use Bar\{
+                    function fn_c as fn_d,
+                    ClassD,
+                };
+
+                fn_d(new ClassA(), fn_a(CONST_A), ClassD::class);
+                EOF,
+            <<<'EOF'
+                <?php
+                use Foo\{ClassA, function fn_a, function fn_b, const CONST_A, const CONST_B};
+                use Bar\{
+                    function fn_c as fn_d,
+                    const CONST_C,
+                    ClassD,
+                    function ClassE,
+                };
+
+                fn_d(new ClassA(), fn_a(CONST_A), ClassD::class);
+                EOF,
+        ];
+
         yield 'multiline grouped imports with comments' => [
             <<<'EOF'
                 <?php
@@ -1455,6 +1480,48 @@ Bar3:
                 use const ConstA, ConstB, ConstC;
 
                 fn_b(new A(), ConstC);
+                EOF,
+        ];
+
+        yield 'unused comma-separated imports in the last line of the statement' => [
+            <<<'EOF'
+                <?php
+                use Foo\A;
+                use function Foo\fn_a, Foo\fn_b;
+                use const Foo\ConstA;
+
+                new A(ConstA);
+                fn_a(fn_b());
+                EOF,
+            <<<'EOF'
+                <?php
+                use Foo\A,
+                    Foo\B;
+                use function Foo\fn_a, Foo\fn_b,
+                    Foo\fn_c, Foo\fn_d;
+                use const Foo\ConstA,
+                    Foo\ConstB,
+                    Foo\ConstC;
+
+                new A(ConstA);
+                fn_a(fn_b());
+                EOF,
+        ];
+
+        yield 'unused comma-separated import in the last line of the statement, with comment in the line before' => [
+            <<<'EOF'
+                <?php
+                use Foo\A// a
+                    ;
+
+                new A();
+                EOF,
+            <<<'EOF'
+                <?php
+                use Foo\A, // a
+                    Foo\B;
+
+                new A();
                 EOF,
         ];
 

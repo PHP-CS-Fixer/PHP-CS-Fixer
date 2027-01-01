@@ -225,6 +225,10 @@ final class OrderedInterfacesFixer extends AbstractFixer implements Configurable
 
             $newTokens = array_shift($interfaces)['tokens'];
 
+            if (isset($newTokens[0]) && !$newTokens[0]->isWhitespace() && !$newTokens[0]->isComment()) {
+                array_unshift($newTokens, new Token([\T_WHITESPACE, ' ']));
+            }
+
             foreach ($interfaces as $interface) {
                 array_push($newTokens, new Token(','), ...$interface['tokens']);
             }

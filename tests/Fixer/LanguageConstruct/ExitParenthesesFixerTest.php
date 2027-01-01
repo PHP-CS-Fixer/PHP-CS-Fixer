@@ -83,6 +83,11 @@ final class ExitParenthesesFixerTest extends AbstractFixerTestCase
             '<?php if ($x) exit;',
         ];
 
+        yield 'exit and die inside braced if branches' => [
+            '<?php if ($x) { exit(); } else { die(); }',
+            '<?php if ($x) { exit; } else { die; }',
+        ];
+
         yield 'die inside if with no braces' => [
             '<?php if ($x) die();',
             '<?php if ($x) die;',
@@ -140,6 +145,14 @@ final class ExitParenthesesFixerTest extends AbstractFixerTestCase
             '<?php exit /* done */ ;',
         ];
 
+        yield 'exit with comment before existing argument parentheses' => [
+            '<?php exit /* argument */ (0);',
+        ];
+
+        yield 'die with newline and comment before existing argument parentheses' => [
+            "<?php die\n/* argument */ (\"bye\");",
+        ];
+
         yield 'exit with parenthesis on next line already' => [
             "<?php exit\n(0);",
         ];
@@ -166,6 +179,15 @@ final class ExitParenthesesFixerTest extends AbstractFixerTestCase
 
         yield 'switch case label uppercase exit is not touched' => [
             '<?php switch ($x) { case EXIT: break; }',
+        ];
+
+        yield 'switch case label with intervening comment is not touched' => [
+            '<?php switch ($x) { case /* label */ exit: break; }',
+        ];
+
+        yield 'exit in switch case body is fixed' => [
+            '<?php switch ($x) { case 1: exit(); }',
+            '<?php switch ($x) { case 1: exit; }',
         ];
 
         yield 'exit with class instantiation argument' => [
@@ -198,6 +220,21 @@ final class ExitParenthesesFixerTest extends AbstractFixerTestCase
 
         yield 'exit with wrapped class instantiation invoked' => [
             '<?php exit((new Foo())());',
+        ];
+
+        yield 'exit in assignment expression' => [
+            '<?php $result = exit();',
+            '<?php $result = exit;',
+        ];
+
+        yield 'exit and die in nested conditional expression' => [
+            '<?php $result = $condition ? exit() : die();',
+            '<?php $result = $condition ? exit : die;',
+        ];
+
+        yield 'exit inside loop after conditional break' => [
+            '<?php while ($condition) { if ($stop) break; exit(); }',
+            '<?php while ($condition) { if ($stop) break; exit; }',
         ];
     }
 

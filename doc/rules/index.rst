@@ -324,6 +324,9 @@ Control Structure
 - `include <./control_structure/include.rst>`_
 
   Include/Require and file path should be divided with a single space. File path should not be placed within parentheses.
+- `multiline_control_structure_condition <./control_structure/multiline_control_structure_condition.rst>`_ *(configurable)*
+
+  A control structure condition with multiple predicates must have each predicate on its own line, with the opening parenthesis at the end of its line and the closing parenthesis on a line of its own.
 - `no_alternative_syntax <./control_structure/no_alternative_syntax.rst>`_ *(configurable)*
 
   Replace control structure alternative syntax to use braces.
@@ -410,7 +413,7 @@ Function Notation
 - `implode_call <./function_notation/implode_call.rst>`_ *(risky)*
 
   Function ``implode`` must be called with 2 arguments in the documented order.
-- `lambda_not_used_import <./function_notation/lambda_not_used_import.rst>`_
+- `lambda_not_used_import <./function_notation/lambda_not_used_import.rst>`_ *(risky)*
 
   Lambda must not import variables it doesn't use.
 - `method_argument_space <./function_notation/method_argument_space.rst>`_ *(configurable)*
@@ -712,9 +715,9 @@ PHPUnit
 - `php_unit_dedicate_assert_internal_type <./php_unit/php_unit_dedicate_assert_internal_type.rst>`_ *(risky, configurable)*
 
   PHPUnit assertions like ``assertIsArray`` should be used over ``assertInternalType``.
-- `php_unit_does_not_perform_assertions_annotation <./php_unit/php_unit_does_not_perform_assertions_annotation.rst>`_
+- `php_unit_does_not_perform_assertions_annotation <./php_unit/php_unit_does_not_perform_assertions_annotation.rst>`_ *(risky)*
 
-  Use PHPUnit assertion ``expectNotToPerformAssertion`` instead of ``@doesNotPerformAssertions`` annotation.
+  Usages of the ``@doesNotPerformAssertions`` annotation MUST be replaced by the ``->expectNotToPerformAssertions()`` method.
 - `php_unit_expectation <./php_unit/php_unit_expectation.rst>`_ *(risky, configurable)*
 
   Usages of ``->setExpectedException*`` methods MUST be replaced by ``->expectException*`` methods.
@@ -805,7 +808,7 @@ PHPDoc
   PHPDoc ``list`` type must be used instead of ``array`` without a key.
 - `phpdoc_multiline_shape <./phpdoc/phpdoc_multiline_shape.rst>`_ *(configurable)*
 
-  A PHPDoc array, list or object shape must have each item on its own line, followed by a comma.
+  A PHPDoc array, list or object shape must have each item on its own line.
 - `phpdoc_no_access <./phpdoc/phpdoc_no_access.rst>`_
 
   ``@access`` annotations must be removed from PHPDoc.

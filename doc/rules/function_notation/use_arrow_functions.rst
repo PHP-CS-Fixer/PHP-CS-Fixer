@@ -19,7 +19,10 @@ This rule is RISKY
 ~~~~~~~~~~~~~~~~~~
 
 Risky when using ``isset()`` on outside variables that are not imported with
-``use ()``.
+``use ()``. Dropping the last unused capture from a static closure can cause PHP
+8.6 and later to reuse the same closure object. This can break code that relies
+on distinct closure instances, for example when comparing closures with ``===``
+or using them as keys in ``WeakMap`` or ``SplObjectStorage``.
 
 Examples
 --------
@@ -49,6 +52,7 @@ The rule is part of the following rule sets:
 - `@PHP8x3Migration:risky <./../../ruleSets/PHP8x3MigrationRisky.rst>`_
 - `@PHP8x4Migration:risky <./../../ruleSets/PHP8x4MigrationRisky.rst>`_
 - `@PHP8x5Migration:risky <./../../ruleSets/PHP8x5MigrationRisky.rst>`_
+- `@PHP8x6Migration:risky <./../../ruleSets/PHP8x6MigrationRisky.rst>`_
 - `@PHP74Migration:risky <./../../ruleSets/PHP74MigrationRisky.rst>`_ *(deprecated)*
 - `@PHP80Migration:risky <./../../ruleSets/PHP80MigrationRisky.rst>`_ *(deprecated)*
 - `@PHP82Migration:risky <./../../ruleSets/PHP82MigrationRisky.rst>`_ *(deprecated)*

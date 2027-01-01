@@ -1717,6 +1717,24 @@ class Foo extends \A\A implements \B\A, \C\A
         ];
 
         // TODO: Ensure shortening for imported constants
+        yield 'Shorten symbol from grouped multi-use statement with different types' => [
+            <<<'EOD'
+                <?php
+                namespace Foo;
+                use Bar\{Service1, function func1, const CONST1};
+
+                func1(new Service1(\Bar\CONST1), new \Bar\func1(), new \Bar\CONST1());
+                EOD,
+            <<<'EOD'
+                <?php
+                namespace Foo;
+                use Bar\{Service1, function func1, const CONST1};
+
+                \Bar\func1(new \Bar\Service1(\Bar\CONST1), new \Bar\func1(), new \Bar\CONST1());
+                EOD,
+        ];
+
+        // TODO: Ensure shortening for imported constants
         yield 'Shorten symbol from multi-line grouped multi-use statement with some noise here and there' => [
             <<<'EOD'
                 <?php
@@ -3425,6 +3443,36 @@ function foo($a) {}',
      */
     public static function provideFix80Cases(): iterable
     {
+        yield 'do not fix constant named the same as class' => [
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use Bar\Service;
+                class Baz {
+                    const SERVICE = Service::class;
+                    public function getValue($baz)
+                    {
+                        return static::SERVICE::getValue() . self::SERVICE::getValue() . Baz::SERVICE::getValue() . $baz::SERVICE::getValue();
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'do not add leading backslash to constant' => [
+            <<<'PHP'
+                <?php
+                class Baz {
+                    const SERVICE = \Bar\Service::class;
+                    public function getValue()
+                    {
+                        return static::SERVICE::getValue();
+                    }
+                }
+                PHP,
+            null,
+            ['leading_backslash_in_global_namespace' => true],
+        ];
+
         yield 'import all members of arrow function union types' => [
             <<<'PHP'
                 <?php

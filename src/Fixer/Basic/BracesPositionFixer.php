@@ -375,7 +375,7 @@ final class BracesPositionFixer extends AbstractFixer implements ConfigurableFix
                     }
                 }
 
-                if (!$addNewlinesInsideBraces && null === $allowSingleLineUntil) {
+                if (!$addNewlinesInsideBraces && (null === $allowSingleLineUntil || $closeBraceIndex > $allowSingleLineUntil)) {
                     $allowSingleLineUntil = $closeBraceIndex;
                 }
             }
@@ -439,7 +439,7 @@ final class BracesPositionFixer extends AbstractFixer implements ConfigurableFix
                     }
 
                     if ($tokens[$indexAfterOpenBrace]->isComment() && !str_starts_with($tokens[$indexAfterOpenBrace]->getContent(), '/*')) {
-                        $moveBraceToIndex = $indexAfterOpenBrace + 1;
+                        $moveBraceToIndex = $indexAfterOpenBrace;
                     }
                 }
             }

@@ -294,6 +294,15 @@ if ($some) { return 1; } elseif ($a == 6){ $test = false; } //',
                         echo 2;
                     }',
         ];
+
+        yield [
+            '<?php
+                if ($a) {
+                    $b = $c or die("error");
+                } elseif ($c) {
+                    echo 1;
+                }',
+        ];
     }
 
     /**

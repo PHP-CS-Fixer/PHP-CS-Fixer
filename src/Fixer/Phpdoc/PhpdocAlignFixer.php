@@ -29,6 +29,7 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\TrimCharacters;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 
 /**
@@ -231,7 +232,7 @@ final class PhpdocAlignFixer extends AbstractFixer implements ConfigurableFixerI
 
     protected function createConfigurationDefinition(): FixerConfigurationResolverInterface
     {
-        $allowPositiveIntegers = static function ($value) {
+        $allowPositiveIntegers = static function ($value): bool {
             $spacings = \is_array($value) ? $value : [$value];
             foreach ($spacings as $val) {
                 if (\is_int($val) && $val <= 0) {
@@ -436,7 +437,7 @@ final class PhpdocAlignFixer extends AbstractFixer implements ConfigurableFixerI
             }
 
             if (isset($matches['hint'])) {
-                $matches['hint'] = trim($matches['hint']);
+                $matches['hint'] = trim($matches['hint'], TrimCharacters::DEFAULT);
             }
 
             $matches['static'] ??= '';

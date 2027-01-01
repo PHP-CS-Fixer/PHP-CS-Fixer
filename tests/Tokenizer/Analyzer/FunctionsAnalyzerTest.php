@@ -300,6 +300,11 @@ A();
                 PHP,
             [14, 27, 43, 45, 50, 56, 69, 76],
         ];
+
+        yield 'imported function named set' => [
+            '<?php namespace Foo; use function Bar\set; $x = set(1);',
+            [],
+        ];
     }
 
     /**
@@ -448,6 +453,34 @@ class(){};
      */
     public static function provideIsGlobalFunctionCallPhp84Cases(): iterable
     {
+        yield 'call to set in a get hook expression' => [
+            '<?php class A { public string $name { get => set($this->name); } }',
+            [19],
+        ];
+
+        yield 'calls to set in a file containing a property hook' => [
+            '<?php $x = 1; set(); set(); class A { public string $name { get => ""; } }',
+            [8, 13],
+        ];
+
+        yield 'abstract and attributed set hooks are not function calls' => [
+            <<<'PHP'
+                <?php
+                interface User
+                {
+                    public string $name { get; set(string $value); }
+                }
+                class Profile
+                {
+                    public string $name {
+                        get { return $this->name; }
+                        #[A] final SET(string $value) => $value;
+                    }
+                }
+                PHP,
+            [],
+        ];
+
         yield 'property hooks' => [
             <<<'PHP'
                 <?php
@@ -854,6 +887,52 @@ class(){};
         yield 'import from global namespace' => ['<?php namespace Foo; use function reset; \reset($a);', []];
 
         yield 'import of other function' => ['<?php namespace Foo; use function Bar\end; \reset($a);', []];
+    }
+
+    /**
+     * @param list<int> $expectedIndices
+     *
+     * @dataProvider provideIsDynamicVariableAccessCases
+     */
+    #[DataProvider('provideIsDynamicVariableAccessCases')]
+    public function testIsDynamicVariableAccess(string $code, array $expectedIndices): void
+    {
+        $tokens = Tokens::fromCode($code);
+        $analyzer = new FunctionsAnalyzer();
+
+        $calculatedIndices = [];
+        foreach ($tokens as $index => $token) {
+            if ($analyzer->isDynamicVariableAccess($tokens, $index)) {
+                $calculatedIndices[] = $index;
+            }
+        }
+
+        self::assertSame($expectedIndices, $calculatedIndices);
+    }
+
+    /**
+     * @return iterable<string, array{string, list<int>}>
+     */
+    public static function provideIsDynamicVariableAccessCases(): iterable
+    {
+        yield 'variables and calls' => ['<?php $a = foo($b, "$c {$d} ${e}"); $f->{$g} = H::$i;', []];
+
+        yield 'variable variables' => ['<?php $$a; ${"b"}; $$$c;', [1, 5, 12]];
+
+        yield 'variable variables in strings' => ['<?php "${$a}"; "${b}"; "${c[0]}";', [2]];
+
+        yield 'static properties accessed by name' => ['<?php A::$$b; A::${$b}; A::$$$b;', [18]];
+
+        yield 'compact' => ['<?php compact("a"); \Compact("b");', [1, 8]];
+
+        yield 'get_defined_vars' => ['<?php get_defined_vars();', [1]];
+
+        yield 'not global functions' => ['<?php $a->compact("b"); A::get_defined_vars(); A\compact("b"); function compact() {}', []];
+
+        yield 'evaluated and included code' => [
+            '<?php eval($a); include $a; include_once $a; require $a; require_once $a;',
+            [1, 7, 12, 17, 22],
+        ];
     }
 
     public function testIsTheSameClassCallInvalidIndex(): void
