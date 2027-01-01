@@ -130,8 +130,9 @@ final class FixerFactory
             }
         }
 
-        foreach ($builtInFixers as [$name, $class]) {
-            $this->register($name, $class, false);
+        foreach ($builtInFixers as [$name, $fixerClass]) {
+            // we provide class-name for built-in fixers as performance optimization
+            $this->register($name, $fixerClass, false);
         }
 
         return $this;
