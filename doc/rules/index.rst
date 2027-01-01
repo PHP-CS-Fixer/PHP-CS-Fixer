@@ -742,6 +742,9 @@ PHPUnit
 - `php_unit_no_expectation_annotation <./php_unit/php_unit_no_expectation_annotation.rst>`_ *(risky, configurable)*
 
   Usages of ``@expectedException*`` annotations MUST be replaced by ``->setExpectedException*`` methods.
+- `php_unit_scenario_annotation <./php_unit/php_unit_scenario_annotation.rst>`_ *(risky)*
+
+  Replace legacy PHPUnit ``@scenario`` annotations with ``@test``.
 - `php_unit_set_up_tear_down_visibility <./php_unit/php_unit_set_up_tear_down_visibility.rst>`_ *(risky)*
 
   Changes the visibility of the ``setUp()`` and ``tearDown()`` functions of PHPUnit to ``protected``, to match the PHPUnit TestCase.
@@ -872,6 +875,9 @@ PHPDoc
 - `phpdoc_to_comment <./phpdoc/phpdoc_to_comment.rst>`_ *(configurable)*
 
   Docblocks should only be used on structural elements.
+- `phpdoc_trailing_comma_in_multiline_shape <./phpdoc/phpdoc_trailing_comma_in_multiline_shape.rst>`_ *(configurable)*
+
+  A PHPDoc array, list or object shape that spans multiple lines must have a trailing comma after its last item.
 - `phpdoc_trim_consecutive_blank_line_separation <./phpdoc/phpdoc_trim_consecutive_blank_line_separation.rst>`_
 
   Removes extra blank lines after summary and after description in PHPDoc.
@@ -1024,7 +1030,7 @@ Whitespace
 - `no_extra_blank_lines <./whitespace/no_extra_blank_lines.rst>`_ *(configurable)*
 
   Removes extra blank lines and/or blank lines following configuration.
-- `no_spaces_around_offset <./whitespace/no_spaces_around_offset.rst>`_ *(configurable)*
+- `no_spaces_around_offset <./whitespace/no_spaces_around_offset.rst>`_ *(deprecated, configurable)*
 
   There MUST NOT be spaces around offset braces.
 - `no_spaces_inside_parenthesis <./whitespace/no_spaces_inside_parenthesis.rst>`_ *(deprecated)*
@@ -1039,6 +1045,9 @@ Whitespace
 - `single_blank_line_at_eof <./whitespace/single_blank_line_at_eof.rst>`_
 
   A PHP file without end tag must always end with a single empty line feed.
+- `spaces_around_offset <./whitespace/spaces_around_offset.rst>`_ *(configurable)*
+
+  There must be no space, or a single space, inside and outside of offset braces, as configured.
 - `spaces_inside_parentheses <./whitespace/spaces_inside_parentheses.rst>`_ *(configurable)*
 
   Parentheses must be declared using the configured whitespace.

@@ -26,7 +26,7 @@ final class PHPUnit7x2MigrationRiskySet extends AbstractMigrationSetDefinition
     public function getRules(): array
     {
         return [
-            '@PHPUnit6x0Migration:risky' => true,
+            '@PHPUnit7x0Migration:risky' => true,
             'php_unit_does_not_perform_assertions_annotation' => true,
         ];
     }

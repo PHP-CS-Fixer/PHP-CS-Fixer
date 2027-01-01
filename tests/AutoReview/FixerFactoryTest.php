@@ -857,6 +857,11 @@ final class FixerFactoryTest extends TestCase
                 'no_empty_phpdoc',
                 'php_unit_expectation',
             ],
+            'php_unit_scenario_annotation' => [
+                'php_unit_attributes',
+                'php_unit_method_casing',
+                'php_unit_test_annotation',
+            ],
             'php_unit_size_class' => [
                 'php_unit_attributes',
                 'phpdoc_separation',
@@ -887,6 +892,9 @@ final class FixerFactoryTest extends TestCase
             'phpdoc_list_type' => [
                 'phpdoc_no_duplicate_types',
                 'phpdoc_types_order',
+            ],
+            'phpdoc_multiline_shape' => [
+                'phpdoc_trailing_comma_in_multiline_shape',
             ],
             'phpdoc_no_access' => [
                 'no_empty_phpdoc',
