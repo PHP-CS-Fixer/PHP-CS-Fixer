@@ -23,6 +23,8 @@ use PhpCsFixer\FixerConfiguration\FixerOptionBuilder;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
 
@@ -100,12 +102,17 @@ final class UnaryOperatorSpacesFixer extends AbstractFixer implements Configurab
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         $tokensAnalyzer = new TokensAnalyzer($tokens);
-        $operators = true === $this->configuration['only_dec_inc']
-            ? ['++', '--']
-            : ['++', '--', '!', '~', '@', '...', '+', '-', '&'];
+        $operatorKinds = true === $this->configuration['only_dec_inc']
+            ? [\T_INC, \T_DEC]
+            : [
+                \T_INC, \T_DEC, \T_ELLIPSIS, CT::T_RETURN_REF,
+                FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG,
+                '!', '~', '@', '+', '-', '&',
+            ];
 
         for ($index = $tokens->count() - 1; $index >= 0; --$index) {
-            if (!\in_array($tokens[$index]->getContent(), $operators, true)) {
+            $token = $tokens[$index];
+            if (!\in_array($token->getId() ?? $token->getContent(), $operatorKinds, true)) {
                 continue;
             }
 
