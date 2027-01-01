@@ -151,6 +151,18 @@ final class StaticPrivateMethodFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'already static, modifiers in any order' => [
+            '<?php
+final class Foo
+{
+    static final private function bar1() {}
+    final static private function bar2() {}
+    static private final function bar3() {}
+    private final static function bar4() {}
+}
+',
+        ];
+
         yield 'methods containing closures' => [
             <<<'PHP'
                 <?php
@@ -476,6 +488,34 @@ final class StaticPrivateMethodFixerTest extends AbstractFixerTestCase
                             return $this;
                         }
                     }
+                }
+                PHP,
+        ];
+
+        yield 'method including a file' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private function render($template, array $context) {
+                        extract($context);
+                        ob_start();
+                        include $template;
+                        return ob_get_clean();
+                    }
+                    private function a() { include_once 'a.php'; }
+                    private function b() { return require 'b.php'; }
+                    private function c() { require_once 'c.php'; }
+                }
+                PHP,
+        ];
+
+        yield 'method evaluating code' => [
+            <<<'PHP'
+                <?php
+                class Foo
+                {
+                    private function bar($code) { return eval($code); }
                 }
                 PHP,
         ];

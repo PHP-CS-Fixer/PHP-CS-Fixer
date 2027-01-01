@@ -77,7 +77,7 @@ final class TypeAnalysis
             $this->nullable = true;
         } elseif (\PHP_VERSION_ID >= 8_00_00) {
             $this->name = $name;
-            $this->nullable = \in_array('null', \array_map(static fn (string $type): string => trim($type, TrimCharacters::PRE_8_6_DEFAULT), explode('|', strtolower($name))), true);
+            $this->nullable = \in_array('null', \array_map(static fn (string $type): string => trim($type, TrimCharacters::DEFAULT), explode('|', strtolower($name))), true);
         } else {
             $this->name = $name;
             $this->nullable = false;

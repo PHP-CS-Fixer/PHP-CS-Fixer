@@ -154,6 +154,14 @@ The rule is part of the following rule sets:
 
   ``['target' => '5.6']``
 
+- `@PHPUnit12x0Migration:risky <./../../ruleSets/PHPUnit12x0MigrationRisky.rst>`_ with config:
+
+  ``['target' => '5.6']``
+
+- `@PHPUnit13x0Migration:risky <./../../ruleSets/PHPUnit13x0MigrationRisky.rst>`_ with config:
+
+  ``['target' => '5.6']``
+
 - `@PHPUnit30Migration:risky <./../../ruleSets/PHPUnit30MigrationRisky.rst>`_ *(deprecated)* with config:
 
   ``['target' => '3.0']``

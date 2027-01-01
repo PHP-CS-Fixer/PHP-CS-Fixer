@@ -44,6 +44,8 @@ List of Available Rule sets
 - `@PHP8x4Migration:risky <./PHP8x4MigrationRisky.rst>`_
 - `@PHP8x5Migration <./PHP8x5Migration.rst>`_
 - `@PHP8x5Migration:risky <./PHP8x5MigrationRisky.rst>`_
+- `@PHP8x6Migration <./PHP8x6Migration.rst>`_
+- `@PHP8x6Migration:risky <./PHP8x6MigrationRisky.rst>`_
 - `@PHP54Migration <./PHP54Migration.rst>`_ *(deprecated)*
 - `@PHP56Migration:risky <./PHP56MigrationRisky.rst>`_ *(deprecated)*
 - `@PHP70Migration <./PHP70Migration.rst>`_ *(deprecated)*
@@ -81,6 +83,8 @@ List of Available Rule sets
 - `@PHPUnit9x1Migration:risky <./PHPUnit9x1MigrationRisky.rst>`_
 - `@PHPUnit10x0Migration:risky <./PHPUnit10x0MigrationRisky.rst>`_
 - `@PHPUnit11x0Migration:risky <./PHPUnit11x0MigrationRisky.rst>`_
+- `@PHPUnit12x0Migration:risky <./PHPUnit12x0MigrationRisky.rst>`_
+- `@PHPUnit13x0Migration:risky <./PHPUnit13x0MigrationRisky.rst>`_
 - `@PHPUnit30Migration:risky <./PHPUnit30MigrationRisky.rst>`_ *(deprecated)*
 - `@PHPUnit32Migration:risky <./PHPUnit32MigrationRisky.rst>`_ *(deprecated)*
 - `@PHPUnit35Migration:risky <./PHPUnit35MigrationRisky.rst>`_ *(deprecated)*

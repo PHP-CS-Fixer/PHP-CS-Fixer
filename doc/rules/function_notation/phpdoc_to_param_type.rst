@@ -84,6 +84,12 @@ Example #1
    +function f(string $foo, ?string $bar)
     {}
 
+    function g(
+        /** @param string $foo */
+   -    $foo
+   +    string $foo
+    ) {}
+
 Example #2
 ~~~~~~~~~~
 

@@ -51,7 +51,7 @@ final class ShortScalarCastFixer extends AbstractFixer
                 continue;
             }
 
-            $castFrom = trim(substr($tokens[$index]->getContent(), 1, -1), TrimCharacters::PRE_8_6_DEFAULT);
+            $castFrom = trim(substr($tokens[$index]->getContent(), 1, -1), TrimCharacters::DEFAULT);
             $castFromLowered = strtolower($castFrom);
 
             $castTo = [

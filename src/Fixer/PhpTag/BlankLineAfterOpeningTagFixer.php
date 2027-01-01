@@ -76,7 +76,7 @@ final class BlankLineAfterOpeningTagFixer extends AbstractFixer implements White
         $token = $tokens[$openTagIndex];
 
         if (!str_contains($token->getContent(), "\n")) {
-            $tokens[$openTagIndex] = new Token([$token->getId(), rtrim($token->getContent(), TrimCharacters::PRE_8_6_DEFAULT).$lineEnding]);
+            $tokens[$openTagIndex] = new Token([$token->getId(), rtrim($token->getContent(), TrimCharacters::DEFAULT).$lineEnding]);
         }
 
         $newLineIndex = $openTagIndex + 1;

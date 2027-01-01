@@ -138,6 +138,7 @@ final class NoUnneededBracesFixer extends AbstractFixer implements ConfigurableF
     private function clearOverCompleteGroupImportBraces(Tokens $tokens, int $openIndex, int $closeIndex): void
     {
         // whitespace is not allowed inside of a name
+        $tokens->removeLeadingWhitespace($tokens->getPrevNonWhitespace($openIndex));
         $tokens->removeLeadingWhitespace($openIndex);
         $tokens->removeTrailingWhitespace($openIndex);
         $tokens->removeLeadingWhitespace($closeIndex);
@@ -196,8 +197,12 @@ final class NoUnneededBracesFixer extends AbstractFixer implements ConfigurableF
                 $nextIndex = $tokens->getNextNonWhitespace($nextIndex);
             }
 
+            $separatorIndex = $tokens->getPrevNonWhitespace($index);
+
             // a comment is not allowed inside of a name
-            return !$tokens[$nextIndex]->isComment() && !$tokens[$tokens->getPrevNonWhitespace($index)]->isComment();
+            return !$tokens[$nextIndex]->isComment()
+                && !$tokens[$separatorIndex]->isComment()
+                && !$tokens[$tokens->getPrevNonWhitespace($separatorIndex)]->isComment();
         }
 
         return $tokens[$tokens->getPrevMeaningfulToken($index)]->equalsAny(['{', '}', [\T_OPEN_TAG], ':', ';']);

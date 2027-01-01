@@ -39,6 +39,14 @@ final class StaticPrivateMethodFixer extends AbstractFixer
         '__wakeup' => true,
     ];
 
+    private const CODE_LOADING_KINDS = [
+        \T_EVAL,
+        \T_INCLUDE,
+        \T_INCLUDE_ONCE,
+        \T_REQUIRE,
+        \T_REQUIRE_ONCE,
+    ];
+
     public function getDefinition(): FixerDefinitionInterface
     {
         return new FixerDefinition(
@@ -158,16 +166,8 @@ final class StaticPrivateMethodFixer extends AbstractFixer
             return true;
         }
 
-        $prevTokenIndex = $tokens->getPrevMeaningfulToken($functionKeywordIndex);
-        if ($tokens[$prevTokenIndex]->isGivenKind(\T_FINAL)) {
-            $prevTokenIndex = $tokens->getPrevMeaningfulToken($prevTokenIndex);
-        }
-        if (!$tokens[$prevTokenIndex]->isGivenKind(\T_PRIVATE)) {
-            return true;
-        }
-
-        $prePrevTokenIndex = $tokens->getPrevMeaningfulToken($prevTokenIndex);
-        if ($tokens[$prePrevTokenIndex]->isGivenKind(\T_STATIC)) {
+        $methodAttributes = $tokensAnalyzer->getMethodAttributes($functionKeywordIndex);
+        if (\T_PRIVATE !== $methodAttributes['visibility'] || $methodAttributes['static']) {
             return true;
         }
 
@@ -202,6 +202,10 @@ final class StaticPrivateMethodFixer extends AbstractFixer
 
             if ($tokens[$index]->equals([\T_STRING, 'debug_backtrace'])) {
                 return true;
+            }
+
+            if ($tokens[$index]->isGivenKind(self::CODE_LOADING_KINDS)) {
+                return true; // the loaded code can use "$this"
             }
 
             if ($tokens[$index]->isGivenKind(\T_DOUBLE_COLON) && $this->isInstanceMethodCall($tokens, $className, $index, $instanceMethods)) {

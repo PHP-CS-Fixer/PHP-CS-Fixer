@@ -124,9 +124,9 @@ final class CiConfigurationTest extends TestCase
             if (isset($item['build']['args']['PHP_VERSION'], $item['build']['args']['ALPINE_VERSION'])) {
                 // @TODO comment/uncomment and adjust when new development PHP version is added.
                 // Newest PHP 8.x at this point is only allowed for local development and is not a part of Docker releases.
-                if (str_starts_with($item['build']['args']['PHP_VERSION'], '8.6')) {
-                    continue;
-                }
+                // if (str_starts_with($item['build']['args']['PHP_VERSION'], '8.6')) {
+                //     continue;
+                // }
 
                 $dockerMap[$item['build']['args']['PHP_VERSION']] = $item['build']['args']['ALPINE_VERSION'];
             }
@@ -189,7 +189,8 @@ final class CiConfigurationTest extends TestCase
     public static function providePhpVersionInSinglePhpWorkflowCases(): iterable
     {
         return [
-            ['bc_check.yml'],
+            // ['bc_check.yml'], // @TODO - reenable me when it's compat with PHP 8.6
+            ['perf.yml'],
             ['sca.yml'],
         ];
     }
