@@ -72,7 +72,7 @@ abstract class AbstractTypeTransformer extends AbstractTransformer
     {
         // return types and non-capturing catches
         $typeColonIndex = $tokens->getTokenNotOfKindSibling($index, -1, self::TYPE_TOKENS);
-        if ($tokens[$typeColonIndex]->isGivenKind([\T_CATCH, CT::T_TYPE_COLON, \T_CONST])) {
+        if ($tokens[$typeColonIndex]->isAnyKind([\T_CATCH, CT::T_TYPE_COLON, \T_CONST])) {
             return true;
         }
 
@@ -101,7 +101,7 @@ abstract class AbstractTypeTransformer extends AbstractTransformer
                 ],
             );
 
-            return null !== $prevIndex && $tokens[$prevIndex]->isGivenKind([\T_FN, \T_FUNCTION]);
+            return null !== $prevIndex && $tokens[$prevIndex]->isAnyKind([\T_FN, \T_FUNCTION]);
         }
 
         return $tokens[$beforeVariableIndex]->equalsAny(self::TYPE_END_TOKENS);
