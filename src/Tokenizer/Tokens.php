@@ -922,8 +922,6 @@ class Tokens extends \SplFixedArray
             return null;
         }
 
-        $nonMeaningFullKind = [\T_COMMENT, \T_DOC_COMMENT, \T_WHITESPACE];
-
         // make sure the sequence content is "meaningful"
         foreach ($sequence as $key => $token) {
             // if not a Token instance already, we convert it to verify the meaningfulness
@@ -937,7 +935,7 @@ class Tokens extends \SplFixedArray
                 $token = new Token($token);
             }
 
-            if ($token->isGivenKind($nonMeaningFullKind)) {
+            if ($token->isAnyKind([\T_COMMENT, \T_DOC_COMMENT, \T_WHITESPACE])) {
                 throw new \InvalidArgumentException(\sprintf('Non-meaningful token at position: "%s".', $key));
             }
 

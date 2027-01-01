@@ -93,7 +93,7 @@ final class AlternativeSyntaxAnalyzer
             $index = $tokens->getNextTokenOfKind($index, $findKinds);
             $isStartOfBlock = $this->isStartOfAlternativeSyntaxBlock($tokens, $index);
 
-            if ($tokens[$index]->isGivenKind($endTokenKinds)) {
+            if ($tokens[$index]->isAnyKind($endTokenKinds)) {
                 if (!$isStartOfBlock && $tokens[$index]->isAnyKind([\T_ELSEIF, \T_ELSE])) {
                     continue; // belongs to a nested `if` without alternative syntax
                 }
