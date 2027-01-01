@@ -78,7 +78,9 @@ final class FixerFactory
      */
     public function getFixers(): array
     {
-        return Utils::sortFixers($this->resolveFixers());
+        $this->fixers = Utils::sortFixers($this->resolveFixers());
+
+        return $this->fixers;
     }
 
     /**
