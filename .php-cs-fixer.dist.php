@@ -100,6 +100,7 @@ return (new Config())
         'php_unit_attributes' => [
             'keep_annotations' => true, // @TODO v4: remove me and related annotations from tests
         ],
+        'statement_indentation' => ['stick_comment_to_next_continuous_control_statement' => true, 'indent_multiline_statements' => true], // validate `indent_multiline_statements` over time - if no issues, incorporate into ruleset
         'trailing_comma_in_multiline' => [
             'after_heredoc' => true,
             'elements' => [
@@ -110,7 +111,6 @@ return (new Config())
                 // 'parameters', // @TODO PHP 8.0: enable me
             ],
         ],
-        'statement_indentation' => ['stick_comment_to_next_continuous_control_statement' => true, 'indent_multiline_statements' => true], // validate `indent_multiline_statements` over time - if no issues, incorporate into ruleset
     ])
     ->setFinder(
         (new Finder())
