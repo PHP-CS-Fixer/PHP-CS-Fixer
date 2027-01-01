@@ -4,8 +4,15 @@ Rule ``php_unit_attributes``
 
 PHPUnit attributes must be used over their respective PHPDoc-based annotations.
 
-Warning
--------
+Warnings
+--------
+
+This rule is RISKY
+~~~~~~~~~~~~~~~~~~
+
+Risky because even a single attribute on a class or method makes PHPUnit ignore
+all annotations there. Careful if some annotations are not converted to
+attributes.
 
 This rule is CONFIGURABLE
 ~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -81,6 +88,25 @@ With configuration: ``['keep_annotations' => true]``.
    +    #[\PHPUnit\Framework\Attributes\RequiresPhp('>= 8.0')]
         public function testSomething($expected, $actual) {}
     }
+
+Rule sets
+---------
+
+The rule is part of the following rule sets:
+
+- `@PHPUnit10x0Migration:risky <./../../ruleSets/PHPUnit10x0MigrationRisky.rst>`_ with config:
+
+  ``['keep_annotations' => true]``
+
+- `@PHPUnit11x0Migration:risky <./../../ruleSets/PHPUnit11x0MigrationRisky.rst>`_ with config:
+
+  ``['keep_annotations' => true]``
+
+- `@PHPUnit12x0Migration:risky <./../../ruleSets/PHPUnit12x0MigrationRisky.rst>`_
+- `@PHPUnit13x0Migration:risky <./../../ruleSets/PHPUnit13x0MigrationRisky.rst>`_
+- `@PHPUnit100Migration:risky <./../../ruleSets/PHPUnit100MigrationRisky.rst>`_ *(deprecated)* with config:
+
+  ``['keep_annotations' => true]``
 
 References
 ----------

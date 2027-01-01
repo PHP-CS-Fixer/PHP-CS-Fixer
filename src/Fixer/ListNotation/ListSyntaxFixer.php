@@ -107,13 +107,7 @@ final class ListSyntaxFixer extends AbstractFixer implements ConfigurableFixerIn
 
     private function fixToLongSyntax(Tokens $tokens, int $index): void
     {
-        $closeIndex = $tokens->getNextTokenOfKind($index, [
-            [CT::T_DESTRUCTURING_BRACKET_CLOSE],
-            '[', // [CT::T_ARRAY_BRACKET_OPEN],
-        ]);
-        if (!$tokens[$closeIndex]->isGivenKind(CT::T_DESTRUCTURING_BRACKET_CLOSE)) {
-            return;
-        }
+        $closeIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_DESTRUCTURING_BRACKET, $index);
 
         $tokens[$index] = new Token('(');
         $tokens[$closeIndex] = new Token(')');

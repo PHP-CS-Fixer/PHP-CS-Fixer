@@ -125,6 +125,16 @@ final class PhpUnitDataProviderNameFixer extends AbstractPhpUnitFixer implements
         );
     }
 
+    /**
+     * {@inheritdoc}
+     *
+     * Must run after PhpUnitMethodCasingFixer.
+     */
+    public function getPriority(): int
+    {
+        return 0;
+    }
+
     public function isRisky(): bool
     {
         return true;

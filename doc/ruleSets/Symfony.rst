@@ -80,7 +80,6 @@ Rules
 - `no_null_property_initialization <./../rules/class_notation/no_null_property_initialization.rst>`_
 - `no_short_bool_cast <./../rules/cast_notation/no_short_bool_cast.rst>`_
 - `no_singleline_whitespace_before_semicolons <./../rules/semicolon/no_singleline_whitespace_before_semicolons.rst>`_
-- `no_spaces_around_offset <./../rules/whitespace/no_spaces_around_offset.rst>`_
 - `no_superfluous_phpdoc_tags <./../rules/phpdoc/no_superfluous_phpdoc_tags.rst>`_ with config:
 
   ``['allow_hidden_params' => true, 'remove_inheritdoc' => true]``
@@ -121,6 +120,7 @@ Rules
 - `phpdoc_annotation_without_dot <./../rules/phpdoc/phpdoc_annotation_without_dot.rst>`_
 - `phpdoc_indent <./../rules/phpdoc/phpdoc_indent.rst>`_
 - `phpdoc_inline_tag_normalizer <./../rules/phpdoc/phpdoc_inline_tag_normalizer.rst>`_
+- `phpdoc_multiline_throws <./../rules/phpdoc/phpdoc_multiline_throws.rst>`_
 - `phpdoc_no_access <./../rules/phpdoc/phpdoc_no_access.rst>`_
 - `phpdoc_no_alias_tag <./../rules/phpdoc/phpdoc_no_alias_tag.rst>`_ with config:
 
@@ -176,6 +176,7 @@ Rules
 
   ``['remove_in_empty_for_expressions' => true]``
 
+- `spaces_around_offset <./../rules/whitespace/spaces_around_offset.rst>`_
 - `standardize_increment <./../rules/operator/standardize_increment.rst>`_
 - `standardize_not_equals <./../rules/operator/standardize_not_equals.rst>`_
 - `statement_indentation <./../rules/whitespace/statement_indentation.rst>`_ with config:
