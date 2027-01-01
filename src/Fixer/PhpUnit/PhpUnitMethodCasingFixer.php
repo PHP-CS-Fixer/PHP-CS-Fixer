@@ -30,6 +30,7 @@ use PhpCsFixer\FixerDefinition\VersionSpecificCodeSample;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceUseAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\AttributeAnalyzer;
+use PhpCsFixer\Tokenizer\Analyzer\DataProviderAnalyzer;
 use PhpCsFixer\Tokenizer\Analyzer\FullyQualifiedNameAnalyzer;
 use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\FCT;
@@ -171,6 +172,11 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
         }
         unset($index);
 
+        $dataProviderNameIndices = [];
+        foreach ((new DataProviderAnalyzer())->getDataProviders($tokens, $startIndex, $endIndex) as $dataProviderAnalysis) {
+            $dataProviderNameIndices[$dataProviderAnalysis->getNameIndex()] = true;
+        }
+
         $renamedFunctions = [];
         for ($index = $endIndex - 1; $index > $startIndex; --$index) {
             if (!$this->isTestMethod($tokens, $index)) {
@@ -178,6 +184,11 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
             }
 
             $functionNameIndex = $tokens->getNextMeaningfulToken($index);
+
+            if (isset($dataProviderNameIndices[$functionNameIndex])) { // a data provider is not a test, even when its name starts with `test`
+                continue;
+            }
+
             $functionName = $tokens[$functionNameIndex]->getContent();
             $functionNameLowercase = strtolower($functionName);
             $newFunctionName = $this->updateMethodCasing($functionName);

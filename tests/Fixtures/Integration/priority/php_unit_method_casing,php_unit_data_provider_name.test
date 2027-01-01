@@ -12,6 +12,13 @@ class FooTest extends TestCase
     public function testAddsTwoNumbers(int $a, int $b, int $expected) {}
 
     public static function provideAddsTwoNumbersCases() {}
+
+    /**
+     * @dataProvider provideSubtractsTwoNumbersCases
+     */
+    public function testSubtractsTwoNumbers(int $a, int $b, int $expected) {}
+
+    public static function provideSubtractsTwoNumbersCases() {}
 }
 
 --INPUT--
@@ -24,4 +31,11 @@ class FooTest extends TestCase
     public function test_adds_two_numbers(int $a, int $b, int $expected) {}
 
     public static function additionProvider() {}
+
+    /**
+     * @dataProvider test_subtraction_data
+     */
+    public function test_subtracts_two_numbers(int $a, int $b, int $expected) {}
+
+    public static function test_subtraction_data() {}
 }
