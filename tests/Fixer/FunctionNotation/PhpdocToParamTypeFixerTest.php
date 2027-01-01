@@ -60,6 +60,19 @@ final class PhpdocToParamTypeFixerTest extends AbstractFixerTestCase
      */
     public static function provideFixCases(): iterable
     {
+        yield 'unrelated tag followed by a parameter annotation' => [
+            '<?php
+                /** @return int */
+                function first($a) { return 1; }
+                /** @param int $b */
+                function second(int $b) {}',
+            '<?php
+                /** @return int */
+                function first($a) { return 1; }
+                /** @param int $b */
+                function second($b) {}',
+        ];
+
         yield 'type declaration already defined' => [
             '<?php /** @param int $foo */ function foo(int $foo) {}',
         ];
