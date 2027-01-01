@@ -150,23 +150,35 @@ final class ImportGroupDepthFixer extends AbstractFixer implements ConfigurableF
             $prefixComments = [];
             $separatorIndex = \count($prefix) - 1;
 
-            while ($separatorIndex >= 0 && !$prefix[$separatorIndex]->isGivenKind(\T_NS_SEPARATOR)) {
+            while ($separatorIndex >= 0) {
+                assert(isset($prefix[$separatorIndex]));
+
+                if ($prefix[$separatorIndex]->isGivenKind(\T_NS_SEPARATOR)) {
+                    break;
+                }
+
                 --$separatorIndex;
             }
 
             if ($separatorIndex > 0) {
                 $triviaStartIndex = $separatorIndex;
 
-                while (
-                    $triviaStartIndex > 0
-                    && ($prefix[$triviaStartIndex - 1]->isWhitespace() || $prefix[$triviaStartIndex - 1]->isComment())
-                ) {
+                while ($triviaStartIndex > 0) {
+                    $previousIndex = $triviaStartIndex - 1;
+                    assert(isset($prefix[$previousIndex]));
+
+                    if (!$prefix[$previousIndex]->isWhitespace() && !$prefix[$previousIndex]->isComment()) {
+                        break;
+                    }
+
                     --$triviaStartIndex;
                 }
 
                 $hasPrefixComment = false;
 
                 for ($index = $triviaStartIndex; $index < $separatorIndex; ++$index) {
+                    assert(isset($prefix[$index]));
+
                     if ($prefix[$index]->isComment()) {
                         $prefixComments[] = $prefix[$index];
                         $hasPrefixComment = true;
