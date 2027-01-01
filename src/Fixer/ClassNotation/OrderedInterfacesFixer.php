@@ -182,7 +182,7 @@ final class OrderedInterfacesFixer extends AbstractFixer implements Configurable
                         break;
                     }
 
-                    $normalized .= str_replace('\\', ' ', $token->getContent());
+                    $normalized .= str_replace('\\', ' ', $token->content);
                     ++$actualInterfaceIndex;
                 }
 

@@ -177,7 +177,7 @@ final class CombineNestedDirnameFixer extends AbstractFixer
         }
 
         $info['secondArgument'] = $next;
-        $info['levels'] = (int) $tokens[$next]->getContent();
+        $info['levels'] = (int) $tokens[$next]->content;
 
         $next = $tokens->getNextMeaningfulToken($next);
 

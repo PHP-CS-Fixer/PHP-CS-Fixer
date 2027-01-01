@@ -79,7 +79,7 @@ final class ControlCaseStructuresAnalyzer
                 ++$depth;
 
                 $stack[$depth] = [
-                    'kind' => $token->getId(),
+                    'kind' => $token->id,
                     'index' => $index,
                     'brace_count' => 0,
                     'cases' => [],

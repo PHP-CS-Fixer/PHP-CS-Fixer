@@ -58,7 +58,7 @@ final class FopenFlagOrderFixer extends AbstractFopenFlagFixer
             return;
         }
 
-        $content = $tokens[$argumentFlagIndex]->getContent();
+        $content = $tokens[$argumentFlagIndex]->content;
         $contentQuote = $content[0]; // `'`, `"`, `b` or `B`
 
         if ('b' === $contentQuote || 'B' === $contentQuote) {

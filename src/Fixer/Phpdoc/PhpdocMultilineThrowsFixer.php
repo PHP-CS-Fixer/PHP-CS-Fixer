@@ -105,7 +105,7 @@ final class PhpdocMultilineThrowsFixer extends AbstractFixer implements Configur
             }
 
             $candidates = [];
-            $doc = new DocBlock($token->getContent());
+            $doc = new DocBlock($token->content);
             foreach ($doc->getAnnotationsOfType('throws') as $throwsAnnotation) {
                 $commentOnSpecificThrows = trim(str_replace(['*', '@throws', $throwsAnnotation->getTypeExpression()->toString()], '', $throwsAnnotation->getContent()), TrimCharacters::DEFAULT);
                 if ('' === $commentOnSpecificThrows) {

@@ -315,7 +315,7 @@ final class MultilineControlStructureConditionFixer extends AbstractFixer implem
                 continue;
             }
 
-            $content = $tokens[$index]->getContent();
+            $content = $tokens[$index]->content;
             $lineBreakPosition = (int) strrpos($content, "\n");
             $lineIndentation = substr($content, $lineBreakPosition + 1);
 
@@ -407,12 +407,12 @@ final class MultilineControlStructureConditionFixer extends AbstractFixer implem
         for ($previousIndex = $index - 1; $previousIndex >= 0; --$previousIndex) {
             $token = $tokens[$previousIndex];
 
-            if (str_contains($token->getContent(), "\n")) {
+            if (str_contains($token->content, "\n")) {
                 if ($token->isGivenKind([\T_OPEN_TAG, \T_WHITESPACE])) {
                     break;
                 }
 
-                if ($token->isGivenKind(\T_COMMENT) && str_ends_with($token->getContent(), "\n")) {
+                if ($token->isGivenKind(\T_COMMENT) && str_ends_with($token->content, "\n")) {
                     break;
                 }
 
@@ -447,6 +447,6 @@ final class MultilineControlStructureConditionFixer extends AbstractFixer implem
 
     private function isNewline(Token $token): bool
     {
-        return $token->isWhitespace() && str_contains($token->getContent(), "\n");
+        return $token->isWhitespace() && str_contains($token->content, "\n");
     }
 }

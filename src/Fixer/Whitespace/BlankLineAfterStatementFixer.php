@@ -427,7 +427,7 @@ final class BlankLineAfterStatementFixer extends AbstractFixer implements Config
             return $endIndex;
         }
 
-        if (str_contains($tokens[$whitespaceIndex]->getContent(), "\n")) {
+        if (str_contains($tokens[$whitespaceIndex]->content, "\n")) {
             return $endIndex;
         }
 
@@ -447,12 +447,12 @@ final class BlankLineAfterStatementFixer extends AbstractFixer implements Config
         $lineEnding = $this->whitespacesConfig->getLineEnding();
 
         if ($nextToken->isWhitespace()) {
-            $newlinesCount = substr_count($nextToken->getContent(), "\n");
+            $newlinesCount = substr_count($nextToken->content, "\n");
 
             if (0 === $newlinesCount) {
-                $tokens[$nextIndex] = new Token([\T_WHITESPACE, $lineEnding.$lineEnding.ltrim($nextToken->getContent(), " \t")]);
+                $tokens[$nextIndex] = new Token([\T_WHITESPACE, $lineEnding.$lineEnding.ltrim($nextToken->content, " \t")]);
             } elseif (1 === $newlinesCount) {
-                $tokens[$nextIndex] = new Token([\T_WHITESPACE, $lineEnding.$nextToken->getContent()]);
+                $tokens[$nextIndex] = new Token([\T_WHITESPACE, $lineEnding.$nextToken->content]);
             }
         } else {
             $tokens->insertAt($nextIndex, new Token([\T_WHITESPACE, $lineEnding.$lineEnding]));

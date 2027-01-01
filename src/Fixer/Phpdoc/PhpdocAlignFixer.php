@@ -220,7 +220,7 @@ final class PhpdocAlignFixer extends AbstractFixer implements ConfigurableFixerI
                 continue;
             }
 
-            $content = $token->getContent();
+            $content = $token->content;
             $docBlock = new DocBlock($content);
             $this->fixDocBlock($docBlock);
             $newContent = $docBlock->getContent();

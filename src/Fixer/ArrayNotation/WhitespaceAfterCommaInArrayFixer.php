@@ -99,9 +99,9 @@ final class WhitespaceAfterCommaInArrayFixer extends AbstractFixer implements Co
                     $tokensToInsert[$i + 1] = new Token([\T_WHITESPACE, ' ']);
                 } elseif (
                     true === $this->configuration['ensure_single_space']
-                    && ' ' !== $tokens[$i + 1]->getContent()
-                    && Preg::match('/^\h+$/', $tokens[$i + 1]->getContent())
-                    && (!$tokens[$i + 2]->isComment() || Preg::match('/^\h+$/', $tokens[$i + 3]->getContent()))
+                    && ' ' !== $tokens[$i + 1]->content
+                    && Preg::match('/^\h+$/', $tokens[$i + 1]->content)
+                    && (!$tokens[$i + 2]->isComment() || Preg::match('/^\h+$/', $tokens[$i + 3]->content))
                 ) {
                     $tokens[$i + 1] = new Token([\T_WHITESPACE, ' ']);
                 }

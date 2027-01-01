@@ -142,7 +142,7 @@ final class PhpdocTagNoNamedArgumentsFixer extends AbstractFixer implements Conf
             $docBlockIndex = $tokens->getPrevTokenOfKind($index + 2, [[\T_DOC_COMMENT]]);
             \assert(\is_int($docBlockIndex));
 
-            $content = $tokens[$docBlockIndex]->getContent();
+            $content = $tokens[$docBlockIndex]->content;
 
             $newContent = Preg::replace('/@no-named-arguments.*\R/', rtrim('@no-named-arguments '.$this->configuration['description'], TrimCharacters::PRESERVE_FORM_FEED).$this->whitespacesConfig->getLineEnding(), $content);
 

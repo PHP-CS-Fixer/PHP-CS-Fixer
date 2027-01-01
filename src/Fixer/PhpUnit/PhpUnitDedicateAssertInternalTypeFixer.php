@@ -161,7 +161,7 @@ final class PhpUnitDedicateAssertInternalTypeFixer extends AbstractPhpUnitFixer 
                 continue;
             }
 
-            $functionName = strtolower($tokens[$index]->getContent());
+            $functionName = strtolower($tokens[$index]->content);
 
             if ('assertinternaltype' !== $functionName && 'assertnotinternaltype' !== $functionName) {
                 continue;
@@ -180,7 +180,7 @@ final class PhpUnitDedicateAssertInternalTypeFixer extends AbstractPhpUnitFixer 
                 continue;
             }
 
-            $expectedType = trim($expectedTypeToken->getContent(), '\'"');
+            $expectedType = trim($expectedTypeToken->content, '\'"');
 
             if (!isset($this->typeToDedicatedAssertMap[$expectedType])) {
                 continue;

@@ -98,7 +98,7 @@ final class FunctionsAnalyzer
             $this->buildFunctionsAnalysis($tokens);
         }
 
-        $functionName = strtolower($tokens[$index]->getContent());
+        $functionName = strtolower($tokens[$index]->content);
 
         // figure out in which namespace we are
         $scopeStartIndex = 0;
@@ -126,7 +126,7 @@ final class FunctionsAnalyzer
                     continue;
                 }
 
-                if (strtolower($tokens[$functionNameIndex]->getContent()) === $functionName) {
+                if (strtolower($tokens[$functionNameIndex]->content) === $functionName) {
                     return true;
                 }
             }
@@ -222,7 +222,7 @@ final class FunctionsAnalyzer
                 continue;
             }
 
-            $type .= $tokens[$i]->getContent();
+            $type .= $tokens[$i]->content;
             $typeEndIndex = $i;
         }
 

@@ -301,7 +301,7 @@ final class ModifierKeywordsFixer extends AbstractFixer implements ConfigurableF
 
     private function isKeywordPlacedProperly(Tokens $tokens, int $keywordIndex, int $comparedIndex): bool
     {
-        return ' ' === $tokens[$keywordIndex + 1]->getContent()
+        return ' ' === $tokens[$keywordIndex + 1]->content
             && (
                 $keywordIndex + 2 === $comparedIndex
                 || $keywordIndex + 3 === $comparedIndex && $tokens[$keywordIndex + 2]->equals('&')

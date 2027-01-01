@@ -169,7 +169,7 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
         0 > strlen($b)   | X         makes no sense, assume overridden
         */
 
-        if ('0' === $operand->getContent()) {
+        if ('0' === $operand->content) {
             if ($operator->isGivenKind([\T_IS_IDENTICAL, \T_IS_GREATER_OR_EQUAL])) {
                 return \T_IS_IDENTICAL;
             }
@@ -214,7 +214,7 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
         strlen($b) > 0   | $b !== ''
         */
 
-        if ('0' === $operand->getContent()) {
+        if ('0' === $operand->content) {
             if ($operator->isGivenKind([\T_IS_IDENTICAL, \T_IS_SMALLER_OR_EQUAL])) {
                 return \T_IS_IDENTICAL;
             }
@@ -253,7 +253,7 @@ final class StringLengthToEmptyFixer extends AbstractFunctionReferenceFixer
             return false;
         }
 
-        $content = $token->getContent();
+        $content = $token->content;
 
         return '0' === $content || '1' === $content;
     }

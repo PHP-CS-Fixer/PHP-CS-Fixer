@@ -99,7 +99,7 @@ final class PhpUnitDoesNotPerformAssertionsAnnotationFixer extends AbstractPhpUn
                 continue;
             }
 
-            $doc = new DocBlock($tokens[$docBlockIndex]->getContent());
+            $doc = new DocBlock($tokens[$docBlockIndex]->content);
             $annotations = $doc->getAnnotationsOfType('doesNotPerformAssertions');
             if ([] === $annotations) {
                 continue;
@@ -151,9 +151,9 @@ final class PhpUnitDoesNotPerformAssertionsAnnotationFixer extends AbstractPhpUn
         if ($tokens[$nextMeaningfulIndex]->equals('}')) {
             // empty body: the call takes the whole body
             $separator = $lineEnding.$methodIndent;
-        } elseif ($tokens[$nextIndex]->isWhitespace() && str_contains($tokens[$nextIndex]->getContent(), "\n")) {
+        } elseif ($tokens[$nextIndex]->isWhitespace() && str_contains($tokens[$nextIndex]->content, "\n")) {
             // keep the indentation of the body, with a blank line after the call
-            $separator = $lineEnding.$tokens[$nextIndex]->getContent();
+            $separator = $lineEnding.$tokens[$nextIndex]->content;
         } else {
             $separator = $lineEnding.$lineEnding.$bodyIndent;
         }

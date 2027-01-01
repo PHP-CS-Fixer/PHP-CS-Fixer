@@ -70,7 +70,7 @@ final class SingleLineCommentSpacingFixer extends AbstractFixer
                 continue;
             }
 
-            $content = $token->getContent();
+            $content = $token->content;
             $contentLength = \strlen($content);
 
             if ('/' === $content[0]) {

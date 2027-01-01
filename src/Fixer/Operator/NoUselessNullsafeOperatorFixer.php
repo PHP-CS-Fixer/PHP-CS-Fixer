@@ -68,7 +68,7 @@ final class NoUselessNullsafeOperatorFixer extends AbstractFixer
                 continue;
             }
 
-            if ('$this' !== strtolower($tokens[$index]->getContent())) {
+            if ('$this' !== strtolower($tokens[$index]->content)) {
                 continue;
             }
 
