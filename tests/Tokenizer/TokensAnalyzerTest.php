@@ -3234,6 +3234,46 @@ use const some\a\{ConstA, ConstB, ConstC,};
                 ',
             true,
         ];
+
+        yield 'no imports, flat' => [
+            [],
+            '<?php echo 1;',
+        ];
+
+        yield 'no imports, per namespace' => [
+            [],
+            '<?php echo 1;',
+            true,
+        ];
+
+        yield 'unbraced namespaces' => [
+            [1 => [6], 2 => [16]],
+            '<?php namespace A; use X; namespace B; use Y;',
+            true,
+        ];
+
+        yield 'use before and after unbraced namespace' => [
+            [0 => [1], 1 => [11, 16]],
+            '<?php use A; namespace B; use C; use D;',
+            true,
+        ];
+
+        yield 'closure use and trait use are not imports' => [
+            [1 => [38]],
+            '<?php namespace A; $f = function () use ($x) {}; class B { use T; } use C;',
+            true,
+        ];
+
+        yield 'closure use and trait use are not imports, flat' => [
+            [38],
+            '<?php namespace A; $f = function () use ($x) {}; class B { use T; } use C;',
+        ];
+
+        yield 'namespace as relative operator is not a namespace declaration' => [
+            [0 => [8]],
+            '<?php namespace\foo(); use A;',
+            true,
+        ];
     }
 
     public function testGetClassyElementsWithMultipleNestedAnonymousClass(): void
