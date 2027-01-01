@@ -691,7 +691,7 @@ PHPUnit
 - `php_unit_assert_new_names <./php_unit/php_unit_assert_new_names.rst>`_ *(risky)*
 
   Rename deprecated PHPUnit assertions like ``assertFileNotExists`` to new methods like ``assertFileDoesNotExist``.
-- `php_unit_attributes <./php_unit/php_unit_attributes.rst>`_ *(configurable)*
+- `php_unit_attributes <./php_unit/php_unit_attributes.rst>`_ *(risky, configurable)*
 
   PHPUnit attributes must be used over their respective PHPDoc-based annotations.
 - `php_unit_construct <./php_unit/php_unit_construct.rst>`_ *(risky, configurable)*
