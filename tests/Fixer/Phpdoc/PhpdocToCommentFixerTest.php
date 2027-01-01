@@ -1115,6 +1115,62 @@ enum Foo: int
                 PHP,
         ];
 
+        yield 'preserve doc comments on set hook parameters' => [
+            <<<'PHP'
+                <?php
+                class User
+                {
+                    public string $name {
+                        set (/** Full name */ string $value) => trim($value);
+                    }
+
+                    public string $email {
+                        get => $this->email;
+                        #[A] final SET(string /** Email address */ $value) { $this->email = $value; }
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'preserve a trailing doc comment on an abstract set hook parameter' => [
+            <<<'PHP'
+                <?php
+                interface User
+                {
+                    public string $name { get; set(string $value /** Full name */); }
+                }
+                PHP,
+        ];
+
+        yield 'convert doc comments in calls to set inside property hooks' => [
+            <<<'PHP'
+                <?php
+                class User
+                {
+                    public string $name {
+                        get => set(/* first */ $this->name);
+                        set {
+                            $this->name = trim($value);
+                            set(/* second */ $value);
+                        }
+                    }
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                class User
+                {
+                    public string $name {
+                        get => set(/** first */ $this->name);
+                        set {
+                            $this->name = trim($value);
+                            set(/** second */ $value);
+                        }
+                    }
+                }
+                PHP,
+        ];
+
         yield 'property hooks' => [
             <<<'PHP'
                 <?php

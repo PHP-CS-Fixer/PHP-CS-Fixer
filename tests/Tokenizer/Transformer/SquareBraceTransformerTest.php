@@ -20,6 +20,7 @@ use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\Transformer\SquareBraceTransformer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 
 /**
  * @author Dariusz Rumiński <dariusz.ruminski@gmail.com>
@@ -452,6 +453,128 @@ class Test
                 22 => CT::T_DESTRUCTURING_BRACKET_OPEN,
                 26 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
                 27 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
+            ],
+        ];
+
+        yield 'nested with keys' => [
+            '<?php ["a" => ["b" => $b, "c" => [$c]]] = $array;',
+            [
+                1 => CT::T_DESTRUCTURING_BRACKET_OPEN,
+                6 => CT::T_DESTRUCTURING_BRACKET_OPEN,
+                18 => CT::T_DESTRUCTURING_BRACKET_OPEN,
+                20 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
+                21 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
+                22 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
+            ],
+        ];
+
+        yield 'nested with keys in foreach' => [
+            '<?php foreach ($array as ["a" => ["b" => $b]]) {}',
+            [
+                8 => CT::T_DESTRUCTURING_BRACKET_OPEN,
+                13 => CT::T_DESTRUCTURING_BRACKET_OPEN,
+                19 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
+                20 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
+            ],
+        ];
+
+        yield 'arrays in a key' => [
+            '<?php [foo(1, ["a" => [2]]) => $b] = $array;',
+            [
+                1 => CT::T_DESTRUCTURING_BRACKET_OPEN,
+                7 => CT::T_ARRAY_BRACKET_OPEN,
+                12 => CT::T_ARRAY_BRACKET_OPEN,
+                14 => CT::T_ARRAY_BRACKET_CLOSE,
+                15 => CT::T_ARRAY_BRACKET_CLOSE,
+                21 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
+            ],
+        ];
+
+        yield 'arrays in an index' => [
+            '<?php [$a[["k" => [1]]["k"][0]] => $b] = $c;',
+            [
+                1 => CT::T_DESTRUCTURING_BRACKET_OPEN,
+                4 => CT::T_ARRAY_BRACKET_OPEN,
+                9 => CT::T_ARRAY_BRACKET_OPEN,
+                11 => CT::T_ARRAY_BRACKET_CLOSE,
+                12 => CT::T_ARRAY_BRACKET_CLOSE,
+                24 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
+            ],
+        ];
+
+        yield 'arrays at the start of a key' => [
+            '<?php [[1, [2]][0] => $a] = $b;',
+            [
+                1 => CT::T_DESTRUCTURING_BRACKET_OPEN,
+                2 => CT::T_ARRAY_BRACKET_OPEN,
+                6 => CT::T_ARRAY_BRACKET_OPEN,
+                8 => CT::T_ARRAY_BRACKET_CLOSE,
+                9 => CT::T_ARRAY_BRACKET_CLOSE,
+                17 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
+            ],
+        ];
+
+        yield 'destructuring in the value of an array' => [
+            '<?php $a = ["k" => [$b] = $c];',
+            [
+                5 => CT::T_ARRAY_BRACKET_OPEN,
+                10 => CT::T_DESTRUCTURING_BRACKET_OPEN,
+                12 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
+                17 => CT::T_ARRAY_BRACKET_CLOSE,
+            ],
+        ];
+
+        yield 'destructuring in foreach with a property as key' => [
+            '<?php foreach ($a as $b->c => [$d]) {}',
+            [
+                14 => CT::T_DESTRUCTURING_BRACKET_OPEN,
+                16 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
+            ],
+        ];
+    }
+
+    /**
+     * @param _TransformerTestExpectedKindsUnderIndex $expectedTokens
+     *
+     * @dataProvider provideProcess80Cases
+     *
+     * @requires PHP >= 8.0.0
+     */
+    #[DataProvider('provideProcess80Cases')]
+    #[RequiresPhp('>= 8.0.0')]
+    public function testProcess80(string $source, array $expectedTokens): void
+    {
+        $this->testProcess($source, $expectedTokens);
+    }
+
+    /**
+     * @return iterable<string, array{string, _TransformerTestExpectedKindsUnderIndex}>
+     */
+    public static function provideProcess80Cases(): iterable
+    {
+        yield 'index of magic constant' => [
+            '<?php [__CLASS__[0]];',
+            [
+                1 => CT::T_ARRAY_BRACKET_OPEN,
+                6 => CT::T_ARRAY_BRACKET_CLOSE,
+            ],
+        ];
+
+        yield 'index of class constant' => [
+            '<?php [Foo::class[0]];',
+            [
+                1 => CT::T_ARRAY_BRACKET_OPEN,
+                8 => CT::T_ARRAY_BRACKET_CLOSE,
+            ],
+        ];
+
+        yield 'array in a match in a key' => [
+            '<?php [match (1) { 1 => ["k"], } => $a] = $b;',
+            [
+                1 => CT::T_DESTRUCTURING_BRACKET_OPEN,
+                14 => CT::T_ARRAY_BRACKET_OPEN,
+                16 => CT::T_ARRAY_BRACKET_CLOSE,
+                24 => CT::T_DESTRUCTURING_BRACKET_CLOSE,
             ],
         ];
     }

@@ -28,6 +28,12 @@ use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\FixerDefinition\VersionSpecification;
 use PhpCsFixer\FixerDefinition\VersionSpecificCodeSample;
 use PhpCsFixer\Preg;
+use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceUseAnalysis;
+use PhpCsFixer\Tokenizer\Analyzer\AttributeAnalyzer;
+use PhpCsFixer\Tokenizer\Analyzer\DataProviderAnalyzer;
+use PhpCsFixer\Tokenizer\Analyzer\FullyQualifiedNameAnalyzer;
+use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 use PhpCsFixer\Tokenizer\TokensAnalyzer;
@@ -61,6 +67,18 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
      * @internal
      */
     public const SNAKE_CASE = 'snake_case';
+
+    /**
+     * The value tells whether the method is in the same class.
+     */
+    private const DEPENDS_ATTRIBUTES = [
+        'phpunit\framework\attributes\depends' => true,
+        'phpunit\framework\attributes\dependsexternal' => false,
+        'phpunit\framework\attributes\dependsexternalusingdeepclone' => false,
+        'phpunit\framework\attributes\dependsexternalusingshallowclone' => false,
+        'phpunit\framework\attributes\dependsusingdeepclone' => true,
+        'phpunit\framework\attributes\dependsusingshallowclone' => true,
+    ];
 
     public function getDefinition(): FixerDefinitionInterface
     {
@@ -122,11 +140,12 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
     /**
      * {@inheritdoc}
      *
-     * Must run after PhpUnitTestAnnotationFixer.
+     * Must run before PhpUnitDataProviderNameFixer.
+     * Must run after PhpUnitScenarioAnnotationFixer, PhpUnitTestAnnotationFixer.
      */
     public function getPriority(): int
     {
-        return 0;
+        return 1;
     }
 
     protected function createConfigurationDefinition(): FixerConfigurationResolverInterface
@@ -141,22 +160,35 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
 
     protected function applyPhpUnitClassFix(Tokens $tokens, int $startIndex, int $endIndex): void
     {
+        $functionNameIndices = [];
         $existingFunctionNamesLowercase = [];
         for ($index = $endIndex - 1; $index > $startIndex; --$index) {
             if (!$this->isMethod($tokens, $index)) {
                 continue;
             }
             $functionNameIndex = $tokens->getNextMeaningfulToken($index);
+            $functionNameIndices[$index] = $functionNameIndex;
             $existingFunctionNamesLowercase[strtolower($tokens[$functionNameIndex]->getContent())] = null;
         }
         unset($index);
 
+        $dataProviderNameIndices = [];
+        foreach ((new DataProviderAnalyzer())->getDataProviders($tokens, $startIndex, $endIndex) as $dataProviderAnalysis) {
+            $dataProviderNameIndices[$dataProviderAnalysis->getNameIndex()] = true;
+        }
+
+        $renamedFunctions = [];
         for ($index = $endIndex - 1; $index > $startIndex; --$index) {
             if (!$this->isTestMethod($tokens, $index)) {
                 continue;
             }
 
             $functionNameIndex = $tokens->getNextMeaningfulToken($index);
+
+            if (isset($dataProviderNameIndices[$functionNameIndex])) { // a data provider is not a test, even when its name starts with `test`
+                continue;
+            }
+
             $functionName = $tokens[$functionNameIndex]->getContent();
             $functionNameLowercase = strtolower($functionName);
             $newFunctionName = $this->updateMethodCasing($functionName);
@@ -171,12 +203,30 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
 
             if ($newFunctionName !== $functionName) {
                 $tokens[$functionNameIndex] = new Token([\T_STRING, $newFunctionName]);
+                $renamedFunctions[$functionNameLowercase] = $newFunctionName;
             }
+        }
+        unset($index);
+
+        $this->updateCalls($tokens, $startIndex, $endIndex, $renamedFunctions);
+
+        // must be done after all methods are renamed, as a method keeps its name when the new one is already taken
+        $functionNames = [];
+        foreach ($functionNameIndices as $functionNameIndex) {
+            $functionNames[] = $tokens[$functionNameIndex]->getContent();
+        }
+
+        foreach (array_keys($functionNameIndices) as $index) {
+            if (!$this->isTestMethod($tokens, $index)) {
+                continue;
+            }
+
+            $this->updateDependsAttributes($tokens, $index, $functionNames);
 
             $docBlockIndex = $this->getDocBlockIndex($tokens, $index);
 
             if ($tokens[$docBlockIndex]->isGivenKind(\T_DOC_COMMENT)) {
-                $this->updateDocBlock($tokens, $docBlockIndex);
+                $this->updateDocBlock($tokens, $docBlockIndex, $functionNames);
             }
         }
     }
@@ -234,7 +284,54 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
         return $tokens[$index]->isGivenKind(\T_FUNCTION) && !$tokensAnalyzer->isLambda($index);
     }
 
-    private function updateDocBlock(Tokens $tokens, int $docBlockIndex): void
+    /**
+     * @param array<string, string> $renamedFunctions new names, the keys are the old names in lower case
+     */
+    private function updateCalls(Tokens $tokens, int $startIndex, int $endIndex, array $renamedFunctions): void
+    {
+        for ($index = $startIndex + 1; $index < $endIndex; ++$index) {
+            if ($tokens[$index]->isGivenKind(\T_CLASS)) { // `$this` and `self` are something else in an anonymous class
+                $openParenthesisIndex = $tokens->getNextMeaningfulToken($index);
+
+                if ($tokens[$openParenthesisIndex]->equals('(')) { // constructor arguments still belong to the outer class
+                    $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openParenthesisIndex);
+                    $this->updateCalls($tokens, $openParenthesisIndex, $index, $renamedFunctions);
+                }
+
+                $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_BRACE, $tokens->getNextTokenOfKind($index, ['{']));
+
+                continue;
+            }
+
+            if (!$tokens[$index]->isGivenKind(\T_STRING)) {
+                continue;
+            }
+
+            $functionNameLowercase = strtolower($tokens[$index]->getContent());
+
+            if (
+                !isset($renamedFunctions[$functionNameLowercase])
+                || !$tokens[$tokens->getNextMeaningfulToken($index)]->equals('(')
+            ) {
+                continue;
+            }
+
+            $operatorIndex = $tokens->getPrevMeaningfulToken($index);
+
+            if (!$tokens[$operatorIndex]->isObjectOperator() && !$tokens[$operatorIndex]->isGivenKind(\T_DOUBLE_COLON)) {
+                continue;
+            }
+
+            if ($tokens[$tokens->getPrevMeaningfulToken($operatorIndex)]->equalsAny([[\T_VARIABLE, '$this'], [\T_STRING, 'self'], [\T_STATIC]], false)) {
+                $tokens[$index] = new Token([\T_STRING, $renamedFunctions[$functionNameLowercase]]);
+            }
+        }
+    }
+
+    /**
+     * @param list<string> $functionNames
+     */
+    private function updateDocBlock(Tokens $tokens, int $docBlockIndex, array $functionNames): void
     {
         $doc = new DocBlock($tokens[$docBlockIndex]->getContent());
         $lines = $doc->getLines();
@@ -246,10 +343,10 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
                 continue;
             }
 
-            $newLineContent = Preg::replaceCallback('/(@depends\s+)(.+)(\b)/', fn (array $matches): string => \sprintf(
+            $newLineContent = Preg::replaceCallback('/(@depends\s+(?:!?(?:clone|shallowClone)\s+)?)(.+)(\b)/', fn (array $matches): string => \sprintf(
                 '%s%s%s',
                 $matches[1],
-                $this->updateMethodCasing($matches[2]),
+                str_contains($matches[2], '::') || !\in_array($matches[2], $functionNames, true) ? $this->updateMethodCasing($matches[2]) : $matches[2],
                 $matches[3],
             ), $lineContent);
 
@@ -262,6 +359,53 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
         if ($docBlockNeedsUpdate) {
             $lines = implode('', $lines);
             $tokens[$docBlockIndex] = new Token([\T_DOC_COMMENT, $lines]);
+        }
+    }
+
+    /**
+     * @param list<string> $functionNames
+     */
+    private function updateDependsAttributes(Tokens $tokens, int $index, array $functionNames): void
+    {
+        $attributeIndex = $tokens->getPrevTokenOfKind($index, ['{', [FCT::T_ATTRIBUTE]]);
+        if (!$tokens[$attributeIndex]->isGivenKind(FCT::T_ATTRIBUTE)) {
+            return;
+        }
+
+        $fullyQualifiedNameAnalyzer = new FullyQualifiedNameAnalyzer($tokens);
+
+        foreach (AttributeAnalyzer::collect($tokens, $attributeIndex) as $attributeAnalysis) {
+            foreach ($attributeAnalysis->getAttributes() as $attribute) {
+                $attributeName = strtolower($fullyQualifiedNameAnalyzer->getFullyQualifiedName($attribute['name'], $attribute['start'], NamespaceUseAnalysis::TYPE_CLASS));
+                if (!isset(self::DEPENDS_ATTRIBUTES[$attributeName])) {
+                    continue;
+                }
+
+                // the method name is the last argument of each of these attributes
+                $methodNameIndex = $tokens->getPrevMeaningfulToken($tokens->getPrevMeaningfulToken($attribute['end'] + 1));
+                if ($tokens[$methodNameIndex]->equals(',')) {
+                    $methodNameIndex = $tokens->getPrevMeaningfulToken($methodNameIndex);
+                }
+
+                if (
+                    !$tokens[$methodNameIndex]->isGivenKind(\T_CONSTANT_ENCAPSED_STRING)
+                    || !$tokens[$tokens->getPrevMeaningfulToken($methodNameIndex)]->equalsAny(['(', ',', [CT::T_NAMED_ARGUMENT_COLON]])
+                ) {
+                    continue;
+                }
+
+                $quote = $tokens[$methodNameIndex]->getContent()[0];
+                $methodName = substr($tokens[$methodNameIndex]->getContent(), 1, -1);
+                $newMethodName = $this->updateMethodCasing($methodName);
+                if (
+                    self::DEPENDS_ATTRIBUTES[$attributeName]
+                    && (\in_array($methodName, $functionNames, true) || !\in_array($newMethodName, $functionNames, true))
+                ) {
+                    continue;
+                }
+
+                $tokens[$methodNameIndex] = new Token([\T_CONSTANT_ENCAPSED_STRING, $quote.$newMethodName.$quote]);
+            }
         }
     }
 }

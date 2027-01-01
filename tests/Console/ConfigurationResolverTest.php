@@ -35,6 +35,7 @@ use PhpCsFixer\Finder;
 use PhpCsFixer\Fixer\ConfigurableFixerInterface;
 use PhpCsFixer\Fixer\ConfigurableFixerTrait;
 use PhpCsFixer\Fixer\DeprecatedFixerInterface;
+use PhpCsFixer\Fixer\Strict\StrictComparisonFixer;
 use PhpCsFixer\FixerConfiguration\FixerConfigurationResolver;
 use PhpCsFixer\FixerConfiguration\FixerConfigurationResolverInterface;
 use PhpCsFixer\FixerConfiguration\FixerOptionBuilder;
@@ -50,6 +51,7 @@ use PhpCsFixer\Utils;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -434,6 +436,11 @@ final class ConfigurationResolverTest extends TestCase
      */
     public static function provideRejectInvalidPathCases(): iterable
     {
+        yield [
+            ["\fConsole"],
+            "The path \"\fConsole\" is not readable.",
+        ];
+
         yield [
             [''],
             'Invalid path: "".',
@@ -1158,6 +1165,22 @@ final class ConfigurationResolverTest extends TestCase
         self::assertFalse($resolver->getRiskyAllowed());
     }
 
+    /**
+     * @runInSeparateProcess
+     *
+     * @preserveGlobalState disabled
+     */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testResolvingReporterAndRulesLeavesUnusedFixersUnloaded(): void
+    {
+        $resolver = $this->createConfigurationResolver(['format' => 'gitlab', 'rules' => 'line_ending']);
+
+        self::assertInstanceOf(GitlabReporter::class, $resolver->getReporter());
+        self::assertCount(1, $resolver->getFixers());
+        self::assertFalse(class_exists(StrictComparisonFixer::class, false));
+    }
+
     public function testResolveRulesWithConfig(): void
     {
         $config = new Config();
@@ -1189,6 +1212,20 @@ final class ConfigurationResolverTest extends TestCase
             ],
             $resolver->getRules(),
         );
+    }
+
+    public function testFormFeedsAroundRules(): void
+    {
+        $resolver = $this->createConfigurationResolver(['rules' => "\fstatement_indentation,\f-strict_comparison\f"]);
+
+        self::assertSameRules(['statement_indentation' => true], $resolver->getRules());
+    }
+
+    public function testFormFeedsAroundJsonRules(): void
+    {
+        $resolver = $this->createConfigurationResolver(['rules' => "\f{\"statement_indentation\":true}\f"]);
+
+        self::assertSameRules(['statement_indentation' => true], $resolver->getRules());
     }
 
     /**
