@@ -58,7 +58,7 @@ final class ImportTransformer extends AbstractTransformer
             for ($index = $useIndex + 1; $index < $endIndex; ++$index) {
                 $token = $tokens[$index];
 
-                if (!$token->isGivenKind([\T_CONST, \T_FUNCTION])) {
+                if (!$token->isAnyKind([\T_CONST, \T_FUNCTION])) {
                     continue;
                 }
 

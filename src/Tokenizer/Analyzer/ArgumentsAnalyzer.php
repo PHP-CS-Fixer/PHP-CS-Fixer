@@ -115,7 +115,7 @@ final class ArgumentsAnalyzer
             // A direct placeholder ends the argument, even when named. A nested call ends with ")".
             $index = $tokens->getPrevMeaningfulToken($argumentEnd + 1);
 
-            if ($tokens[$index]->isGivenKind([CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER, CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS])) {
+            if ($tokens[$index]->isAnyKind([CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER, CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS])) {
                 return true;
             }
         }

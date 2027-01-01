@@ -58,7 +58,7 @@ final class CommentsAnalyzer
 
     public function isHeaderComment(Tokens $tokens, int $index): bool
     {
-        if (!$tokens[$index]->isGivenKind([\T_COMMENT, \T_DOC_COMMENT])) {
+        if (!$tokens[$index]->isAnyKind([\T_COMMENT, \T_DOC_COMMENT])) {
             throw new \InvalidArgumentException('Given index must point to a comment.');
         }
 
@@ -95,7 +95,7 @@ final class CommentsAnalyzer
     {
         $token = $tokens[$index];
 
-        if (!$token->isGivenKind([\T_COMMENT, \T_DOC_COMMENT])) {
+        if (!$token->isAnyKind([\T_COMMENT, \T_DOC_COMMENT])) {
             throw new \InvalidArgumentException('Given index must point to a comment.');
         }
 
@@ -133,7 +133,7 @@ final class CommentsAnalyzer
      */
     public function isBeforeReturn(Tokens $tokens, int $index): bool
     {
-        if (!$tokens[$index]->isGivenKind([\T_COMMENT, \T_DOC_COMMENT])) {
+        if (!$tokens[$index]->isAnyKind([\T_COMMENT, \T_DOC_COMMENT])) {
             throw new \InvalidArgumentException('Given index must point to a comment.');
         }
 
@@ -226,7 +226,7 @@ final class CommentsAnalyzer
      */
     private function isValidControl(Tokens $tokens, Token $docsToken, int $controlIndex): bool
     {
-        if (!$tokens[$controlIndex]->isGivenKind([
+        if (!$tokens[$controlIndex]->isAnyKind([
             \T_FOR,
             \T_FOREACH,
             \T_IF,
@@ -262,7 +262,7 @@ final class CommentsAnalyzer
      */
     private function isValidVariableAssignment(Tokens $tokens, Token $docsToken, int $languageConstructIndex): bool
     {
-        if (!$tokens[$languageConstructIndex]->isGivenKind([
+        if (!$tokens[$languageConstructIndex]->isAnyKind([
             \T_LIST,
             \T_PRINT,
             \T_ECHO,

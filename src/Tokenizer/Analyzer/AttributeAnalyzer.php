@@ -48,7 +48,7 @@ final class AttributeAnalyzer
             if ($tokens[$index]->equals(')')) {
                 $index = $tokens->getPrevMeaningfulToken($tokens->findBlockStart(Tokens::BLOCK_TYPE_PARENTHESIS, $index));
             }
-        } while ($tokens[$index]->equals(',') || $tokens[$index]->isGivenKind([\T_STRING, \T_NS_SEPARATOR, CT::T_NAMESPACE_OPERATOR]));
+        } while ($tokens[$index]->equals(',') || $tokens[$index]->isAnyKind([\T_STRING, \T_NS_SEPARATOR, CT::T_NAMESPACE_OPERATOR]));
 
         return $tokens[$index]->isGivenKind(\T_ATTRIBUTE);
     }

@@ -175,7 +175,7 @@ final class BraceTransformer extends AbstractTransformer
         }
 
         // skip `final` and `&` (hook returning by reference)
-        while ($tokens[$nextIndex]->isGivenKind([\T_FINAL, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG])) {
+        while ($tokens[$nextIndex]->isAnyKind([\T_FINAL, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG])) {
             $nextIndex = $tokens->getNextMeaningfulToken($nextIndex);
         }
 

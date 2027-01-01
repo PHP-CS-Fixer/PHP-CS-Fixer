@@ -848,7 +848,7 @@ class Tokens extends \SplFixedArray
             }
 
             $token = $this[$index];
-            if ('' !== $token->getContent() && !$token->isGivenKind([\T_WHITESPACE, \T_COMMENT, \T_DOC_COMMENT])) {
+            if ('' !== $token->getContent() && !$token->isAnyKind([\T_WHITESPACE, \T_COMMENT, \T_DOC_COMMENT])) {
                 return $index;
             }
         }

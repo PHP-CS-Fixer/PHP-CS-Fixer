@@ -151,7 +151,7 @@ final class SquareBraceTransformer extends AbstractTransformer
             return false;
         }
 
-        if ($prevToken->isMagicConstant() || $prevToken->isGivenKind([CT::T_CLASS_CONSTANT, FCT::T_PROPERTY_C])) {
+        if ($prevToken->isMagicConstant() || $prevToken->isAnyKind([CT::T_CLASS_CONSTANT, FCT::T_PROPERTY_C])) {
             return false;
         }
 
