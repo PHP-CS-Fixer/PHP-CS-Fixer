@@ -22,3 +22,7 @@ Rules
 
   ``['force' => true]``
 
+- `php_unit_attributes <./../rules/php_unit/php_unit_attributes.rst>`_ with config:
+
+  ``['keep_annotations' => true]``
+
