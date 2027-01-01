@@ -22,6 +22,7 @@ use PhpCsFixer\Cache\FileCacheManager;
 use PhpCsFixer\Cache\FileHandler;
 use PhpCsFixer\Cache\NullCacheManager;
 use PhpCsFixer\Cache\Signature;
+use PhpCsFixer\ComposerJsonReader;
 use PhpCsFixer\Config\FixerAnnotationAwareConfigInterface;
 use PhpCsFixer\Config\FixerAnnotationMode;
 use PhpCsFixer\Config\NullRuleCustomisationPolicy;
@@ -43,6 +44,7 @@ use PhpCsFixer\FixerFactory;
 use PhpCsFixer\Future;
 use PhpCsFixer\Linter\Linter;
 use PhpCsFixer\Linter\LinterInterface;
+use PhpCsFixer\MinimumPhpVersionAwareConfigInterface;
 use PhpCsFixer\ParallelAwareConfigInterface;
 use PhpCsFixer\RuleSet\RuleSet;
 use PhpCsFixer\RuleSet\RuleSetInterface;
@@ -307,6 +309,10 @@ final class ConfigurationResolver
                 foreach ($this->config->getCustomRuleSets() as $ruleSet) {
                     RuleSets::registerCustomRuleSet($ruleSet);
                 }
+            }
+
+            if ($this->config instanceof MinimumPhpVersionAwareConfigInterface) {
+                ComposerJsonReader::setPhpOverride($this->config->getMinimumPhpVersion());
             }
         }
 
