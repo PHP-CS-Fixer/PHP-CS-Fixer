@@ -113,6 +113,23 @@ final class ProtectedToPrivateFixerTest extends AbstractFixerTestCase
             '<?php final class MyClass { protected $v1; }',
         ];
 
+        yield 'final method' => [
+            '<?php
+                final class Foo {
+                    final protected function a() {}
+                    protected final function b() {}
+                    final private function __construct() {}
+                }
+            ',
+            '<?php
+                final class Foo {
+                    final protected function a() {}
+                    protected final function b() {}
+                    final protected function __construct() {}
+                }
+            ',
+        ];
+
         yield 'anonymous-class-inside' => [
             "<?php
 final class Foo
@@ -396,16 +413,33 @@ echo DocumentStats::DRAFT->getStatusName();
      */
     #[DataProvider('provideFix84Cases')]
     #[RequiresPhp('>= 8.4.0')]
-    public function testFix84(string $expected, string $input): void
+    public function testFix84(string $expected, ?string $input = null): void
     {
         $this->doTest($expected, $input);
     }
 
     /**
-     * @return iterable<string, array{string, string}>
+     * @return iterable<string, array{0: string, 1?: string}>
      */
     public static function provideFix84Cases(): iterable
     {
+        yield 'final property' => [
+            '<?php
+            final class Foo {
+                final protected int $a;
+                protected final int $b;
+                final public private(set) int $c;
+                public function __construct(final protected int $d, protected final int $e) {}
+            }',
+            '<?php
+            final class Foo {
+                final protected int $a;
+                protected final int $b;
+                final public protected(set) int $c;
+                public function __construct(final protected int $d, protected final int $e) {}
+            }',
+        ];
+
         yield 'asymmetric visibility with only set visibility' => [
             '<?php
             final class Foo {
