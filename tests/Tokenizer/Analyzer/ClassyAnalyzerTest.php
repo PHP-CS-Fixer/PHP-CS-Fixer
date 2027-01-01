@@ -82,6 +82,11 @@ final class ClassyAnalyzerTest extends TestCase
             [1 => false, 3 => true, 5 => false],
         ];
 
+        yield 'property' => [
+            '<?php $this->foo::bar();',
+            [3 => false, 5 => false],
+        ];
+
         yield [
             '<?php $foo instanceof Foo;',
             [5 => true],
@@ -214,6 +219,11 @@ final class ClassyAnalyzerTest extends TestCase
      */
     public static function provideIsClassyInvocation80Cases(): iterable
     {
+        yield [
+            '<?php static::FOO::bar() + Foo::BAR::baz();',
+            [3 => false, 5 => false, 11 => true, 13 => false, 15 => false],
+        ];
+
         yield [
             '<?php function foo(): \Foo|int {}',
             [3 => false, 9 => true, 11 => false],
