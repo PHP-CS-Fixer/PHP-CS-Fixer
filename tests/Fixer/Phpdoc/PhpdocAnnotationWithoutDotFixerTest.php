@@ -264,5 +264,10 @@ function foo ($bar) {}
      * @param Url URL is not lowercased and note that name of param is ommited.
      */',
         ];
+
+        yield [
+            "<?php\r\n/**\r\n * Foo.\r\n *\r\n * @param string \$bar some string\r\n * @return bool returns true. Or false.\r\n */\r\n",
+            "<?php\r\n/**\r\n * Foo.\r\n *\r\n * @param string \$bar Some string.\r\n * @return bool returns true. Or false.\r\n */\r\n",
+        ];
     }
 }
