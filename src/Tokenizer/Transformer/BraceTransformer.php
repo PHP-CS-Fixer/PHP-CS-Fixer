@@ -188,7 +188,7 @@ final class BraceTransformer extends AbstractTransformer
 
         $nextNextIndex = $tokens->getNextMeaningfulToken($nextIndex);
 
-        if (!$tokens[$nextNextIndex]->equalsAny(['(', '{', ';', [\T_DOUBLE_ARROW]])) {
+        if (!$tokens[$nextNextIndex]->isAnyKind(['(', '{', ';', \T_DOUBLE_ARROW])) {
             return;
         }
 
@@ -200,7 +200,7 @@ final class BraceTransformer extends AbstractTransformer
                 if (!$this->isAfterProperty($tokens, $index)) {
                     return;
                 }
-            } elseif (!$tokens[$afterCloseParenthesisIndex]->equalsAny(['{', [\T_DOUBLE_ARROW]])) {
+            } elseif (!$tokens[$afterCloseParenthesisIndex]->isAnyKind(['{', \T_DOUBLE_ARROW])) {
                 return;
             }
         }
@@ -223,7 +223,7 @@ final class BraceTransformer extends AbstractTransformer
         }
 
         while (!$tokens[$index]->equals('=')) {
-            if ($tokens[$index]->equalsAny([';', '{', '}', [CT::T_PROPERTY_HOOK_BRACE_OPEN], [\T_CLOSE_TAG], [\T_FUNCTION], [\T_OPEN_TAG]])) {
+            if ($tokens[$index]->isAnyKind([';', '{', '}', CT::T_PROPERTY_HOOK_BRACE_OPEN, \T_CLOSE_TAG, \T_FUNCTION, \T_OPEN_TAG])) {
                 return false;
             }
 
@@ -256,10 +256,10 @@ final class BraceTransformer extends AbstractTransformer
 
         $prevIndex = $tokens->getPrevMeaningfulToken($index);
 
-        if (!$tokens[$prevIndex]->equalsAny([
-            [\T_STRING],
-            [\T_VARIABLE],
-            [CT::T_ARRAY_INDEX_BRACE_CLOSE],
+        if (!$tokens[$prevIndex]->isAnyKind([
+            \T_STRING,
+            \T_VARIABLE,
+            CT::T_ARRAY_INDEX_BRACE_CLOSE,
             ']',
             ')',
         ])) {
@@ -329,7 +329,7 @@ final class BraceTransformer extends AbstractTransformer
         $closeIndex = $this->naivelyFindCurlyBlockEnd($tokens, $index);
         $nextMeaningfulTokenIndexAfterCloseIndex = $tokens->getNextMeaningfulToken($closeIndex);
 
-        if (!$tokens[$nextMeaningfulTokenIndexAfterCloseIndex]->equalsAny([';', [\T_CLOSE_TAG], [\T_DOUBLE_COLON]])) {
+        if (!$tokens[$nextMeaningfulTokenIndexAfterCloseIndex]->isAnyKind([';', \T_CLOSE_TAG, \T_DOUBLE_COLON])) {
             return;
         }
 

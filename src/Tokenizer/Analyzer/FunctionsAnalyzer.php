@@ -63,7 +63,7 @@ final class FunctionsAnalyzer
         }
 
         // A hook starts the property block or follows another hook, unlike "get => set(...)".
-        if (!$tokens[$index]->equalsAny([[CT::T_PROPERTY_HOOK_BRACE_OPEN], ';', '}'])) {
+        if (!$tokens[$index]->isAnyKind([CT::T_PROPERTY_HOOK_BRACE_OPEN, ';', '}'])) {
             return false;
         }
 
