@@ -324,6 +324,9 @@ Control Structure
 - `include <./control_structure/include.rst>`_
 
   Include/Require and file path should be divided with a single space. File path should not be placed within parentheses.
+- `multiline_control_structure_condition <./control_structure/multiline_control_structure_condition.rst>`_ *(configurable)*
+
+  A control structure condition with multiple predicates must have each predicate on its own line, with the opening parenthesis at the end of its line and the closing parenthesis on a line of its own.
 - `no_alternative_syntax <./control_structure/no_alternative_syntax.rst>`_ *(configurable)*
 
   Replace control structure alternative syntax to use braces.
@@ -688,7 +691,7 @@ PHPUnit
 - `php_unit_assert_new_names <./php_unit/php_unit_assert_new_names.rst>`_ *(risky)*
 
   Rename deprecated PHPUnit assertions like ``assertFileNotExists`` to new methods like ``assertFileDoesNotExist``.
-- `php_unit_attributes <./php_unit/php_unit_attributes.rst>`_ *(configurable)*
+- `php_unit_attributes <./php_unit/php_unit_attributes.rst>`_ *(risky, configurable)*
 
   PHPUnit attributes must be used over their respective PHPDoc-based annotations.
 - `php_unit_construct <./php_unit/php_unit_construct.rst>`_ *(risky, configurable)*
@@ -712,9 +715,9 @@ PHPUnit
 - `php_unit_dedicate_assert_internal_type <./php_unit/php_unit_dedicate_assert_internal_type.rst>`_ *(risky, configurable)*
 
   PHPUnit assertions like ``assertIsArray`` should be used over ``assertInternalType``.
-- `php_unit_does_not_perform_assertions_annotation <./php_unit/php_unit_does_not_perform_assertions_annotation.rst>`_
+- `php_unit_does_not_perform_assertions_annotation <./php_unit/php_unit_does_not_perform_assertions_annotation.rst>`_ *(risky)*
 
-  Use PHPUnit assertion ``expectNotToPerformAssertion`` instead of ``@doesNotPerformAssertions`` annotation.
+  Usages of the ``@doesNotPerformAssertions`` annotation MUST be replaced by the ``->expectNotToPerformAssertions()`` method.
 - `php_unit_expectation <./php_unit/php_unit_expectation.rst>`_ *(risky, configurable)*
 
   Usages of ``->setExpectedException*`` methods MUST be replaced by ``->expectException*`` methods.
@@ -739,6 +742,9 @@ PHPUnit
 - `php_unit_no_expectation_annotation <./php_unit/php_unit_no_expectation_annotation.rst>`_ *(risky, configurable)*
 
   Usages of ``@expectedException*`` annotations MUST be replaced by ``->setExpectedException*`` methods.
+- `php_unit_scenario_annotation <./php_unit/php_unit_scenario_annotation.rst>`_ *(risky)*
+
+  Replace legacy PHPUnit ``@scenario`` annotations with ``@test``.
 - `php_unit_set_up_tear_down_visibility <./php_unit/php_unit_set_up_tear_down_visibility.rst>`_ *(risky)*
 
   Changes the visibility of the ``setUp()`` and ``tearDown()`` functions of PHPUnit to ``protected``, to match the PHPUnit TestCase.
@@ -805,7 +811,7 @@ PHPDoc
   PHPDoc ``list`` type must be used instead of ``array`` without a key.
 - `phpdoc_multiline_shape <./phpdoc/phpdoc_multiline_shape.rst>`_ *(configurable)*
 
-  A PHPDoc array, list or object shape must have each item on its own line, followed by a comma.
+  A PHPDoc array, list or object shape must have each item on its own line.
 - `phpdoc_no_access <./phpdoc/phpdoc_no_access.rst>`_
 
   ``@access`` annotations must be removed from PHPDoc.
@@ -866,6 +872,9 @@ PHPDoc
 - `phpdoc_to_comment <./phpdoc/phpdoc_to_comment.rst>`_ *(configurable)*
 
   Docblocks should only be used on structural elements.
+- `phpdoc_trailing_comma_in_multiline_shape <./phpdoc/phpdoc_trailing_comma_in_multiline_shape.rst>`_ *(configurable)*
+
+  A PHPDoc array, list or object shape that spans multiple lines must have a trailing comma after its last item.
 - `phpdoc_trim_consecutive_blank_line_separation <./phpdoc/phpdoc_trim_consecutive_blank_line_separation.rst>`_
 
   Removes extra blank lines after summary and after description in PHPDoc.
@@ -991,6 +1000,9 @@ Whitespace
 - `blank_line_between_import_groups <./whitespace/blank_line_between_import_groups.rst>`_
 
   Putting blank lines between ``use`` statement groups.
+- `blank_line_between_statement_groups <./whitespace/blank_line_between_statement_groups.rst>`_
+
+  Groups of statements of different kinds, and invocations on different targets, must be separated by a blank line.
 - `colon_space <./whitespace/colon_space.rst>`_ *(configurable)*
 
   Adjust spacing around the colon in return type declarations, backed enum types, named arguments, and switch case statements.
@@ -1015,7 +1027,7 @@ Whitespace
 - `no_extra_blank_lines <./whitespace/no_extra_blank_lines.rst>`_ *(configurable)*
 
   Removes extra blank lines and/or blank lines following configuration.
-- `no_spaces_around_offset <./whitespace/no_spaces_around_offset.rst>`_ *(configurable)*
+- `no_spaces_around_offset <./whitespace/no_spaces_around_offset.rst>`_ *(deprecated, configurable)*
 
   There MUST NOT be spaces around offset braces.
 - `no_spaces_inside_parenthesis <./whitespace/no_spaces_inside_parenthesis.rst>`_ *(deprecated)*
@@ -1030,6 +1042,9 @@ Whitespace
 - `single_blank_line_at_eof <./whitespace/single_blank_line_at_eof.rst>`_
 
   A PHP file without end tag must always end with a single empty line feed.
+- `spaces_around_offset <./whitespace/spaces_around_offset.rst>`_ *(configurable)*
+
+  There must be no space, or a single space, inside and outside of offset braces, as configured.
 - `spaces_inside_parentheses <./whitespace/spaces_inside_parentheses.rst>`_ *(configurable)*
 
   Parentheses must be declared using the configured whitespace.
