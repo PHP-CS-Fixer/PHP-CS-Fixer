@@ -136,7 +136,7 @@ final class SingleLineAfterImportsFixer extends AbstractFixer implements Whitesp
                     $newline .= $ending;
                 }
 
-                if ($tokens[$insertIndex]->isWhitespace()) {
+                if ($tokens->offsetExists($insertIndex) && $tokens[$insertIndex]->isWhitespace()) {
                     $nextToken = $tokens[$insertIndex];
                     if (2 === substr_count($nextToken->getContent(), "\n")) {
                         continue;

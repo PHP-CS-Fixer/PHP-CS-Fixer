@@ -65,6 +65,7 @@ final class NoEmptyPhpdocFixer extends AbstractFixer
             if (
                 $tokens[$index - 1]->isGivenKind([\T_OPEN_TAG, \T_WHITESPACE])
                 && substr_count($tokens[$index - 1]->getContent(), "\n") > 0
+                && $tokens->offsetExists($index + 1)
                 && $tokens[$index + 1]->isGivenKind(\T_WHITESPACE)
                 && Preg::match('/^\R/', $tokens[$index + 1]->getContent())
             ) {
