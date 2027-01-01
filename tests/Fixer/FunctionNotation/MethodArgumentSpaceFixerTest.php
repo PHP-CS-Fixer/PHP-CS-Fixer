@@ -288,6 +288,30 @@ class MyClass
             ],
         ];
 
+        yield 'attributes without whitespace after them, on the same line' => [
+            '<?php
+class MyClass
+{
+    public function __construct(
+        #[Foo] private string $id,
+        #[Foo] #[Bar] private ?string $name = null,
+        #[Foo] /* comment */ private int $age = 0,
+    ) {}
+}',
+            '<?php
+class MyClass
+{
+    public function __construct(
+        #[Foo]private string $id,
+        #[Foo]#[Bar]private ?string $name = null,
+        #[Foo]/* comment */ private int $age = 0,
+    ) {}
+}',
+            [
+                'attribute_placement' => 'same_line',
+            ],
+        ];
+
         yield 'single attribute markup with comma separated list' => [
             '<?php
 class MyClass

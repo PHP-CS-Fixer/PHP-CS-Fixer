@@ -446,7 +446,6 @@ final class MethodArgumentSpaceFixer extends AbstractFixer implements Configurab
                 if ('standalone' === $this->configuration['attribute_placement']) {
                     $this->fixNewline($tokens, $index, $indentation);
                 } elseif ('same_line' === $this->configuration['attribute_placement']) {
-                    $this->ensureSingleLine($tokens, $index + 1);
                     $tokens->ensureWhitespaceAtIndex($index + 1, 0, ' ');
                 }
                 $index = $tokens->findBlockStart(Tokens::BLOCK_TYPE_ATTRIBUTE, $index);

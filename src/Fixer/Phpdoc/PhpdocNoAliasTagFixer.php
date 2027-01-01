@@ -131,12 +131,12 @@ final class PhpdocNoAliasTagFixer extends AbstractProxyFixer implements Configur
                 ->setAllowedTypes(['array<string, string>'])
                 ->setDefault(
                     Future::getV4OrV3(['const' => 'var'], [])
-                    + [
-                        'property-read' => 'property',
-                        'property-write' => 'property',
-                        'type' => 'var',
-                        'link' => 'see',
-                    ],
+                        + [
+                            'property-read' => 'property',
+                            'property-write' => 'property',
+                            'type' => 'var',
+                            'link' => 'see',
+                        ],
                 )
                 ->getOption(),
         ]);

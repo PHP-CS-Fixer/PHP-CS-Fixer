@@ -301,6 +301,21 @@ final class MbStrFunctionsFixerTest extends AbstractFixerTestCase
             '<?php $x = mb_substr_count(needle: "b", haystack: "abc");',
             '<?php $x = substr_count(needle: "b", haystack: "abc");',
         ];
+
+        yield 'the offset parameter of substr is named start in mb_substr' => [
+            '<?php $x = mb_substr("abc", start: 1);',
+            '<?php $x = substr("abc", offset: 1);',
+        ];
+
+        yield 'mb_substr preserves the string and length names' => [
+            '<?php $x = mb_substr(length: 2, start: 1, string: "abc");',
+            '<?php $x = substr(length: 2, offset: 1, string: "abc");',
+        ];
+
+        yield 'only the named arguments of substr are renamed' => [
+            '<?php $x = mb_substr(foo(offset: 1), start: mb_strpos("abc", "b", offset: 1));',
+            '<?php $x = substr(foo(offset: 1), offset: strpos("abc", "b", offset: 1));',
+        ];
     }
 
     /**

@@ -89,6 +89,25 @@ With configuration: ``['keep_annotations' => true]``.
         public function testSomething($expected, $actual) {}
     }
 
+Rule sets
+---------
+
+The rule is part of the following rule sets:
+
+- `@PHPUnit10x0Migration:risky <./../../ruleSets/PHPUnit10x0MigrationRisky.rst>`_ with config:
+
+  ``['keep_annotations' => true]``
+
+- `@PHPUnit11x0Migration:risky <./../../ruleSets/PHPUnit11x0MigrationRisky.rst>`_ with config:
+
+  ``['keep_annotations' => true]``
+
+- `@PHPUnit12x0Migration:risky <./../../ruleSets/PHPUnit12x0MigrationRisky.rst>`_
+- `@PHPUnit13x0Migration:risky <./../../ruleSets/PHPUnit13x0MigrationRisky.rst>`_
+- `@PHPUnit100Migration:risky <./../../ruleSets/PHPUnit100MigrationRisky.rst>`_ *(deprecated)* with config:
+
+  ``['keep_annotations' => true]``
+
 References
 ----------
 
