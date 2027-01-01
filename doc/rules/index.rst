@@ -324,6 +324,9 @@ Control Structure
 - `include <./control_structure/include.rst>`_
 
   Include/Require and file path should be divided with a single space. File path should not be placed within parentheses.
+- `multiline_control_structure_condition <./control_structure/multiline_control_structure_condition.rst>`_ *(configurable)*
+
+  A control structure condition with multiple predicates must have each predicate on its own line, with the opening parenthesis at the end of its line and the closing parenthesis on a line of its own.
 - `no_alternative_syntax <./control_structure/no_alternative_syntax.rst>`_ *(configurable)*
 
   Replace control structure alternative syntax to use braces.
@@ -712,9 +715,9 @@ PHPUnit
 - `php_unit_dedicate_assert_internal_type <./php_unit/php_unit_dedicate_assert_internal_type.rst>`_ *(risky, configurable)*
 
   PHPUnit assertions like ``assertIsArray`` should be used over ``assertInternalType``.
-- `php_unit_does_not_perform_assertions_annotation <./php_unit/php_unit_does_not_perform_assertions_annotation.rst>`_
+- `php_unit_does_not_perform_assertions_annotation <./php_unit/php_unit_does_not_perform_assertions_annotation.rst>`_ *(risky)*
 
-  Use PHPUnit assertion ``expectNotToPerformAssertion`` instead of ``@doesNotPerformAssertions`` annotation.
+  Usages of the ``@doesNotPerformAssertions`` annotation MUST be replaced by the ``->expectNotToPerformAssertions()`` method.
 - `php_unit_expectation <./php_unit/php_unit_expectation.rst>`_ *(risky, configurable)*
 
   Usages of ``->setExpectedException*`` methods MUST be replaced by ``->expectException*`` methods.
@@ -805,7 +808,7 @@ PHPDoc
   PHPDoc ``list`` type must be used instead of ``array`` without a key.
 - `phpdoc_multiline_shape <./phpdoc/phpdoc_multiline_shape.rst>`_ *(configurable)*
 
-  A PHPDoc array, list or object shape must have each item on its own line, followed by a comma.
+  A PHPDoc array, list or object shape must have each item on its own line.
 - `phpdoc_no_access <./phpdoc/phpdoc_no_access.rst>`_
 
   ``@access`` annotations must be removed from PHPDoc.
@@ -991,6 +994,9 @@ Whitespace
 - `blank_line_between_import_groups <./whitespace/blank_line_between_import_groups.rst>`_
 
   Putting blank lines between ``use`` statement groups.
+- `blank_line_between_statement_groups <./whitespace/blank_line_between_statement_groups.rst>`_
+
+  Groups of statements of different kinds, and invocations on different targets, must be separated by a blank line.
 - `colon_space <./whitespace/colon_space.rst>`_ *(configurable)*
 
   Adjust spacing around the colon in return type declarations, backed enum types, named arguments, and switch case statements.
