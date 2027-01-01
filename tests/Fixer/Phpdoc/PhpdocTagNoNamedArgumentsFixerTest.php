@@ -122,6 +122,22 @@ final class PhpdocTagNoNamedArgumentsFixerTest extends AbstractFixerTestCase
             ['description' => 'The description'],
         ];
 
+        yield 'preserve a form feed at the end of the configured description' => [
+            <<<PHP
+                <?php
+
+                /**
+                 * @no-named-arguments The description\f
+                 */
+                class Foo {}
+                PHP,
+            <<<'PHP'
+                <?php
+                class Foo {}
+                PHP,
+            ['description' => "The description\f"],
+        ];
+
         yield 'add description' => [
             <<<'PHP'
                 <?php

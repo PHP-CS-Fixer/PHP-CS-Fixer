@@ -161,6 +161,16 @@ final class LineTest extends TestCase
         self::assertTrue((new Line("\t  /** Description"))->isTheStart());
     }
 
+    public function testFormFeedIsNotIndentation(): void
+    {
+        self::assertFalse((new Line("\f/** Description"))->isTheStart());
+    }
+
+    public function testFormFeedBeforeClosingDelimiterIsUsefulContent(): void
+    {
+        self::assertTrue((new Line(" * \f */"))->containsUsefulContent());
+    }
+
     public function testGlobInDescriptionIsNotTheStart(): void
     {
         self::assertFalse((new Line(' * Files from src/** */'))->isTheStart());

@@ -101,6 +101,16 @@ final class NativeFunctionInvocationFixerTest extends AbstractFixerTestCase
             '[native_function_invocation] Invalid configuration: Each element must be a non-empty, trimmed string, got "string" instead.',
         ];
 
+        yield 'leading form feed in include' => [
+            ['include' => ["\fis_string"]],
+            '[native_function_invocation] Invalid configuration: Each element must be a non-empty, trimmed string, got "string" instead.',
+        ];
+
+        yield 'trailing form feed in exclude' => [
+            ['exclude' => ["is_string\f"]],
+            '[native_function_invocation] Invalid configuration: Each element must be a non-empty, trimmed string, got "string" instead.',
+        ];
+
         yield 'unknown set' => [
             ['include' => ['@xxx']],
             '[native_function_invocation] Invalid configuration: Unknown set "@xxx", known sets are "@all", "@internal" and "@compiler_optimized".',
