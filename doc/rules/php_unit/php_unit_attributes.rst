@@ -4,8 +4,15 @@ Rule ``php_unit_attributes``
 
 PHPUnit attributes must be used over their respective PHPDoc-based annotations.
 
-Warning
--------
+Warnings
+--------
+
+This rule is RISKY
+~~~~~~~~~~~~~~~~~~
+
+Risky because even a single attribute on a class or method makes PHPUnit ignore
+all annotations there. Careful if some annotations are not converted to
+attributes.
 
 This rule is CONFIGURABLE
 ~~~~~~~~~~~~~~~~~~~~~~~~~
