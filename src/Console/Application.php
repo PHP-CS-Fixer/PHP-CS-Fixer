@@ -51,7 +51,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 final class Application extends BaseApplication
 {
     public const NAME = 'PHP CS Fixer';
-    public const VERSION = '3.96.2';
+    public const VERSION = '3.96.2-DEV';
     public const VERSION_CODENAME = 'Spartan Speed 8.6';
 
     /**
