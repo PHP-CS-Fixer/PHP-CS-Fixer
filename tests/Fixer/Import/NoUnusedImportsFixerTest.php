@@ -718,6 +718,11 @@ final class NoUnusedImportsFixerTest extends AbstractFixerTestCase
             '<?php use A\B?>',
         ];
 
+        yield 'close_tag_4' => [
+            '<?php ?><?php ?>',
+            '<?php use A\{B, C}?><?php use D, E?>',
+        ];
+
         yield 'case_mismatch_typo' => [
             '<?php
 use Foo\exception; // must be kept by non-risky fixer

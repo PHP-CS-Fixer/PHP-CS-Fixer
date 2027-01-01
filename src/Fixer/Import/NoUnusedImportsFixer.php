@@ -195,7 +195,7 @@ final class NoUnusedImportsFixer extends AbstractFixer
         [$start, $end] = ($useDeclaration->isInMulti() && !$forceCompleteRemoval)
             ? [$useDeclaration->getChunkStartIndex(), $useDeclaration->getChunkEndIndex()]
             : [$useDeclaration->getStartIndex(), $useDeclaration->getEndIndex()];
-        $loopStartIndex = $useDeclaration->isInMulti() || $forceCompleteRemoval ? $end : $end - 1;
+        $loopStartIndex = $useDeclaration->isInMulti() && !$forceCompleteRemoval ? $end : $end - 1;
 
         for ($index = $loopStartIndex; $index >= $start; --$index) {
             if ($tokens[$index]->isComment()) {
