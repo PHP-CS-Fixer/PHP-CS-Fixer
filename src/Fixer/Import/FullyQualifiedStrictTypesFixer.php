@@ -418,7 +418,13 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                 if (null !== $lastUse) {
                     $atIndex = $lastUse->getEndIndex() + 1;
                 } elseif (0 !== $namespace->getEndIndex()) {
-                    $atIndex = $namespace->getEndIndex() + 1;
+                    $atIndex = $namespace->getEndIndex();
+
+                    if ($tokens[$atIndex]->isGivenKind(\T_CLOSE_TAG)) {
+                        $atIndex = $tokens->getNextTokenOfKind($atIndex, [[\T_OPEN_TAG], [\T_OPEN_TAG_WITH_ECHO]]);
+                    }
+
+                    ++$atIndex;
                 } else {
                     $firstTokenIndex = $tokens->getNextMeaningfulToken($namespace->getScopeStartIndex());
                     if (null !== $firstTokenIndex && $tokens[$firstTokenIndex]->isGivenKind(\T_DECLARE)) {

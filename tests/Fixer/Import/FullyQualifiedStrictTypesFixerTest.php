@@ -3153,6 +3153,41 @@ function foo($a) {}',
             ['import_symbols' => true],
         ];
 
+        yield 'import new symbols when the namespace declaration ends with a closing tag' => [
+            <<<'PHP'
+                <?php namespace Foo ?>
+                <div>some random HTML :(</div>
+                <?php
+
+                use Bar\Baz;
+                echo 1;
+                new Baz();
+                PHP,
+            <<<'PHP'
+                <?php namespace Foo ?>
+                <div>some random HTML :(</div>
+                <?php
+                echo 1;
+                new \Bar\Baz();
+                PHP,
+            ['import_symbols' => true],
+        ];
+
+        yield 'import new symbols when the namespace declaration ends with a closing tag and <?= follows' => [
+            <<<'PHP'
+                <?php namespace Foo ?>
+                <?php
+
+                use Bar\Baz;
+                ?><?= new Baz() ?>
+                PHP,
+            <<<'PHP'
+                <?php namespace Foo ?>
+                <?= new \Bar\Baz() ?>
+                PHP,
+            ['import_symbols' => true],
+        ];
+
         yield 'skip function declaration' => [
             <<<'PHP'
                 <?php
