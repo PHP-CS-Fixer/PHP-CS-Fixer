@@ -1,0 +1,26 @@
+name: Maintenance
+
+on:
+  pull_request:
+    branches: [master]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+jobs:
+  block-features:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check feature merge policy
+        env:
+          FEATURE_FREEZE: ${{ vars.FEATURE_FREEZE }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          if [[ "$FEATURE_FREEZE" != "true" ]]; then
+            echo "Feature freeze is not active."
+            exit 0
+          fi
+
+          if [[ "$PR_TITLE" =~ ^feat(:|\(.+\)) ]] || echo "$LABELS" | grep -qiE '"type/feat"|"feature"|"feat"'; then
+            echo "::error::Merging feature PRs is blocked while a feature freeze is active. Repository maintainers are currently focusing on non-feature PRs. Please be patient—once successfully reviewed, the PR will receive the RTM label."
+            exit 1
+          fi
