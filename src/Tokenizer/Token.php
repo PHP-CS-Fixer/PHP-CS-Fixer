@@ -36,6 +36,17 @@ use PhpCsFixer\Future;
 final class Token
 {
     /**
+     * Kind of token prototype. Equals to $id ?? $content.
+     *
+     * @var _PhpTokenKind
+     *
+     * @experimental
+     *
+     * @readonly
+     */
+    public $kind;
+
+    /**
      * Content of token prototype.
      */
     private string $content;
@@ -79,10 +90,12 @@ final class Token
             $this->isArray = true;
             $this->id = $token[0];
             $this->content = $token[1];
+            $this->kind = $token[0];
         } elseif (\is_string($token)) {
             $this->isArray = false;
             $this->id = null;
             $this->content = $token;
+            $this->kind = $token;
         } else {
             throw new \InvalidArgumentException(\sprintf('Cannot recognize input value as valid Token prototype, got "%s".', get_debug_type($token)));
         }
