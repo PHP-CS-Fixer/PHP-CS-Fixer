@@ -102,13 +102,15 @@ final class ImportGroupDepthFixer extends AbstractFixer implements ConfigurableF
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         $useDeclarations = (new NamespaceUsesAnalyzer())->getDeclarationsFromTokens($tokens, true);
+        $declarationCount = \count($useDeclarations);
         $lineEnding = $this->whitespacesConfig->getLineEnding();
         $maxDepth = $this->configuration['max_depth'];
 
         /** @var array<int, list<Token>> $slices */
         $slices = [];
 
-        for ($declarationIndex = 0; isset($useDeclarations[$declarationIndex]);) {
+        for ($declarationIndex = 0; $declarationIndex < $declarationCount;) {
+            \assert(isset($useDeclarations[$declarationIndex]));
             $useDeclaration = $useDeclarations[$declarationIndex];
 
             if (!$useDeclaration->isInMulti()) {
