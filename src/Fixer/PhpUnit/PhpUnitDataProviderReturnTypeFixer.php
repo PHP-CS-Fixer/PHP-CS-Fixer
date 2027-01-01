@@ -23,6 +23,7 @@ use PhpCsFixer\Tokenizer\Analyzer\FunctionsAnalyzer;
 use PhpCsFixer\Tokenizer\CT;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
+use PhpCsFixer\Tokenizer\TokensAnalyzer;
 
 /**
  * @author Kuba Werłos <werlos@gmail.com>
@@ -88,11 +89,18 @@ final class PhpUnitDataProviderReturnTypeFixer extends AbstractPhpUnitFixer
     {
         $dataProviderAnalyzer = new DataProviderAnalyzer();
         $functionsAnalyzer = new FunctionsAnalyzer();
+        $tokensAnalyzer = new TokensAnalyzer($tokens);
 
         foreach (array_reverse($dataProviderAnalyzer->getDataProviders($tokens, $startIndex, $endIndex)) as $dataProviderAnalysis) {
             $typeAnalysis = $functionsAnalyzer->getFunctionReturnType($tokens, $dataProviderAnalysis->getNameIndex());
 
             if (null === $typeAnalysis) {
+                /** @var int $functionIndex */
+                $functionIndex = $tokens->getPrevTokenOfKind($dataProviderAnalysis->getNameIndex(), [[\T_FUNCTION]]);
+                if ($tokensAnalyzer->getMethodAttributes($functionIndex)['abstract']) {
+                    continue; // the classes that implement the data provider would not have the new return type
+                }
+
                 $argumentsStart = $tokens->getNextTokenOfKind($dataProviderAnalysis->getNameIndex(), ['(']);
                 $argumentsEnd = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $argumentsStart);
 
