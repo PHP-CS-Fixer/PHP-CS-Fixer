@@ -384,7 +384,7 @@ final class Token
      *
      * @return bool is array
      *
-     * @phpstan-assert-if-true !=null $this->getId()
+     * @phpstan-assert-if-true !=null $this->id
      * @phpstan-assert-if-true !='' $this->content
      */
     public function isArray(): bool
@@ -437,7 +437,7 @@ final class Token
      *
      * @param int|list<int> $possibleKind kind or array of kinds
      *
-     * @phpstan-assert-if-true !=null $this->getId()
+     * @phpstan-assert-if-true !=null $this->id
      * @phpstan-assert-if-true !='' $this->content
      */
     public function isGivenKind($possibleKind): bool

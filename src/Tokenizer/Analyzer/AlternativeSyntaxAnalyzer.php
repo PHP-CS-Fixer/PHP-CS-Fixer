@@ -75,7 +75,7 @@ final class AlternativeSyntaxAnalyzer
             throw new \InvalidArgumentException("Token at index {$index} is not the start of an alternative syntax block.");
         }
 
-        $startTokenKind = $tokens[$index]->getId();
+        $startTokenKind = $tokens[$index]->id;
 
         if (!isset(self::ALTERNATIVE_SYNTAX_BLOCK_EDGES[$startTokenKind])) {
             throw new \LogicException(\sprintf('Unknown startTokenKind: %s', $tokens[$index]->toJson()));
@@ -112,7 +112,7 @@ final class AlternativeSyntaxAnalyzer
     private function isStartOfAlternativeSyntaxBlock(Tokens $tokens, int $index): bool
     {
         $map = self::ALTERNATIVE_SYNTAX_BLOCK_EDGES;
-        $startTokenKind = $tokens[$index]->getId();
+        $startTokenKind = $tokens[$index]->id;
 
         if (null === $startTokenKind || !isset($map[$startTokenKind])) {
             return false;

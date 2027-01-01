@@ -206,7 +206,7 @@ class Tokens extends \SplFixedArray
         }
 
         // inlined extractTokenKind() call on the hot path
-        $tokenKind = $token->isArray() ? $token->getId() : $token->content;
+        $tokenKind = $token->isArray() ? $token->id : $token->content;
 
         return $blockEdgeKinds[$tokenKind] ?? null;
     }
@@ -427,7 +427,7 @@ class Tokens extends \SplFixedArray
          * Token::equals() matches a literal ampersand to an id-based one.
          * The found token collection tracks these as distinct token kinds.
          */
-        if (!isset($this[$index]) || $this[$index]->getId() !== $newval->getId() || $this[$index]->content !== $newval->content) {
+        if (!isset($this[$index]) || $this[$index]->id !== $newval->id || $this[$index]->content !== $newval->content) {
             if (isset($this[$index])) {
                 $this->unregisterFoundToken($this[$index]);
             }
@@ -611,7 +611,7 @@ class Tokens extends \SplFixedArray
 
         for ($i = $start; $remaining > 0 && $i < $end; ++$i) {
             $token = $this[$i];
-            $id = $token->getId();
+            $id = $token->id;
 
             if (null !== $id && isset($elements[$id])) {
                 $elements[$id][$i] = $token;
@@ -677,7 +677,7 @@ class Tokens extends \SplFixedArray
                     .'#'
                     .implode(
                         '',
-                        \array_map(static fn (?Token $token): ?int => null !== $token ? $token->getId() : null, $this->toArray()),
+                        \array_map(static fn (?Token $token): ?int => null !== $token ? $token->id : null, $this->toArray()),
                     ),
             );
         }
@@ -1100,7 +1100,7 @@ class Tokens extends \SplFixedArray
     {
         $token = $this[$index];
 
-        return null === $token->getId() && '' === $token->content;
+        return null === $token->id && '' === $token->content;
     }
 
     public function clearAt(int $index): void
@@ -1606,7 +1606,7 @@ class Tokens extends \SplFixedArray
     private function registerFoundToken(Token $token): void
     {
         // inlined extractTokenKind() call on the hot path
-        $tokenKind = $token->isArray() ? $token->getId() : $token->content;
+        $tokenKind = $token->isArray() ? $token->id : $token->content;
 
         $this->foundTokenKinds[$tokenKind] ??= 0;
         ++$this->foundTokenKinds[$tokenKind];
@@ -1618,7 +1618,7 @@ class Tokens extends \SplFixedArray
     private function unregisterFoundToken(Token $token): void
     {
         // inlined extractTokenKind() call on the hot path
-        $tokenKind = $token->isArray() ? $token->getId() : $token->content;
+        $tokenKind = $token->isArray() ? $token->id : $token->content;
 
         \assert(($this->foundTokenKinds[$tokenKind] ?? 0) > 0);
         --$this->foundTokenKinds[$tokenKind];
@@ -1632,7 +1632,7 @@ class Tokens extends \SplFixedArray
     private function extractTokenKind($token)
     {
         return $token instanceof Token
-            ? ($token->isArray() ? $token->getId() : $token->content)
+            ? ($token->isArray() ? $token->id : $token->content)
             : (\is_array($token) ? $token[0] : $token);
     }
 

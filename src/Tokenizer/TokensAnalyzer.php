@@ -590,7 +590,7 @@ final class TokensAnalyzer
         }
 
         if ($token->isArray()) {
-            return \in_array($token->getId(), [
+            return \in_array($token->id, [
                 \T_AND_EQUAL,            // &=
                 \T_BOOLEAN_AND,          // &&
                 \T_BOOLEAN_OR,           // ||
