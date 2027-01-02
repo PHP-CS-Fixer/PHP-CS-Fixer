@@ -33,6 +33,8 @@ final class BlankLineBetweenStatementGroupsFixer extends AbstractFixer implement
 
     private const KIND_ASSIGNMENT = 'assignment';
 
+    private const KIND_REASSIGNMENT = 'reassignment';
+
     private const KIND_INVOCATION = 'invocation';
 
     private const COMPOUND_ASSIGNMENT_KINDS = [
@@ -105,7 +107,7 @@ final class BlankLineBetweenStatementGroupsFixer extends AbstractFixer implement
                         PHP,
                 ),
             ],
-            'Every list of statements is inspected: the file scope and every curly brace block, such as a function body or the body of a control structure. A statement is an initialization (`$foo = ...;`, where `$foo` does not appear earlier in the same function, method, closure, property hook or file scope), an assignment (to a variable that appears earlier, to a property, an array element or a static property, a compound assignment, an increment or decrement, or `unset()`), or an invocation (a call). Invocations on different targets form different groups: the target is the variable a call chain starts from, or the class of a static call, where `$this`, `self`, `static` and `parent` are the same target. Any other statement ends a group and gets no blank line from this rule.',
+            'Every list of statements is inspected: the file scope and every curly brace block, such as a function body or the body of a control structure. A statement is an initialization (`$foo = ...;`, where `$foo` does not appear earlier in the same function, method, closure, property hook or file scope), a reassignment (`$foo = ...;`, where `$foo` appears earlier), an assignment (to a property, an array element or a static property, a compound assignment, an increment or decrement, or `unset()`), or an invocation (a call). A reassignment is never separated from an initialization, an assignment or another reassignment next to it, so an initialization and an assignment with only reassignments between them are in the same group. Invocations on different targets form different groups: the target is the variable a call chain starts from, or the class of a static call, where `$this`, `self`, `static` and `parent` are the same target. Any other statement ends a group and gets no blank line from this rule.',
         );
     }
 
@@ -271,7 +273,7 @@ final class BlankLineBetweenStatementGroupsFixer extends AbstractFixer implement
             $statementEndIndex = $this->findStatementEnd($tokens, $index, $bodyEndIndex);
             $kind = $tokens[$statementEndIndex]->equals(';') ? $this->classify($tokens, $index, $statementEndIndex, $firstAppearances) : null;
 
-            if (null !== $kind && null !== $previousKind && $kind !== $previousKind) {
+            if (null !== $kind && null !== $previousKind && !$this->belongToSameGroup($previousKind, $kind)) {
                 $this->ensureBlankLine($tokens, $previousStatementEndIndex, $index);
             }
 
@@ -279,6 +281,22 @@ final class BlankLineBetweenStatementGroupsFixer extends AbstractFixer implement
             $previousStatementEndIndex = $statementEndIndex;
             $index = $tokens->getNextMeaningfulToken($statementEndIndex);
         }
+    }
+
+    /**
+     * A reassignment looks like an initialization, and does the same as an assignment, so it is not separated from
+     * either of them.
+     */
+    private function belongToSameGroup(string $previousKind, string $kind): bool
+    {
+        if ($previousKind === $kind) {
+            return true;
+        }
+
+        $assigningKinds = [self::KIND_ASSIGNMENT, self::KIND_INITIALIZATION];
+
+        return (self::KIND_REASSIGNMENT === $previousKind && \in_array($kind, $assigningKinds, true))
+            || (self::KIND_REASSIGNMENT === $kind && \in_array($previousKind, $assigningKinds, true));
     }
 
     /**
@@ -424,9 +442,11 @@ final class BlankLineBetweenStatementGroupsFixer extends AbstractFixer implement
         $token = $tokens[$index];
 
         if ($token->equals('=')) {
-            return [] === $callNames && 0 === $accessCount && isset($firstAppearances[$startIndex])
-                ? self::KIND_INITIALIZATION
-                : self::KIND_ASSIGNMENT;
+            if (0 !== $accessCount) {
+                return self::KIND_ASSIGNMENT;
+            }
+
+            return isset($firstAppearances[$startIndex]) ? self::KIND_INITIALIZATION : self::KIND_REASSIGNMENT;
         }
 
         if ($token->isGivenKind(self::COMPOUND_ASSIGNMENT_KINDS)) {
