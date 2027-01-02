@@ -46,6 +46,32 @@ final class NoUnusedImportsFixerTest extends AbstractFixerTestCase
      */
     public static function provideFixCases(): iterable
     {
+        yield 'ignore grouped imports and keep references local to each namespace' => [
+            <<<'EOF'
+                <?php
+                namespace First;
+                use Vendor\{Used, AlsoUsed};
+                new Used();
+                new AlsoUsed();
+
+                namespace Second;
+                use Vendor\Other;
+                new Other();
+                EOF,
+            <<<'EOF'
+                <?php
+                namespace First;
+                use Vendor\{Used, Other, AlsoUsed};
+                new Used();
+                new AlsoUsed();
+
+                namespace Second;
+                use Vendor\Used;
+                use Vendor\Other;
+                new Other();
+                EOF,
+        ];
+
         yield 'simple' => [
             <<<'EOF'
                 <?php
