@@ -46,9 +46,7 @@ abstract class AbstractFunctionReferenceFixer extends AbstractFixer
      */
     protected function find(string $functionNameToSearch, Tokens $tokens, int $start = 0, ?int $end = null): ?array
     {
-        if (null === $this->functionsAnalyzer) {
-            $this->functionsAnalyzer = new FunctionsAnalyzer();
-        }
+        $this->functionsAnalyzer ??= new FunctionsAnalyzer();
 
         // make interface consistent with findSequence
         $end ??= $tokens->count();
