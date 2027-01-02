@@ -72,7 +72,7 @@ final class Line implements \Stringable
      */
     public function containsATag(): bool
     {
-        return Preg::match('/\*\s*@/', $this->content);
+        return Preg::match('/^\s*(?:\/\*+[\s*]*|\*)\s*@/', $this->content);
     }
 
     /**

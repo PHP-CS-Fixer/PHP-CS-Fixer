@@ -210,6 +210,35 @@ final class LineTest extends TestCase
         }
     }
 
+    /**
+     * @dataProvider provideTagOnSingleLineCases
+     */
+    #[DataProvider('provideTagOnSingleLineCases')]
+    public function testTagOnSingleLine(string $content, bool $expected): void
+    {
+        self::assertSame($expected, (new Line($content))->containsATag());
+    }
+
+    /**
+     * @return iterable<string, array{string, bool}>
+     */
+    public static function provideTagOnSingleLineCases(): iterable
+    {
+        yield 'tag after the leading asterisk' => [" * @param int \$a\n", true];
+
+        yield 'tag without space after the asterisk' => ["\t *@return void\n", true];
+
+        yield 'tag in a single line docblock' => ['/** @var int */', true];
+
+        yield 'tag on the opening line' => ["/** @var int\n", true];
+
+        yield 'tag after an extra asterisk on the opening line' => ['/** * @return int */', true];
+
+        yield 'tag inside a nested comment' => [" *      * @covers \\Foo::bar\n", false];
+
+        yield 'at sign after some text' => [" * write to us * @ home\n", false];
+    }
+
     public function testSetContent(): void
     {
         $line = new Line("     * @param \$foo Hi!\n");
