@@ -7,6 +7,10 @@ changelog:
       labels:
         # following kind/* instead of type/*, as it's a meta kind of the PRs
         - kind/revert
+    - title: Security 🔒
+      labels:
+        # following kind/* instead of type/*, as it's a meta kind of the PRs
+        - kind/security
     - title: Breaking Changes 💀
       labels:
         # following kind/* instead of type/*, as it's a meta kind of the PRs
