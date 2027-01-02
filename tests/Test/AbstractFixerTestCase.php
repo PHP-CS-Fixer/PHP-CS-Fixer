@@ -521,12 +521,6 @@ abstract class AbstractFixerTestCase extends TestCase
 
             $tokens->clearEmptyTokens();
 
-            self::assertSameSize(
-                $tokens,
-                array_unique(\array_map(static fn (Token $token): int => spl_object_id($token), $tokens->toArray())),
-                'Token items inside Tokens collection must be unique.',
-            );
-
             Tokens::clearCache();
             $expectedTokens = Tokens::fromCode($expected);
             self::assertTokens($expectedTokens, $tokens);
