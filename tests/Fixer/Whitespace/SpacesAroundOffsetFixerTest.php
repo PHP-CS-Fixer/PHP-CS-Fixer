@@ -52,6 +52,12 @@ final class SpacesAroundOffsetFixerTest extends AbstractFixerTestCase
      */
     public static function provideFixCases(): iterable
     {
+        yield 'nested and consecutive offsets with mixed spacing and an append' => [
+            '<?php $a [ $b [ 0 ] ] [ 1 ] [] = $c [ 2 ];',
+            '<?php $a[$b[0]][  1  ][ ] = $c  [2];',
+            ['inside' => 'single', 'outside' => 'single'],
+        ];
+
         yield [
             '<?php
 $foo = array(1, 2, 3);
