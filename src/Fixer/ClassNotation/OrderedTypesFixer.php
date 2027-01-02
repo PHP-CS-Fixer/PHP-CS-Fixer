@@ -231,7 +231,7 @@ final class OrderedTypesFixer extends AbstractFixer implements ConfigurableFixer
                 continue;
             }
 
-            $type .= $tokens[$i]->getContent();
+            $type .= $tokens[$i]->content;
             $typeEndIndex = $i;
         }
 

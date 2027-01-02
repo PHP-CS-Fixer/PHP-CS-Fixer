@@ -1,0 +1,22 @@
+--TEST--
+Integration of fixers: single_trait_insert_per_statement,class_attributes_separation.
+--RULESET--
+{"single_trait_insert_per_statement": true, "class_attributes_separation": true}
+--EXPECT--
+<?php
+class User extends Authenticatable
+{
+    /** @use HasFactory<UserFactory> */
+    use HasFactory;
+
+    use Notifiable;
+}
+
+--INPUT--
+<?php
+class User extends Authenticatable
+{
+    /** @use HasFactory<UserFactory> */
+    use HasFactory,
+        Notifiable;
+}

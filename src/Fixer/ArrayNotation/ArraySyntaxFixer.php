@@ -91,15 +91,18 @@ final class ArraySyntaxFixer extends AbstractFixer implements ConfigurableFixerI
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
+        $slices = [];
         for ($index = $tokens->count() - 1; 0 <= $index; --$index) {
             if ($tokens[$index]->isGivenKind($this->candidateTokenKind)) {
                 if ('short' === $this->configuration['syntax']) {
                     $this->fixToShortArraySyntax($tokens, $index);
                 } else {
-                    $this->fixToLongArraySyntax($tokens, $index);
+                    $slices[$index] = $this->prepareLongArraySyntax($tokens, $index);
                 }
             }
         }
+
+        $tokens->insertSlices($slices);
     }
 
     protected function createConfigurationDefinition(): FixerConfigurationResolverInterface
@@ -112,14 +115,24 @@ final class ArraySyntaxFixer extends AbstractFixer implements ConfigurableFixerI
         ]);
     }
 
-    private function fixToLongArraySyntax(Tokens $tokens, int $index): void
+    /**
+     * @return list<Token>
+     */
+    private function prepareLongArraySyntax(Tokens $tokens, int $index): array
     {
         $closeIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_ARRAY_BRACKET, $index);
 
         $tokens[$index] = new Token('(');
         $tokens[$closeIndex] = new Token(')');
 
-        $tokens->insertAt($index, new Token([\T_ARRAY, 'array']));
+        $inserts = [new Token([\T_ARRAY, 'array'])];
+
+        // without whitespace the keyword and `array` would become a name, e.g. `return[1]` would become a call to `returnarray()`
+        if ($tokens[$index - 1]->isKeyword()) {
+            array_unshift($inserts, new Token([\T_WHITESPACE, ' ']));
+        }
+
+        return $inserts;
     }
 
     private function fixToShortArraySyntax(Tokens $tokens, int $index): void

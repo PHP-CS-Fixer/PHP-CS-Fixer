@@ -91,6 +91,16 @@ final class NoUnneededFinalMethodFixer extends AbstractFixer implements Configur
         );
     }
 
+    /**
+     * {@inheritdoc}
+     *
+     * Must run before ProtectedToPrivateFixer.
+     */
+    public function getPriority(): int
+    {
+        return 67;
+    }
+
     public function isCandidate(Tokens $tokens): bool
     {
         if (!$tokens->isAllTokenKindsFound([\T_FINAL, \T_FUNCTION])) {
@@ -195,7 +205,7 @@ final class NoUnneededFinalMethodFixer extends AbstractFixer implements Configur
 
             $element['method_of_enum'] = false;
             $element['class_is_final'] = $classesAreFinal[$classIndex];
-            $element['method_is_constructor'] = '__construct' === strtolower($tokens[$tokens->getNextMeaningfulToken($index)]->getContent());
+            $element['method_is_constructor'] = '__construct' === strtolower($tokens[$tokens->getNextMeaningfulToken($index)]->content);
 
             yield $element;
         }

@@ -68,12 +68,10 @@ final class ModernSerializationMethodsFixer extends AbstractFixer
                 continue;
             }
 
-            if (!isset($methodsByClass[$element['classIndex']])) {
-                $methodsByClass[$element['classIndex']] = [];
-            }
+            $methodsByClass[$element['classIndex']] ??= [];
 
             $functionNameIndex = $tokens->getNextMeaningfulToken($index);
-            $functionName = $tokens[$functionNameIndex]->getContent();
+            $functionName = $tokens[$functionNameIndex]->content;
 
             $methodsByClass[$element['classIndex']][$functionName] = $functionNameIndex;
         }

@@ -194,7 +194,7 @@ final class MbStrFunctionsFixer extends AbstractFixer implements ConfigurableFix
                 continue;
             }
 
-            $lowercasedContent = strtolower($tokens[$index]->getContent());
+            $lowercasedContent = strtolower($tokens[$index]->content);
             if (!isset($this->functions[$lowercasedContent])) {
                 continue;
             }
@@ -213,6 +213,16 @@ final class MbStrFunctionsFixer extends AbstractFixer implements ConfigurableFix
                     foreach (array_keys($arguments) as $start) {
                         if ($tokens[$tokens->getNextMeaningfulToken($start - 1)]->isGivenKind([\T_ELLIPSIS, CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS])) {
                             continue 2;
+                        }
+                    }
+                }
+
+                if ('substr' === $lowercasedContent) {
+                    // The parameter `$offset` of `substr()` is named `$start` in `mb_substr()`.
+                    foreach (array_keys($arguments) as $start) {
+                        $argumentIndex = $tokens->getNextMeaningfulToken($start - 1);
+                        if ($tokens[$argumentIndex]->equals([CT::T_NAMED_ARGUMENT_NAME, 'offset'])) {
+                            $tokens[$argumentIndex] = new Token([CT::T_NAMED_ARGUMENT_NAME, 'start']);
                         }
                     }
                 }

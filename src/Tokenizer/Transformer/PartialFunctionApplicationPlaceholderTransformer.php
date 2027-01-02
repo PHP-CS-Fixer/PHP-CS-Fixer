@@ -47,13 +47,13 @@ final class PartialFunctionApplicationPlaceholderTransformer extends AbstractTra
     public function process(Tokens $tokens): void
     {
         foreach ($tokens as $index => $token) {
-            if (!$token->equalsAny(['?', [\T_ELLIPSIS]]) || !$tokens[$tokens->getNextMeaningfulToken($index)]->equalsAny([',', ')'])) {
+            if (!$token->isAnyKind(['?', \T_ELLIPSIS]) || !$tokens[$tokens->getNextMeaningfulToken($index)]->isAnyKind([',', ')'])) {
                 continue;
             }
 
             $tokens[$index] = new Token([
                 $token->equals('?') ? CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER : CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS,
-                $token->getContent(),
+                $token->content,
             ]);
         }
     }

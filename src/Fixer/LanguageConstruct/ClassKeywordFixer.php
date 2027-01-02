@@ -74,7 +74,7 @@ final class ClassKeywordFixer extends AbstractFixer implements ExperimentalFixer
             $token = $tokens[$index];
 
             if ($token->isGivenKind(\T_CONSTANT_ENCAPSED_STRING)) {
-                $name = substr($token->getContent(), 1, -1);
+                $name = substr($token->content, 1, -1);
                 $name = ltrim($name, '\\');
                 $name = str_replace('\\\\', '\\', $name);
 

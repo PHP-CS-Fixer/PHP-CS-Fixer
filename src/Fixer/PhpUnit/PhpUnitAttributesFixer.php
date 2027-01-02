@@ -31,6 +31,7 @@ use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceUseAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\AttributeAnalyzer;
 use PhpCsFixer\Tokenizer\Analyzer\FullyQualifiedNameAnalyzer;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Processor\ImportProcessor;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
@@ -64,6 +65,11 @@ final class PhpUnitAttributesFixer extends AbstractPhpUnitFixer implements Confi
         $this->prepareFixingMap();
     }
 
+    public function isRisky(): bool
+    {
+        return true;
+    }
+
     public function getDefinition(): FixerDefinitionInterface
     {
         $codeSample = <<<'PHP'
@@ -90,6 +96,8 @@ final class PhpUnitAttributesFixer extends AbstractPhpUnitFixer implements Confi
                 new VersionSpecificCodeSample($codeSample, new VersionSpecification(8_00_00)),
                 new VersionSpecificCodeSample($codeSample, new VersionSpecification(8_00_00), ['keep_annotations' => true]),
             ],
+            null,
+            'Risky because even a single attribute on a class or method makes PHPUnit ignore all annotations there. Careful if some annotations are not converted to attributes.',
         );
     }
 
@@ -102,7 +110,7 @@ final class PhpUnitAttributesFixer extends AbstractPhpUnitFixer implements Confi
      * {@inheritdoc}
      *
      * Must run before FullyQualifiedStrictTypesFixer, NoEmptyPhpdocFixer, PhpdocSeparationFixer, PhpdocTrimConsecutiveBlankLineSeparationFixer, PhpdocTrimFixer.
-     * Must run after PhpUnitSizeClassFixer, PhpUnitTestClassRequiresCoversFixer.
+     * Must run after PhpUnitDoesNotPerformAssertionsAnnotationFixer, PhpUnitScenarioAnnotationFixer, PhpUnitSizeClassFixer, PhpUnitTestClassRequiresCoversFixer.
      */
     public function getPriority(): int
     {
@@ -128,7 +136,7 @@ final class PhpUnitAttributesFixer extends AbstractPhpUnitFixer implements Confi
         }
 
         for ($index = $endIndex; $index >= $startIndex; --$index) {
-            if (!$tokens[$index]->isGivenKind(\T_DOC_COMMENT)) {
+            if (!$tokens[$index]->isGivenKind(\T_DOC_COMMENT) || !self::isClassOrNamedFunctionDocBlock($tokens, $index)) {
                 continue;
             }
 
@@ -139,7 +147,7 @@ final class PhpUnitAttributesFixer extends AbstractPhpUnitFixer implements Confi
             );
             $annotationScope = $tokens[$targetIndex]->isGivenKind(\T_CLASS) ? 'class' : 'method';
 
-            $docBlock = new DocBlock($tokens[$index]->getContent());
+            $docBlock = new DocBlock($tokens[$index]->content);
 
             $presentAttributes = [];
             foreach (array_reverse($docBlock->getAnnotations()) as $annotation) {
@@ -176,6 +184,41 @@ final class PhpUnitAttributesFixer extends AbstractPhpUnitFixer implements Confi
                 $tokens[$index] = new Token([\T_DOC_COMMENT, $docBlock->getContent()]);
             }
         }
+    }
+
+    private static function isClassOrNamedFunctionDocBlock(Tokens $tokens, int $index): bool
+    {
+        $modifiers = [\T_ABSTRACT, \T_FINAL, \T_PRIVATE, \T_PROTECTED, \T_PUBLIC, \T_STATIC, FCT::T_READONLY];
+
+        // an attribute cannot be placed after a modifier
+        if ($tokens[$tokens->getPrevMeaningfulToken($index)]->isGivenKind($modifiers)) {
+            return false;
+        }
+
+        while (true) {
+            $index = $tokens->getTokenNotOfKindsSibling($index, 1, [\T_COMMENT, \T_DOC_COMMENT, \T_WHITESPACE, ...$modifiers]);
+
+            if (!$tokens[$index]->isGivenKind(\T_ATTRIBUTE)) {
+                break;
+            }
+
+            $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_ATTRIBUTE, $index);
+        }
+
+        if ($tokens[$index]->isGivenKind(\T_CLASS)) {
+            return true;
+        }
+
+        if (!$tokens[$index]->isGivenKind(\T_FUNCTION)) {
+            return false;
+        }
+
+        $nameIndex = $tokens->getNextMeaningfulToken($index);
+        if ($tokens[$nameIndex]->isGivenKind(CT::T_RETURN_REF)) {
+            $nameIndex = $tokens->getNextMeaningfulToken($nameIndex);
+        }
+
+        return $tokens[$nameIndex]->isGivenKind(\T_STRING);
     }
 
     private function prepareFixingMap(): void
@@ -256,7 +299,7 @@ final class PhpUnitAttributesFixer extends AbstractPhpUnitFixer implements Confi
             if ($token->equals('(') || $token->isGivenKind(CT::T_ATTRIBUTE_CLOSE)) {
                 break;
             }
-            $insertedClassName .= $token->getContent();
+            $insertedClassName .= $token->content;
         }
 
         $fullyQualifiedNameAnalyzer = new FullyQualifiedNameAnalyzer($tokens);

@@ -106,7 +106,7 @@ final class PhpdocInlineTagNormalizerFixer extends AbstractFixer implements Conf
 
                     return '{@'.$matches[1].' '.$doc.'}';
                 },
-                $token->getContent(),
+                $token->content,
             );
 
             $tokens[$index] = new Token([\T_DOC_COMMENT, $content]);

@@ -52,7 +52,7 @@ final class ImportProcessor
             $atIndex = $prevIndex + 1;
         }
 
-        if (!$tokens[$atIndex]->isWhitespace() || !str_contains($tokens[$atIndex]->getContent(), "\n")) {
+        if (!$tokens[$atIndex]->isWhitespace() || !str_contains($tokens[$atIndex]->content, "\n")) {
             $tokens->insertAt($atIndex, new Token([\T_WHITESPACE, $lineEnding]));
         }
 

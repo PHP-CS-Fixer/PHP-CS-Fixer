@@ -988,6 +988,23 @@ final class PhpUnitMethodCasingFixerTest extends AbstractFixerTestCase
             }',
         ];
 
+        yield 'data provider with a name that starts with "test"' => [
+            <<<'PHP'
+                <?php class MyTest extends \PHPUnit\Framework\TestCase {
+                    /** @dataProvider test_data */
+                    public function testMyApp($value) {}
+                    public static function test_data() { yield [1]; }
+                }
+                PHP,
+            <<<'PHP'
+                <?php class MyTest extends \PHPUnit\Framework\TestCase {
+                    /** @dataProvider test_data */
+                    public function test_my_app($value) {}
+                    public static function test_data() { yield [1]; }
+                }
+                PHP,
+        ];
+
         yield '@depends and @test annotation' => [
             '<?php class MyTest extends \PhpUnit\FrameWork\TestCase {
                     /**

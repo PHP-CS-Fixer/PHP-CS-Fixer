@@ -535,7 +535,7 @@ Purpose of example rule set description.
             public function applyFix(\SplFileInfo $file, Tokens $tokens): void
             {
                 $tokens[3] = new Token([
-                    $tokens[3]->getId(),
+                    $tokens[3]->id,
                     "'AFTER'",
                 ]);
             }
@@ -589,7 +589,7 @@ Purpose of example rule set description.
             public function fix(\SplFileInfo $file, Tokens $tokens): void
             {
                 $tokens[3] = new Token([
-                    $tokens[3]->getId(),
+                    $tokens[3]->id,
                     [] !== $this->configuration ? '\'good stuff and good thing\'' : '\'good stuff and bad thing\'',
                 ]);
             }

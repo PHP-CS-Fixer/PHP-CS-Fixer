@@ -55,6 +55,11 @@ final class VoidReturnFixerTest extends AbstractFixerTestCase
      */
     public static function provideFixCases(): iterable
     {
+        yield 'a closure inside a method and a sibling method with a return value' => [
+            '<?php class C { function f($x): void { $a = function () use ($x): void {}; } function g() { return 1; } function h(): void {} }',
+            '<?php class C { function f($x) { $a = function () use ($x) {}; } function g() { return 1; } function h() {} }',
+        ];
+
         yield ['<?php class Test { public function __construct() {} }'];
 
         yield ['<?php class Test { public function __destruct() {} }'];

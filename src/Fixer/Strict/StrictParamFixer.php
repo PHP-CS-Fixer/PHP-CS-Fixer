@@ -86,7 +86,7 @@ final class StrictParamFixer extends AbstractFixer
                 continue;
             }
 
-            $lowercaseContent = strtolower($token->getContent());
+            $lowercaseContent = strtolower($token->content);
             if (isset($map[$lowercaseContent]) && $functionsAnalyzer->isGlobalFunctionCall($tokens, $index)) {
                 $this->fixFunction($tokens, $index, $map[$lowercaseContent]);
             }

@@ -440,7 +440,7 @@ final class OrderedImportsFixer extends AbstractFixer implements ConfigurableFix
                                 break;
                             }
 
-                            $namespace .= $namespaceTokens[$k]->getContent();
+                            $namespace .= $namespaceTokens[$k]->content;
                         }
 
                         // fetch all parts, split up in an array of strings, move comments to the end
@@ -463,7 +463,7 @@ final class OrderedImportsFixer extends AbstractFixer implements ConfigurableFix
                                 }
 
                                 if ($namespaceTokens[$k2]->isComment()) {
-                                    $isSingleLineComment = !str_starts_with($namespaceTokens[$k2]->getContent(), '/*');
+                                    $isSingleLineComment = !str_starts_with($namespaceTokens[$k2]->content, '/*');
 
                                     // comments are placed behind the name, and nothing can be placed behind a single-line comment
                                     if ($hasSingleLineComment || ($isSingleLineComment && '' === trim($namespacePart, TrimCharacters::DEFAULT))) {
@@ -471,7 +471,7 @@ final class OrderedImportsFixer extends AbstractFixer implements ConfigurableFix
                                     }
 
                                     $hasSingleLineComment = $hasSingleLineComment || $isSingleLineComment;
-                                    $comment .= $namespaceTokens[$k2]->getContent();
+                                    $comment .= $namespaceTokens[$k2]->content;
 
                                     continue;
                                 }
@@ -480,14 +480,14 @@ final class OrderedImportsFixer extends AbstractFixer implements ConfigurableFix
                                 if (
                                     '' === $firstIndent
                                     && $namespaceTokens[$k2]->isWhitespace()
-                                    && str_contains($namespaceTokens[$k2]->getContent(), $lineEnding)
+                                    && str_contains($namespaceTokens[$k2]->content, $lineEnding)
                                 ) {
                                     $lastIndent = $lineEnding;
                                     $firstIndent = $lineEnding.$this->whitespacesConfig->getIndent();
                                     $separator = ','.$firstIndent;
                                 }
 
-                                $namespacePart .= $namespaceTokens[$k2]->getContent();
+                                $namespacePart .= $namespaceTokens[$k2]->content;
                             }
 
                             $namespacePart = trim($namespacePart, TrimCharacters::DEFAULT);
