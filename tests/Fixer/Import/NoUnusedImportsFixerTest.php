@@ -718,6 +718,11 @@ final class NoUnusedImportsFixerTest extends AbstractFixerTestCase
             '<?php use A\B?>',
         ];
 
+        yield 'close_tag_4' => [
+            '<?php ?><?php ?>',
+            '<?php use A\{B, C}?><?php use D, E?>',
+        ];
+
         yield 'case_mismatch_typo' => [
             '<?php
 use Foo\exception; // must be kept by non-risky fixer
@@ -1480,6 +1485,29 @@ Bar3:
                 use const ConstA, ConstB, ConstC;
 
                 fn_b(new A(), ConstC);
+                EOF,
+        ];
+
+        yield 'comma-separated imports on several lines, all unused' => [
+            <<<'EOF'
+                <?php
+
+                namespace Foo;
+
+                use D\E;
+
+                new E();
+                EOF,
+            <<<'EOF'
+                <?php
+
+                namespace Foo;
+
+                use A\B,
+                    A\C;
+                use D\E;
+
+                new E();
                 EOF,
         ];
 
