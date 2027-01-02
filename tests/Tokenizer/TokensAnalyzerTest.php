@@ -2123,7 +2123,7 @@ abstract class Baz
     }
 
     /**
-     * @return iterable<int, array{list<int>, string}>
+     * @return iterable<array{list<int>, string}>
      */
     public static function provideIsUnaryPredecessorOperatorCases(): iterable
     {
@@ -2215,6 +2215,36 @@ abstract class Baz
         yield [
             [],
             '<?php fn() => A_CONSTANT & $object->property;',
+        ];
+
+        yield 'binary operator after class instantiation in parentheses' => [
+            [],
+            '<?php (new Foo()) - $a; (new Foo(1)) + $a; (new Foo) & $a;',
+        ];
+
+        yield 'binary operator after heredoc and nowdoc' => [
+            [],
+            <<<'PHP'
+                <?php
+                $a = <<<FOO
+                1
+                FOO
+                - $b;
+                $a = <<<'FOO'
+                1
+                FOO
+                + $b;
+                PHP,
+        ];
+
+        yield 'binary operator after class constant and magic constant' => [
+            [],
+            '<?php Foo::class - $a; Foo::class + $a; Foo::class & $a; __PROPERTY__ - $a; __PROPERTY__ + $a; __PROPERTY__ & $a;',
+        ];
+
+        yield 'binary operator between constants in default value' => [
+            [],
+            '<?php function foo($a = FOO & BAR, $b = [FOO & BAR]) {} fn($a = FOO & BAR) => null;',
         ];
     }
 

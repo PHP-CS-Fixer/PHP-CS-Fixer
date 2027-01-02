@@ -533,13 +533,17 @@ final class TokensAnalyzer
             '`',
             CT::T_ARRAY_BRACKET_CLOSE,
             CT::T_ARRAY_INDEX_BRACE_CLOSE,
+            CT::T_CLASS_CONSTANT,
+            CT::T_CLASS_INSTANTIATION_PARENTHESIS_CLOSE,
             CT::T_DYNAMIC_PROP_BRACE_CLOSE,
             CT::T_DYNAMIC_VAR_BRACE_CLOSE,
+            FCT::T_PROPERTY_C,
             \T_CLASS_C,
             \T_CONSTANT_ENCAPSED_STRING,
             \T_DEC,
             \T_DIR,
             \T_DNUMBER,
+            \T_END_HEREDOC,
             \T_FILE,
             \T_FUNC_C,
             \T_INC,
@@ -555,6 +559,11 @@ final class TokensAnalyzer
         }
 
         if (!$token->equals('&') || !$prevToken->isGivenKind(\T_STRING)) {
+            return false;
+        }
+
+        // without a variable after it, this is an operator between constants, e.g. in a default value
+        if (!$tokens[$tokens->getNextMeaningfulToken($index)]->isAnyKind([\T_ELLIPSIS, \T_VARIABLE])) {
             return false;
         }
 
