@@ -1,0 +1,73 @@
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release-notes
+
+  categories:
+    - title: Security 🔒
+      labels:
+        # following kind/* instead of type/*, as it's a meta kind of the PRs
+        - kind/security
+
+    - title: Breaking Changes 💀
+      labels:
+        # following kind/* instead of type/*, as it's a meta kind of the PRs
+        - kind/BC-break
+
+    - title: Reverts 🔙
+      labels:
+        # following kind/* instead of type/*, as it's a meta kind of the PRs
+        - kind/revert
+
+    - title: Deprecations 👀
+      labels:
+        - type/depr
+
+    - title: New Features 🎉
+      labels:
+        - type/feat
+
+    - title: Bug Fixes 🐛
+      labels:
+        - type/fix
+
+    - title: Performance ⚡
+      labels:
+        - type/perf
+
+    - title: Documentation 📚
+      labels:
+        - type/docs
+
+    - title: UX 🎨
+      labels:
+        - type/UX
+
+    - title: DX 🛠
+      labels:
+        - type/DX
+
+    - title: Refactoring 💎
+      labels:
+        - type/refactor
+
+    - title: Tests 🧪
+      labels:
+        - type/test
+
+    - title: CI/CD 📦
+      labels:
+        - type/CI
+
+    - title: Chore 🧹
+      labels:
+        - type/chore
+
+    - title: Dependency Updates ⬆️
+      labels:
+        - type/deps
+        - dependencies # @TODO @MARKER-7305 unify into type/deps, used by dependabot
+
+    - title: Other Changes
+      labels:
+        - "*"
