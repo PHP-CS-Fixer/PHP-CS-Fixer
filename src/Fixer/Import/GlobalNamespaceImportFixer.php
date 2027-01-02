@@ -572,6 +572,7 @@ final class GlobalNamespaceImportFixer extends AbstractFixer implements Configur
 
         $analyzer = new FunctionsAnalyzer();
 
+        $slices = [];
         for ($index = $tokens->count() - 1; $index >= 0; --$index) {
             $token = $tokens[$index];
 
@@ -591,8 +592,10 @@ final class GlobalNamespaceImportFixer extends AbstractFixer implements Configur
                 continue;
             }
 
-            $tokens->insertAt($index, new Token([\T_NS_SEPARATOR, '\\']));
+            $slices[$index] = new Token([\T_NS_SEPARATOR, '\\']);
         }
+
+        $tokens->insertSlices($slices);
     }
 
     /**

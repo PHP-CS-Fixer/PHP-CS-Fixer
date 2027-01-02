@@ -1003,6 +1003,24 @@ final class GlobalNamespaceImportFixerTest extends AbstractFixerTestCase
             ['import_functions' => false],
         ];
 
+        yield 'import_functions (false) - nested calls and a method with the same name' => [
+            <<<'EXPECTED'
+                <?php
+                namespace X;
+                use function trim;
+                use function strlen;
+                echo \strlen(\trim($s)), $obj->trim(\trim($s));
+                EXPECTED,
+            <<<'INPUT'
+                <?php
+                namespace X;
+                use function trim;
+                use function strlen;
+                echo strlen(trim($s)), $obj->trim(trim($s));
+                INPUT,
+            ['import_functions' => false],
+        ];
+
         yield 'import_functions (false) - ignore other imports and non-imported names' => [
             <<<'EXPECTED'
                 <?php
