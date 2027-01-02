@@ -46,6 +46,32 @@ final class NoUnusedImportsFixerTest extends AbstractFixerTestCase
      */
     public static function provideFixCases(): iterable
     {
+        yield 'ignore grouped imports and keep references local to each namespace' => [
+            <<<'EOF'
+                <?php
+                namespace First;
+                use Vendor\{Used, AlsoUsed};
+                new Used();
+                new AlsoUsed();
+
+                namespace Second;
+                use Vendor\Other;
+                new Other();
+                EOF,
+            <<<'EOF'
+                <?php
+                namespace First;
+                use Vendor\{Used, Other, AlsoUsed};
+                new Used();
+                new AlsoUsed();
+
+                namespace Second;
+                use Vendor\Used;
+                use Vendor\Other;
+                new Other();
+                EOF,
+        ];
+
         yield 'simple' => [
             <<<'EOF'
                 <?php
@@ -1641,6 +1667,36 @@ use /**/A\B/**/;
      */
     public static function provideFix80Cases(): iterable
     {
+        yield 'aliases used in an attribute, a docblock and a type declaration' => [
+            <<<'EOF'
+                <?php
+                use App\Route as Path;
+                use App\User as Author;
+                use App\Post as Article;
+
+                #[Path]
+                class Blog {
+                    /** @var Author */
+                    public $user;
+                    public Article $post;
+                }
+                EOF,
+            <<<'EOF'
+                <?php
+                use App\Route as Path;
+                use App\Unused;
+                use App\User as Author;
+                use App\Post as Article;
+
+                #[Path]
+                class Blog {
+                    /** @var Author */
+                    public $user;
+                    public Article $post;
+                }
+                EOF,
+        ];
+
         yield [
             '<?php
 

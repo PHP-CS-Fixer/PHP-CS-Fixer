@@ -81,8 +81,22 @@ final class NoUnusedImportsFixer extends AbstractFixer
                 }
             }
 
+            if ([] === $currentNamespaceUseDeclarations) {
+                continue;
+            }
+
+            // Removing imports clears tokens in place, so indices outside the use statements stay valid.
+            $candidates = [];
+            for ($i = $namespace->getScopeStartIndex(), $end = $namespace->getScopeEndIndex(); $i <= $end; ++$i) {
+                if (isset($currentNamespaceUseDeclarationIndices[$i])) {
+                    $i = $currentNamespaceUseDeclarationIndices[$i];
+                } elseif ($tokens[$i]->isAnyKind([\T_STRING, \T_COMMENT, \T_DOC_COMMENT, FCT::T_ATTRIBUTE, CT::T_ATTRIBUTE_CLOSE])) {
+                    $candidates[$i] = $tokens[$i];
+                }
+            }
+
             foreach ($currentNamespaceUseDeclarations as $useDeclaration) {
-                if (!$this->isImportUsed($tokens, $namespace, $useDeclaration, $currentNamespaceUseDeclarationIndices)) {
+                if (!$this->isImportUsed($tokens, $useDeclaration, $candidates)) {
                     $this->removeUseDeclaration($tokens, $useDeclaration);
                 }
             }
@@ -92,46 +106,43 @@ final class NoUnusedImportsFixer extends AbstractFixer
     }
 
     /**
-     * @param array<int, int> $ignoredIndices indices of the use statements themselves that should not be checked as being "used"
+     * @param array<int, Token> $candidates
      */
-    private function isImportUsed(Tokens $tokens, NamespaceAnalysis $namespace, NamespaceUseAnalysis $import, array $ignoredIndices): bool
+    private function isImportUsed(Tokens $tokens, NamespaceUseAnalysis $import, array $candidates): bool
     {
         $analyzer = new TokensAnalyzer($tokens);
         $gotoLabelAnalyzer = new GotoLabelAnalyzer();
 
-        $namespaceEndIndex = $namespace->getScopeEndIndex();
+        $skipUntil = -1;
         $inAttribute = false;
+        $shortName = $import->getShortName();
 
-        for ($index = $namespace->getScopeStartIndex(); $index <= $namespaceEndIndex; ++$index) {
-            $token = $tokens[$index];
+        foreach ($candidates as $index => $token) {
+            if ($index <= $skipUntil) {
+                continue;
+            }
 
-            if ($token->isGivenKind(FCT::T_ATTRIBUTE)) {
+            if (FCT::T_ATTRIBUTE === $token->kind) {
                 $inAttribute = true;
 
                 continue;
             }
 
-            if ($token->isGivenKind(CT::T_ATTRIBUTE_CLOSE)) {
+            if (CT::T_ATTRIBUTE_CLOSE === $token->kind) {
                 $inAttribute = false;
 
                 continue;
             }
 
-            if (isset($ignoredIndices[$index])) {
-                $index = $ignoredIndices[$index];
-
-                continue;
-            }
-
-            if ($token->isGivenKind(\T_STRING)) {
-                if (0 !== strcasecmp($import->getShortName(), $token->content)) {
+            if (\T_STRING === $token->kind) {
+                if (0 !== strcasecmp($shortName, $token->content)) {
                     continue;
                 }
 
                 $prevMeaningfulToken = $tokens[$tokens->getPrevMeaningfulToken($index)];
 
                 if ($prevMeaningfulToken->isGivenKind(\T_NAMESPACE)) {
-                    $index = $tokens->getNextTokenOfKind($index, [';', '{', [\T_CLOSE_TAG]]);
+                    $skipUntil = $tokens->getNextTokenOfKind($index, [';', '{', [\T_CLOSE_TAG]]);
 
                     continue;
                 }
@@ -174,9 +185,9 @@ final class NoUnusedImportsFixer extends AbstractFixer
                 continue;
             }
 
-            if ($token->isComment()
+            if ((\T_COMMENT === $token->kind || \T_DOC_COMMENT === $token->kind)
                 && Preg::match(
-                    '/(?<![[:alnum:]\$_])(?<!\\\)'.$import->getShortName().'(?![[:alnum:]_])/i',
+                    '/(?<![[:alnum:]\$_])(?<!\\\)'.$shortName.'(?![[:alnum:]_])/i',
                     $token->content,
                 )
             ) {
