@@ -348,7 +348,7 @@ final class ClassDefinitionFixer extends AbstractFixer implements ConfigurableFi
 
         $openIndex = $tokens->getNextTokenOfKind($classDefInfo['classy'], ['{']);
 
-        if (' ' !== $spacing && str_contains($tokens[$openIndex - 1]->getContent(), "\n")) {
+        if (' ' !== $spacing && str_contains($tokens[$openIndex - 1]->content, "\n")) {
             return $openIndex;
         }
 
@@ -432,7 +432,7 @@ final class ClassDefinitionFixer extends AbstractFixer implements ConfigurableFi
                 continue;
             }
 
-            if (!$implementsInfo['multiLine'] && str_contains($tokens[$i]->getContent(), "\n")) {
+            if (!$implementsInfo['multiLine'] && str_contains($tokens[$i]->content, "\n")) {
                 $implementsInfo['multiLine'] = true;
             }
         }
@@ -444,12 +444,12 @@ final class ClassDefinitionFixer extends AbstractFixer implements ConfigurableFi
     {
         for ($i = $endIndex; $i >= $startIndex; --$i) {
             if ($tokens[$i]->isWhitespace()) {
-                if (str_contains($tokens[$i]->getContent(), "\n")) {
+                if (str_contains($tokens[$i]->content, "\n")) {
                     if ($tokens[$i - 1]->isGivenKind(CT::T_ATTRIBUTE_CLOSE) || $tokens[$i + 1]->isGivenKind(FCT::T_ATTRIBUTE)) {
                         continue;
                     }
-                    if (($tokens[$i - 1]->isComment() && str_ends_with($tokens[$i - 1]->getContent(), ']'))
-                        || ($tokens[$i + 1]->isComment() && str_starts_with($tokens[$i + 1]->getContent(), '#['))
+                    if (($tokens[$i - 1]->isComment() && str_ends_with($tokens[$i - 1]->content, ']'))
+                        || ($tokens[$i + 1]->isComment() && str_starts_with($tokens[$i + 1]->content, '#['))
                     ) {
                         continue;
                     }
@@ -460,7 +460,7 @@ final class ClassDefinitionFixer extends AbstractFixer implements ConfigurableFi
                 }
 
                 if ($tokens[$i - 1]->isComment()) {
-                    $content = $tokens[$i - 1]->getContent();
+                    $content = $tokens[$i - 1]->content;
                     if (!str_starts_with($content, '//') && !str_starts_with($content, '#')) {
                         $tokens[$i] = new Token([\T_WHITESPACE, ' ']);
                     }
@@ -469,7 +469,7 @@ final class ClassDefinitionFixer extends AbstractFixer implements ConfigurableFi
                 }
 
                 if ($tokens[$i + 1]->isComment()) {
-                    $content = $tokens[$i + 1]->getContent();
+                    $content = $tokens[$i + 1]->content;
                     if (!str_starts_with($content, '//')) {
                         $tokens[$i] = new Token([\T_WHITESPACE, ' ']);
                     }
@@ -514,7 +514,7 @@ final class ClassDefinitionFixer extends AbstractFixer implements ConfigurableFi
                 continue;
             }
 
-            if (!$tokens[$i + 1]->isWhitespace() && !$tokens[$i + 1]->isComment() && !str_contains($tokens[$i]->getContent(), "\n")) {
+            if (!$tokens[$i + 1]->isWhitespace() && !$tokens[$i + 1]->isComment() && !str_contains($tokens[$i]->content, "\n")) {
                 $tokens->insertAt($i + 1, new Token([\T_WHITESPACE, ' ']));
             }
 
@@ -541,7 +541,7 @@ final class ClassDefinitionFixer extends AbstractFixer implements ConfigurableFi
             $isOnOwnLine = false;
 
             for ($j = $breakAtIndex; $j > $previousInterfaceImplementingIndex; --$j) {
-                if (str_contains($tokens[$j]->getContent(), "\n")) {
+                if (str_contains($tokens[$j]->content, "\n")) {
                     $isOnOwnLine = true;
 
                     break;

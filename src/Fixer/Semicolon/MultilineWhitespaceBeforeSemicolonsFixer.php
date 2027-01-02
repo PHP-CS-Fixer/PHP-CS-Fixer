@@ -137,7 +137,7 @@ final class MultilineWhitespaceBeforeSemicolonsFixer extends AbstractFixer imple
 
             $indent = $this->findWhitespaceBeforeFirstCall($index, $tokens);
             if (self::STRATEGY_NEW_LINE_FOR_CHAINED_CALLS === $this->configuration['strategy'] && null !== $indent) {
-                if ($previous->isWhitespace() && $previous->getContent() === $lineEnding.$indent) {
+                if ($previous->isWhitespace() && $previous->content === $lineEnding.$indent) {
                     continue;
                 }
 
@@ -156,11 +156,11 @@ final class MultilineWhitespaceBeforeSemicolonsFixer extends AbstractFixer imple
                 // insert the new line with indented semicolon
                 $tokens->insertAt($index++, [$newline, new Token(';')]);
             } else {
-                if (!$previous->isWhitespace() || !str_contains($previous->getContent(), "\n")) {
+                if (!$previous->isWhitespace() || !str_contains($previous->content, "\n")) {
                     continue;
                 }
 
-                $content = $previous->getContent();
+                $content = $previous->content;
                 if (str_starts_with($content, $lineEnding) && $tokens[$index - 2]->isComment()) {
                     // if there is comment between closing parenthesis and semicolon
 
@@ -195,7 +195,7 @@ final class MultilineWhitespaceBeforeSemicolonsFixer extends AbstractFixer imple
             if (!$tokens[$index]->isWhitespace() && !$tokens[$index]->isComment()) {
                 break;
             }
-            if (false !== strstr($tokens[$index]->getContent(), $lineEnding)) {
+            if (false !== strstr($tokens[$index]->content, $lineEnding)) {
                 return $index;
             }
         }
@@ -208,7 +208,7 @@ final class MultilineWhitespaceBeforeSemicolonsFixer extends AbstractFixer imple
         ++$index;
 
         if (isset($tokens[$index]) && $tokens[$index]->isWhitespace()) {
-            if (Preg::match('/\R/', $tokens[$index]->getContent())) {
+            if (Preg::match('/\R/', $tokens[$index]->content)) {
                 return false;
             }
 

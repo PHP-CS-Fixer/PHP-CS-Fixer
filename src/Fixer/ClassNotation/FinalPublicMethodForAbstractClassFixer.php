@@ -132,7 +132,7 @@ final class FinalPublicMethodForAbstractClassFixer extends AbstractFixer
             $nextToken = $tokens[$nextIndex];
 
             // skip magic methods
-            if (isset($this->magicMethods[strtolower($nextToken->getContent())])) {
+            if (isset($this->magicMethods[strtolower($nextToken->content)])) {
                 continue;
             }
 

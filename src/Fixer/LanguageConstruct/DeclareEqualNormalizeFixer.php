@@ -109,7 +109,7 @@ final class DeclareEqualNormalizeFixer extends AbstractFixer implements Configur
     private function ensureWhitespaceAroundToken(Tokens $tokens, int $index): void
     {
         if ($tokens[$index + 1]->isWhitespace()) {
-            if (' ' !== $tokens[$index + 1]->getContent()) {
+            if (' ' !== $tokens[$index + 1]->content) {
                 $tokens[$index + 1] = new Token([\T_WHITESPACE, ' ']);
             }
         } else {
@@ -117,7 +117,7 @@ final class DeclareEqualNormalizeFixer extends AbstractFixer implements Configur
         }
 
         if ($tokens[$index - 1]->isWhitespace()) {
-            if (' ' !== $tokens[$index - 1]->getContent() && !$tokens[$tokens->getPrevNonWhitespace($index - 1)]->isComment()) {
+            if (' ' !== $tokens[$index - 1]->content && !$tokens[$tokens->getPrevNonWhitespace($index - 1)]->isComment()) {
                 $tokens[$index - 1] = new Token([\T_WHITESPACE, ' ']);
             }
         } else {

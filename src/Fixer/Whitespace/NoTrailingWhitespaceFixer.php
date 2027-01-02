@@ -66,8 +66,8 @@ final class NoTrailingWhitespaceFixer extends AbstractFixer
                 $token->isGivenKind(\T_OPEN_TAG)
                 && $tokens->offsetExists($index + 1)
                 && $tokens[$index + 1]->isWhitespace()
-                && Preg::match('/(.*)\h$/', $token->getContent(), $openTagMatches)
-                && Preg::match('/^(\R)(.*)$/s', $tokens[$index + 1]->getContent(), $whitespaceMatches)
+                && Preg::match('/(.*)\h$/', $token->content, $openTagMatches)
+                && Preg::match('/^(\R)(.*)$/s', $tokens[$index + 1]->content, $whitespaceMatches)
             ) {
                 $tokens[$index] = new Token([\T_OPEN_TAG, $openTagMatches[1].$whitespaceMatches[1]]);
                 $tokens->ensureWhitespaceAtIndex($index + 1, 0, $whitespaceMatches[2]);
@@ -79,7 +79,7 @@ final class NoTrailingWhitespaceFixer extends AbstractFixer
                 continue;
             }
 
-            $content = $token->getContent();
+            $content = $token->content;
 
             // a whitespace token contains only spaces, tabs, "\r" and "\n", so skip a token without "\r" and "\n" unless it is at the end of the file
             if (
@@ -92,7 +92,7 @@ final class NoTrailingWhitespaceFixer extends AbstractFixer
             $lines = Preg::split('/(\R+)/', $content, -1, \PREG_SPLIT_DELIM_CAPTURE);
             $linesSize = \count($lines);
 
-            if (!$tokens[$index - 1]->isGivenKind(\T_OPEN_TAG) || !str_ends_with($tokens[$index - 1]->getContent(), "\n")) {
+            if (!$tokens[$index - 1]->isGivenKind(\T_OPEN_TAG) || !str_ends_with($tokens[$index - 1]->content, "\n")) {
                 \assert(isset($lines[0]));
                 $lines[0] = rtrim($lines[0], " \t");
             }
@@ -114,7 +114,7 @@ final class NoTrailingWhitespaceFixer extends AbstractFixer
             }
 
             if ('' !== $newContent) {
-                $tokens[$index] = new Token([$token->getId(), $newContent]);
+                $tokens[$index] = new Token([$token->id, $newContent]);
             } else {
                 $tokens->clearAt($index);
             }

@@ -20,6 +20,7 @@ use PhpCsFixer\Hasher;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\NamespacesAnalyzer;
+use PhpCsFixer\Tokenizer\Parser\NativeParser;
 use PhpCsFixer\TrimCharacters;
 
 /**
@@ -424,7 +425,7 @@ class Tokens extends \SplFixedArray
          * Token::equals() matches a literal ampersand to an id-based one.
          * The found token collection tracks these as distinct token kinds.
          */
-        if (!isset($this[$index]) || $this[$index]->getId() !== $newval->getId() || $this[$index]->getContent() !== $newval->getContent()) {
+        if (!isset($this[$index]) || $this[$index]->id !== $newval->id || $this[$index]->content !== $newval->content) {
             if (isset($this[$index])) {
                 $this->unregisterFoundToken($this[$index]);
             }
@@ -522,14 +523,14 @@ class Tokens extends \SplFixedArray
 
             if (1 === $indexOffset && \T_OPEN_TAG === $token->kind) {
                 if (str_starts_with($whitespace, "\r\n")) {
-                    $tokens[$index] = new Token([\T_OPEN_TAG, rtrim($token->getContent(), TrimCharacters::DEFAULT)."\r\n"]);
+                    $tokens[$index] = new Token([\T_OPEN_TAG, rtrim($token->content, TrimCharacters::DEFAULT)."\r\n"]);
 
                     return \strlen($whitespace) > 2 // @TODO: can be removed on PHP 8; https://php.net/manual/en/function.substr.php
                         ? substr($whitespace, 2)
                         : '';
                 }
 
-                $tokens[$index] = new Token([\T_OPEN_TAG, rtrim($token->getContent(), TrimCharacters::DEFAULT).$whitespace[0]]);
+                $tokens[$index] = new Token([\T_OPEN_TAG, rtrim($token->content, TrimCharacters::DEFAULT).$whitespace[0]]);
 
                 return \strlen($whitespace) > 1 // @TODO: can be removed on PHP 8; https://php.net/manual/en/function.substr.php
                     ? substr($whitespace, 1)
@@ -598,9 +599,7 @@ class Tokens extends \SplFixedArray
      */
     public function findGivenKind($possibleKind, int $start = 0, ?int $end = null): array
     {
-        if (null === $end) {
-            $end = \count($this);
-        }
+        $end ??= \count($this);
 
         $elements = array_fill_keys((array) $possibleKind, []);
         $remaining = 0;
@@ -610,7 +609,7 @@ class Tokens extends \SplFixedArray
 
         for ($i = $start; $remaining > 0 && $i < $end; ++$i) {
             $token = $this[$i];
-            $id = $token->getId();
+            $id = $token->id;
 
             if (null !== $id && isset($elements[$id])) {
                 $elements[$id][$i] = $token;
@@ -642,7 +641,7 @@ class Tokens extends \SplFixedArray
         $code = '';
 
         for ($i = $start; $i <= $end; ++$i) {
-            $code .= $this[$i]->getContent();
+            $code .= $this[$i]->content;
         }
 
         return $code;
@@ -668,18 +667,16 @@ class Tokens extends \SplFixedArray
      */
     public function getCollectionHash(): string
     {
-        if (null === $this->collectionHash) {
-            $this->collectionHash = self::calculateHash(
-                $this->getCodeHash()
-                    .'#'
-                    .\count($this)
-                    .'#'
-                    .implode(
-                        '',
-                        \array_map(static fn (?Token $token): ?int => null !== $token ? $token->getId() : null, $this->toArray()),
-                    ),
-            );
-        }
+        $this->collectionHash ??= self::calculateHash(
+            $this->getCodeHash()
+                .'#'
+                .\count($this)
+                .'#'
+                .implode(
+                    '',
+                    \array_map(static fn (?Token $token): ?int => null !== $token ? $token->id : null, $this->toArray()),
+                ),
+        );
 
         return $this->collectionHash;
     }
@@ -848,7 +845,7 @@ class Tokens extends \SplFixedArray
             }
 
             $token = $this[$index];
-            if ('' !== $token->getContent() && !$token->isAnyKind([\T_WHITESPACE, \T_COMMENT, \T_DOC_COMMENT])) {
+            if ('' !== $token->content && !$token->isAnyKind([\T_WHITESPACE, \T_COMMENT, \T_DOC_COMMENT])) {
                 return $index;
             }
         }
@@ -939,7 +936,7 @@ class Tokens extends \SplFixedArray
                 throw new \InvalidArgumentException(\sprintf('Non-meaningful token at position: "%s".', $key));
             }
 
-            if ('' === $token->getContent()) {
+            if ('' === $token->content) {
                 throw new \InvalidArgumentException(\sprintf('Non-meaningful (empty) token at position: "%s".', $key));
             }
         }
@@ -1084,7 +1081,7 @@ class Tokens extends \SplFixedArray
             $itemsCount -= $sliceCount;
 
             foreach ($slice as $indexItem => $item) {
-                if ('' === $item->getContent()) {
+                if ('' === $item->content) {
                     throw new \InvalidArgumentException('Must not add empty token to collection.');
                 }
 
@@ -1107,7 +1104,7 @@ class Tokens extends \SplFixedArray
     {
         $token = $this[$index];
 
-        return null === $token->getId() && '' === $token->getContent();
+        return null === $token->id && '' === $token->content;
     }
 
     public function clearAt(int $index): void
@@ -1183,21 +1180,7 @@ class Tokens extends \SplFixedArray
 
         $this->updateSizeToZero(); // clear memory
 
-        $prevErrorHandler = set_error_handler(static function ($type, $msg, $file, $line, $context = []) use (&$prevErrorHandler) {
-            // Ignore deprecations triggered by token_get_all for tokenized code.
-            // It is not the responsibility of PHP CS Fixer to care about deprecations within the code being tokenized.
-            if (\E_DEPRECATED === $type) {
-                return true;
-            }
-
-            return null !== $prevErrorHandler ? $prevErrorHandler($type, $msg, $file, $line, $context) : false;
-        });
-
-        try {
-            $tokens = token_get_all($code, \TOKEN_PARSE);
-        } finally {
-            restore_error_handler();
-        }
+        $tokens = NativeParser::parse($code);
 
         $this->updateSizeByIncreasingToNewSize(\count($tokens)); // pre-allocate collection size
 
@@ -1310,7 +1293,7 @@ class Tokens extends \SplFixedArray
         }
 
         return 0 === $this->countTokenKind(\T_INLINE_HTML)
-            || (1 === $this->countTokenKind(\T_INLINE_HTML) && Preg::match('/^#!.+$/', $this[0]->getContent()));
+            || (1 === $this->countTokenKind(\T_INLINE_HTML) && Preg::match('/^#!.+$/', $this[0]->content));
     }
 
     /**
@@ -1320,7 +1303,7 @@ class Tokens extends \SplFixedArray
     public function isPartialCodeMultiline(int $start, int $end): bool
     {
         for ($i = $start; $i <= $end; ++$i) {
-            if (str_contains($this[$i]->getContent(), "\n")) {
+            if (str_contains($this[$i]->content, "\n")) {
                 return true;
             }
         }
@@ -1358,9 +1341,9 @@ class Tokens extends \SplFixedArray
         $prevIndex = $this->getNonEmptySibling($index, -1);
 
         if ($this[$prevIndex]->isWhitespace()) {
-            $this[$prevIndex] = new Token([\T_WHITESPACE, $this[$prevIndex]->getContent().$this[$nextIndex]->getContent()]);
+            $this[$prevIndex] = new Token([\T_WHITESPACE, $this[$prevIndex]->content.$this[$nextIndex]->content]);
         } elseif ($this->isEmptyAt($prevIndex + 1)) {
-            $this[$prevIndex + 1] = new Token([\T_WHITESPACE, $this[$nextIndex]->getContent()]);
+            $this[$prevIndex + 1] = new Token([\T_WHITESPACE, $this[$nextIndex]->content]);
         }
 
         $this->clearAt($nextIndex);
@@ -1373,9 +1356,7 @@ class Tokens extends \SplFixedArray
      */
     public function getNamespaceDeclarations(): array
     {
-        if (null === $this->namespaceDeclarations) {
-            $this->namespaceDeclarations = (new NamespacesAnalyzer())->getDeclarations($this);
-        }
+        $this->namespaceDeclarations ??= (new NamespacesAnalyzer())->getDeclarations($this);
 
         return $this->namespaceDeclarations;
     }
@@ -1445,8 +1426,8 @@ class Tokens extends \SplFixedArray
             $tokenToCheck = $this[$whitespaceIndex];
 
             // if the token candidate to remove is preceded by single line comment we do not consider the new line after this comment as part of T_WHITESPACE
-            if (isset($this[$whitespaceIndex - 1]) && $this[$whitespaceIndex - 1]->isComment() && !str_starts_with($this[$whitespaceIndex - 1]->getContent(), '/*')) {
-                [, $newContent, $whitespacesToCheck] = Preg::split('/^(\R)/', $this[$whitespaceIndex]->getContent(), -1, \PREG_SPLIT_DELIM_CAPTURE);
+            if (isset($this[$whitespaceIndex - 1]) && $this[$whitespaceIndex - 1]->isComment() && !str_starts_with($this[$whitespaceIndex - 1]->content, '/*')) {
+                [, $newContent, $whitespacesToCheck] = Preg::split('/^(\R)/', $this[$whitespaceIndex]->content, -1, \PREG_SPLIT_DELIM_CAPTURE);
 
                 if ('' === $whitespacesToCheck) {
                     return;

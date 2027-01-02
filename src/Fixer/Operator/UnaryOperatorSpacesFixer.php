@@ -126,8 +126,8 @@ final class UnaryOperatorSpacesFixer extends AbstractFixer implements Configurab
 
             if ($tokensAnalyzer->isUnaryPredecessorOperator($index)) {
                 // `- -$a` would become the decrement `--$a`, and `+ +$a` the increment `++$a`
-                $sign = $tokens[$index]->getContent();
-                if (!\in_array($sign, ['-', '+'], true) || !str_starts_with($tokens[$tokens->getNextNonWhitespace($index)]->getContent(), $sign)) {
+                $sign = $tokens[$index]->content;
+                if (!\in_array($sign, ['-', '+'], true) || !str_starts_with($tokens[$tokens->getNextNonWhitespace($index)]->content, $sign)) {
                     $tokens->removeTrailingWhitespace($index);
                 }
 

@@ -53,7 +53,7 @@ final class OctalNotationFixer extends AbstractFixer
                 continue;
             }
 
-            $content = $token->getContent();
+            $content = $token->content;
 
             $newContent = Preg::replace('#^0_*+([0-7_]+)$#', '0o$1', $content);
 

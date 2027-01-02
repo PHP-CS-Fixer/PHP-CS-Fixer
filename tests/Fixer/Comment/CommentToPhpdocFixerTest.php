@@ -451,6 +451,125 @@ final class CommentToPhpdocFixerTest extends AbstractFixerTestCase
                 // @codeCoverageIgnoreEnd
                 EOT,
         ];
+
+        yield [
+            <<<'EOT'
+                <?php
+                $foo = 1;
+                // @codingStandardsIgnoreLine
+                $bar = 2;
+                /* @codingStandardsIgnoreLine */
+                $baz = 3;
+                EOT,
+        ];
+
+        yield [
+            <<<'EOT'
+                <?php
+                $foo = 1;
+                /** @var int $bar */
+                // @codingStandardsIgnoreLine
+                $bar = 2;
+                EOT,
+            <<<'EOT'
+                <?php
+                $foo = 1;
+                // @var int $bar
+                // @codingStandardsIgnoreLine
+                $bar = 2;
+                EOT,
+        ];
+
+        yield [
+            <<<'EOT'
+                <?php
+                $foo = 1;
+                /** @var int $bar */
+                // phpcs:ignore Foo.Bar.Baz -- reason
+                $bar = 2;
+                EOT,
+            <<<'EOT'
+                <?php
+                $foo = 1;
+                // @var int $bar
+                // phpcs:ignore Foo.Bar.Baz -- reason
+                $bar = 2;
+                EOT,
+        ];
+
+        yield [
+            <<<'EOT'
+                <?php
+                $foo = 1;
+                /** @var int $bar */
+                // @phpcs:ignore
+                $bar = 2;
+                EOT,
+            <<<'EOT'
+                <?php
+                $foo = 1;
+                // @var int $bar
+                // @phpcs:ignore
+                $bar = 2;
+                EOT,
+        ];
+
+        yield [
+            <<<'EOT'
+                <?php
+                $foo = 1;
+                /** @var int $bar */
+                // @phan-suppress-next-line PhanUndeclaredFunction
+                $bar = 2;
+                EOT,
+            <<<'EOT'
+                <?php
+                $foo = 1;
+                // @var int $bar
+                // @phan-suppress-next-line PhanUndeclaredFunction
+                $bar = 2;
+                EOT,
+        ];
+
+        yield [
+            <<<'EOT'
+                <?php
+                $foo = 1;
+                /** @var int $bar */
+                // @phan-suppress-next-next-line PhanUndeclaredFunction
+                $bar = 2;
+                EOT,
+            <<<'EOT'
+                <?php
+                $foo = 1;
+                // @var int $bar
+                // @phan-suppress-next-next-line PhanUndeclaredFunction
+                $bar = 2;
+                EOT,
+        ];
+
+        yield [
+            <<<'EOT'
+                <?php
+                $foo = 1;
+                /**
+                 * @param int $a
+                 * @psalm-suppress Foo
+                 * @phan-suppress-next-line PhanUndeclaredFunction
+                 * @return int
+                 */
+                function bar($a) { return $a; }
+                EOT,
+            <<<'EOT'
+                <?php
+                $foo = 1;
+                // @param int $a
+                // @psalm-suppress Foo
+                // @phan-suppress-next-line PhanUndeclaredFunction
+                // @return int
+                function bar($a) { return $a; }
+                EOT,
+        ];
     }
 
     /**

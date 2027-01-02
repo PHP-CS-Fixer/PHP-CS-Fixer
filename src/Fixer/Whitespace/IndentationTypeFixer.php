@@ -82,7 +82,7 @@ final class IndentationTypeFixer extends AbstractFixer implements WhitespacesAwa
     private function fixIndentInComment(Tokens $tokens, int $index): Token
     {
         $token = $tokens[$index];
-        $originalContent = $content = $token->getContent();
+        $originalContent = $content = $token->content;
 
         $indent = $this->indent;
 
@@ -109,13 +109,13 @@ final class IndentationTypeFixer extends AbstractFixer implements WhitespacesAwa
 
         return $content === $originalContent
             ? $token
-            : new Token([$token->getId(), $content]);
+            : new Token([$token->id, $content]);
     }
 
     private function fixIndentToken(Tokens $tokens, int $index): Token
     {
         $token = $tokens[$index];
-        $originalContent = $content = $token->getContent();
+        $originalContent = $content = $token->content;
 
         $indent = $this->indent;
 
@@ -130,7 +130,7 @@ final class IndentationTypeFixer extends AbstractFixer implements WhitespacesAwa
         $previousTokenHasTrailingLinebreak = false;
 
         // @TODO this can be removed when we have a transformer for "T_OPEN_TAG" to "T_OPEN_TAG + T_WHITESPACE"
-        if (str_contains($tokens[$index - 1]->getContent(), "\n")) {
+        if (str_contains($tokens[$index - 1]->content, "\n")) {
             $content = "\n".$content;
             $previousTokenHasTrailingLinebreak = true;
         }

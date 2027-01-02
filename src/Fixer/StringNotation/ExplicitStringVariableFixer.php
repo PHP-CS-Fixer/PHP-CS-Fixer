@@ -70,6 +70,7 @@ final class ExplicitStringVariableFixer extends AbstractFixer
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
+        $slices = [];
         $backtickStarted = false;
         for ($index = \count($tokens) - 1; $index > 0; --$index) {
             $token = $tokens[$index];
@@ -91,8 +92,8 @@ final class ExplicitStringVariableFixer extends AbstractFixer
             }
 
             // a dollar sign before the opening brace would start a variable variable
-            if ($prevToken->isGivenKind(\T_ENCAPSED_AND_WHITESPACE) && Preg::match('/(?<!\\\)(?:\\\\\\\)*\$\z/', $prevToken->getContent())) {
-                $tokens[$index - 1] = new Token([\T_ENCAPSED_AND_WHITESPACE, substr($prevToken->getContent(), 0, -1).'\$']);
+            if ($prevToken->isGivenKind(\T_ENCAPSED_AND_WHITESPACE) && Preg::match('/(?<!\\\)(?:\\\\\\\)*\$\z/', $prevToken->content)) {
+                $tokens[$index - 1] = new Token([\T_ENCAPSED_AND_WHITESPACE, substr($prevToken->content, 0, -1).'\$']);
             }
 
             $distinctVariableIndex = $index;
@@ -106,7 +107,7 @@ final class ExplicitStringVariableFixer extends AbstractFixer
 
             $nextIndex = $index + 1;
 
-            while (!$this->isStringPartToken($tokens[$nextIndex])) {
+            while (!isset($slices[$nextIndex]) && !$this->isStringPartToken($tokens[$nextIndex])) {
                 if ($tokens[$nextIndex]->isGivenKind(\T_CURLY_OPEN)) {
                     $nextIndex = $tokens->getNextTokenOfKind($nextIndex, [[CT::T_CURLY_CLOSE]]);
                 } elseif ($tokens[$nextIndex]->isGivenKind(\T_DOLLAR_OPEN_CURLY_BRACES)) {
@@ -125,21 +126,15 @@ final class ExplicitStringVariableFixer extends AbstractFixer
 
                 ++$nextIndex;
             }
-            krsort($variableTokens, \SORT_NUMERIC);
 
             foreach ($variableTokens as $distinctVariableSet) {
-                if (1 === \count($distinctVariableSet['tokens'])) {
-                    $singleVariableIndex = array_key_first($distinctVariableSet['tokens']);
-                    $singleVariableToken = current($distinctVariableSet['tokens']);
-                    $tokens->overrideRange($singleVariableIndex, $singleVariableIndex, [
-                        new Token([\T_CURLY_OPEN, '{']),
-                        new Token([\T_VARIABLE, $singleVariableToken->getContent()]),
-                        new Token([CT::T_CURLY_CLOSE, '}']),
-                    ]);
-                } else {
+                $slices[$distinctVariableSet['firstVariableTokenIndex']][] = new Token([\T_CURLY_OPEN, '{']);
+                $slices[$distinctVariableSet['lastVariableTokenIndex'] + 1][] = new Token([CT::T_CURLY_CLOSE, '}']);
+
+                if (1 !== \count($distinctVariableSet['tokens'])) {
                     foreach ($distinctVariableSet['tokens'] as $variablePartIndex => $variablePartToken) {
                         if ($variablePartToken->isGivenKind(\T_NUM_STRING)) {
-                            $content = $variablePartToken->getContent();
+                            $content = $variablePartToken->content;
                             $isNegative = $tokens[$variablePartIndex - 1]->equals('-');
 
                             if ((string) (int) $content === $content && !($isNegative && '0' === $content)) {
@@ -160,15 +155,14 @@ final class ExplicitStringVariableFixer extends AbstractFixer
                         }
 
                         if ($variablePartToken->isGivenKind(\T_STRING) && $tokens[$variablePartIndex + 1]->equals(']')) {
-                            $tokens[$variablePartIndex] = new Token([\T_CONSTANT_ENCAPSED_STRING, "'".$variablePartToken->getContent()."'"]);
+                            $tokens[$variablePartIndex] = new Token([\T_CONSTANT_ENCAPSED_STRING, "'".$variablePartToken->content."'"]);
                         }
                     }
-
-                    $tokens->insertAt($distinctVariableSet['lastVariableTokenIndex'] + 1, new Token([CT::T_CURLY_CLOSE, '}']));
-                    $tokens->insertAt($distinctVariableSet['firstVariableTokenIndex'], new Token([\T_CURLY_OPEN, '{']));
                 }
             }
         }
+
+        $tokens->insertSlices($slices);
     }
 
     /**
@@ -180,7 +174,7 @@ final class ExplicitStringVariableFixer extends AbstractFixer
     {
         return $token->isGivenKind(\T_ENCAPSED_AND_WHITESPACE)
             || $token->isGivenKind(\T_START_HEREDOC)
-            || '"' === $token->getContent()
-            || 'b"' === strtolower($token->getContent());
+            || '"' === $token->content
+            || 'b"' === strtolower($token->content);
     }
 }

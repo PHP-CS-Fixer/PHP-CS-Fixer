@@ -248,18 +248,14 @@ final class BracesFixer extends AbstractProxyFixer implements ConfigurableFixerI
 
     private function getBracesPositionFixer(): BracesPositionFixer
     {
-        if (null === $this->bracesPositionFixer) {
-            $this->bracesPositionFixer = new BracesPositionFixer();
-        }
+        $this->bracesPositionFixer ??= new BracesPositionFixer();
 
         return $this->bracesPositionFixer;
     }
 
     private function getControlStructureContinuationPositionFixer(): ControlStructureContinuationPositionFixer
     {
-        if (null === $this->controlStructureContinuationPositionFixer) {
-            $this->controlStructureContinuationPositionFixer = new ControlStructureContinuationPositionFixer();
-        }
+        $this->controlStructureContinuationPositionFixer ??= new ControlStructureContinuationPositionFixer();
 
         return $this->controlStructureContinuationPositionFixer;
     }

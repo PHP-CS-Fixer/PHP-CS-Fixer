@@ -143,7 +143,7 @@ final class FullyMultilineArrayFixer extends AbstractFixer implements Whitespace
             $index = $this->skipBlock($tokens, $index);
             $token = $tokens[$index];
 
-            if (($token->isWhitespace() || $token->isComment()) && str_contains($token->getContent(), "\n")) {
+            if (($token->isWhitespace() || $token->isComment()) && str_contains($token->content, "\n")) {
                 return true;
             }
         }
@@ -189,7 +189,7 @@ final class FullyMultilineArrayFixer extends AbstractFixer implements Whitespace
                 $index,
                 [[\T_ENCAPSED_AND_WHITESPACE], [\T_INLINE_HTML], [\T_OPEN_TAG], [\T_WHITESPACE]],
             );
-        } while (null !== $index && !str_contains($tokens[$index]->getContent(), "\n"));
+        } while (null !== $index && !str_contains($tokens[$index]->content, "\n"));
 
         if (null === $index) {
             return '';
@@ -199,7 +199,7 @@ final class FullyMultilineArrayFixer extends AbstractFixer implements Whitespace
             return null;
         }
 
-        return Preg::replace('/^.*\n/s', '', $tokens[$index]->getContent());
+        return Preg::replace('/^.*\n/s', '', $tokens[$index]->content);
     }
 
     private function ensureNewlineAfter(Tokens $tokens, int $index, string $whitespace): void
@@ -247,7 +247,7 @@ final class FullyMultilineArrayFixer extends AbstractFixer implements Whitespace
             return false;
         }
 
-        if (str_ends_with($tokens[$index]->getContent(), "\n")) {
+        if (str_ends_with($tokens[$index]->content, "\n")) {
             return true;
         }
 
@@ -256,6 +256,6 @@ final class FullyMultilineArrayFixer extends AbstractFixer implements Whitespace
 
     private function isNewline(Token $token): bool
     {
-        return $token->isWhitespace() && str_contains($token->getContent(), "\n");
+        return $token->isWhitespace() && str_contains($token->content, "\n");
     }
 }

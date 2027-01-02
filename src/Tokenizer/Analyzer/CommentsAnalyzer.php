@@ -159,7 +159,7 @@ final class CommentsAnalyzer
             throw new \InvalidArgumentException('Given index must point to a comment.');
         }
 
-        $commentType = $this->getCommentType($tokens[$index]->getContent());
+        $commentType = $this->getCommentType($tokens[$index]->content);
         $indices = [$index];
 
         if (self::TYPE_SLASH_ASTERISK === $commentType) {
@@ -171,7 +171,7 @@ final class CommentsAnalyzer
 
         for (; $index < $count; ++$index) {
             if ($tokens[$index]->isComment()) {
-                if ($commentType === $this->getCommentType($tokens[$index]->getContent())) {
+                if ($commentType === $this->getCommentType($tokens[$index]->content)) {
                     $indices[] = $index;
 
                     continue;
@@ -200,7 +200,7 @@ final class CommentsAnalyzer
         }
 
         if ($token->isGivenKind(\T_STRING)) {
-            $content = strtolower($token->getContent());
+            $content = strtolower($token->content);
 
             return 'get' === $content || 'set' === $content;
         }
@@ -238,14 +238,14 @@ final class CommentsAnalyzer
 
         $openParenthesisIndex = $tokens->getNextMeaningfulToken($controlIndex);
         $closeParenthesisIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openParenthesisIndex);
-        $docsContent = $docsToken->getContent();
+        $docsContent = $docsToken->content;
 
         for ($index = $openParenthesisIndex + 1; $index < $closeParenthesisIndex; ++$index) {
             $token = $tokens[$index];
 
             if (
                 $token->isGivenKind(\T_VARIABLE)
-                && str_contains($docsContent, $token->getContent())
+                && str_contains($docsContent, $token->content)
             ) {
                 return true;
             }
@@ -277,12 +277,12 @@ final class CommentsAnalyzer
 
         $endIndex = $tokens->getNextTokenOfKind($languageConstructIndex, [$endKind]);
 
-        $docsContent = $docsToken->getContent();
+        $docsContent = $docsToken->content;
 
         for ($index = $languageConstructIndex + 1; $index < $endIndex; ++$index) {
             $token = $tokens[$index];
 
-            if ($token->isGivenKind(\T_VARIABLE) && str_contains($docsContent, $token->getContent())) {
+            if ($token->isGivenKind(\T_VARIABLE) && str_contains($docsContent, $token->content)) {
                 return true;
             }
         }
@@ -341,7 +341,7 @@ final class CommentsAnalyzer
     {
         $lineCount = 0;
         for ($i = $whiteStart; $i < $whiteEnd; ++$i) {
-            $lineCount += Preg::matchAll('/\R/u', $tokens[$i]->getContent());
+            $lineCount += Preg::matchAll('/\R/u', $tokens[$i]->content);
         }
 
         return $lineCount;

@@ -53,7 +53,7 @@ final class ProcessingBench
             new \LimitIterator(
                 Finder::create()->in($path)->getIterator(),
                 0,
-                null !== $envVarFilesLimit ? $envVarFilesLimit : 25,
+                $envVarFilesLimit ?? 25,
             ),
             $configurationResolver->getFixers(),
             new NullDiffer(),

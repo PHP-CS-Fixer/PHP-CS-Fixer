@@ -83,7 +83,7 @@ final class TrimArraySpacesFixer extends AbstractFixer
                 !$nextNonWhitespaceToken->isComment()
                 || $nextNonWhitespaceIndex === $prevNonWhitespaceIndex
                 || $tokenAfterNextNonWhitespaceToken->isWhitespace(" \t")
-                || str_starts_with($nextNonWhitespaceToken->getContent(), '/*')
+                || str_starts_with($nextNonWhitespaceToken->content, '/*')
             )
         ) {
             $tokens->clearAt($nextIndex);
