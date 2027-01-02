@@ -63,6 +63,12 @@ final class ArraySyntaxFixerTest extends AbstractFixerTestCase
      */
     public static function provideFixCases(): iterable
     {
+        yield 'nested arrays alongside offsets and destructuring' => [
+            '<?php [$a, $b] = array($rows[0], array(1, array(2))); $rows[] = array($a, $b[0]);',
+            '<?php [$a, $b] = [$rows[0], [1, [2]]]; $rows[] = [$a, $b[0]];',
+            ['syntax' => 'long'],
+        ];
+
         yield 'default configuration' => [
             '<?php $a = []; $b = [];',
             '<?php $a = []; $b = array();',

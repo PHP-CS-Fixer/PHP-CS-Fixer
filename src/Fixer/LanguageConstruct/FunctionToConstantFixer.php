@@ -58,28 +58,26 @@ final class FunctionToConstantFixer extends AbstractFixer implements Configurabl
 
     public function __construct()
     {
-        if (null === self::$availableFunctions) {
-            self::$availableFunctions = [
-                'get_called_class' => [
-                    new Token([\T_STATIC, 'static']),
-                    new Token([\T_DOUBLE_COLON, '::']),
-                    new Token([CT::T_CLASS_CONSTANT, 'class']),
-                ],
-                'get_class' => [
-                    new Token([\T_STRING, 'self']),
-                    new Token([\T_DOUBLE_COLON, '::']),
-                    new Token([CT::T_CLASS_CONSTANT, 'class']),
-                ],
-                'get_class_this' => [
-                    new Token([\T_STATIC, 'static']),
-                    new Token([\T_DOUBLE_COLON, '::']),
-                    new Token([CT::T_CLASS_CONSTANT, 'class']),
-                ],
-                'php_sapi_name' => [new Token([\T_STRING, 'PHP_SAPI'])],
-                'phpversion' => [new Token([\T_STRING, 'PHP_VERSION'])],
-                'pi' => [new Token([\T_STRING, 'M_PI'])],
-            ];
-        }
+        self::$availableFunctions ??= [
+            'get_called_class' => [
+                new Token([\T_STATIC, 'static']),
+                new Token([\T_DOUBLE_COLON, '::']),
+                new Token([CT::T_CLASS_CONSTANT, 'class']),
+            ],
+            'get_class' => [
+                new Token([\T_STRING, 'self']),
+                new Token([\T_DOUBLE_COLON, '::']),
+                new Token([CT::T_CLASS_CONSTANT, 'class']),
+            ],
+            'get_class_this' => [
+                new Token([\T_STATIC, 'static']),
+                new Token([\T_DOUBLE_COLON, '::']),
+                new Token([CT::T_CLASS_CONSTANT, 'class']),
+            ],
+            'php_sapi_name' => [new Token([\T_STRING, 'PHP_SAPI'])],
+            'phpversion' => [new Token([\T_STRING, 'PHP_VERSION'])],
+            'pi' => [new Token([\T_STRING, 'M_PI'])],
+        ];
 
         parent::__construct();
     }

@@ -145,6 +145,7 @@ final class SpacesInsideParenthesesFixer extends AbstractFixer implements Config
         }
 
         if ('single' === $this->configuration['space']) {
+            $slices = [];
             foreach ($tokens as $index => $token) {
                 if (!$token->equalsAny(['(', [CT::T_CLASS_INSTANTIATION_PARENTHESIS_OPEN]])) {
                     continue;
@@ -175,12 +176,14 @@ final class SpacesInsideParenthesesFixer extends AbstractFixer implements Config
                     $useEndParenthesisIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $useStartParenthesisIndex);
 
                     // add single-line edge whitespaces inside use parentheses
-                    $this->fixParenthesisInnerEdge($tokens, $useStartParenthesisIndex, $useEndParenthesisIndex);
+                    $this->fixParenthesisInnerEdge($tokens, $slices, $useStartParenthesisIndex, $useEndParenthesisIndex);
                 }
 
                 // add single-line edge whitespaces inside parameters list parentheses
-                $this->fixParenthesisInnerEdge($tokens, $index, $endParenthesisIndex);
+                $this->fixParenthesisInnerEdge($tokens, $slices, $index, $endParenthesisIndex);
             }
+
+            $tokens->insertSlices($slices);
         }
     }
 
@@ -206,7 +209,10 @@ final class SpacesInsideParenthesesFixer extends AbstractFixer implements Config
         }
     }
 
-    private function fixParenthesisInnerEdge(Tokens $tokens, int $start, int $end): void
+    /**
+     * @param array<int, Token> $slices
+     */
+    private function fixParenthesisInnerEdge(Tokens $tokens, array &$slices, int $start, int $end): void
     {
         // fix white space before ')'
         if ($tokens[$end - 1]->isWhitespace()) {
@@ -215,7 +221,7 @@ final class SpacesInsideParenthesesFixer extends AbstractFixer implements Config
                 $tokens[$end - 1] = new Token([\T_WHITESPACE, ' ']);
             }
         } else {
-            $tokens->insertAt($end, new Token([\T_WHITESPACE, ' ']));
+            $slices[$end] = new Token([\T_WHITESPACE, ' ']);
         }
 
         // fix white space after '('
@@ -225,7 +231,7 @@ final class SpacesInsideParenthesesFixer extends AbstractFixer implements Config
                 $tokens[$start + 1] = new Token([\T_WHITESPACE, ' ']);
             }
         } else {
-            $tokens->insertAt($start + 1, new Token([\T_WHITESPACE, ' ']));
+            $slices[$start + 1] = new Token([\T_WHITESPACE, ' ']);
         }
     }
 

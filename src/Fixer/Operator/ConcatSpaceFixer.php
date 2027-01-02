@@ -82,15 +82,19 @@ final class ConcatSpaceFixer extends AbstractFixer implements ConfigurableFixerI
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
+        $slices = [];
         for ($index = $tokens->count() - 1; $index >= 0; --$index) {
             if ($tokens[$index]->equals('.')) {
                 if ('one' === $this->configuration['spacing']) {
-                    $this->fixConcatenationToSingleSpace($tokens, $index);
+                    $this->fixWhiteSpaceAroundConcatToken($tokens, $index, 1, $slices);
+                    $this->fixWhiteSpaceAroundConcatToken($tokens, $index, -1, $slices);
                 } else {
                     $this->fixConcatenationToNoSpace($tokens, $index);
                 }
             }
         }
+
+        $tokens->insertSlices($slices);
     }
 
     protected function createConfigurationDefinition(): FixerConfigurationResolverInterface
@@ -120,19 +124,11 @@ final class ConcatSpaceFixer extends AbstractFixer implements ConfigurableFixerI
     }
 
     /**
-     * @param int $index index of concatenation '.' token
+     * @param int               $index  index of concatenation '.' token
+     * @param int               $offset 1 or -1
+     * @param array<int, Token> $slices
      */
-    private function fixConcatenationToSingleSpace(Tokens $tokens, int $index): void
-    {
-        $this->fixWhiteSpaceAroundConcatToken($tokens, $index, 1);
-        $this->fixWhiteSpaceAroundConcatToken($tokens, $index, -1);
-    }
-
-    /**
-     * @param int $index  index of concatenation '.' token
-     * @param int $offset 1 or -1
-     */
-    private function fixWhiteSpaceAroundConcatToken(Tokens $tokens, int $index, int $offset): void
+    private function fixWhiteSpaceAroundConcatToken(Tokens $tokens, int $index, int $offset, array &$slices): void
     {
         if (-1 !== $offset && 1 !== $offset) {
             throw new \InvalidArgumentException(\sprintf(
@@ -144,7 +140,7 @@ final class ConcatSpaceFixer extends AbstractFixer implements ConfigurableFixerI
         $offsetIndex = $index + $offset;
 
         if (!$tokens[$offsetIndex]->isWhitespace()) {
-            $tokens->insertAt($index + (1 === $offset ? 1 : 0), new Token([\T_WHITESPACE, ' ']));
+            $slices[$index + (1 === $offset ? 1 : 0)] = new Token([\T_WHITESPACE, ' ']);
 
             return;
         }

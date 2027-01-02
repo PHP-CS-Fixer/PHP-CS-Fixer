@@ -22,6 +22,7 @@ use PhpCsFixer\Cache\FileCacheManager;
 use PhpCsFixer\Cache\FileHandler;
 use PhpCsFixer\Cache\NullCacheManager;
 use PhpCsFixer\Cache\Signature;
+use PhpCsFixer\ComposerJsonReader;
 use PhpCsFixer\Config\FixerAnnotationAwareConfigInterface;
 use PhpCsFixer\Config\FixerAnnotationMode;
 use PhpCsFixer\Config\NullRuleCustomisationPolicy;
@@ -43,6 +44,7 @@ use PhpCsFixer\FixerFactory;
 use PhpCsFixer\Future;
 use PhpCsFixer\Linter\Linter;
 use PhpCsFixer\Linter\LinterInterface;
+use PhpCsFixer\MinimumPhpVersionAwareConfigInterface;
 use PhpCsFixer\ParallelAwareConfigInterface;
 use PhpCsFixer\RuleSet\RuleSet;
 use PhpCsFixer\RuleSet\RuleSetInterface;
@@ -299,14 +301,16 @@ final class ConfigurationResolver
                 break;
             }
 
-            if (null === $this->config) {
-                $this->config = $this->defaultConfig;
-            }
+            $this->config ??= $this->defaultConfig;
 
             if ($this->config instanceof CustomRulesetsAwareConfigInterface) {
                 foreach ($this->config->getCustomRuleSets() as $ruleSet) {
                     RuleSets::registerCustomRuleSet($ruleSet);
                 }
+            }
+
+            if ($this->config instanceof MinimumPhpVersionAwareConfigInterface) {
+                ComposerJsonReader::setPhpOverride($this->config->getMinimumPhpVersion());
             }
         }
 
@@ -333,9 +337,7 @@ final class ConfigurationResolver
 
     public function getDiffer(): DifferInterface
     {
-        if (null === $this->differ) {
-            $this->differ = (true === $this->options['diff']) ? new UnifiedDiffer() : new NullDiffer();
-        }
+        $this->differ ??= (true === $this->options['diff']) ? new UnifiedDiffer() : new NullDiffer();
 
         return $this->differ;
     }
@@ -383,9 +385,7 @@ final class ConfigurationResolver
 
     public function getLinter(): LinterInterface
     {
-        if (null === $this->linter) {
-            $this->linter = new Linter();
-        }
+        $this->linter ??= new Linter();
 
         return $this->linter;
     }
@@ -558,9 +558,7 @@ final class ConfigurationResolver
      */
     public function getFinder(): iterable
     {
-        if (null === $this->finder) {
-            $this->finder = $this->resolveFinder();
-        }
+        $this->finder ??= $this->resolveFinder();
 
         return $this->finder;
     }
@@ -772,9 +770,7 @@ final class ConfigurationResolver
 
     private function isStdIn(): bool
     {
-        if (null === $this->isStdIn) {
-            $this->isStdIn = 1 === \count($this->options['path']) && '-' === $this->options['path'][0];
-        }
+        $this->isStdIn ??= 1 === \count($this->options['path']) && '-' === $this->options['path'][0];
 
         return $this->isStdIn;
     }

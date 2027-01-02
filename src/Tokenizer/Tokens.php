@@ -20,6 +20,7 @@ use PhpCsFixer\Hasher;
 use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\NamespacesAnalyzer;
+use PhpCsFixer\Tokenizer\Parser\NativeParser;
 use PhpCsFixer\TrimCharacters;
 
 /**
@@ -598,9 +599,7 @@ class Tokens extends \SplFixedArray
      */
     public function findGivenKind($possibleKind, int $start = 0, ?int $end = null): array
     {
-        if (null === $end) {
-            $end = \count($this);
-        }
+        $end ??= \count($this);
 
         $elements = array_fill_keys((array) $possibleKind, []);
         $remaining = 0;
@@ -668,18 +667,16 @@ class Tokens extends \SplFixedArray
      */
     public function getCollectionHash(): string
     {
-        if (null === $this->collectionHash) {
-            $this->collectionHash = self::calculateHash(
-                $this->getCodeHash()
-                    .'#'
-                    .\count($this)
-                    .'#'
-                    .implode(
-                        '',
-                        \array_map(static fn (?Token $token): ?int => null !== $token ? $token->id : null, $this->toArray()),
-                    ),
-            );
-        }
+        $this->collectionHash ??= self::calculateHash(
+            $this->getCodeHash()
+                .'#'
+                .\count($this)
+                .'#'
+                .implode(
+                    '',
+                    \array_map(static fn (?Token $token): ?int => null !== $token ? $token->id : null, $this->toArray()),
+                ),
+        );
 
         return $this->collectionHash;
     }
@@ -1183,21 +1180,7 @@ class Tokens extends \SplFixedArray
 
         $this->updateSizeToZero(); // clear memory
 
-        $prevErrorHandler = set_error_handler(static function ($type, $msg, $file, $line, $context = []) use (&$prevErrorHandler) {
-            // Ignore deprecations triggered by token_get_all for tokenized code.
-            // It is not the responsibility of PHP CS Fixer to care about deprecations within the code being tokenized.
-            if (\E_DEPRECATED === $type) {
-                return true;
-            }
-
-            return null !== $prevErrorHandler ? $prevErrorHandler($type, $msg, $file, $line, $context) : false;
-        });
-
-        try {
-            $tokens = token_get_all($code, \TOKEN_PARSE);
-        } finally {
-            restore_error_handler();
-        }
+        $tokens = NativeParser::parse($code);
 
         $this->updateSizeByIncreasingToNewSize(\count($tokens)); // pre-allocate collection size
 
@@ -1373,9 +1356,7 @@ class Tokens extends \SplFixedArray
      */
     public function getNamespaceDeclarations(): array
     {
-        if (null === $this->namespaceDeclarations) {
-            $this->namespaceDeclarations = (new NamespacesAnalyzer())->getDeclarations($this);
-        }
+        $this->namespaceDeclarations ??= (new NamespacesAnalyzer())->getDeclarations($this);
 
         return $this->namespaceDeclarations;
     }

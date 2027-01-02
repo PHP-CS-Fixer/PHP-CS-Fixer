@@ -18,6 +18,7 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\Cache\FileCacheManager;
 use PhpCsFixer\Cache\FileHandler;
 use PhpCsFixer\Cache\NullCacheManager;
+use PhpCsFixer\ComposerJsonReader;
 use PhpCsFixer\Config;
 use PhpCsFixer\Config\FixerAnnotationMode;
 use PhpCsFixer\ConfigInterface;
@@ -178,6 +179,19 @@ final class ConfigurationResolverTest extends TestCase
         ], $config);
 
         self::assertSame('none', $resolver->getProgressType());
+    }
+
+    public function testResolveConfigMinimumPhpVersionOverridesComposerDetection(): void
+    {
+        try {
+            $config = (new Config())->setMinimumPhpVersion('8.1');
+
+            $this->createConfigurationResolver([], $config)->getConfig();
+
+            self::assertSame('8.1', ComposerJsonReader::createSingleton()->getPhp());
+        } finally {
+            ComposerJsonReader::setPhpOverride(null);
+        }
     }
 
     public function testResolveProgressWithNegativeConfigAndPositiveOption(): void
