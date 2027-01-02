@@ -283,6 +283,49 @@ endwhile;
             ['position' => 'end'],
         ];
 
+        yield 'binary operators after class instantiation and between constants when position is "beginning"' => [
+            <<<'PHP'
+                <?php
+                $a = (new Foo(1))
+                    - $b;
+                $a = (new Foo())
+                    + -$b;
+                $a = fn($b = FOO
+                    & BAR) => $b;
+                PHP,
+            <<<'PHP'
+                <?php
+                $a = (new Foo(1)) -
+                    $b;
+                $a = (new Foo()) +
+                    -$b;
+                $a = fn($b = FOO &
+                    BAR) => $b;
+                PHP,
+        ];
+
+        yield 'binary operators after class instantiation and between constants when position is "end"' => [
+            <<<'PHP'
+                <?php
+                $a = (new Foo(1)) -
+                    $b;
+                $a = (new Foo()) +
+                    -$b;
+                $a = fn($b = FOO &
+                    BAR) => $b;
+                PHP,
+            <<<'PHP'
+                <?php
+                $a = (new Foo(1))
+                    - $b;
+                $a = (new Foo())
+                    + -$b;
+                $a = fn($b = FOO
+                    & BAR) => $b;
+                PHP,
+            ['position' => 'end'],
+        ];
+
         yield 'no space around the operator, but needed after moving it, when position is "beginning"' => [
             <<<'PHP'
                 <?php
