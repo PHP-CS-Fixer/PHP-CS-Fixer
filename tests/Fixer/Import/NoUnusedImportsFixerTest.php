@@ -1641,6 +1641,36 @@ use /**/A\B/**/;
      */
     public static function provideFix80Cases(): iterable
     {
+        yield 'aliases used in an attribute, a docblock and a type declaration' => [
+            <<<'EOF'
+                <?php
+                use App\Route as Path;
+                use App\User as Author;
+                use App\Post as Article;
+
+                #[Path]
+                class Blog {
+                    /** @var Author */
+                    public $user;
+                    public Article $post;
+                }
+                EOF,
+            <<<'EOF'
+                <?php
+                use App\Route as Path;
+                use App\Unused;
+                use App\User as Author;
+                use App\Post as Article;
+
+                #[Path]
+                class Blog {
+                    /** @var Author */
+                    public $user;
+                    public Article $post;
+                }
+                EOF,
+        ];
+
         yield [
             '<?php
 

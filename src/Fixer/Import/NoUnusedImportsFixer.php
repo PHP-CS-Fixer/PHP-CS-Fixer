@@ -101,17 +101,18 @@ final class NoUnusedImportsFixer extends AbstractFixer
 
         $namespaceEndIndex = $namespace->getScopeEndIndex();
         $inAttribute = false;
+        $shortName = $import->getShortName();
 
         for ($index = $namespace->getScopeStartIndex(); $index <= $namespaceEndIndex; ++$index) {
             $token = $tokens[$index];
 
-            if ($token->isGivenKind(FCT::T_ATTRIBUTE)) {
+            if (FCT::T_ATTRIBUTE === $token->kind) {
                 $inAttribute = true;
 
                 continue;
             }
 
-            if ($token->isGivenKind(CT::T_ATTRIBUTE_CLOSE)) {
+            if (CT::T_ATTRIBUTE_CLOSE === $token->kind) {
                 $inAttribute = false;
 
                 continue;
@@ -123,8 +124,8 @@ final class NoUnusedImportsFixer extends AbstractFixer
                 continue;
             }
 
-            if ($token->isGivenKind(\T_STRING)) {
-                if (0 !== strcasecmp($import->getShortName(), $token->content)) {
+            if (\T_STRING === $token->kind) {
+                if (0 !== strcasecmp($shortName, $token->content)) {
                     continue;
                 }
 
@@ -174,9 +175,9 @@ final class NoUnusedImportsFixer extends AbstractFixer
                 continue;
             }
 
-            if ($token->isComment()
+            if ((\T_COMMENT === $token->kind || \T_DOC_COMMENT === $token->kind)
                 && Preg::match(
-                    '/(?<![[:alnum:]\$_])(?<!\\\)'.$import->getShortName().'(?![[:alnum:]_])/i',
+                    '/(?<![[:alnum:]\$_])(?<!\\\)'.$shortName.'(?![[:alnum:]_])/i',
                     $token->content,
                 )
             ) {
