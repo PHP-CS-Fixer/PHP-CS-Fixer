@@ -77,6 +77,15 @@ final class NamespacesAnalyzerTest extends TestCase
             ),
         ]];
 
+        yield ['<?php namespace Foo; echo namespace\VALUE;', [
+            new NamespaceAnalysis('Foo', 'Foo', 1, 4, 1, 11),
+        ]];
+
+        yield ['<?php namespace Foo; echo 1; namespace Bar; echo 2;', [
+            new NamespaceAnalysis('Foo', 'Foo', 1, 4, 1, 10),
+            new NamespaceAnalysis('Bar', 'Bar', 11, 14, 11, 19),
+        ]];
+
         yield ['<?php namespace Foo\Bar{}; namespace Foo\Baz {};', [
             new NamespaceAnalysis(
                 'Foo\Bar',
