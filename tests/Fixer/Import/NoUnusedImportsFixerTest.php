@@ -1488,6 +1488,29 @@ Bar3:
                 EOF,
         ];
 
+        yield 'comma-separated imports on several lines, all unused' => [
+            <<<'EOF'
+                <?php
+
+                namespace Foo;
+
+                use D\E;
+
+                new E();
+                EOF,
+            <<<'EOF'
+                <?php
+
+                namespace Foo;
+
+                use A\B,
+                    A\C;
+                use D\E;
+
+                new E();
+                EOF,
+        ];
+
         yield 'unused comma-separated imports in the last line of the statement' => [
             <<<'EOF'
                 <?php
