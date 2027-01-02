@@ -84,7 +84,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
      *     function?: list<non-empty-string>
      * }
      */
-    private ?array $discoveredSymbols;
+    private ?array $discoveredSymbols = null;
 
     /**
      * @var array<int<0, max>, array<string, true>>
