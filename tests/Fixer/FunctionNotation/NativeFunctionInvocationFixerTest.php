@@ -660,6 +660,31 @@ strlen($a);
 echo strlen($a);
 ',
         ];
+
+        yield [
+            '<?php return foo();',
+            '<?php return\foo();',
+        ];
+
+        yield [
+            '<?php return foo();',
+            '<?php return\ foo();',
+        ];
+
+        yield [
+            '<?php return/* foo */foo();',
+            '<?php return\/* foo */foo();',
+        ];
+
+        yield [
+            '<?php switch ($foo) { case foo(): echo bar() and baz(); }',
+            '<?php switch ($foo) { case\foo(): echo\bar() and\baz(); }',
+        ];
+
+        yield [
+            '<?php return[-foo(), (int)bar()];',
+            '<?php return[-\foo(), (int)\bar()];',
+        ];
     }
 
     /**
