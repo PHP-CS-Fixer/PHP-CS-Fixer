@@ -130,6 +130,11 @@ final class ProtectedToPrivateFixerTest extends AbstractFixerTestCase
             ',
         ];
 
+        yield 'final constructor in upper case' => [
+            '<?php final class Foo { final private function __CONSTRUCT() {} }',
+            '<?php final class Foo { final protected function __CONSTRUCT() {} }',
+        ];
+
         yield 'anonymous-class-inside' => [
             "<?php
 final class Foo
@@ -436,6 +441,11 @@ echo DocumentStats::DRAFT->getStatusName();
                 protected final int $b;
                 final public protected(set) int $c;
             }',
+        ];
+
+        yield 'promoted property with set visibility first' => [
+            '<?php final class Foo { public function __construct(private(set) private int $a) {} }',
+            '<?php final class Foo { public function __construct(protected(set) protected int $a) {} }',
         ];
 
         yield 'asymmetric visibility with only set visibility' => [
