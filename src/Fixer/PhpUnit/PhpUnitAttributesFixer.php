@@ -31,6 +31,7 @@ use PhpCsFixer\Tokenizer\Analyzer\Analysis\NamespaceUseAnalysis;
 use PhpCsFixer\Tokenizer\Analyzer\AttributeAnalyzer;
 use PhpCsFixer\Tokenizer\Analyzer\FullyQualifiedNameAnalyzer;
 use PhpCsFixer\Tokenizer\CT;
+use PhpCsFixer\Tokenizer\FCT;
 use PhpCsFixer\Tokenizer\Processor\ImportProcessor;
 use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
@@ -135,7 +136,7 @@ final class PhpUnitAttributesFixer extends AbstractPhpUnitFixer implements Confi
         }
 
         for ($index = $endIndex; $index >= $startIndex; --$index) {
-            if (!$tokens[$index]->isGivenKind(\T_DOC_COMMENT)) {
+            if (!$tokens[$index]->isGivenKind(\T_DOC_COMMENT) || !self::isClassOrNamedFunctionDocBlock($tokens, $index)) {
                 continue;
             }
 
@@ -183,6 +184,41 @@ final class PhpUnitAttributesFixer extends AbstractPhpUnitFixer implements Confi
                 $tokens[$index] = new Token([\T_DOC_COMMENT, $docBlock->getContent()]);
             }
         }
+    }
+
+    private static function isClassOrNamedFunctionDocBlock(Tokens $tokens, int $index): bool
+    {
+        $modifiers = [\T_ABSTRACT, \T_FINAL, \T_PRIVATE, \T_PROTECTED, \T_PUBLIC, \T_STATIC, FCT::T_READONLY];
+
+        // an attribute cannot be placed after a modifier
+        if ($tokens[$tokens->getPrevMeaningfulToken($index)]->isGivenKind($modifiers)) {
+            return false;
+        }
+
+        while (true) {
+            $index = $tokens->getTokenNotOfKindsSibling($index, 1, [\T_COMMENT, \T_DOC_COMMENT, \T_WHITESPACE, ...$modifiers]);
+
+            if (!$tokens[$index]->isGivenKind(\T_ATTRIBUTE)) {
+                break;
+            }
+
+            $index = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_ATTRIBUTE, $index);
+        }
+
+        if ($tokens[$index]->isGivenKind(\T_CLASS)) {
+            return true;
+        }
+
+        if (!$tokens[$index]->isGivenKind(\T_FUNCTION)) {
+            return false;
+        }
+
+        $nameIndex = $tokens->getNextMeaningfulToken($index);
+        if ($tokens[$nameIndex]->isGivenKind(CT::T_RETURN_REF)) {
+            $nameIndex = $tokens->getNextMeaningfulToken($nameIndex);
+        }
+
+        return $tokens[$nameIndex]->isGivenKind(\T_STRING);
     }
 
     private function prepareFixingMap(): void
