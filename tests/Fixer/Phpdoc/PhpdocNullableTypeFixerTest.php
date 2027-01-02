@@ -199,6 +199,72 @@ final class PhpdocNullableTypeFixerTest extends AbstractFixerTestCase
             '<?php /** @var callable(null|Foo): (Bar|null) */',
         ];
 
+        yield 'callable with nullable return type using union syntax' => [
+            '<?php /** @param callable(null|Foo): (null|Bar) $baz */',
+            '<?php /** @param callable(?Foo): ?Bar $baz */',
+            ['syntax' => 'union'],
+        ];
+
+        yield 'closure with nullable return type using union syntax' => [
+            '<?php /** @return \Closure(): (null|Foo) */',
+            '<?php /** @return \Closure(): ?Foo */',
+            ['syntax' => 'union'],
+        ];
+
+        yield 'closure with generic template and nullable return type using union syntax' => [
+            '<?php /** @var \Closure<T>(T): (null|T) */',
+            '<?php /** @var \Closure<T>(T): ?T */',
+            ['syntax' => 'union'],
+        ];
+
+        yield 'closure with nullable array return type using union syntax' => [
+            '<?php /** @var \Closure(): (null|Foo[]) */',
+            '<?php /** @var \Closure(): ?Foo[] */',
+            ['syntax' => 'union'],
+        ];
+
+        yield 'closure with parenthesized nullable return type using union syntax' => [
+            '<?php /** @var \Closure(): (null|Foo) */',
+            '<?php /** @var \Closure(): (?Foo) */',
+            ['syntax' => 'union'],
+        ];
+
+        yield 'nullable closure with nullable return type using union syntax' => [
+            '<?php /** @var null|\Closure(): (null|Foo) */',
+            '<?php /** @var ?\Closure(): ?Foo */',
+            ['syntax' => 'union'],
+        ];
+
+        yield 'closure returning closure with nullable return type using union syntax' => [
+            '<?php /** @var \Closure(): \Closure(): (null|Foo) */',
+            '<?php /** @var \Closure(): \Closure(): ?Foo */',
+            ['syntax' => 'union'],
+        ];
+
+        yield 'closure returning nullable closure with nullable return type using union syntax' => [
+            '<?php /** @var \Closure(): (null|\Closure(): (null|Foo)) */',
+            '<?php /** @var \Closure(): ?\Closure(): ?Foo */',
+            ['syntax' => 'union'],
+        ];
+
+        yield 'closure with nullable return type in union using union syntax' => [
+            '<?php /** @var \Closure(): (null|Foo)|Bar */',
+            '<?php /** @var \Closure(): ?Foo|Bar */',
+            ['syntax' => 'union'],
+        ];
+
+        yield 'closure with nullable return type in array shape using union syntax' => [
+            '<?php /** @var array{foo: \Closure(): (null|Foo), bar: null|Bar} */',
+            '<?php /** @var array{foo: \Closure(): ?Foo, bar: ?Bar} */',
+            ['syntax' => 'union'],
+        ];
+
+        yield 'closure with nullable return type in generic using union syntax' => [
+            '<?php /** @var array<\Closure(): (null|Foo)> */',
+            '<?php /** @var array<\Closure(): ?Foo> */',
+            ['syntax' => 'union'],
+        ];
+
         yield 'method without explicit return type' => [
             '<?php /** @method doSomething(?Bar $bar) */',
             '<?php /** @method doSomething(null|Bar $bar) */',
