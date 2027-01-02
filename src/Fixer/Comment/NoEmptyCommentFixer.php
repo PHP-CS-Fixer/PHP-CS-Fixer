@@ -19,6 +19,8 @@ use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
 use PhpCsFixer\Preg;
+use PhpCsFixer\Tokenizer\Analyzer\WhitespacesAnalyzer;
+use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
 /**
@@ -69,6 +71,12 @@ final class NoEmptyCommentFixer extends AbstractFixer
             $isEmpty = $blockInfo['isEmpty'];
 
             if (false === $isEmpty) {
+                continue;
+            }
+
+            if ($blockStart === $index && WhitespacesAnalyzer::isRequiredInPlaceOf($tokens, $index)) {
+                $tokens[$index] = new Token([\T_WHITESPACE, ' ']);
+
                 continue;
             }
 

@@ -182,6 +182,29 @@ echo 1;
             "<?php\necho 1;\r//\recho 2;",
         ];
 
+        // keep whitespace where it is required
+        yield [
+            '<?php final class Foo extends \Bar { public int $a; }',
+            '<?php final/**/class/**/Foo/**/extends/**/\Bar { public/*
+
+            */int $a; }',
+        ];
+
+        yield [
+            '<?php $a = $b - -$c + ++$d - --$e;',
+            '<?php $a = $b -/**/-$c +/**/++$d -/**/--$e;',
+        ];
+
+        yield [
+            "<?php return 1 .'a'. 2 . .5;",
+            "<?php return/**/1/**/.'a'./**/ 2 ./**/.5;",
+        ];
+
+        yield [
+            "<?php return\n1;",
+            "<?php return//\n1;",
+        ];
+
         // do not fix cases
         yield [
             '<?php
