@@ -61,7 +61,7 @@ final class ProtectedToPrivateFixer extends AbstractFixer
      * {@inheritdoc}
      *
      * Must run before OrderedClassElementsFixer, StaticPrivateMethodFixer.
-     * Must run after FinalClassFixer, FinalInternalClassFixer.
+     * Must run after FinalClassFixer, FinalInternalClassFixer, NoUnneededFinalMethodFixer.
      */
     public function getPriority(): int
     {
