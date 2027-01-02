@@ -94,21 +94,23 @@ final class SpacesAroundOffsetFixer extends AbstractFixer implements Configurabl
 
         $openIndices = $this->findOffsetOpenIndices($tokens);
 
-        // process backwards, so inserting tokens does not shift indices not processed yet
-        foreach (array_reverse($openIndices) as $index) {
+        $slices = [];
+        foreach ($openIndices as $index) {
             $endIndex = $tokens->findBlockEnd(
                 $tokens[$index]->equals('[') ? Tokens::BLOCK_TYPE_INDEX_BRACKET : Tokens::BLOCK_TYPE_INDEX_BRACE,
                 $index,
             );
 
             if (self::SPACING_IGNORE !== $inside) {
-                $this->fixInside($tokens, $index, $endIndex, $inside);
+                $this->fixInside($tokens, $slices, $index, $endIndex, $inside);
             }
 
             if (self::SPACING_IGNORE !== $outside) {
-                $this->fixOutside($tokens, $index, $outside);
+                $this->fixOutside($tokens, $slices, $index, $outside);
             }
         }
+
+        $tokens->insertSlices($slices);
     }
 
     protected function createConfigurationDefinition(): FixerConfigurationResolverInterface
@@ -141,7 +143,7 @@ final class SpacesAroundOffsetFixer extends AbstractFixer implements Configurabl
         foreach ($tokens as $index => $token) {
             $inString = [] !== $stack && true === end($stack);
 
-            if ($token->equalsAny(['"', '`'])) {
+            if ($token->isAnyKind(['"', '`'])) {
                 if ($inString) {
                     array_pop($stack);
                 } else {
@@ -179,7 +181,7 @@ final class SpacesAroundOffsetFixer extends AbstractFixer implements Configurabl
                 continue;
             }
 
-            if ($token->equalsAny(['[', [CT::T_ARRAY_INDEX_BRACE_OPEN]])) {
+            if ($token->isAnyKind(['[', CT::T_ARRAY_INDEX_BRACE_OPEN])) {
                 $indices[] = $index;
             }
         }
@@ -187,7 +189,10 @@ final class SpacesAroundOffsetFixer extends AbstractFixer implements Configurabl
         return $indices;
     }
 
-    private function fixInside(Tokens $tokens, int $index, int $endIndex, string $spacing): void
+    /**
+     * @param array<int, Token> $slices
+     */
+    private function fixInside(Tokens $tokens, array &$slices, int $index, int $endIndex, string $spacing): void
     {
         // empty offset, e.g. `$a[]` or `$a[  ]`, never gets a space
         if ($endIndex === $index + 1) {
@@ -202,14 +207,17 @@ final class SpacesAroundOffsetFixer extends AbstractFixer implements Configurabl
             return;
         }
 
-        // space before closing `]` or `}`; done first as it does not shift `$index`
-        $this->fixSpaceAt($tokens, $endIndex, $endIndex - 1, $spacing, false);
+        // space before closing `]` or `}`
+        $this->fixSpaceAt($tokens, $slices, $endIndex, $endIndex - 1, $spacing, false);
 
         // space after opening `[` or `{`
-        $this->fixSpaceAt($tokens, $index + 1, $index + 1, $spacing, false);
+        $this->fixSpaceAt($tokens, $slices, $index + 1, $index + 1, $spacing, false);
     }
 
-    private function fixOutside(Tokens $tokens, int $index, string $spacing): void
+    /**
+     * @param array<int, Token> $slices
+     */
+    private function fixOutside(Tokens $tokens, array &$slices, int $index, string $spacing): void
     {
         $prevNonWhitespaceIndex = $tokens->getPrevNonWhitespace($index);
 
@@ -217,15 +225,16 @@ final class SpacesAroundOffsetFixer extends AbstractFixer implements Configurabl
             return;
         }
 
-        $this->fixSpaceAt($tokens, $index, $index - 1, $spacing, true);
+        $this->fixSpaceAt($tokens, $slices, $index, $index - 1, $spacing, true);
     }
 
     /**
-     * @param int  $insertIndex               index at which a space is inserted when there is none
-     * @param int  $whitespaceIndex           index of the token that is the candidate whitespace
-     * @param bool $removeMultilineWhitespace whether whitespace containing a line break is removed for `none` spacing
+     * @param array<int, Token> $slices
+     * @param int               $insertIndex               index at which a space is inserted when there is none
+     * @param int               $whitespaceIndex           index of the token that is the candidate whitespace
+     * @param bool              $removeMultilineWhitespace whether whitespace containing a line break is removed for `none` spacing
      */
-    private function fixSpaceAt(Tokens $tokens, int $insertIndex, int $whitespaceIndex, string $spacing, bool $removeMultilineWhitespace): void
+    private function fixSpaceAt(Tokens $tokens, array &$slices, int $insertIndex, int $whitespaceIndex, string $spacing, bool $removeMultilineWhitespace): void
     {
         $token = $tokens[$whitespaceIndex];
 
@@ -263,6 +272,6 @@ final class SpacesAroundOffsetFixer extends AbstractFixer implements Configurabl
         }
         // @codeCoverageIgnoreEnd
 
-        $tokens->insertAt($insertIndex, new Token([\T_WHITESPACE, ' ']));
+        $slices[$insertIndex] = new Token([\T_WHITESPACE, ' ']);
     }
 }

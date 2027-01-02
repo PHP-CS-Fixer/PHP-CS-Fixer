@@ -260,6 +260,7 @@ final class NativeConstantInvocationFixer extends AbstractFixer implements Confi
 
         $tokenAnalyzer = new TokensAnalyzer($tokens);
 
+        $slices = [];
         for ($index = $endIndex; $index > $startIndex; --$index) {
             $token = $tokens[$index];
 
@@ -303,7 +304,9 @@ final class NativeConstantInvocationFixer extends AbstractFixer implements Confi
                 continue;
             }
 
-            $tokens->insertAt($index, new Token([\T_NS_SEPARATOR, '\\']));
+            $slices[$index] = new Token([\T_NS_SEPARATOR, '\\']);
         }
+
+        $tokens->insertSlices($slices);
     }
 }

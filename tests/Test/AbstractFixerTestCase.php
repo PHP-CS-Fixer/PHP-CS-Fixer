@@ -342,7 +342,6 @@ abstract class AbstractFixerTestCase extends TestCase
                 'function_typehint_space',
                 'heredoc_indentation',
                 'method_chaining_indentation',
-                'native_constant_invocation',
                 'new_with_braces',
                 'new_with_parentheses',
                 'no_short_echo_tag',

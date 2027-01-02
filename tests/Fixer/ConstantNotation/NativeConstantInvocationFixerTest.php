@@ -130,6 +130,11 @@ final class NativeConstantInvocationFixerTest extends AbstractFixerTestCase
      */
     public static function provideFixCases(): iterable
     {
+        yield 'insert prefixes on both sides of a removed prefix' => [
+            '<?php namespace Foo; use const Bar\PHP_EOL; echo \PHP_VERSION, LOCAL_VALUE, PHP_EOL, \PHP_INT_MAX;',
+            '<?php namespace Foo; use const Bar\PHP_EOL; echo PHP_VERSION, \LOCAL_VALUE, PHP_EOL, PHP_INT_MAX;',
+        ];
+
         yield ['<?php var_dump(NULL, FALSE, TRUE, 1);'];
 
         yield ['<?php echo CUSTOM_DEFINED_CONSTANT_123;'];
