@@ -3,6 +3,15 @@ CHANGELOG for PHP CS Fixer
 
 This file contains changelogs for stable releases only.
 
+Changelog for v3.96.3
+---------------------
+
+* chore: CS - sugar syntax changes (#10334)
+* chore: CS - use null coalescing assignment operator (#10092)
+* CI: labels - POC (#10335)
+* fix: `PhpUnitAttributesFixer` - do not convert PHPDocs of statements, properties and constants (#10331)
+* fix: `ProtectedToPrivateFixer` - do not make final members private (#10311)
+
 Changelog for v3.96.2
 ---------------------
 
