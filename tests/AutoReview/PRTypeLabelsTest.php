@@ -57,7 +57,7 @@ final class PRTypeLabelsTest extends TestCase
      */
     private function getTypesFromReleaseNotesTemplate(): array
     {
-        $template = Yaml::parse(file_get_contents(__DIR__.'/../../.github/release.yml'));
+        $template = Yaml::parse((string) file_get_contents(__DIR__.'/../../.github/release.yml'));
 
         $types = array_merge(
             ...array_map(
