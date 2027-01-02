@@ -77,10 +77,10 @@ final class WhitespacesAnalyzer
         }
 
         if ($left->equalsAny(['+', '-', '<'])) {
-            return str_starts_with($right->getContent(), $left->getContent());
+            return str_starts_with($right->content, $left->content);
         }
 
-        return Preg::match('/(?:\w|[^\x00-\x7F])$/', $left->getContent())
-            && Preg::match('/^(?:[\w\\\]|[^\x00-\x7F])/', $right->getContent());
+        return Preg::match('/(?:\w|[^\x00-\x7F])$/', $left->content)
+            && Preg::match('/^(?:[\w\\\]|[^\x00-\x7F])/', $right->content);
     }
 }
