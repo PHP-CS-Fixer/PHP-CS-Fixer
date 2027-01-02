@@ -290,32 +290,83 @@ final class BlankLineBetweenStatementGroupsFixerTest extends AbstractFixerTestCa
                 PHP,
         ];
 
-        yield 'assigning a variable that appears earlier is an assignment' => [
+        yield 'reassignment belongs to the same group as an initialization or an assignment next to it' => [
+            <<<'PHP'
+                <?php
+                function foo($a) {
+                    $b = 1;
+                    $a = 2;
+                    $c = 3;
+                    $c = $c + 1;
+                    $c = $c * 2;
+                    $b .= 'x';
+                    $d[] = 3;
+                    $a = 4;
+                    foreach ($e as $f) {
+                        $b = $f;
+                        $d[] = $f;
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'initialization and assignment are different kinds, also after a reassignment' => [
+            <<<'PHP'
+                <?php
+                function foo($a) {
+                    $a = 1;
+                    $b = 2;
+
+                    $c[] = $b;
+                    $a = 3;
+                    $c[] = $a;
+
+                    $d = 4;
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                function foo($a) {
+                    $a = 1;
+                    $b = 2;
+                    $c[] = $b;
+                    $a = 3;
+                    $c[] = $a;
+                    $d = 4;
+                }
+                PHP,
+        ];
+
+        yield 'reassignment and invocation are different kinds' => [
+            <<<'PHP'
+                <?php
+                function foo($a) {
+                    $a = $a->b();
+
+                    $a->c();
+
+                    $a = $a->d();
+                }
+                PHP,
+            <<<'PHP'
+                <?php
+                function foo($a) {
+                    $a = $a->b();
+                    $a->c();
+                    $a = $a->d();
+                }
+                PHP,
+        ];
+
+        yield 'existing blank line around a reassignment is kept' => [
             <<<'PHP'
                 <?php
                 function foo($a) {
                     $b = 1;
 
                     $a = 2;
+
                     $b .= 'x';
-                    $c[] = 3;
-                    foreach ($d as $e) {
-                        $b = $e;
-                        $c[] = $e;
-                    }
-                }
-                PHP,
-            <<<'PHP'
-                <?php
-                function foo($a) {
-                    $b = 1;
-                    $a = 2;
-                    $b .= 'x';
-                    $c[] = 3;
-                    foreach ($d as $e) {
-                        $b = $e;
-                        $c[] = $e;
-                    }
                 }
                 PHP,
         ];
@@ -328,26 +379,39 @@ final class BlankLineBetweenStatementGroupsFixerTest extends AbstractFixerTestCa
                     public $b = 1;
 
                     public function bar($c) {
+                        $x[] = 1;
                         $c = 2;
+                        $x[] = 2;
 
                         $d = function () use ($c) {
+                            $y[] = 1;
                             $c = 3;
+                            $y[] = 2;
 
                             $e = 4;
 
                             $e .= 'x';
                         };
                         $f = function () {
+                            $y[] = 1;
+
                             $c = 5;
                             $g = 6;
                         };
                     }
                 }
+                $z[] = 1;
+
                 $b = 2;
                 $h = function () {
+                    $y[] = 1;
+
                     $a = 7;
                     $i = 8;
                 };
+
+                $z[] = 2;
+                $a = 9;
                 PHP,
             <<<'PHP'
                 <?php
@@ -356,23 +420,32 @@ final class BlankLineBetweenStatementGroupsFixerTest extends AbstractFixerTestCa
                     public $b = 1;
 
                     public function bar($c) {
+                        $x[] = 1;
                         $c = 2;
+                        $x[] = 2;
                         $d = function () use ($c) {
+                            $y[] = 1;
                             $c = 3;
+                            $y[] = 2;
                             $e = 4;
                             $e .= 'x';
                         };
                         $f = function () {
+                            $y[] = 1;
                             $c = 5;
                             $g = 6;
                         };
                     }
                 }
+                $z[] = 1;
                 $b = 2;
                 $h = function () {
+                    $y[] = 1;
                     $a = 7;
                     $i = 8;
                 };
+                $z[] = 2;
+                $a = 9;
                 PHP,
         ];
 
@@ -911,17 +984,19 @@ final class BlankLineBetweenStatementGroupsFixerTest extends AbstractFixerTestCa
                 class Foo {
                     public string $a {
                         get {
-                            $b = 1;
-                            $a = 2;
+                            $b[] = 1;
 
-                            $b = 3;
+                            $a = 2;
+                            $c = 3;
 
                             return $a;
                         }
                         set(string $c) {
-                            $b = 1;
-
+                            $b[] = 1;
                             $c = 2;
+                            $b[] = 2;
+
+                            $a = 3;
                         }
                     }
                 }
@@ -931,15 +1006,17 @@ final class BlankLineBetweenStatementGroupsFixerTest extends AbstractFixerTestCa
                 class Foo {
                     public string $a {
                         get {
-                            $b = 1;
+                            $b[] = 1;
                             $a = 2;
-                            $b = 3;
+                            $c = 3;
 
                             return $a;
                         }
                         set(string $c) {
-                            $b = 1;
+                            $b[] = 1;
                             $c = 2;
+                            $b[] = 2;
+                            $a = 3;
                         }
                     }
                 }
