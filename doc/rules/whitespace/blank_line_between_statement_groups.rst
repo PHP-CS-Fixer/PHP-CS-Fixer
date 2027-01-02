@@ -11,10 +11,13 @@ Description
 Every list of statements is inspected: the file scope and every curly brace
 block, such as a function body or the body of a control structure. A statement
 is an initialization (``$foo = ...;``, where ``$foo`` does not appear earlier in
-the same function, method, closure, property hook or file scope), an assignment
-(to a variable that appears earlier, to a property, an array element or a static
-property, a compound assignment, an increment or decrement, or ``unset()``), or
-an invocation (a call). Invocations on different targets form different groups:
+the same function, method, closure, property hook or file scope), a reassignment
+(``$foo = ...;``, where ``$foo`` appears earlier), an assignment (to a property,
+an array element or a static property, a compound assignment, an increment or
+decrement, or ``unset()``), or an invocation (a call). A reassignment is never
+separated from an initialization, an assignment or another reassignment next to
+it, so an initialization and an assignment with only reassignments between them
+are in the same group. Invocations on different targets form different groups:
 the target is the variable a call chain starts from, or the class of a static
 call, where ``$this``, ``self``, ``static`` and ``parent`` are the same target.
 Any other statement ends a group and gets no blank line from this rule.
