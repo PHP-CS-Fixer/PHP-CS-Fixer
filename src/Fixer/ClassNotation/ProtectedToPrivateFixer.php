@@ -136,7 +136,7 @@ final class ProtectedToPrivateFixer extends AbstractFixer
     {
         $nameIndex = $tokens->getNextMeaningfulToken($functionIndex);
 
-        return '__construct' === strtolower($tokens[$nameIndex]->getContent());
+        return '__construct' === strtolower($tokens[$nameIndex]->content);
     }
 
     /**
