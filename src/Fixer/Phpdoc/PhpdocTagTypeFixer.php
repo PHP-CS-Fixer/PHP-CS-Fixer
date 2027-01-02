@@ -95,7 +95,7 @@ final class PhpdocTagTypeFixer extends AbstractFixer implements ConfigurableFixe
         }
 
         $regularExpression = \sprintf(
-            '/({?@(?:%s).*?(?:(?=\s\*\/)|(?=\n)}?))/i',
+            '/({?@(?:%s).*?(?:(?=\s\*\/)|(?=\r?\n)}?))/i',
             implode('|', \array_map(
                 static fn (string $tag): string => preg_quote($tag, '/'),
                 array_keys($this->configuration['tags']),
@@ -109,7 +109,7 @@ final class PhpdocTagTypeFixer extends AbstractFixer implements ConfigurableFixe
 
             $parts = Preg::split(
                 $regularExpression,
-                $token->getContent(),
+                $token->content,
                 -1,
                 \PREG_SPLIT_DELIM_CAPTURE,
             );

@@ -132,7 +132,10 @@ final class NoUselessConcatOperatorFixer extends AbstractFixer implements Config
      */
     private function fixConcatOperation(Tokens $tokens, array $firstOperand, int $concatIndex, array $secondOperand): void
     {
-        if ($this->isValueChangedByMerge($tokens, $firstOperand, $secondOperand)) {
+        if (
+            $this->isOperandOfTighterOperator($tokens, $firstOperand, $secondOperand)
+            || $this->isValueChangedByMerge($tokens, $firstOperand, $secondOperand)
+        ) {
             return;
         }
 
@@ -182,7 +185,7 @@ final class NoUselessConcatOperatorFixer extends AbstractFixer implements Config
             }
 
             if (self::STR_DOUBLE_QUOTE === $operand1['type'] && self::STR_SINGLE_QUOTE === $operand2['type']) {
-                $operantContent = $tokens[$operand2['start']]->getContent();
+                $operantContent = $tokens[$operand2['start']]->content;
 
                 if ($this->isSimpleQuotedStringContent($operantContent)) {
                     $this->mergeConstantEscapedStringOperands($tokens, $firstOperand, $concatIndex, $secondOperand);
@@ -192,7 +195,7 @@ final class NoUselessConcatOperatorFixer extends AbstractFixer implements Config
             }
 
             if (self::STR_DOUBLE_QUOTE_VAR === $operand1['type'] && self::STR_SINGLE_QUOTE === $operand2['type']) {
-                $operantContent = $tokens[$operand2['start']]->getContent();
+                $operantContent = $tokens[$operand2['start']]->content;
 
                 if ($this->isSimpleQuotedStringContent($operantContent)) {
                     if ($this->operandsCanNotBeMerged($tokens, $operand1, $operand2)) {
@@ -215,7 +218,7 @@ final class NoUselessConcatOperatorFixer extends AbstractFixer implements Config
     private function getConcatOperandType(Tokens $tokens, int $index, int $direction): ?array
     {
         if ($tokens[$index]->isGivenKind(\T_CONSTANT_ENCAPSED_STRING)) {
-            $firstChar = $tokens[$index]->getContent();
+            $firstChar = $tokens[$index]->content;
 
             if ('b' === $firstChar[0] || 'B' === $firstChar[0]) {
                 return null; // we don't care about these, priorities are set to do deal with these cases
@@ -267,8 +270,8 @@ final class NoUselessConcatOperatorFixer extends AbstractFixer implements Config
         array $secondOperand
     ): void {
         $quote = self::STR_DOUBLE_QUOTE === $firstOperand['type'] || self::STR_DOUBLE_QUOTE === $secondOperand['type'] ? '"' : "'";
-        $firstOperandTokenContent = $tokens[$firstOperand['start']]->getContent();
-        $secondOperandTokenContent = $tokens[$secondOperand['start']]->getContent();
+        $firstOperandTokenContent = $tokens[$firstOperand['start']]->content;
+        $secondOperandTokenContent = $tokens[$secondOperand['start']]->content;
 
         $tokens[$firstOperand['start']] = new Token(
             [
@@ -338,7 +341,7 @@ final class NoUselessConcatOperatorFixer extends AbstractFixer implements Config
     private function containsLinebreak(Tokens $tokens, int $startIndex, int $endIndex): bool
     {
         for ($i = $endIndex; $i > $startIndex; --$i) {
-            if (Preg::match('/\R/', $tokens[$i]->getContent())) {
+            if (Preg::match('/\R/', $tokens[$i]->content)) {
                 return true;
             }
         }
@@ -379,6 +382,27 @@ final class NoUselessConcatOperatorFixer extends AbstractFixer implements Config
     }
 
     /**
+     * Checks whether an operator binding tighter than concatenation takes one of the two strings on its own.
+     *
+     * @param _ConcatOperandType $firstOperand
+     * @param _ConcatOperandType $secondOperand
+     */
+    private function isOperandOfTighterOperator(Tokens $tokens, array $firstOperand, array $secondOperand): bool
+    {
+        $arithmetic = ['+', '-', '*', '/', '%', [\T_POW], [\T_SL], [\T_SR]];
+
+        $before = $tokens[$tokens->getPrevMeaningfulToken($firstOperand['start'])];
+
+        if ($before->equalsAny([...$arithmetic, '!', '~', '@']) || $before->isCast()) {
+            return true;
+        }
+
+        $after = $tokens[$tokens->getNextMeaningfulToken($secondOperand['end'])];
+
+        return $after->equalsAny([...$arithmetic, '[', '(', [\T_DOUBLE_COLON], [\T_INSTANCEOF]]) || $after->isObjectOperator();
+    }
+
+    /**
      * Checks whether the end of the first string and the start of the second one get another meaning when they are joined.
      *
      * @param _ConcatOperandType $firstOperand
@@ -402,7 +426,7 @@ final class NoUselessConcatOperatorFixer extends AbstractFixer implements Config
                 .'|{\0\$' // "{" . "$a}"
                 .'|\$\0(?:{|'.$nameStart.')' // "$" . "a"
                 .'|\$'.$nameChar.'+(?:\??->'.$nameChar.'*\0'.$nameChar.'|\??-\0>'.$nameStart.'|\?\0->'.$nameStart.')' // "$a->b" . "c"
-            .')/',
+                .')/',
             substr($tokens->generatePartialCode($firstOperand['start'], $firstOperand['end']), 1, -1)
                 ."\0"
                 .substr($tokens->generatePartialCode($secondOperand['start'], $secondOperand['end']), 1, -1),

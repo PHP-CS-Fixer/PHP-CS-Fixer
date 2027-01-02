@@ -18,6 +18,7 @@ use PhpCsFixer\AbstractFixer;
 use PhpCsFixer\FixerDefinition\CodeSample;
 use PhpCsFixer\FixerDefinition\FixerDefinition;
 use PhpCsFixer\FixerDefinition\FixerDefinitionInterface;
+use PhpCsFixer\Tokenizer\Token;
 use PhpCsFixer\Tokenizer\Tokens;
 
 /**
@@ -63,12 +64,19 @@ final class NotOperatorWithSuccessorSpaceFixer extends AbstractFixer
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
+        $slices = [];
         for ($index = $tokens->count() - 1; $index >= 0; --$index) {
             $token = $tokens[$index];
 
             if ($token->equals('!')) {
-                $tokens->ensureWhitespaceAtIndex($index + 1, 0, ' ');
+                if ($tokens[$index + 1]->isWhitespace()) {
+                    $tokens->ensureWhitespaceAtIndex($index + 1, 0, ' ');
+                } else {
+                    $slices[$index + 1] = new Token([\T_WHITESPACE, ' ']);
+                }
             }
         }
+
+        $tokens->insertSlices($slices);
     }
 }

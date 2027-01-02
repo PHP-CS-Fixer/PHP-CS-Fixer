@@ -48,7 +48,7 @@ final class UseArrowFunctionsFixer extends AbstractFixer
                 ),
             ],
             'Closures in constant expressions (attributes, constants, and property or parameter defaults) are not converted: PHP 8.5 allows only static closures without `use` there, and rejects arrow functions, as they implicitly capture variables from the enclosing scope.',
-            'Risky when using `isset()` on outside variables that are not imported with `use ()`.',
+            'Risky when using `isset()` on outside variables that are not imported with `use ()`. Dropping the last unused capture from a static closure can cause PHP 8.6 and later to reuse the same closure object. This can break code that relies on distinct closure instances, for example when comparing closures with `===` or using them as keys in `WeakMap` or `SplObjectStorage`.',
         );
     }
 
@@ -135,7 +135,7 @@ final class UseArrowFunctionsFixer extends AbstractFixer
                     null !== $useStart
                     && $tokens[$i]->isComment()
                     && (
-                        ($i === $useStart - 1 && !str_starts_with($tokens[$i]->getContent(), '/*'))
+                        ($i === $useStart - 1 && !str_starts_with($tokens[$i]->content, '/*'))
                         || ($i > $useStart && $i < $useEnd)
                     )
                 ) {

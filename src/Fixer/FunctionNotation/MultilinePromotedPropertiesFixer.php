@@ -210,7 +210,7 @@ final class MultilinePromotedPropertiesFixer extends AbstractFixer implements Co
 
             if (
                 $tokens[$index]->isWhitespace()
-                && str_contains($tokens[$index]->getContent(), "\n")
+                && str_contains($tokens[$index]->content, "\n")
             ) {
                 $isMultiline = true;
             }
@@ -226,7 +226,7 @@ final class MultilinePromotedPropertiesFixer extends AbstractFixer implements Co
                 continue;
             }
 
-            if (!str_contains($tokens[$index]->getContent(), "\n")) {
+            if (!str_contains($tokens[$index]->content, "\n")) {
                 continue;
             }
 
@@ -274,7 +274,7 @@ final class MultilinePromotedPropertiesFixer extends AbstractFixer implements Co
 
     private function fixParameter(Tokens $tokens, int $index, string $indent): void
     {
-        if ($this->configuration['keep_blank_lines'] && $tokens[$index]->isWhitespace() && str_contains($tokens[$index]->getContent(), "\n")) {
+        if ($this->configuration['keep_blank_lines'] && $tokens[$index]->isWhitespace() && str_contains($tokens[$index]->content, "\n")) {
             return;
         }
 

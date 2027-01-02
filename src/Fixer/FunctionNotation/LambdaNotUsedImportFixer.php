@@ -40,7 +40,14 @@ final class LambdaNotUsedImportFixer extends AbstractFixer
         return new FixerDefinition(
             'Lambda must not import variables it doesn\'t use.',
             [new CodeSample("<?php\n\$foo = function() use (\$bar) {};\n")],
+            null,
+            'Risky because removing the last captured variable from a static closure can cause PHP 8.6 and later to reuse the same closure object. This can break code that relies on distinct closure instances, for example when comparing closures with `===` or using them as keys in `WeakMap` or `SplObjectStorage`.',
         );
+    }
+
+    public function isRisky(): bool
+    {
+        return true;
     }
 
     /**
@@ -143,7 +150,7 @@ final class LambdaNotUsedImportFixer extends AbstractFixer
             }
 
             if ($token->isGivenKind(\T_VARIABLE)) {
-                $content = $token->getContent();
+                $content = $token->content;
 
                 if (isset($imports[$content])) {
                     unset($imports[$content]);
@@ -155,7 +162,7 @@ final class LambdaNotUsedImportFixer extends AbstractFixer
             }
 
             if ($token->isGivenKind(\T_STRING_VARNAME)) {
-                $content = '$'.$token->getContent();
+                $content = '$'.$token->content;
 
                 if (isset($imports[$content])) {
                     unset($imports[$content]);
@@ -279,7 +286,7 @@ final class LambdaNotUsedImportFixer extends AbstractFixer
 
             $argumentCandidate = $tokens[$argument];
 
-            if ('$this' === $argumentCandidate->getContent()) {
+            if ('$this' === $argumentCandidate->content) {
                 continue;
             }
 
@@ -287,7 +294,7 @@ final class LambdaNotUsedImportFixer extends AbstractFixer
                 continue;
             }
 
-            $imports[$argumentCandidate->getContent()] = $argument;
+            $imports[$argumentCandidate->content] = $argument;
         }
 
         return $imports;

@@ -35,11 +35,10 @@ final class RuleSetDocumentationGenerator
      * This allows the documentation generation to skip these rule sets until they are officially announced.
      *
      * @internal
+     *
+     * @TODO add ruleset for PHP 8.7 or PHP 9.0 when we start working on them
      */
-    public const HIDDEN_RULE_SETS = [
-        '@PHP8x6Migration',
-        '@PHP8x6Migration:risky',
-    ];
+    public const HIDDEN_RULE_SETS = [];
 
     private DocumentationLocator $locator;
 
@@ -91,8 +90,8 @@ final class RuleSetDocumentationGenerator
         }
 
         $rules = $definition instanceof AutomaticRuleSetDefinitionInterface
-                ? $definition->getRulesCandidates()
-                : $definition->getRules();
+            ? $definition->getRulesCandidates()
+            : $definition->getRules();
 
         if ([] !== self::HIDDEN_RULE_SETS) { // @phpstan-ignore-line
             foreach (self::HIDDEN_RULE_SETS as $hiddenRuleSet) {

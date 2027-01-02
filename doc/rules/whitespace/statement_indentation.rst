@@ -10,11 +10,22 @@ Warning
 This rule is CONFIGURABLE
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-You can configure this rule using the following option:
+You can configure this rule using the following options:
+``indent_multiline_statements``,
 ``stick_comment_to_next_continuous_control_statement``.
 
 Configuration
 -------------
+
+``indent_multiline_statements``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Whether to indent every line of a statement that spans multiple lines, instead
+of its first line only.
+
+Allowed types: ``bool``
+
+Default value: ``false``
 
 ``stick_comment_to_next_continuous_control_statement``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -93,6 +104,22 @@ With configuration: ``['stick_comment_to_next_continuous_control_statement' => t
    -        // this is treated as comment of `elseif(3)` block, as it is a comment in the final block
    +    // this is treated as comment of `elseif(3)` block, as it is a comment in the final block
     }
+
+Example #4
+~~~~~~~~~~
+
+With configuration: ``['indent_multiline_statements' => true]``.
+
+.. code-block:: diff
+
+   --- Original
+   +++ New
+    <?php
+    return $foo
+   -&& $bar
+   -      && $baz;
+   +    && $bar
+   +    && $baz;
 
 Rule sets
 ---------

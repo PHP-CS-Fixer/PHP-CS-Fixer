@@ -19,9 +19,11 @@ use PhpCsFixer\Cache\CacheInterface;
 use PhpCsFixer\Cache\FileHandler;
 use PhpCsFixer\Cache\Signature;
 use PhpCsFixer\Cache\SignatureInterface;
+use PhpCsFixer\Tests\Test\TestCaseUtils;
 use PhpCsFixer\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Filesystem\Exception\IOException;
+use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * @author Andreas Möller <am@localheinz.com>
@@ -180,27 +182,22 @@ final class FileHandlerTest extends TestCase
 
     public function testCachePathIsCreated(): void
     {
-        $dir = __DIR__.'/../Fixtures/cache-file-handler/one/two/three';
+        $tmpDir = TestCaseUtils::createTemporaryDirectory();
+        $dir = $tmpDir.'/one/two/three';
         $file = $dir.'/cache.json';
-        $cleanPath = static function () use ($dir, $file): void {
-            @unlink($file);
-            for ($i = 0; $i <= 2; ++$i) {
-                @rmdir(0 === $i ? $dir : \dirname($dir, $i));
-            }
-        };
 
-        $cleanPath();
+        try {
+            self::assertDirectoryDoesNotExist($dir);
+            self::assertFileDoesNotExist($file);
 
-        self::assertDirectoryDoesNotExist($dir);
-        self::assertFileDoesNotExist($file);
+            $handler = new FileHandler($file);
+            $handler->write(new Cache($this->createSignature()));
 
-        $handler = new FileHandler($file);
-        $handler->write(new Cache($this->createSignature()));
-
-        self::assertDirectoryExists($dir);
-        self::assertFileExists($file);
-
-        $cleanPath();
+            self::assertDirectoryExists($dir);
+            self::assertFileExists($file);
+        } finally {
+            (new Filesystem())->remove($tmpDir);
+        }
     }
 
     public function testReadIgnoresAndWriteRefusesSymlinkedCachePathWithoutOverwritingTarget(): void

@@ -144,14 +144,14 @@ final class DuplicatedTestsTest extends TestCase
             $methodsForDuplicateCheck = array_filter(
                 $class->getMethods(\ReflectionMethod::IS_PUBLIC),
                 static fn (\ReflectionMethod $method): bool => str_starts_with($method->getName(), 'test')
-                && $method->getDeclaringClass()->getName() === $className
-                /*
-                 * Why 4?
-                 * Open and closing brace are included, this checks for:
-                 *  - single line methods
-                 *  - single line methods with configs
-                 */
-                && 4 < (int) $method->getEndLine() - (int) $method->getStartLine(),
+                    && $method->getDeclaringClass()->getName() === $className
+                    /*
+                     * Why 4?
+                     * Open and closing brace are included, this checks for:
+                     *  - single line methods
+                     *  - single line methods with configs
+                     */
+                    && 4 < (int) $method->getEndLine() - (int) $method->getStartLine(),
             );
 
             usort(

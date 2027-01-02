@@ -63,6 +63,12 @@ final class ArraySyntaxFixerTest extends AbstractFixerTestCase
      */
     public static function provideFixCases(): iterable
     {
+        yield 'nested arrays alongside offsets and destructuring' => [
+            '<?php [$a, $b] = array($rows[0], array(1, array(2))); $rows[] = array($a, $b[0]);',
+            '<?php [$a, $b] = [$rows[0], [1, [2]]]; $rows[] = [$a, $b[0]];',
+            ['syntax' => 'long'],
+        ];
+
         yield 'default configuration' => [
             '<?php $a = []; $b = [];',
             '<?php $a = []; $b = array();',
@@ -294,6 +300,64 @@ final class ArraySyntaxFixerTest extends AbstractFixerTestCase
             '<?php $a  =   [  ];',
             '<?php $a  =  array (  );',
             ['syntax' => 'short'],
+        ];
+
+        foreach ([
+            'and' => '$a and%s;',
+            'case' => 'switch ($a) { case%s: break; }',
+            'do' => 'do%s; while ($a);',
+            'echo' => 'echo%s[0];',
+            'else' => 'if ($a) {} else%s;',
+            'include' => 'include%s[0];',
+            'or' => '$a or%s;',
+            'print' => 'print%s[0];',
+            'require_once' => 'require_once%s[0];',
+            'return' => 'function foo() { return%s; }',
+            'xor' => '$a xor%s;',
+            'yield' => 'function foo() { yield%s; }',
+            'yield from' => 'function foo() { yield from%s; }',
+        ] as $keyword => $code) {
+            yield \sprintf('no space after `%s`', $keyword) => [
+                '<?php '.\sprintf($code, " array('a')"),
+                '<?php '.\sprintf($code, "['a']"),
+                ['syntax' => 'long'],
+            ];
+        }
+
+        yield 'whitespace or comment after keyword' => [
+            "<?php\nfunction foo() { return array(1); }\nfunction bar() { return\n    array(1); }\nfunction baz() { return/* baz */array(1); }",
+            "<?php\nfunction foo() { return [1]; }\nfunction bar() { return\n    [1]; }\nfunction baz() { return/* baz */[1]; }",
+            ['syntax' => 'long'],
+        ];
+
+        yield 'no space after keyword and nested arrays' => [
+            '<?php function foo() { return array(array(1),array(2),!array(3)); }',
+            '<?php function foo() { return[[1],[2],![3]]; }',
+            ['syntax' => 'long'],
+        ];
+
+        yield 'no space after keyword with the syntax "short"' => [
+            '<?php function foo() { return [1]; }',
+            '<?php function foo() { return array(1); }',
+            ['syntax' => 'short'],
+        ];
+
+        yield 'nested destructuring with keys' => [
+            '<?php ["a" => ["b" => $b]] = array("a" => array("b" => 1));',
+            '<?php ["a" => ["b" => $b]] = ["a" => ["b" => 1]];',
+            ['syntax' => 'long'],
+        ];
+
+        yield 'arrays at the start of a key' => [
+            '<?php [array(1, array(2))[0] => $a] = $b;',
+            '<?php [[1, [2]][0] => $a] = $b;',
+            ['syntax' => 'long'],
+        ];
+
+        yield 'destructuring in the value of an array' => [
+            '<?php $a = array("k" => [$b] = $c);',
+            '<?php $a = ["k" => [$b] = $c];',
+            ['syntax' => 'long'],
         ];
     }
 

@@ -132,7 +132,7 @@ final class NumericLiteralSeparatorFixer extends AbstractFixer implements Config
                 continue;
             }
 
-            $content = $token->getContent();
+            $content = $token->content;
 
             $newContent = $this->formatValue($content);
 
@@ -142,7 +142,7 @@ final class NumericLiteralSeparatorFixer extends AbstractFixer implements Config
                 continue;
             }
 
-            $tokens[$index] = new Token([$token->getId(), $newContent]);
+            $tokens[$index] = new Token([$token->id, $newContent]);
         }
     }
 

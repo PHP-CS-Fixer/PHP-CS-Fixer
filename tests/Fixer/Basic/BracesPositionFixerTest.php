@@ -871,6 +871,47 @@ final class BracesPositionFixerTest extends AbstractFixerTestCase
             ['anonymous_functions_opening_brace' => 'same_line', 'allow_single_line_anonymous_functions' => true],
         ];
 
+        yield 'control structure in a single line anonymous function after another one' => [
+            <<<'PHP'
+                <?php
+                $f = function ($r) { return $r->foo; };
+                $g = function ($r) { foreach ($r as $v) { $v = 1; } };
+                $h = function ($r) { if ($r) { return 1; } };
+                PHP,
+        ];
+
+        yield 'control structure after a single line anonymous function is still fixed' => [
+            <<<'PHP'
+                <?php
+                $f = function ($r) { return $r->foo; };
+                if ($a) {
+                echo 1;
+                }
+                $g = function ($r) { foreach ($r as $v) { $v = 1; } };
+                PHP,
+            <<<'PHP'
+                <?php
+                $f = function ($r) { return $r->foo; };
+                if ($a) { echo 1; }
+                $g = function ($r) { foreach ($r as $v) { $v = 1; } };
+                PHP,
+        ];
+
+        yield 'control structure in a nested single line anonymous function' => [
+            <<<'PHP'
+                <?php
+                $f = function ($r) { return 1; };
+                $g = function ($r) { return function ($s) { while ($s) { $s = 1; } }; };
+                PHP,
+        ];
+
+        yield 'control structure after a nested single line anonymous function' => [
+            <<<'PHP'
+                <?php
+                $f = function ($r) { $g = function () { return 1; }; if ($r) { return 2; } };
+                PHP,
+        ];
+
         yield 'comment between closing parenthesis and opening brace' => [
             <<<'PHP'
                 <?php if ($a) { /* comment */
@@ -1053,6 +1094,15 @@ final class BracesPositionFixerTest extends AbstractFixerTestCase
                     private int $i    {
                         get => 2;
                     }
+                }
+                PHP,
+        ];
+
+        yield 'control structure in every property hook one-liner' => [
+            <<<'PHP'
+                <?php class Foo
+                {
+                    public $bar { get { if ($this->a) { return 1; } return 2; } set { if ($value) { $this->bar = $value; } } }
                 }
                 PHP,
         ];

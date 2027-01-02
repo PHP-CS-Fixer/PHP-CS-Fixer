@@ -86,7 +86,7 @@ final class PhpdocTrimConsecutiveBlankLineSeparationFixer extends AbstractFixer
                 continue;
             }
 
-            $doc = new DocBlock($token->getContent());
+            $doc = new DocBlock($token->content);
             $summaryEnd = (new ShortDescription($doc))->getEnd();
 
             if (null !== $summaryEnd) {

@@ -54,7 +54,7 @@ final class PercentageBarOutputTest extends TestCase
             $processOutput->onFixerFileProcessed(new FileProcessed($status));
         });
 
-        self::assertSame($expectedOutput, rtrim($output->fetch(), TrimCharacters::PRE_8_6_DEFAULT));
+        self::assertSame($expectedOutput, rtrim($output->fetch(), TrimCharacters::DEFAULT));
     }
 
     /**

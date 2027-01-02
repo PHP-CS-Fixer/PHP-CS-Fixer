@@ -285,7 +285,7 @@ final class DeclareStrictTypesFixer extends AbstractFixer implements Configurabl
     {
         foreach ($sequence as $index => $token) {
             if ($token->isGivenKind(\T_STRING)) {
-                $tokens[$index] = new Token([\T_STRING, strtolower($token->getContent())]);
+                $tokens[$index] = new Token([\T_STRING, strtolower($token->content)]);
 
                 continue;
             }
@@ -314,9 +314,9 @@ final class DeclareStrictTypesFixer extends AbstractFixer implements Configurabl
         $tokens->insertAt($openTagIndex + 1, $sequence);
 
         // transform "<?php" or "<?php\n" to "<?php " if needed
-        $content = $tokens[$openTagIndex]->getContent();
+        $content = $tokens[$openTagIndex]->content;
         if (!str_contains($content, ' ') || str_contains($content, "\n")) {
-            $tokens[$openTagIndex] = new Token([$tokens[$openTagIndex]->getId(), trim($tokens[$openTagIndex]->getContent(), TrimCharacters::PRE_8_6_DEFAULT).' ']);
+            $tokens[$openTagIndex] = new Token([$tokens[$openTagIndex]->id, trim($tokens[$openTagIndex]->content, TrimCharacters::DEFAULT).' ']);
         }
 
         if (\count($tokens) === $nextIndex) {
@@ -325,7 +325,7 @@ final class DeclareStrictTypesFixer extends AbstractFixer implements Configurabl
 
         $lineEnding = $this->whitespacesConfig->getLineEnding();
         if ($tokens[$nextIndex]->isWhitespace()) {
-            $content = $tokens[$nextIndex]->getContent();
+            $content = $tokens[$nextIndex]->content;
             $tokens[$nextIndex] = new Token([\T_WHITESPACE, $lineEnding.ltrim($content, " \t")]);
         } else {
             $tokens->insertAt($nextIndex, new Token([\T_WHITESPACE, $lineEnding]));

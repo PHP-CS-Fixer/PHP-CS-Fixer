@@ -216,10 +216,10 @@ final class PhpUnitExpectationFixer extends AbstractPhpUnitFixer implements Conf
 
             [$thisIndex, , $index] = array_keys($match);
 
-            if (!isset($this->methodMap[$tokens[$index]->getContent()])) {
+            if (!isset($this->methodMap[$tokens[$index]->content])) {
                 continue;
             }
-            $newExpectedExceptionName = $this->methodMap[$tokens[$index]->getContent()];
+            $newExpectedExceptionName = $this->methodMap[$tokens[$index]->content];
 
             $openIndex = $tokens->getNextTokenOfKind($index, ['(']);
             $closeIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_PARENTHESIS, $openIndex);
@@ -298,7 +298,7 @@ final class PhpUnitExpectationFixer extends AbstractPhpUnitFixer implements Conf
             }
 
             $methodName = 'expectException';
-            if ('expectExceptionMessageRegExp' === $tokens[$index]->getContent()) {
+            if ('expectExceptionMessageRegExp' === $tokens[$index]->content) {
                 $methodName = $newExpectedExceptionName;
             }
             $tokens[$index] = new Token([\T_STRING, $methodName]);

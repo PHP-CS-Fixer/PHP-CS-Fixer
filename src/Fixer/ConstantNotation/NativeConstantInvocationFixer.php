@@ -210,7 +210,7 @@ final class NativeConstantInvocationFixer extends AbstractFixer implements Confi
     {
         $constantChecker = static function (array $value): bool {
             foreach ($value as $constantName) {
-                if ('' === $constantName || trim($constantName, TrimCharacters::PRE_8_6_DEFAULT) !== $constantName) {
+                if ('' === $constantName || trim($constantName, TrimCharacters::PRESERVE_FORM_FEED) !== $constantName) {
                     throw new InvalidOptionsException(\sprintf(
                         'Each element must be a non-empty, trimmed string, got "%s" instead.',
                         get_debug_type($constantName),
@@ -272,7 +272,7 @@ final class NativeConstantInvocationFixer extends AbstractFixer implements Confi
                 continue;
             }
 
-            $tokenContent = $token->getContent();
+            $tokenContent = $token->content;
             $prevIndex = $tokens->getPrevMeaningfulToken($index);
 
             if (!isset($this->constantsToEscape[$tokenContent]) && !isset($this->caseInsensitiveConstantsToEscape[strtolower($tokenContent)])) {

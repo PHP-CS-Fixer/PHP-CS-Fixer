@@ -79,7 +79,7 @@ final class ControlCaseStructuresAnalyzer
                 ++$depth;
 
                 $stack[$depth] = [
-                    'kind' => $token->getId(),
+                    'kind' => $token->id,
                     'index' => $index,
                     'brace_count' => 0,
                     'cases' => [],
@@ -271,7 +271,7 @@ final class ControlCaseStructuresAnalyzer
             while (true) {
                 ++$index;
 
-                if ($tokens[$index]->equalsAny(['(', '{'])) { // skip constructs
+                if ($tokens[$index]->isAnyKind(['(', '{'])) { // skip constructs
                     $type = Tokens::detectBlockType($tokens[$index]);
                     $index = $tokens->findBlockEnd($type['type'], $index);
 
@@ -284,7 +284,7 @@ final class ControlCaseStructuresAnalyzer
                     continue;
                 }
 
-                if ($tokens[$index]->equalsAny([':', ';'])) {
+                if ($tokens[$index]->isAnyKind([':', ';'])) {
                     if (0 === $ternariesCount) {
                         break;
                     }
