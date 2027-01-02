@@ -256,7 +256,7 @@ final class TypeDeclarationSpacesFixer extends AbstractFixer implements Configur
                 continue;
             }
 
-            $type .= $tokens[$i]->getContent();
+            $type .= $tokens[$i]->content;
             $typeEndIndex = $i;
         }
 

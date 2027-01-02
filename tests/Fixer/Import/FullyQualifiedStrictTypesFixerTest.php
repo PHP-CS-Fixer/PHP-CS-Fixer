@@ -745,6 +745,81 @@ function validate(): void {}
             ['import_symbols' => true, 'phpdoc_tags' => ['link']],
         ];
 
+        yield 'do not import class that is imported with and without alias' => [
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use Bar\Baz;
+                use Bar\Baz as Qux;
+                new Qux(new Qux());
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use Bar\Baz;
+                use Bar\Baz as Qux;
+                new \Bar\Baz(new Qux());
+                PHP,
+            ['import_symbols' => true],
+        ];
+
+        yield 'do not import class that is imported with and without alias in group' => [
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use Bar\{Baz, Baz as Qux};
+                new Qux(new Qux());
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use Bar\{Baz, Baz as Qux};
+                new \Bar\Baz(new Qux());
+                PHP,
+            ['import_symbols' => true],
+        ];
+
+        yield 'do not import function that is imported with and without alias' => [
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use function Bar\baz;
+                use function Bar\baz as qux;
+                qux(qux());
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use function Bar\baz;
+                use function Bar\baz as qux;
+                \Bar\baz(qux());
+                PHP,
+            ['import_symbols' => true],
+        ];
+
+        yield 'do not import another class with the short name of a class that is imported with and without alias' => [
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use Bar\Baz;
+                use Bar\Baz as Qux;
+                new \Quux\Baz(new \Quux\Qux());
+                PHP,
+            null,
+            ['import_symbols' => true],
+        ];
+
+        yield 'keep names that start with one of several imports of the same class' => [
+            <<<'PHP'
+                <?php
+                use Bar\Baz;
+                use Bar\Baz as Qux;
+                new Baz(new Qux(), new Baz\One(), new Qux\One());
+                PHP,
+            null,
+            ['import_symbols' => true],
+        ];
+
         yield 'import short name only once (ignore consequent same-name, different-namespace symbols)' => [
             '<?php
 

@@ -140,7 +140,7 @@ final class SpaceAfterSemicolonFixer extends AbstractFixer implements Configurab
             if (
                 null !== $insideForParenthesesUntil
                 && ($tokens[$index + 2]->equals(';') || $index + 2 === $insideForParenthesesUntil)
-                && !Preg::match('/\R/', $tokens[$index + 1]->getContent())
+                && !Preg::match('/\R/', $tokens[$index + 1]->content)
             ) {
                 $tokens->clearAt($index + 1);
 

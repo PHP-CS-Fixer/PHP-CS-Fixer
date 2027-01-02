@@ -245,7 +245,7 @@ final class PhpUnitDataProviderMethodOrderFixer extends AbstractPhpUnitFixer imp
 
                 $usages[array_key_last($methodNameTokens)] = [
                     array_key_last($methodNameTokens),
-                    end($methodNameTokens)->getContent(),
+                    end($methodNameTokens)->content,
                     $usageIndex[1],
                 ];
             }

@@ -62,7 +62,7 @@ final class FixerAnnotationAnalyzer
             }
 
             if ($token->isComment()) {
-                $comments[] = $token->getContent();
+                $comments[] = $token->content;
 
                 continue;
             }
@@ -81,7 +81,7 @@ final class FixerAnnotationAnalyzer
             }
 
             if ($token->isComment()) {
-                $comments[] = $token->getContent();
+                $comments[] = $token->content;
 
                 continue;
             }

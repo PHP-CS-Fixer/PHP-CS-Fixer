@@ -65,10 +65,10 @@ trait IndentationTrait
 
     private function computeNewLineContent(Tokens $tokens, int $index): string
     {
-        $content = $tokens[$index]->getContent();
+        $content = $tokens[$index]->content;
 
         if (0 !== $index && $tokens[$index - 1]->isGivenKind([\T_OPEN_TAG, \T_CLOSE_TAG])) {
-            $content = Preg::replace('/\S/', '', $tokens[$index - 1]->getContent()).$content;
+            $content = Preg::replace('/\S/', '', $tokens[$index - 1]->content).$content;
         }
 
         return $content;
@@ -82,7 +82,7 @@ trait IndentationTrait
             $token->isGivenKind(\T_OPEN_TAG)
             && isset($tokens[$index + 1])
             && !$tokens[$index + 1]->isWhitespace()
-            && Preg::match('/\R/', $token->getContent())
+            && Preg::match('/\R/', $token->content)
         ) {
             return true;
         }

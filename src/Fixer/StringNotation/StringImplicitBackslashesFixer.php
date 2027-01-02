@@ -130,13 +130,13 @@ final class StringImplicitBackslashesFixer extends AbstractFixer implements Conf
                 continue;
             }
 
-            $content = $token->getContent();
+            $content = $token->content;
             if (!str_contains($content, '\\')) {
                 continue;
             }
 
             // nowdoc syntax
-            if ($token->isGivenKind(\T_ENCAPSED_AND_WHITESPACE) && '\'' === substr(rtrim($tokens[$index - 1]->getContent(), TrimCharacters::DEFAULT), -1)) {
+            if ($token->isGivenKind(\T_ENCAPSED_AND_WHITESPACE) && '\'' === substr(rtrim($tokens[$index - 1]->content, TrimCharacters::DEFAULT), -1)) {
                 continue;
             }
 
@@ -183,7 +183,7 @@ final class StringImplicitBackslashesFixer extends AbstractFixer implements Conf
             }
 
             if ($newContent !== $content) {
-                $tokens[$index] = new Token([$token->getId(), $newContent]);
+                $tokens[$index] = new Token([$token->id, $newContent]);
             }
         }
     }

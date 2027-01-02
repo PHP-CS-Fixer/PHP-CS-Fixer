@@ -82,7 +82,7 @@ final class PhpdocNoEmptyReturnFixer extends AbstractFixer
                 continue;
             }
 
-            $doc = new DocBlock($token->getContent());
+            $doc = new DocBlock($token->content);
             $annotations = $doc->getAnnotationsOfType('return');
 
             if (0 === \count($annotations)) {
@@ -95,7 +95,7 @@ final class PhpdocNoEmptyReturnFixer extends AbstractFixer
 
             $newContent = $doc->getContent();
 
-            if ($newContent === $token->getContent()) {
+            if ($newContent === $token->content) {
                 continue;
             }
 

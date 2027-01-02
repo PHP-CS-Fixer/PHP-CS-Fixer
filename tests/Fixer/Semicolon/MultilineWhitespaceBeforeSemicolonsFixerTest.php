@@ -670,7 +670,7 @@ $seconds = $minutes
                     $service
                         ->method1(null, null, [
                             null => null,
-                            1 => $data->getId() > 0,
+                            1 => $data->id > 0,
                         ])
                         ->method2(4, Type::class)
                     ;
@@ -680,7 +680,7 @@ $seconds = $minutes
                     $service
                         ->method1(null, null, [
                             null => null,
-                            1 => $data->getId() > 0,
+                            1 => $data->id > 0,
                         ])
                         ->method2(4, Type::class);
 ',
@@ -974,7 +974,7 @@ $this
                     Service
                         ::method1(null, null, [
                             null => null,
-                            1 => $data->getId() > 0,
+                            1 => $data->id > 0,
                         ])
                         ->method2(4, Type::class)
                     ;
@@ -984,7 +984,7 @@ $this
                     Service
                         ::method1(null, null, [
                             null => null,
-                            1 => $data->getId() > 0,
+                            1 => $data->id > 0,
                         ])
                         ->method2(4, Type::class);
 ',

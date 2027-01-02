@@ -54,7 +54,7 @@ final class NoAliasLanguageConstructCallFixer extends AbstractFixer
                 continue;
             }
 
-            if ('exit' === strtolower($token->getContent())) {
+            if ('exit' === strtolower($token->content)) {
                 continue;
             }
 

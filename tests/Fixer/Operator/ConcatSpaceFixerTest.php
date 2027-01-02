@@ -84,6 +84,12 @@ final class ConcatSpaceFixerTest extends AbstractFixerTestCase
     public static function provideFixCases(): iterable
     {
         yield [
+            '<?php $s = $a . ($b . $c) . $d . $e;',
+            '<?php $s = $a.($b  . $c).$d .$e;',
+            ['spacing' => 'one'],
+        ];
+
+        yield [
             '<?php $foo = "a".\'b\'."c"."d".$e.($f + 1);',
             '<?php $foo = "a" . \'b\' ."c". "d" . $e.($f + 1);',
             ['spacing' => 'none'],

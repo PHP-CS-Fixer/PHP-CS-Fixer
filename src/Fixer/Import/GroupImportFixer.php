@@ -248,10 +248,10 @@ final class GroupImportFixer extends AbstractFixer implements ConfigurableFixerI
         // If group import was inserted in place of removed imports, it may have more tokens than before,
         // and indices stored in imports of another type can be out-of-sync, and can point in the middle of group import.
         // Let's move the pointer to the closest empty token (erased single import).
-        if (null !== $tokens[$insertIndex]->getId() || '' !== $tokens[$insertIndex]->getContent()) {
+        if (null !== $tokens[$insertIndex]->id || '' !== $tokens[$insertIndex]->content) {
             do {
                 ++$insertIndex;
-            } while (null !== $tokens[$insertIndex]->getId() || '' !== $tokens[$insertIndex]->getContent());
+            } while (null !== $tokens[$insertIndex]->id || '' !== $tokens[$insertIndex]->content);
         }
 
         foreach ($statements as $index => $useDeclaration) {

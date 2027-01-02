@@ -109,7 +109,7 @@ final class PhpdocTagTypeFixer extends AbstractFixer implements ConfigurableFixe
 
             $parts = Preg::split(
                 $regularExpression,
-                $token->getContent(),
+                $token->content,
                 -1,
                 \PREG_SPLIT_DELIM_CAPTURE,
             );

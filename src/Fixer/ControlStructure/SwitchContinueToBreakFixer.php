@@ -202,7 +202,7 @@ final class SwitchContinueToBreakFixer extends AbstractFixer
 
         // check if continue {jump} targets a switch statement and if so fix it
 
-        $jump = $followingContinueToken->getContent();
+        $jump = $followingContinueToken->content;
         $jump = str_replace('_', '', $jump); // support for numeric_literal_separator
 
         if (\strlen($jump) > 2 && 'x' === $jump[1]) {
