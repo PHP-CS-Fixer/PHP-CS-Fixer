@@ -285,6 +285,12 @@ interface NakanoInterface extends \Foo\Bar\IzumiInterface, \Foo\Bar\A, \D\E, \C,
 }',
         ];
 
+        yield 'add leading backslashes to consecutive parameter types and the return type' => [
+            '<?php function foo(\Foo $a, ?\Bar $b, \Baz $c): \Qux {}',
+            '<?php function foo(Foo $a, ?Bar $b, Baz $c): Qux {}',
+            ['leading_backslash_in_global_namespace' => true],
+        ];
+
         yield 'interface in global namespace with global extend' => [
             '<?php interface Foo1 extends \ArrayAccess2{}',
             '<?php interface Foo1 extends ArrayAccess2{}',
@@ -702,6 +708,15 @@ function foo(A $a, \Other\B $b) {}
 ',
             ['import_symbols' => true],
             new WhitespacesFixerConfig("\t", "\r\n"),
+        ];
+
+        yield 'import the first parameter type when two types share a short name' => [
+            '<?php namespace App;
+use Z\Item;
+function foo(Item $x, \B\Item $y) {}',
+            '<?php namespace App;
+function foo(\Z\Item $x, \B\Item $y) {}',
+            ['import_symbols' => true],
         ];
 
         yield 'ignore importing if there is name conflict' => [

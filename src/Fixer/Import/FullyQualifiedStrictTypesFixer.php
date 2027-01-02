@@ -703,9 +703,12 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
     {
         $arguments = $functionsAnalyzer->getFunctionArguments($tokens, $index);
 
-        foreach ($arguments as $i => $argument) {
-            $argument = $functionsAnalyzer->getFunctionArguments($tokens, $index)[$i];
+        if (null === $this->discoveredSymbols) {
+            // Adding a leading backslash can shift the following arguments.
+            $arguments = array_reverse($arguments);
+        }
 
+        foreach ($arguments as $argument) {
             if ($argument->hasTypeAnalysis()) {
                 $this->replaceByShortType($tokens, $argument->getTypeAnalysis(), $uses, $namespaceName);
             }
