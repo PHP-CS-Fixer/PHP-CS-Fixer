@@ -739,6 +739,9 @@ final class FixerFactoryTest extends TestCase
                 'return_assignment',
                 'simplified_if_return',
             ],
+            'no_unneeded_final_method' => [
+                'protected_to_private',
+            ],
             'no_unneeded_import_alias' => [
                 'no_singleline_whitespace_before_semicolons',
             ],

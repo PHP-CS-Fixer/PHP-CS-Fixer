@@ -91,6 +91,16 @@ final class NoUnneededFinalMethodFixer extends AbstractFixer implements Configur
         );
     }
 
+    /**
+     * {@inheritdoc}
+     *
+     * Must run before ProtectedToPrivateFixer.
+     */
+    public function getPriority(): int
+    {
+        return 67;
+    }
+
     public function isCandidate(Tokens $tokens): bool
     {
         if (!$tokens->isAllTokenKindsFound([\T_FINAL, \T_FUNCTION])) {

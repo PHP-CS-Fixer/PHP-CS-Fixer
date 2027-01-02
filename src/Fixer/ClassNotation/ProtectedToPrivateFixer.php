@@ -31,7 +31,7 @@ use PhpCsFixer\Tokenizer\TokensAnalyzer;
  */
 final class ProtectedToPrivateFixer extends AbstractFixer
 {
-    private const MODIFIER_KINDS = [\T_PUBLIC, \T_PROTECTED, \T_PRIVATE, \T_FINAL, \T_ABSTRACT, \T_NS_SEPARATOR, \T_STRING, CT::T_NULLABLE_TYPE, CT::T_ARRAY_TYPEHINT, \T_STATIC, CT::T_TYPE_ALTERNATION, CT::T_TYPE_INTERSECTION, CT::T_DISJUNCTIVE_NORMAL_FORM_TYPE_PARENTHESIS_OPEN, CT::T_DISJUNCTIVE_NORMAL_FORM_TYPE_PARENTHESIS_CLOSE, FCT::T_READONLY, FCT::T_PRIVATE_SET, FCT::T_PROTECTED_SET];
+    private const MODIFIER_KINDS = [\T_PUBLIC, \T_PROTECTED, \T_PRIVATE, \T_FINAL, \T_ABSTRACT, \T_NS_SEPARATOR, \T_STRING, CT::T_NULLABLE_TYPE, CT::T_ARRAY_TYPEHINT, \T_STATIC, CT::T_TYPE_ALTERNATION, CT::T_TYPE_INTERSECTION, CT::T_DISJUNCTIVE_NORMAL_FORM_TYPE_PARENTHESIS_OPEN, CT::T_DISJUNCTIVE_NORMAL_FORM_TYPE_PARENTHESIS_CLOSE, FCT::T_READONLY, FCT::T_PRIVATE_SET, FCT::T_PROTECTED_SET, CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PUBLIC, CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PROTECTED, CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PRIVATE];
     private TokensAnalyzer $tokensAnalyzer;
 
     public function getDefinition(): FixerDefinitionInterface
@@ -61,7 +61,7 @@ final class ProtectedToPrivateFixer extends AbstractFixer
      * {@inheritdoc}
      *
      * Must run before OrderedClassElementsFixer, StaticPrivateMethodFixer.
-     * Must run after FinalClassFixer, FinalInternalClassFixer.
+     * Must run after FinalClassFixer, FinalInternalClassFixer, NoUnneededFinalMethodFixer.
      */
     public function getPriority(): int
     {
@@ -117,20 +117,26 @@ final class ProtectedToPrivateFixer extends AbstractFixer
                 }
             } while ($tokens[$previousIndex]->isGivenKind(self::MODIFIER_KINDS));
 
-            if ($isFinal && 'const' === $element['type']) {
-                continue; // Final constants cannot be private
-            }
+            // a final constant, property or method cannot be private; a final constructor can
+            $keepVisibility = $isFinal && ('method' !== $element['type'] || !$this->isConstructor($tokens, $index));
 
-            if (null !== $protectedIndex) {
+            if (null !== $protectedIndex && !$keepVisibility) {
                 $tokens[$protectedIndex] = new Token([\T_PRIVATE, 'private']);
             }
-            if (null !== $protectedPromotedIndex) {
+            if (null !== $protectedPromotedIndex && !$keepVisibility) {
                 $tokens[$protectedPromotedIndex] = new Token([CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PRIVATE, 'private']);
             }
             if (null !== $protectedSetIndex) {
                 $tokens[$protectedSetIndex] = new Token([\T_PRIVATE_SET, 'private(set)']);
             }
         }
+    }
+
+    private function isConstructor(Tokens $tokens, int $functionIndex): bool
+    {
+        $nameIndex = $tokens->getNextMeaningfulToken($functionIndex);
+
+        return '__construct' === strtolower($tokens[$nameIndex]->content);
     }
 
     /**
