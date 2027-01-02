@@ -311,7 +311,7 @@ final class ReturnAssignmentFixer extends AbstractFixer implements ConfigurableF
                 continue; // example: "return 1;"
             }
 
-            if (isset($capturedByReference[$tokens[$returnVarIndex]->getContent()])) {
+            if (isset($capturedByReference[$tokens[$returnVarIndex]->content])) {
                 continue; // example: "$a = new A(function () use (&$a) {}); return $a;"
             }
 
@@ -406,7 +406,7 @@ final class ReturnAssignmentFixer extends AbstractFixer implements ConfigurableF
 
         for ($index = $tokens->getNextTokenOfKind($functionIndex, ['{', [CT::T_USE_LAMBDA]]); $index < $functionOpenIndex; ++$index) {
             if ($tokens[$index]->equals('&')) {
-                $variables[$tokens[$tokens->getNextMeaningfulToken($index)]->getContent()] = true;
+                $variables[$tokens[$tokens->getNextMeaningfulToken($index)]->content] = true;
             }
         }
 
@@ -425,7 +425,7 @@ final class ReturnAssignmentFixer extends AbstractFixer implements ConfigurableF
     ): int {
         $inserted = 0;
         $originalIndent = $tokens[$assignVarIndex - 1]->isWhitespace()
-            ? $tokens[$assignVarIndex - 1]->getContent()
+            ? $tokens[$assignVarIndex - 1]->content
             : null;
 
         // remove the return statement
@@ -439,7 +439,7 @@ final class ReturnAssignmentFixer extends AbstractFixer implements ConfigurableF
 
         // remove no longer needed indentation of the old/remove return statement
         if ($tokens[$returnIndex - 1]->isWhitespace()) {
-            $content = $tokens[$returnIndex - 1]->getContent();
+            $content = $tokens[$returnIndex - 1]->content;
             $fistLinebreakPos = strrpos($content, "\n");
             $content = false === $fistLinebreakPos
                 ? ' '
@@ -461,7 +461,7 @@ final class ReturnAssignmentFixer extends AbstractFixer implements ConfigurableF
         if (
             null !== $originalIndent
             && $tokens[$assignVarIndex - 1]->isWhitespace()
-            && $originalIndent !== $tokens[$assignVarIndex - 1]->getContent()
+            && $originalIndent !== $tokens[$assignVarIndex - 1]->content
         ) {
             $tokens[$assignVarIndex - 1] = new Token([\T_WHITESPACE, $originalIndent]);
         }
@@ -616,7 +616,7 @@ final class ReturnAssignmentFixer extends AbstractFixer implements ConfigurableF
             return false;
         }
 
-        $doc = new DocBlock($tokens[$docIndex]->getContent());
+        $doc = new DocBlock($tokens[$docIndex]->content);
         $annotations = $doc->getAnnotationsOfType(['var', 'psalm-var', 'phpstan-var']);
 
         foreach ($annotations as $annotation) {

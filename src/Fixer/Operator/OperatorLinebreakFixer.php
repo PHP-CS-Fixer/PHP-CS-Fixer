@@ -105,6 +105,16 @@ final class OperatorLinebreakFixer extends AbstractFixer implements Configurable
         );
     }
 
+    /**
+     * {@inheritdoc}
+     *
+     * Must run after MultilineControlStructureConditionFixer.
+     */
+    public function getPriority(): int
+    {
+        return 0;
+    }
+
     public function isCandidate(Tokens $tokens): bool
     {
         return true;
@@ -222,7 +232,7 @@ final class OperatorLinebreakFixer extends AbstractFixer implements Configurable
         $nextIndex = $tokens->getNextMeaningfulToken(max($operatorIndices));
 
         for ($i = $nextIndex - 1; $i > max($operatorIndices); --$i) {
-            if ($tokens[$i]->isWhitespace() && Preg::match('/\R/', $tokens[$i]->getContent())) {
+            if ($tokens[$i]->isWhitespace() && Preg::match('/\R/', $tokens[$i]->content)) {
                 $isWhitespaceBefore = $tokens[$prevIndex]->isWhitespace();
                 $inserts = $this->getReplacementsAndClear($tokens, $operatorIndices, -1);
                 if ($isWhitespaceBefore || $this->isWhitespaceRequired($inserts[\count($inserts) - 1], $tokens[$nextIndex])) {
@@ -247,7 +257,7 @@ final class OperatorLinebreakFixer extends AbstractFixer implements Configurable
         $nextIndex = $tokens->getNonEmptySibling(max($operatorIndices), 1);
 
         for ($i = $prevIndex + 1; $i < max($operatorIndices); ++$i) {
-            if ($tokens[$i]->isWhitespace() && Preg::match('/\R/', $tokens[$i]->getContent())) {
+            if ($tokens[$i]->isWhitespace() && Preg::match('/\R/', $tokens[$i]->content)) {
                 $isWhitespaceAfter = $tokens[$nextIndex]->isWhitespace();
                 $inserts = $this->getReplacementsAndClear($tokens, $operatorIndices, 1);
                 if ($isWhitespaceAfter || $this->isWhitespaceRequired($tokens[$prevIndex], $inserts[0])) {
@@ -301,13 +311,13 @@ final class OperatorLinebreakFixer extends AbstractFixer implements Configurable
             return true;
         }
 
-        return $left->equalsAny(['+', '-', '<']) && str_starts_with($right->getContent(), $left->getContent());
+        return $left->equalsAny(['+', '-', '<']) && str_starts_with($right->content, $left->content);
     }
 
     private function isMultiline(Tokens $tokens, int $indexStart, int $indexEnd): bool
     {
         for ($index = $indexStart; $index <= $indexEnd; ++$index) {
-            if (str_contains($tokens[$index]->getContent(), "\n")) {
+            if (str_contains($tokens[$index]->content, "\n")) {
                 return true;
             }
         }

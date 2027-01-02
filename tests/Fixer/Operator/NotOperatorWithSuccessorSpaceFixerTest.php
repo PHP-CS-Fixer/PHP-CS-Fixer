@@ -72,6 +72,11 @@ final class NotOperatorWithSuccessorSpaceFixerTest extends AbstractFixerTestCase
             '<?php $i = 0; $i--; $foo = !false || ($i && !  /* some comment */ true);',
         ];
 
+        yield 'adjacent operators with mixed spacing' => [
+            '<?php $result = ! ! $a || ! ! $b;',
+            '<?php $result = !!   $a || !   !$b;',
+        ];
+
         yield 'comment case' => [
             '<?php
                 $a=#

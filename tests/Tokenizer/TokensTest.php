@@ -520,10 +520,10 @@ final class TokensTest extends TestCase
         $ampersand = new Token([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, '&']);
         $tokens = Tokens::fromArray([new Token('&'), $ampersand]);
         self::assertSame(1, $tokens->countTokenKind('&'));
-        self::assertNull($tokens[0]->getId());
+        self::assertNull($tokens[0]->id);
 
         $tokens[0] = $ampersand;
-        self::assertNotNull($tokens[0]->getId());
+        self::assertNotNull($tokens[0]->id);
         self::assertSame(0, $tokens->countTokenKind('&'));
     }
 
@@ -558,7 +558,7 @@ final class TokensTest extends TestCase
         $found = $tokens->findGivenKind(\T_CLASS);
         self::assertCount(1, $found);
         self::assertArrayHasKey(1, $found);
-        self::assertSame(\T_CLASS, $found[1]->getId());
+        self::assertSame(\T_CLASS, $found[1]->id);
 
         $found = $tokens->findGivenKind([\T_CLASS, \T_FUNCTION]);
         self::assertCount(2, $found);
@@ -566,15 +566,15 @@ final class TokensTest extends TestCase
         self::assertIsArray($found[\T_CLASS]);
         self::assertCount(1, $found[\T_CLASS]);
         self::assertArrayHasKey(1, $found[\T_CLASS]);
-        self::assertSame(\T_CLASS, $found[\T_CLASS][1]->getId());
+        self::assertSame(\T_CLASS, $found[\T_CLASS][1]->id);
 
         self::assertArrayHasKey(\T_FUNCTION, $found);
         self::assertIsArray($found[\T_FUNCTION]);
         self::assertCount(2, $found[\T_FUNCTION]);
         self::assertArrayHasKey(9, $found[\T_FUNCTION]);
-        self::assertSame(\T_FUNCTION, $found[\T_FUNCTION][9]->getId());
+        self::assertSame(\T_FUNCTION, $found[\T_FUNCTION][9]->id);
         self::assertArrayHasKey(26, $found[\T_FUNCTION]);
-        self::assertSame(\T_FUNCTION, $found[\T_FUNCTION][26]->getId());
+        self::assertSame(\T_FUNCTION, $found[\T_FUNCTION][26]->id);
 
         // test offset and limits of the search
         $found = $tokens->findGivenKind([\T_CLASS, \T_FUNCTION], 10);

@@ -64,6 +64,11 @@ final class PhpUnitAttributesFixer extends AbstractPhpUnitFixer implements Confi
         $this->prepareFixingMap();
     }
 
+    public function isRisky(): bool
+    {
+        return true;
+    }
+
     public function getDefinition(): FixerDefinitionInterface
     {
         $codeSample = <<<'PHP'
@@ -90,6 +95,8 @@ final class PhpUnitAttributesFixer extends AbstractPhpUnitFixer implements Confi
                 new VersionSpecificCodeSample($codeSample, new VersionSpecification(8_00_00)),
                 new VersionSpecificCodeSample($codeSample, new VersionSpecification(8_00_00), ['keep_annotations' => true]),
             ],
+            null,
+            'Risky because even a single attribute on a class or method makes PHPUnit ignore all annotations there. Careful if some annotations are not converted to attributes.',
         );
     }
 
@@ -102,7 +109,7 @@ final class PhpUnitAttributesFixer extends AbstractPhpUnitFixer implements Confi
      * {@inheritdoc}
      *
      * Must run before FullyQualifiedStrictTypesFixer, NoEmptyPhpdocFixer, PhpdocSeparationFixer, PhpdocTrimConsecutiveBlankLineSeparationFixer, PhpdocTrimFixer.
-     * Must run after PhpUnitSizeClassFixer, PhpUnitTestClassRequiresCoversFixer.
+     * Must run after PhpUnitDoesNotPerformAssertionsAnnotationFixer, PhpUnitScenarioAnnotationFixer, PhpUnitSizeClassFixer, PhpUnitTestClassRequiresCoversFixer.
      */
     public function getPriority(): int
     {
@@ -139,7 +146,7 @@ final class PhpUnitAttributesFixer extends AbstractPhpUnitFixer implements Confi
             );
             $annotationScope = $tokens[$targetIndex]->isGivenKind(\T_CLASS) ? 'class' : 'method';
 
-            $docBlock = new DocBlock($tokens[$index]->getContent());
+            $docBlock = new DocBlock($tokens[$index]->content);
 
             $presentAttributes = [];
             foreach (array_reverse($docBlock->getAnnotations()) as $annotation) {
@@ -256,7 +263,7 @@ final class PhpUnitAttributesFixer extends AbstractPhpUnitFixer implements Confi
             if ($token->equals('(') || $token->isGivenKind(CT::T_ATTRIBUTE_CLOSE)) {
                 break;
             }
-            $insertedClassName .= $token->getContent();
+            $insertedClassName .= $token->content;
         }
 
         $fullyQualifiedNameAnalyzer = new FullyQualifiedNameAnalyzer($tokens);

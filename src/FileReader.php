@@ -33,9 +33,7 @@ final class FileReader
     {
         static $instance = null;
 
-        if (null === $instance) {
-            $instance = new self();
-        }
+        $instance ??= new self();
 
         return $instance;
     }
@@ -43,9 +41,7 @@ final class FileReader
     public function read(string $filePath): string
     {
         if ('php://stdin' === $filePath) {
-            if (null === $this->stdinContent) {
-                $this->stdinContent = $this->readRaw($filePath);
-            }
+            $this->stdinContent ??= $this->readRaw($filePath);
 
             return $this->stdinContent;
         }

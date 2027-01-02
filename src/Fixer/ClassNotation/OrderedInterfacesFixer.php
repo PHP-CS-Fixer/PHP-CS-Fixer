@@ -182,7 +182,7 @@ final class OrderedInterfacesFixer extends AbstractFixer implements Configurable
                         break;
                     }
 
-                    $normalized .= str_replace('\\', ' ', $token->getContent());
+                    $normalized .= str_replace('\\', ' ', $token->content);
                     ++$actualInterfaceIndex;
                 }
 
@@ -198,8 +198,8 @@ final class OrderedInterfacesFixer extends AbstractFixer implements Configurable
                     ? \strlen($first['normalized']) - \strlen($second['normalized'])
                     : (
                         true === $this->configuration['case_sensitive']
-                        ? $first['normalized'] <=> $second['normalized']
-                        : strcasecmp($first['normalized'], $second['normalized'])
+                            ? $first['normalized'] <=> $second['normalized']
+                            : strcasecmp($first['normalized'], $second['normalized'])
                     );
 
                 if (self::DIRECTION_DESCEND === $this->configuration[self::OPTION_DIRECTION]) {

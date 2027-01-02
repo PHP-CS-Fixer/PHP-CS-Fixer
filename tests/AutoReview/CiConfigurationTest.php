@@ -326,7 +326,7 @@ final class CiConfigurationTest extends TestCase
             throw new \LogicException("Can't find version - perhaps entry file was modified?");
         }
 
-        $phpVerId = trim(end($sequence)->getContent(), '\'');
+        $phpVerId = trim(end($sequence)->content, '\'');
 
         $niceVer = $this->convertPhpVerIdToNiceVer($phpVerId);
 

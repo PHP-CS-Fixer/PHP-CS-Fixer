@@ -341,7 +341,7 @@ final class BlankLineBeforeStatementFixer extends AbstractFixer implements Confi
     private function getInsertBlankLineIndex(Tokens $tokens, int $index): int
     {
         while ($index > 0) {
-            if ($tokens[$index - 1]->isWhitespace() && substr_count($tokens[$index - 1]->getContent(), "\n") > 1) {
+            if ($tokens[$index - 1]->isWhitespace() && substr_count($tokens[$index - 1]->content, "\n") > 1) {
                 break;
             }
 
@@ -355,7 +355,7 @@ final class BlankLineBeforeStatementFixer extends AbstractFixer implements Confi
                 break;
             }
 
-            if (1 !== substr_count($tokens[$prevIndex - 1]->getContent(), "\n")) {
+            if (1 !== substr_count($tokens[$prevIndex - 1]->content, "\n")) {
                 break;
             }
 
@@ -371,7 +371,7 @@ final class BlankLineBeforeStatementFixer extends AbstractFixer implements Confi
 
         if ($prevNonWhitespaceToken->isComment()) {
             for ($j = $prevNonWhitespace - 1; $j >= 0; --$j) {
-                if (str_contains($tokens[$j]->getContent(), "\n")) {
+                if (str_contains($tokens[$j]->content, "\n")) {
                     return false;
                 }
 
@@ -393,12 +393,12 @@ final class BlankLineBeforeStatementFixer extends AbstractFixer implements Confi
         $lineEnding = $this->whitespacesConfig->getLineEnding();
 
         if ($prevToken->isWhitespace()) {
-            $newlinesCount = substr_count($prevToken->getContent(), "\n");
+            $newlinesCount = substr_count($prevToken->content, "\n");
 
             if (0 === $newlinesCount) {
-                $tokens[$prevIndex] = new Token([\T_WHITESPACE, rtrim($prevToken->getContent(), " \t").$lineEnding.$lineEnding]);
+                $tokens[$prevIndex] = new Token([\T_WHITESPACE, rtrim($prevToken->content, " \t").$lineEnding.$lineEnding]);
             } elseif (1 === $newlinesCount) {
-                $tokens[$prevIndex] = new Token([\T_WHITESPACE, $lineEnding.$prevToken->getContent()]);
+                $tokens[$prevIndex] = new Token([\T_WHITESPACE, $lineEnding.$prevToken->content]);
             }
         } else {
             $tokens->insertAt($index, new Token([\T_WHITESPACE, $lineEnding.$lineEnding]));

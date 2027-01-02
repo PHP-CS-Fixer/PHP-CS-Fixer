@@ -102,7 +102,7 @@ final class PhpdocVarWithoutNameFixer extends AbstractFixer
                 continue;
             }
 
-            $doc = new DocBlock($token->getContent());
+            $doc = new DocBlock($token->content);
 
             $firstLevelLines = $this->getFirstLevelLines($doc);
             $annotations = $doc->getAnnotationsOfType(['type', 'var']);
@@ -137,7 +137,7 @@ final class PhpdocVarWithoutNameFixer extends AbstractFixer
         foreach ($lines as $index => $line) {
             $content = $line->getContent();
 
-            if (Preg::match('/\s*\*\s*}$/', $content)) {
+            if (Preg::match('/\s*\*\s*}\r?$/', $content)) {
                 --$nested;
             }
 
@@ -145,7 +145,7 @@ final class PhpdocVarWithoutNameFixer extends AbstractFixer
                 unset($lines[$index]);
             }
 
-            if (Preg::match('/\s\{$/', $content)) {
+            if (Preg::match('/\s\{\r?$/', $content)) {
                 ++$nested;
             }
         }

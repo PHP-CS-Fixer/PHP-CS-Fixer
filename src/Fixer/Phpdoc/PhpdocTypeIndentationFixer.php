@@ -100,9 +100,9 @@ final class PhpdocTypeIndentationFixer extends AbstractFixer implements Whitespa
                 continue;
             }
 
-            $content = $this->fixDocBlock($token->getContent());
+            $content = $this->fixDocBlock($token->content);
 
-            if ($content !== $token->getContent()) {
+            if ($content !== $token->content) {
                 $tokens[$index] = new Token([\T_DOC_COMMENT, $content]);
             }
         }
@@ -214,16 +214,12 @@ final class PhpdocTypeIndentationFixer extends AbstractFixer implements Whitespa
                     return [];
                 }
 
-                if (null === $level) {
-                    $level = $openBracket['level'];
-                }
+                $level ??= $openBracket['level'];
 
                 $offset += \strlen($closingMatches[0]);
             }
 
-            if (null === $level) {
-                $level = end($openBrackets)['level'] + 1;
-            }
+            $level ??= end($openBrackets)['level'] + 1;
 
             if (!$this->scan(substr($content, $offset), $level, $openBrackets)) {
                 return [];

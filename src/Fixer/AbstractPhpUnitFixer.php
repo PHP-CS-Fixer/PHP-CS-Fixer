@@ -62,7 +62,7 @@ abstract class AbstractPhpUnitFixer extends AbstractFixer
             $index = $tokens->getPrevTokenOfKind($index, [[\T_STRING]]);
 
             // test if "assert" something call
-            $loweredContent = strtolower($tokens[$index]->getContent());
+            $loweredContent = strtolower($tokens[$index]->content);
 
             if (!str_starts_with($loweredContent, 'assert')) {
                 continue;

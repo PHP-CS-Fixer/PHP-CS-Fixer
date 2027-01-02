@@ -300,7 +300,7 @@ final class NativeFunctionInvocationFixer extends AbstractFixer implements Confi
 
             $prevIndex = $tokens->getPrevMeaningfulToken($index);
 
-            if (!$functionFilter($tokens[$index]->getContent()) || $tryToRemove) {
+            if (!$functionFilter($tokens[$index]->content) || $tryToRemove) {
                 if (false === $this->configuration['strict']) {
                     continue;
                 }

@@ -18,6 +18,10 @@ Rules
 -----
 
 - `@PHPUnit9x1Migration:risky <./PHPUnit9x1MigrationRisky.rst>`_
+- `php_unit_attributes <./../rules/php_unit/php_unit_attributes.rst>`_ with config:
+
+  ``['keep_annotations' => true]``
+
 - `php_unit_data_provider_static <./../rules/php_unit/php_unit_data_provider_static.rst>`_ with config:
 
   ``['force' => true]``
