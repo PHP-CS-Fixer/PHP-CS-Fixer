@@ -161,7 +161,7 @@ final class MultilineWhitespaceBeforeSemicolonsFixer extends AbstractFixer imple
                 }
 
                 $content = $previous->content;
-                if (str_starts_with($content, $lineEnding) && $tokens[$index - 2]->isComment()) {
+                if (Preg::match('/^\R/', $content) && $tokens[$index - 2]->isComment()) {
                     // if there is comment between closing parenthesis and semicolon
 
                     // unset whitespace on one side of the semicolon, keep the line break if there is code after the semicolon

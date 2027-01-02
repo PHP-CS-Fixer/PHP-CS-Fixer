@@ -149,6 +149,23 @@ final class MultilineWhitespaceBeforeSemicolonsFixerTest extends AbstractFixerTe
                     ; ?>',
         ];
 
+        yield 'single-line comment before semicolon with CRLF when line ending is LF' => [
+            "<?php\r\n\$foo = 1; // test\r\nbar();",
+            "<?php\r\n\$foo = 1 // test\r\n;\r\nbar();",
+        ];
+
+        yield 'single-line comment before semicolon followed by code in the same line with CRLF when line ending is LF' => [
+            "<?php\r\n\$foo = 1; // test\r\nbar();",
+            "<?php\r\n\$foo = 1 // test\r\n; bar();",
+        ];
+
+        yield 'single-line comment before semicolon with LF when line ending is CRLF' => [
+            "<?php\n\$foo = 1; // test\nbar();",
+            "<?php\n\$foo = 1 // test\n;\nbar();",
+            [],
+            new WhitespacesFixerConfig('    ', "\r\n"),
+        ];
+
         yield [
             '<?php echo(1); // test',
             "<?php echo(1) // test\n;",
