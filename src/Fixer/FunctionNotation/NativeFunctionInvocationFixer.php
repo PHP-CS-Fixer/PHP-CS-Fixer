@@ -292,6 +292,7 @@ final class NativeFunctionInvocationFixer extends AbstractFixer implements Confi
     {
         $functionsAnalyzer = new FunctionsAnalyzer();
 
+        $indicesToRemove = [];
         $tokensToInsert = [];
         for ($index = $start; $index < $end; ++$index) {
             if (!$functionsAnalyzer->isGlobalFunctionUsage($tokens, $index)) {
@@ -313,7 +314,7 @@ final class NativeFunctionInvocationFixer extends AbstractFixer implements Confi
                     continue; // without the leading namespace separator, the call would resolve to another function
                 }
 
-                $tokens->clearTokenAndMergeSurroundingWhitespace($prevIndex);
+                $indicesToRemove[] = $prevIndex;
 
                 continue;
             }
@@ -323,6 +324,10 @@ final class NativeFunctionInvocationFixer extends AbstractFixer implements Confi
             }
 
             $tokensToInsert[$index] = new Token([\T_NS_SEPARATOR, '\\']);
+        }
+
+        foreach ($indicesToRemove as $index) {
+            $tokens->clearTokenAndMergeSurroundingWhitespace($index);
         }
 
         $tokens->insertSlices($tokensToInsert);

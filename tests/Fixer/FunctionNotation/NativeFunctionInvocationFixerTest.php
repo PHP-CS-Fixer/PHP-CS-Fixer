@@ -555,6 +555,12 @@ namespace {
             ['strict' => true],
         ];
 
+        yield 'add, keep and remove leading backslashes in nested calls' => [
+            '<?php namespace Foo; use function Custom\trim; echo strtolower(\strlen(\trim(strtoupper($s))));',
+            '<?php namespace Foo; use function Custom\trim; echo \strtolower(strlen(\trim(\strtoupper($s))));',
+            ['include' => ['strlen']],
+        ];
+
         yield 'strict enabled and function with same name imported from other namespace' => [
             '<?php
                     namespace Foo;
