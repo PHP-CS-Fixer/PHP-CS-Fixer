@@ -111,8 +111,7 @@ final class UnaryOperatorSpacesFixer extends AbstractFixer implements Configurab
             ];
 
         for ($index = $tokens->count() - 1; $index >= 0; --$index) {
-            $token = $tokens[$index];
-            if (!\in_array($token->getId() ?? $token->getContent(), $operatorKinds, true)) {
+            if (!$tokens[$index]->isAnyKind($operatorKinds)) {
                 continue;
             }
 
