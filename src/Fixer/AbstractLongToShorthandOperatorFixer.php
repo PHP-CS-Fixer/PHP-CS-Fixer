@@ -47,7 +47,19 @@ abstract class AbstractLongToShorthandOperatorFixer extends AbstractShortOperato
         '^' => [\T_XOR_EQUAL, '^='],
     ];
 
+    /**
+     * @var non-empty-list<int|string>
+     */
+    private array $operatorKinds;
+
     private TokensAnalyzer $tokensAnalyzer;
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $this->operatorKinds = [...array_keys(self::OPERATORS), FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG];
+    }
 
     /**
      * {@inheritdoc}
@@ -61,7 +73,7 @@ abstract class AbstractLongToShorthandOperatorFixer extends AbstractShortOperato
 
     public function isCandidate(Tokens $tokens): bool
     {
-        return $tokens->isAnyTokenKindsFound([...array_keys(self::OPERATORS), FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG]);
+        return $tokens->isAnyTokenKindsFound($this->operatorKinds);
     }
 
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
@@ -73,8 +85,7 @@ abstract class AbstractLongToShorthandOperatorFixer extends AbstractShortOperato
 
     protected function isOperatorTokenCandidate(Tokens $tokens, int $index): bool
     {
-        $token = $tokens[$index];
-        if (!isset(self::OPERATORS[$token->getContent()]) || ($token->isArray() && !$token->equals('&'))) {
+        if (!$tokens[$index]->isAnyKind($this->operatorKinds)) {
             return false;
         }
 

@@ -137,6 +137,11 @@ final class LongToShorthandOperatorFixerTest extends AbstractFixerTestCase
             '<?php $flags = $flags &$mask;',
         ];
 
+        yield 'bitwise and followed by a literal' => [
+            '<?php $flags &= 1;',
+            '<?php $flags = $flags & 1;',
+        ];
+
         yield 'minimal' => [
             '<?php $a += 1;',
             '<?php $a=$a+1;',
