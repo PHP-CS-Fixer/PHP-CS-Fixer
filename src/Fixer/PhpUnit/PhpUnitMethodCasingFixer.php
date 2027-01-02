@@ -216,12 +216,13 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
             $functionNames[] = $tokens[$functionNameIndex]->content;
         }
 
+        $fullyQualifiedNameAnalyzer = new FullyQualifiedNameAnalyzer($tokens);
         foreach (array_keys($functionNameIndices) as $index) {
             if (!$this->isTestMethod($tokens, $index)) {
                 continue;
             }
 
-            $this->updateDependsAttributes($tokens, $index, $functionNames);
+            $this->updateDependsAttributes($tokens, $index, $functionNames, $fullyQualifiedNameAnalyzer);
 
             $docBlockIndex = $this->getDocBlockIndex($tokens, $index);
 
@@ -365,14 +366,12 @@ final class PhpUnitMethodCasingFixer extends AbstractPhpUnitFixer implements Con
     /**
      * @param list<string> $functionNames
      */
-    private function updateDependsAttributes(Tokens $tokens, int $index, array $functionNames): void
+    private function updateDependsAttributes(Tokens $tokens, int $index, array $functionNames, FullyQualifiedNameAnalyzer $fullyQualifiedNameAnalyzer): void
     {
         $attributeIndex = $tokens->getPrevTokenOfKind($index, ['{', [FCT::T_ATTRIBUTE]]);
         if (!$tokens[$attributeIndex]->isGivenKind(FCT::T_ATTRIBUTE)) {
             return;
         }
-
-        $fullyQualifiedNameAnalyzer = new FullyQualifiedNameAnalyzer($tokens);
 
         foreach (AttributeAnalyzer::collect($tokens, $attributeIndex) as $attributeAnalysis) {
             foreach ($attributeAnalysis->getAttributes() as $attribute) {

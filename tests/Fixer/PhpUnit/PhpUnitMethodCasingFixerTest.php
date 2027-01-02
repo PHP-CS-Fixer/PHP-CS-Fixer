@@ -456,6 +456,27 @@ final class PhpUnitMethodCasingFixerTest extends AbstractFixerTestCase
             }',
         ];
 
+        yield 'aliased Depends attribute on consecutive methods' => [
+            '<?php
+            use PHPUnit\Framework\Attributes\Depends as RequiresTest;
+            class MyTest extends \PHPUnit\Framework\TestCase {
+                public function testFirst() {}
+                #[RequiresTest("testFirst")]
+                public function testSecond() {}
+                #[RequiresTest("testSecond")]
+                public function testThird() {}
+            }',
+            '<?php
+            use PHPUnit\Framework\Attributes\Depends as RequiresTest;
+            class MyTest extends \PHPUnit\Framework\TestCase {
+                public function test_first() {}
+                #[RequiresTest("test_first")]
+                public function test_second() {}
+                #[RequiresTest("test_second")]
+                public function test_third() {}
+            }',
+        ];
+
         yield 'Depends attribute' => [
             '<?php
             use PHPUnit\Framework\Attributes\Depends;
