@@ -63,7 +63,7 @@ final class MagicConstantCasingFixer extends AbstractFixer
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         foreach ($tokens as $index => $token) {
-            $tokenId = $token->getId();
+            $tokenId = $token->id;
 
             if (null === $tokenId || !isset(self::MAGIC_CONSTANTS[$tokenId])) {
                 continue;

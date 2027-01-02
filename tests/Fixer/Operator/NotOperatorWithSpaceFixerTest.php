@@ -48,6 +48,11 @@ final class NotOperatorWithSpaceFixerTest extends AbstractFixerTestCase
     public static function provideFixCases(): iterable
     {
         yield [
+            '<?php $result = ( ! ! $value);',
+            '<?php $result = (!!$value);',
+        ];
+
+        yield [
             '<?php $i = 0; $i++; ++$i; $foo = ! false || ( ! true);',
             '<?php $i = 0; $i++; ++$i; $foo = !false || (!true);',
         ];

@@ -139,7 +139,7 @@ final class NoNullPropertyInitializationFixer extends AbstractFixer
                     ) {
                         for ($i = $varTokenIndex + 1; $i <= $index; ++$i) {
                             if (
-                                !($tokens[$i]->isWhitespace() && str_contains($tokens[$i]->getContent(), "\n"))
+                                !($tokens[$i]->isWhitespace() && str_contains($tokens[$i]->content, "\n"))
                                 && !$tokens[$i]->isComment()
                             ) {
                                 $tokens->clearAt($i);

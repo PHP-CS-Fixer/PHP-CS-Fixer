@@ -203,7 +203,7 @@ final class SingleClassElementPerStatementFixer extends AbstractFixer implements
         $divisionContent = null;
 
         if ($tokens[$startIndex - 1]->isWhitespace()) {
-            $divisionContent = $tokens[$startIndex - 1]->getContent();
+            $divisionContent = $tokens[$startIndex - 1]->content;
 
             if (Preg::match('#(\n|\r\n)#', $divisionContent, $matches)) {
                 $divisionContent = $matches[0].trim($divisionContent, "\r\n");

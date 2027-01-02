@@ -124,7 +124,7 @@ final class ConstantCaseFixer extends AbstractFixer implements ConfigurableFixer
                 continue;
             }
 
-            $tokens[$index] = new Token([$token->getId(), ($this->fixFunction)($token->getContent())]);
+            $tokens[$index] = new Token([$token->id, ($this->fixFunction)($token->content)]);
         }
     }
 }

@@ -20,6 +20,7 @@ env:
 jobs:
   # jobs can't use env.* as part of job definitions, so we need a `setup` job to pass such values via outputs
   setup:
+    name: Setup
     runs-on: ubuntu-slim
     outputs:
       PHP_MAX: ${{ steps.set-version.outputs.PHP_MAX }}

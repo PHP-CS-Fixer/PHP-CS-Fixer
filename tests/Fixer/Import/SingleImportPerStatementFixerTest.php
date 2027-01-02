@@ -364,6 +364,43 @@ use Space\Models\ {
         yield [
             '<?php $foo = new class(function () use ($a, $b): void {}) {};',
         ];
+
+        yield 'group import with a function directly after the brace' => [
+            <<<'PHP'
+                <?php
+                use function Foo\bar;
+                use Foo\Baz;
+                PHP,
+            <<<'PHP'
+                <?php
+                use Foo\{function bar, Baz};
+                PHP,
+        ];
+
+        yield 'group import with a constant directly after the brace' => [
+            <<<'PHP'
+                <?php
+                use const Foo\BAR;
+                use Foo\Baz;
+                PHP,
+            <<<'PHP'
+                <?php
+                use Foo\{const BAR, Baz};
+                PHP,
+        ];
+
+        yield 'group import with functions and constants directly after the comma' => [
+            <<<'PHP'
+                <?php
+                use Foo\Bar;
+                use function Foo\baz as qux;
+                use const Foo\Bar\QUUX;
+                PHP,
+            <<<'PHP'
+                <?php
+                use Foo\{Bar,function baz as qux,const Bar\QUUX,};
+                PHP,
+        ];
     }
 
     /**

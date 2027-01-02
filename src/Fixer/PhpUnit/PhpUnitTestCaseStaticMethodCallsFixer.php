@@ -590,7 +590,7 @@ final class PhpUnitTestCaseStaticMethodCallsFixer extends AbstractPhpUnitFixer i
                 }
             }
 
-            if (!$tokens[$index]->isGivenKind(\T_STRING) || !isset(self::METHODS[$tokens[$index]->getContent()])) {
+            if (!$tokens[$index]->isGivenKind(\T_STRING) || !isset(self::METHODS[$tokens[$index]->content])) {
                 continue;
             }
 
@@ -606,7 +606,7 @@ final class PhpUnitTestCaseStaticMethodCallsFixer extends AbstractPhpUnitFixer i
                 continue;
             }
 
-            $methodName = $tokens[$index]->getContent();
+            $methodName = $tokens[$index]->content;
 
             if (isset($this->configuration['methods'][$methodName])) {
                 $callType = $this->configuration['methods'][$methodName];

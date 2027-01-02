@@ -135,7 +135,7 @@ final class UseArrowFunctionsFixer extends AbstractFixer
                     null !== $useStart
                     && $tokens[$i]->isComment()
                     && (
-                        ($i === $useStart - 1 && !str_starts_with($tokens[$i]->getContent(), '/*'))
+                        ($i === $useStart - 1 && !str_starts_with($tokens[$i]->content, '/*'))
                         || ($i > $useStart && $i < $useEnd)
                     )
                 ) {
