@@ -95,8 +95,8 @@ final class NoEmptyCommentFixer extends AbstractFixer
      */
     private function getCommentBlock(Tokens $tokens, int $index): array
     {
-        $commentType = $this->getCommentType($tokens[$index]->getContent());
-        $empty = $this->isEmptyComment($tokens[$index]->getContent());
+        $commentType = $this->getCommentType($tokens[$index]->content);
+        $empty = $this->isEmptyComment($tokens[$index]->content);
 
         if (self::TYPE_SLASH_ASTERISK === $commentType) {
             return [
@@ -112,12 +112,12 @@ final class NoEmptyCommentFixer extends AbstractFixer
 
         for (; $index < $count; ++$index) {
             if ($tokens[$index]->isComment()) {
-                if ($commentType !== $this->getCommentType($tokens[$index]->getContent())) {
+                if ($commentType !== $this->getCommentType($tokens[$index]->content)) {
                     break;
                 }
 
                 if ($empty) { // don't retest if already known the block not being empty
-                    $empty = $this->isEmptyComment($tokens[$index]->getContent());
+                    $empty = $this->isEmptyComment($tokens[$index]->content);
                 }
 
                 continue;
@@ -152,7 +152,7 @@ final class NoEmptyCommentFixer extends AbstractFixer
     {
         $lineCount = 0;
         for ($i = $whiteStart; $i < $whiteEnd; ++$i) {
-            $lineCount += Preg::matchAll('/\R/u', $tokens[$i]->getContent());
+            $lineCount += Preg::matchAll('/\R/u', $tokens[$i]->content);
         }
 
         return $lineCount;

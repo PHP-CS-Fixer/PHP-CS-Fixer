@@ -90,8 +90,8 @@ final class RuleSetDocumentationGenerator
         }
 
         $rules = $definition instanceof AutomaticRuleSetDefinitionInterface
-                ? $definition->getRulesCandidates()
-                : $definition->getRules();
+            ? $definition->getRulesCandidates()
+            : $definition->getRules();
 
         if ([] !== self::HIDDEN_RULE_SETS) { // @phpstan-ignore-line
             foreach (self::HIDDEN_RULE_SETS as $hiddenRuleSet) {

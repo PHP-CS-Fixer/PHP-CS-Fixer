@@ -107,7 +107,7 @@ final class ClassKeywordRemoveFixer extends AbstractFixer implements DeprecatedF
                     break;
                 }
 
-                $import .= $tokens[$index]->getContent();
+                $import .= $tokens[$index]->content;
             }
 
             // Imports group (PHP 7 spec)
@@ -127,7 +127,7 @@ final class ClassKeywordRemoveFixer extends AbstractFixer implements DeprecatedF
                 }
             } elseif ($tokens[$index]->isGivenKind(\T_AS)) {
                 $aliasIndex = $tokens->getNextMeaningfulToken($index);
-                $alias = $tokens[$aliasIndex]->getContent();
+                $alias = $tokens[$aliasIndex]->content;
                 $this->imports[$alias] = $import;
             } else {
                 $this->imports[] = $import;
@@ -207,7 +207,7 @@ final class ClassKeywordRemoveFixer extends AbstractFixer implements DeprecatedF
         }
 
         for ($i = $classBeginIndex; $i <= $classIndex; ++$i) {
-            if (!$tokens[$i]->isComment() && !($tokens[$i]->isWhitespace() && str_contains($tokens[$i]->getContent(), "\n"))) {
+            if (!$tokens[$i]->isComment() && !($tokens[$i]->isWhitespace() && str_contains($tokens[$i]->content, "\n"))) {
                 $tokens->clearAt($i);
             }
         }

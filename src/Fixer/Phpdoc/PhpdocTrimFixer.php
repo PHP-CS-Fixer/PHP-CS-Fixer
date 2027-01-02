@@ -74,7 +74,7 @@ final class PhpdocTrimFixer extends AbstractFixer
                 continue;
             }
 
-            $content = $token->getContent();
+            $content = $token->content;
             $content = $this->fixStart($content);
             // we need re-parse the docblock after fixing the start before
             // fixing the end in order for the lines to be correctly indexed

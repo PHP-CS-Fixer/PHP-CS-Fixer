@@ -187,7 +187,7 @@ class Foo {
         $tokens = Tokens::fromCode($code);
 
         foreach ($tokens as $index => $token) {
-            if ('&' === $token->getContent()) {
+            if ('&' === $token->content) {
                 self::assertSame($expected, $analyzer->isReference($tokens, $index));
             }
         }

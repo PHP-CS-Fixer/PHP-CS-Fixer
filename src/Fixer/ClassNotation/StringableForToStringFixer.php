@@ -213,7 +213,7 @@ final class StringableForToStringFixer extends AbstractFixer
 
                 continue;
             }
-            $interface .= $tokens[$index]->getContent();
+            $interface .= $tokens[$index]->content;
         }
         if ('' !== $interface) {
             $interfaces[] = strtolower($interface);

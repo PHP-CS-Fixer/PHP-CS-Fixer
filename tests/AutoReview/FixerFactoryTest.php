@@ -603,6 +603,9 @@ final class FixerFactoryTest extends TestCase
             'modifier_keywords' => [
                 'class_attributes_separation',
             ],
+            'multiline_control_structure_condition' => [
+                'operator_linebreak',
+            ],
             'multiline_promoted_properties' => [
                 'braces_position',
                 'trailing_comma_in_multiline',
@@ -687,6 +690,7 @@ final class FixerFactoryTest extends TestCase
                 'method_argument_space',
             ],
             'no_multiple_statements_per_line' => [
+                'blank_line_between_statement_groups',
                 'braces_position',
                 'curly_braces_position',
             ],
@@ -734,6 +738,9 @@ final class FixerFactoryTest extends TestCase
                 'no_useless_return',
                 'return_assignment',
                 'simplified_if_return',
+            ],
+            'no_unneeded_final_method' => [
+                'protected_to_private',
             ],
             'no_unneeded_import_alias' => [
                 'no_singleline_whitespace_before_semicolons',
@@ -834,6 +841,10 @@ final class FixerFactoryTest extends TestCase
                 'php_unit_assert_new_names',
                 'php_unit_dedicate_assert_internal_type',
             ],
+            'php_unit_does_not_perform_assertions_annotation' => [
+                'no_empty_phpdoc',
+                'php_unit_attributes',
+            ],
             'php_unit_fqcn_annotation' => [
                 'no_unused_imports',
                 'phpdoc_order_by_value',
@@ -842,12 +853,20 @@ final class FixerFactoryTest extends TestCase
                 'final_internal_class',
                 'phpdoc_separation',
             ],
+            'php_unit_method_casing' => [
+                'php_unit_data_provider_name',
+            ],
             'php_unit_namespaced' => [
                 'no_unneeded_import_alias',
             ],
             'php_unit_no_expectation_annotation' => [
                 'no_empty_phpdoc',
                 'php_unit_expectation',
+            ],
+            'php_unit_scenario_annotation' => [
+                'php_unit_attributes',
+                'php_unit_method_casing',
+                'php_unit_test_annotation',
             ],
             'php_unit_size_class' => [
                 'php_unit_attributes',
@@ -879,6 +898,9 @@ final class FixerFactoryTest extends TestCase
             'phpdoc_list_type' => [
                 'phpdoc_no_duplicate_types',
                 'phpdoc_types_order',
+            ],
+            'phpdoc_multiline_shape' => [
+                'phpdoc_trailing_comma_in_multiline_shape',
             ],
             'phpdoc_no_access' => [
                 'no_empty_phpdoc',
@@ -1006,6 +1028,7 @@ final class FixerFactoryTest extends TestCase
             ],
             'single_trait_insert_per_statement' => [
                 'braces',
+                'class_attributes_separation',
                 'space_after_semicolon',
             ],
             'spaces_inside_parentheses' => [

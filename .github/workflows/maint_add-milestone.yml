@@ -3,7 +3,7 @@ name: Maintenance
 on:
   issues:
     types: [labeled]
-  pull_request_target:
+  pull_request_target: ## DO NOT checkout code, as it will come from fork but run on origin permissions
     types: [labeled]
 
 permissions:

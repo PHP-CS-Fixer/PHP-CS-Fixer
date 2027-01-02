@@ -84,7 +84,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
      *     function?: list<non-empty-string>
      * }
      */
-    private ?array $discoveredSymbols;
+    private ?array $discoveredSymbols = null;
 
     /**
      * @var array<int<0, max>, array<string, true>>
@@ -335,7 +335,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
 
                 $fullName = ltrim($use->getFullName(), '\\');
                 \assert('' !== $fullName);
-                $uses[$use->getHumanFriendlyType()][$fullName] = $use->getShortName();
+                $uses[$use->getHumanFriendlyType()][$use->getShortName()] = $fullName; // keyed by short name, because a symbol can be imported with several aliases
                 $lastUse = $use;
             }
 
@@ -392,11 +392,11 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                         $this->fixExtendsImplements($tokens, $index, $uses, $namespaceName);
                     } elseif ($token->isGivenKind([\T_INSTANCEOF, \T_NEW, CT::T_USE_TRAIT, CT::T_TYPE_COLON])) {
                         $this->fixNextName($tokens, $index, $uses, $namespaceName);
-                    } elseif ($discoverSymbolsPhase && $token->isGivenKind(\T_COMMENT) && Preg::match('/#\[\s*('.self::REGEX_CLASS.')/', $token->getContent(), $matches)) { // @TODO: drop when PHP 8.0+ is required
+                    } elseif ($discoverSymbolsPhase && $token->isGivenKind(\T_COMMENT) && Preg::match('/#\[\s*('.self::REGEX_CLASS.')/', $token->content, $matches)) { // @TODO: drop when PHP 8.0+ is required
                         $attributeClass = $matches[1];
                         $this->determineShortType($attributeClass, 'class', $uses, $namespaceName);
                     } elseif ($token->isGivenKind(\T_DOC_COMMENT)) {
-                        Preg::matchAll('/\*\h*@(?:psalm-|phpstan-)?(?:template(?:-covariant|-contravariant)?|(?:import-)?type)\h+('.TypeExpression::REGEX_IDENTIFIER.')(?!\S)/i', $token->getContent(), $matches);
+                        Preg::matchAll('/\*\h*@(?:psalm-|phpstan-)?(?:template(?:-covariant|-contravariant)?|(?:import-)?type)\h+('.TypeExpression::REGEX_IDENTIFIER.')(?!\S)/i', $token->content, $matches);
                         foreach ($matches[1] as $reservedIdentifier) {
                             $this->reservedIdentifiersByLevel[$openedCurlyBrackets + 1][$reservedIdentifier] = true;
                         }
@@ -418,7 +418,13 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                 if (null !== $lastUse) {
                     $atIndex = $lastUse->getEndIndex() + 1;
                 } elseif (0 !== $namespace->getEndIndex()) {
-                    $atIndex = $namespace->getEndIndex() + 1;
+                    $atIndex = $namespace->getEndIndex();
+
+                    if ($tokens[$atIndex]->isGivenKind(\T_CLOSE_TAG)) {
+                        $atIndex = $tokens->getNextTokenOfKind($atIndex, [[\T_OPEN_TAG], [\T_OPEN_TAG_WITH_ECHO]]);
+                    }
+
+                    ++$atIndex;
                 } else {
                     $firstTokenIndex = $tokens->getNextMeaningfulToken($namespace->getScopeStartIndex());
                     if (null !== $firstTokenIndex && $tokens[$firstTokenIndex]->isGivenKind(\T_DECLARE)) {
@@ -450,7 +456,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
         $this->cacheUseShortNameByNormalizedName = [];
 
         foreach ($uses as $kind => $kindUses) {
-            foreach ($kindUses as $useLongName => $useShortName) {
+            foreach ($kindUses as $useShortName => $useLongName) {
                 $this->cacheUseNameByShortNameLower[$kind][strtolower($useShortName)] = $useLongName;
                 $this->cacheUseShortNameByName[$kind][$useLongName] = $useShortName;
 
@@ -619,12 +625,12 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                 }
             }
 
-            foreach ($uses[$kind] ?? [] as $useLongName => $useShortName) {
+            foreach ($uses[$kind] ?? [] as $useShortName => $useLongName) {
                 $discoveredFqcnByShortNameLower[$kind][strtolower($useShortName)] = $useLongName;
             }
 
             $useByShortNameLower = [];
-            foreach ($uses[$kind] ?? [] as $useShortName) {
+            foreach (array_keys($uses[$kind] ?? []) as $useShortName) {
                 $useByShortNameLower[strtolower($useShortName)] = true;
             }
 
@@ -660,7 +666,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                 }
             }
 
-            foreach ($uses[$kind] ?? [] as $useLongName => $useShortName) {
+            foreach ($uses[$kind] ?? [] as $useShortName => $useLongName) {
                 $discoveredLongName = $discoveredFqcnByShortNameLower[$kind][strtolower($useShortName)] ?? null;
                 if (strtolower($discoveredLongName) === strtolower($useLongName)) {
                     unset($discoveredFqcnByShortNameLower[$kind][strtolower($useShortName)]);
@@ -677,7 +683,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                         continue; // symbols are never shortened to a reserved name, so the import would be unused or would clash with a class of the same name
                     }
 
-                    $uses[$kind][$fqcn] = $shortEndName;
+                    $uses[$kind][$shortEndName] = $fqcn;
                     $symbolsForImport[$importType][$shortEndName] = $fqcn;
                 }
             }
@@ -724,7 +730,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
         }
 
         $phpDoc = $tokens[$index];
-        $phpDocContent = $phpDoc->getContent();
+        $phpDocContent = $phpDoc->content;
         $phpDocContentNew = Preg::replaceCallback('/([*{]\h*@)(\S+)(\h+)('.TypeExpression::REGEX_TYPES.')(?!(?!\})\S)/', function ($matches) use ($allowedTags, $uses, $namespaceName) {
             if (!\in_array($matches[2], $allowedTags, true) || ('see' === $matches[2] && str_ends_with($matches[4], '()'))) {
                 return $matches[0];
@@ -773,7 +779,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
             }
 
             $newTypeValue = implode('', \array_map(
-                static fn (Token $token): string => $token->getContent(),
+                static fn (Token $token): string => $token->content,
                 $shortTokens,
             ));
 
@@ -799,7 +805,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
             return $function;
         }
 
-        return $shortTokens[0]->getContent();
+        return $shortTokens[0]->content;
     }
 
     /**
@@ -868,7 +874,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
         }
 
         /** @var non-empty-string $name */
-        $name = $tokens[$nameIndex]->getContent();
+        $name = $tokens[$nameIndex]->content;
         $this->discoveredSymbols['function'][] = $name;
     }
 
@@ -895,9 +901,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                     break;
                 }
             } else {
-                if (null === $typeStartIndex) {
-                    $typeStartIndex = $index;
-                }
+                $typeStartIndex ??= $index;
                 $typeEndIndex = $index;
             }
 
@@ -929,9 +933,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                     break;
                 }
             } else {
-                if (null === $typeStartIndex) {
-                    $typeStartIndex = $index;
-                }
+                $typeStartIndex ??= $index;
                 $typeEndIndex = $index;
             }
 
@@ -965,15 +967,13 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
 
         while (true) {
             $index = $tokens->getPrevMeaningfulToken($index);
-            if ($tokens[$index]->isObjectOperator()) {
+            if ($tokens[$index]->isObjectOperator() || $tokens[$index]->isGivenKind(\T_DOUBLE_COLON)) {
                 break;
             }
 
             if ($tokens[$index]->isGivenKind([\T_STRING, \T_NS_SEPARATOR])) {
                 $typeStartIndex = $index;
-                if (null === $typeEndIndex) {
-                    $typeEndIndex = $index;
-                }
+                $typeEndIndex ??= $index;
             } else {
                 if (null !== $typeEndIndex) {
                     $this->shortenClassIfPossible($tokens, $typeStartIndex, $typeEndIndex, $uses, $namespaceName);
@@ -996,9 +996,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
             $index = $tokens->getNextMeaningfulToken($index);
 
             if ($tokens[$index]->isGivenKind([\T_STRING, \T_NS_SEPARATOR])) {
-                if (null === $typeStartIndex) {
-                    $typeStartIndex = $index;
-                }
+                $typeStartIndex ??= $index;
                 $typeEndIndex = $index;
             } else {
                 if (null !== $typeStartIndex) {
@@ -1092,6 +1090,14 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
             return null;
         }
 
+        $firstPart = explode('\\', $typeName, 2)[0];
+        if (
+            isset($uses[self::getImportKindOfFirstPart($typeName, $importKind)][$firstPart])
+            && substr_count($shortenedType, '\\') === substr_count($typeName, '\\')
+        ) {
+            return null; // the symbol is imported with several aliases, keep the one that is used
+        }
+
         return $this->namespacedStringToTokens($shortenedType);
     }
 
@@ -1159,9 +1165,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                 continue;
             }
 
-            if (null === $typeStartIndex) {
-                $typeStartIndex = $index;
-            }
+            $typeStartIndex ??= $index;
             $typeEndIndex = $index;
 
             $index = $tokens->getNextMeaningfulToken($index);

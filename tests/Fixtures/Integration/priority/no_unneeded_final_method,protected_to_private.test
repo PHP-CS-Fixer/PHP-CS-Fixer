@@ -1,0 +1,17 @@
+--TEST--
+Integration of fixers: no_unneeded_final_method,protected_to_private.
+--RULESET--
+{"no_unneeded_final_method": true, "protected_to_private": true}
+--EXPECT--
+<?php
+final class Foo
+{
+    private function bar() {}
+}
+
+--INPUT--
+<?php
+final class Foo
+{
+    final protected function bar() {}
+}

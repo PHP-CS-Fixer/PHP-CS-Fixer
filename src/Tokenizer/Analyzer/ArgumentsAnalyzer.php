@@ -115,7 +115,7 @@ final class ArgumentsAnalyzer
             // A direct placeholder ends the argument, even when named. A nested call ends with ")".
             $index = $tokens->getPrevMeaningfulToken($argumentEnd + 1);
 
-            if ($tokens[$index]->isGivenKind([CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER, CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS])) {
+            if ($tokens[$index]->isAnyKind([CT::T_PARTIAL_FUNCTION_APPLICATION_PLACEHOLDER, CT::T_PARTIAL_FUNCTION_APPLICATION_ELLIPSIS])) {
                 return true;
             }
         }
@@ -166,7 +166,7 @@ final class ArgumentsAnalyzer
                 }
                 $sawName = true;
                 $info['name_index'] = $index;
-                $info['name'] = $token->getContent();
+                $info['name'] = $token->content;
 
                 continue;
             }
@@ -176,11 +176,11 @@ final class ArgumentsAnalyzer
             }
 
             if ($sawName) {
-                $info['default'] .= $token->getContent();
+                $info['default'] .= $token->content;
             } else {
                 $info['type_index_start'] = ($info['type_index_start'] > 0) ? $info['type_index_start'] : $index;
                 $info['type_index_end'] = $index;
-                $info['type'] .= $token->getContent();
+                $info['type'] .= $token->content;
             }
         }
 
@@ -202,7 +202,7 @@ final class ArgumentsAnalyzer
     private function hasArgumentStartingWith(Tokens $tokens, array $arguments, int $kind): bool
     {
         foreach (array_keys($arguments) as $start) {
-            if ($tokens[$tokens->getNextMeaningfulToken($start - 1)]->isGivenKind($kind)) {
+            if ($tokens[$tokens->getNextMeaningfulToken($start - 1)]->kind === $kind) {
                 return true;
             }
         }

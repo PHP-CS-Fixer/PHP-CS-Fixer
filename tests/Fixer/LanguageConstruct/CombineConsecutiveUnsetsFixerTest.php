@@ -178,6 +178,16 @@ final class CombineConsecutiveUnsetsFixerTest extends AbstractFixerTestCase
                 unset($array2["bar2"],);',
         ];
 
+        yield 'trailing commas in more than two unsets' => [
+            '<?php unset($a,$b,$c,);  foo();',
+            '<?php unset($a,); unset($b,); unset($c,);foo();',
+        ];
+
+        yield 'trailing comma in an unset in the middle' => [
+            '<?php unset($a, $b,$c);  ',
+            '<?php unset($a); unset($b,); unset($c);',
+        ];
+
         yield 'previous unset is a braceless body: if' => [
             '<?php
                 if ($c)

@@ -43,7 +43,7 @@ final class ClassConstantTransformer extends AbstractTransformer
     public function process(Tokens $tokens): void
     {
         foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind([\T_CLASS, \T_STRING]) || 0 !== strcasecmp($token->getContent(), 'class')) {
+            if (!$token->isAnyKind([\T_CLASS, \T_STRING]) || 0 !== strcasecmp($token->content, 'class')) {
                 continue;
             }
 
@@ -51,7 +51,7 @@ final class ClassConstantTransformer extends AbstractTransformer
             $prevToken = $tokens[$prevIndex];
 
             if ($prevToken->isGivenKind(\T_DOUBLE_COLON)) {
-                $tokens[$index] = new Token([CT::T_CLASS_CONSTANT, $token->getContent()]);
+                $tokens[$index] = new Token([CT::T_CLASS_CONSTANT, $token->content]);
             }
         }
     }

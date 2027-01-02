@@ -69,21 +69,21 @@ final class PhpdocVarAnnotationCorrectOrderFixer extends AbstractFixer
                 continue;
             }
 
-            if (!str_contains(strtolower($token->getContent()), strtolower('@var')) && !str_contains(strtolower($token->getContent()), strtolower('@type'))) {
+            if (!str_contains(strtolower($token->content), strtolower('@var')) && !str_contains(strtolower($token->content), strtolower('@type'))) {
                 continue;
             }
 
             $newContent = Preg::replace(
                 '/(@(?:type|var)\s*)(\$\S+)(\h+)([^\$](?:[^<\s]|<[^>]*>)*)(\s|\*)/i',
                 '$1$4$3$2$5',
-                $token->getContent(),
+                $token->content,
             );
 
-            if ($newContent === $token->getContent()) {
+            if ($newContent === $token->content) {
                 continue;
             }
 
-            $tokens[$index] = new Token([$token->getId(), $newContent]);
+            $tokens[$index] = new Token([$token->id, $newContent]);
         }
     }
 }

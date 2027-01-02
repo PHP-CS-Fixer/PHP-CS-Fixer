@@ -159,7 +159,7 @@ final class TypesSpacesFixer extends AbstractFixer implements ConfigurableFixerI
             return 1;
         }
 
-        if (' ' !== $tokens[$index]->getContent() && !Preg::match('/\R/', $tokens[$index]->getContent())) {
+        if (' ' !== $tokens[$index]->content && !Preg::match('/\R/', $tokens[$index]->content)) {
             $tokens[$index] = new Token([\T_WHITESPACE, ' ']);
         }
 
@@ -168,7 +168,7 @@ final class TypesSpacesFixer extends AbstractFixer implements ConfigurableFixerI
 
     private function ensureNoSpace(Tokens $tokens, int $index): void
     {
-        if ($tokens[$index]->isWhitespace() && !Preg::match('/\R/', $tokens[$index]->getContent())) {
+        if ($tokens[$index]->isWhitespace() && !Preg::match('/\R/', $tokens[$index]->content)) {
             $tokens->clearAt($index);
         }
     }
