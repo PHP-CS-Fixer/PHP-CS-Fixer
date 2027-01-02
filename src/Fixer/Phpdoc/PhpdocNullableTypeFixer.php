@@ -154,6 +154,7 @@ final class PhpdocNullableTypeFixer extends AbstractFixer implements Configurabl
     {
         if (self::OPTION_SYNTAX_UNION === $this->configuration['syntax']) {
             $typeExpression = $this->removeRedundantNullableSyntaxFromUnions($typeExpression);
+            $typeExpression = $this->parenthesizeNullableReturnTypesOfCallables($typeExpression);
         }
 
         return $typeExpression->mapTypes(function (TypeExpression $type): TypeExpression {
@@ -204,6 +205,27 @@ final class PhpdocNullableTypeFixer extends AbstractFixer implements Configurabl
             }
 
             return new TypeExpression(implode('|', $types), null, []);
+        });
+    }
+
+    private function parenthesizeNullableReturnTypesOfCallables(TypeExpression $typeExpression): TypeExpression
+    {
+        return $typeExpression->mapTypes(static function (TypeExpression $type): TypeExpression {
+            if ($type->isCompositeType()) {
+                return $type;
+            }
+
+            $value = $type->toString();
+
+            Preg::match('/^'.TypeExpression::REGEX_TYPES.'$/', $value, $matches);
+
+            $returnType = $matches['callable_return'] ?? '';
+
+            if (!str_starts_with($returnType, '?')) {
+                return $type;
+            }
+
+            return new TypeExpression(substr($value, 0, -\strlen($returnType)).'('.$returnType.')', null, []);
         });
     }
 
