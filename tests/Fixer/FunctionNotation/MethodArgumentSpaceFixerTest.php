@@ -865,6 +865,23 @@ EOTXTb
 }",
         ];
 
+        yield 'space nested calls without changing line breaks after commas' => [
+            '<?php foo(bar(1, 2), baz(3, 4), // comment
+    qux(5, 6));',
+            '<?php foo(bar(1,2),baz(3,4), // comment
+    qux(5,6));',
+            ['on_multiline' => 'ignore'],
+        ];
+
+        yield 'a parameter threshold can still reflow a declaration when multiline calls are ignored' => [
+            '<?php function foo(
+    $a,
+    $b
+) { bar($a, $b); }',
+            '<?php function foo($a,$b) { bar($a,$b); }',
+            ['on_multiline' => 'ignore', 'minimum_number_of_parameters' => 2],
+        ];
+
         yield 'with_random_comments on_multiline:ignore' => [
             '<?php xyz#
  (#

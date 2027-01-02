@@ -164,6 +164,8 @@ final class MethodArgumentSpaceFixer extends AbstractFixer implements Configurab
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         $argumentsAnalyzer = new ArgumentsAnalyzer();
+        // Reflowing argument lists can shift the positions of pending insertions.
+        $slices = 'ignore' === $this->configuration['on_multiline'] && null === $this->configuration['minimum_number_of_parameters'] ? [] : null;
 
         $expectedTokens = [\T_LIST, \T_FUNCTION, CT::T_USE_LAMBDA, \T_FN, \T_CLASS];
 
@@ -194,7 +196,7 @@ final class MethodArgumentSpaceFixer extends AbstractFixer implements Configurab
                 continue;
             }
 
-            $isMultiline = $this->fixFunction($tokens, $index, 'ensure_single_line' === $this->configuration['on_multiline']);
+            $isMultiline = $this->fixFunction($tokens, $index, 'ensure_single_line' === $this->configuration['on_multiline'], $slices);
 
             if (
                 $isMultiline
@@ -213,6 +215,10 @@ final class MethodArgumentSpaceFixer extends AbstractFixer implements Configurab
                     $this->ensureFunctionFullyMultiline($tokens, $index);
                 }
             }
+        }
+
+        if (null !== $slices) {
+            $tokens->insertSlices($slices);
         }
     }
 
@@ -272,13 +278,14 @@ final class MethodArgumentSpaceFixer extends AbstractFixer implements Configurab
     /**
      * Fix arguments spacing for given function.
      *
-     * @param Tokens $tokens             Tokens to handle
-     * @param int    $startFunctionIndex Start parenthesis position
-     * @param bool   $ensureSingleLine   Whether to remove newlines from the arguments list
+     * @param Tokens                 $tokens             Tokens to handle
+     * @param int                    $startFunctionIndex Start parenthesis position
+     * @param bool                   $ensureSingleLine   Whether to remove newlines from the arguments list
+     * @param null|array<int, Token> $slices
      *
      * @return bool whether the function is multiline
      */
-    private function fixFunction(Tokens $tokens, int $startFunctionIndex, bool $ensureSingleLine): bool
+    private function fixFunction(Tokens $tokens, int $startFunctionIndex, bool $ensureSingleLine, ?array &$slices = null): bool
     {
         $isMultiline = false;
 
@@ -326,7 +333,7 @@ final class MethodArgumentSpaceFixer extends AbstractFixer implements Configurab
             }
 
             if ($token->equals(',')) {
-                $this->fixSpace($tokens, $index, $ensureSingleLine);
+                $this->fixSpace($tokens, $index, $ensureSingleLine, $slices);
                 if (!$isMultiline && $this->isNewline($tokens[$index + 1])) {
                     $isMultiline = true;
                 }
@@ -497,8 +504,10 @@ final class MethodArgumentSpaceFixer extends AbstractFixer implements Configurab
 
     /**
      * Method to insert space after comma and remove space before comma.
+     *
+     * @param null|array<int, Token> $slices
      */
-    private function fixSpace(Tokens $tokens, int $index, bool $ensureSingleLine): void
+    private function fixSpace(Tokens $tokens, int $index, bool $ensureSingleLine, ?array &$slices): void
     {
         // remove space before comma if exist
         if ($tokens[$index - 1]->isWhitespace()) {
@@ -538,7 +547,12 @@ final class MethodArgumentSpaceFixer extends AbstractFixer implements Configurab
         }
 
         if (!$this->isCommentLastLineToken($tokens, $index + 1)) {
-            $tokens->insertAt($index + 1, new Token([\T_WHITESPACE, ' ']));
+            $space = new Token([\T_WHITESPACE, ' ']);
+            if (null === $slices) {
+                $tokens->insertAt($index + 1, $space);
+            } else {
+                $slices[$index + 1] = $space;
+            }
         }
     }
 
