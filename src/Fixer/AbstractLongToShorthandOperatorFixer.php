@@ -114,9 +114,9 @@ abstract class AbstractLongToShorthandOperatorFixer extends AbstractShortOperato
 
     protected function getReplacementToken(Token $token): Token
     {
-        \assert(isset(self::OPERATORS[$token->getContent()])); // for PHPStan
+        \assert(isset(self::OPERATORS[$token->content])); // for PHPStan
 
-        return new Token(self::OPERATORS[$token->getContent()]);
+        return new Token(self::OPERATORS[$token->content]);
     }
 
     /**

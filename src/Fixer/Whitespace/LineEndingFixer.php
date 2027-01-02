@@ -96,11 +96,11 @@ final class LineEndingFixer extends AbstractFixer implements WhitespacesAwareFix
      */
     private function fixToken(Tokens $tokens, int $index, array $lineEndings): void
     {
-        $content = $tokens[$index]->getContent();
+        $content = $tokens[$index]->content;
         $newContent = strtr($content, $lineEndings);
 
         if ($content !== $newContent) {
-            $tokens[$index] = new Token([$tokens[$index]->getId(), $newContent]);
+            $tokens[$index] = new Token([$tokens[$index]->id, $newContent]);
         }
     }
 }

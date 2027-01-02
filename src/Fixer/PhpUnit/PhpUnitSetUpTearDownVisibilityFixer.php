@@ -88,7 +88,7 @@ final class PhpUnitSetUpTearDownVisibilityFixer extends AbstractPhpUnitFixer
             }
 
             $functionNameIndex = $tokens->getNextMeaningfulToken($index);
-            $functionName = strtolower($tokens[$functionNameIndex]->getContent());
+            $functionName = strtolower($tokens[$functionNameIndex]->content);
 
             if ('setup' !== $functionName && 'teardown' !== $functionName) {
                 continue;

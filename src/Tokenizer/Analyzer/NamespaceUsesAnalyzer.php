@@ -190,12 +190,12 @@ final class NamespaceUsesAnalyzer
             $token = $tokens[$index];
 
             if ($token->isGivenKind(\T_STRING)) {
-                $shortName = $token->getContent();
+                $shortName = $token->content;
                 if (!$aliased) {
                     $fullName .= $shortName;
                 }
             } elseif ($token->isGivenKind(\T_NS_SEPARATOR)) {
-                $fullName .= $token->getContent();
+                $fullName .= $token->content;
             } elseif ($token->isGivenKind(\T_AS)) {
                 $aliased = true;
             } elseif ($token->isAnyKind([

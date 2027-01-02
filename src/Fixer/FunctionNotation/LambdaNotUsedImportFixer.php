@@ -150,7 +150,7 @@ final class LambdaNotUsedImportFixer extends AbstractFixer
             }
 
             if ($token->isGivenKind(\T_VARIABLE)) {
-                $content = $token->getContent();
+                $content = $token->content;
 
                 if (isset($imports[$content])) {
                     unset($imports[$content]);
@@ -162,7 +162,7 @@ final class LambdaNotUsedImportFixer extends AbstractFixer
             }
 
             if ($token->isGivenKind(\T_STRING_VARNAME)) {
-                $content = '$'.$token->getContent();
+                $content = '$'.$token->content;
 
                 if (isset($imports[$content])) {
                     unset($imports[$content]);
@@ -286,7 +286,7 @@ final class LambdaNotUsedImportFixer extends AbstractFixer
 
             $argumentCandidate = $tokens[$argument];
 
-            if ('$this' === $argumentCandidate->getContent()) {
+            if ('$this' === $argumentCandidate->content) {
                 continue;
             }
 
@@ -294,7 +294,7 @@ final class LambdaNotUsedImportFixer extends AbstractFixer
                 continue;
             }
 
-            $imports[$argumentCandidate->getContent()] = $argument;
+            $imports[$argumentCandidate->content] = $argument;
         }
 
         return $imports;

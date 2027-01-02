@@ -50,7 +50,7 @@ final class NamespaceOperatorTransformer extends AbstractTransformer
             $nextIndex = $tokens->getNextMeaningfulToken($index);
 
             if ($tokens[$nextIndex]->isGivenKind(\T_NS_SEPARATOR)) {
-                $tokens[$index] = new Token([CT::T_NAMESPACE_OPERATOR, $token->getContent()]);
+                $tokens[$index] = new Token([CT::T_NAMESPACE_OPERATOR, $token->content]);
             }
         }
     }

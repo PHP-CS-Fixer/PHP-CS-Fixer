@@ -348,7 +348,7 @@ final class BraceTransformer extends AbstractTransformer
             throw new \OutOfBoundsException(\sprintf('Unavailable index: "%s".', $startIndex));
         }
 
-        if ('{' !== $tokens[$startIndex]->getContent()) {
+        if ('{' !== $tokens[$startIndex]->content) {
             throw new \InvalidArgumentException(\sprintf('Wrong start index: "%s".', $startIndex));
         }
 
@@ -357,13 +357,13 @@ final class BraceTransformer extends AbstractTransformer
         for ($index = $startIndex + 1; $index !== $endIndex; ++$index) {
             $token = $tokens[$index];
 
-            if ('{' === $token->getContent()) {
+            if ('{' === $token->content) {
                 ++$blockLevel;
 
                 continue;
             }
 
-            if ('}' === $token->getContent()) {
+            if ('}' === $token->content) {
                 --$blockLevel;
 
                 if (0 === $blockLevel) {

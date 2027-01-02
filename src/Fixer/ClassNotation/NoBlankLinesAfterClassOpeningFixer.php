@@ -87,7 +87,7 @@ final class NoBlankLinesAfterClassOpeningFixer extends AbstractFixer implements 
      */
     private function fixWhitespace(Tokens $tokens, int $index): void
     {
-        $content = $tokens[$index]->getContent();
+        $content = $tokens[$index]->content;
         // if there is more than one new line in the whitespace, then we need to fix it
         if (substr_count($content, "\n") > 1) {
             // the final bit of the whitespace must be the next statement's indentation

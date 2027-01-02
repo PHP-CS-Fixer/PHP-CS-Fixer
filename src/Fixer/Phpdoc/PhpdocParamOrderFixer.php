@@ -96,7 +96,7 @@ final class PhpdocParamOrderFixer extends AbstractFixer implements WhitespacesAw
             }
 
             $doc = DocBlockBoundaryNormalizer::normalize(
-                $token->getContent(),
+                $token->content,
                 WhitespacesAnalyzer::detectIndent($tokens, $index),
                 $this->whitespacesConfig->getLineEnding(),
             );
@@ -184,7 +184,7 @@ final class PhpdocParamOrderFixer extends AbstractFixer implements WhitespacesAw
     {
         $validParams = [];
         foreach ($funcParamNames as $paramName) {
-            foreach ($this->findParamAnnotationByIdentifier($paramAnnotations, $paramName->getContent()) as $index => $annotation) {
+            foreach ($this->findParamAnnotationByIdentifier($paramAnnotations, $paramName->content) as $index => $annotation) {
                 // Found an exactly matching @param annotation
                 $validParams[$index] = $annotation->getContent();
             }
