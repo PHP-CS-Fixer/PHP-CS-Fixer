@@ -349,16 +349,12 @@ final class YodaStyleFixer extends AbstractFixer implements ConfigurableFixerInt
         $right = $this->fixTokensComparePart($tokens, $startRight, $endRight);
         $left = $this->fixTokensComparePart($tokens, $startLeft, $endLeft);
 
-        for ($i = $startRight; $i <= $endRight; ++$i) {
-            $tokens->clearAt($i);
+        $middle = [];
+        for ($i = $endLeft + 1; $i < $startRight; ++$i) {
+            $middle[] = $tokens[$i];
         }
 
-        for ($i = $startLeft; $i <= $endLeft; ++$i) {
-            $tokens->clearAt($i);
-        }
-
-        $tokens->insertAt($startRight, $left);
-        $tokens->insertAt($startLeft, $right);
+        $tokens->overrideRange($startLeft, $endRight, [...$right, ...$middle, ...$left]);
 
         return $startLeft;
     }
