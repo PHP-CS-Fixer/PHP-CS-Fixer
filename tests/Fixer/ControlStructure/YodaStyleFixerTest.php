@@ -1185,6 +1185,11 @@ switch ($a) {
     private static function provideLessGreaterPairs(): iterable
     {
         yield [
+            '<?php return 3 /* a */ > /* b */ $items[0] && 0 < $n;',
+            '<?php return $items[0] /* a */ < /* b */ 3 && $n > 0;',
+        ];
+
+        yield [
             '<?php $a = 3 <= $b;',
             '<?php $a = $b >= 3;',
         ];
