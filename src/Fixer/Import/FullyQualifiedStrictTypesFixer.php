@@ -901,9 +901,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                     break;
                 }
             } else {
-                if (null === $typeStartIndex) {
-                    $typeStartIndex = $index;
-                }
+                $typeStartIndex ??= $index;
                 $typeEndIndex = $index;
             }
 
@@ -935,9 +933,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                     break;
                 }
             } else {
-                if (null === $typeStartIndex) {
-                    $typeStartIndex = $index;
-                }
+                $typeStartIndex ??= $index;
                 $typeEndIndex = $index;
             }
 
@@ -977,9 +973,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
 
             if ($tokens[$index]->isGivenKind([\T_STRING, \T_NS_SEPARATOR])) {
                 $typeStartIndex = $index;
-                if (null === $typeEndIndex) {
-                    $typeEndIndex = $index;
-                }
+                $typeEndIndex ??= $index;
             } else {
                 if (null !== $typeEndIndex) {
                     $this->shortenClassIfPossible($tokens, $typeStartIndex, $typeEndIndex, $uses, $namespaceName);
@@ -1002,9 +996,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
             $index = $tokens->getNextMeaningfulToken($index);
 
             if ($tokens[$index]->isGivenKind([\T_STRING, \T_NS_SEPARATOR])) {
-                if (null === $typeStartIndex) {
-                    $typeStartIndex = $index;
-                }
+                $typeStartIndex ??= $index;
                 $typeEndIndex = $index;
             } else {
                 if (null !== $typeStartIndex) {
@@ -1173,9 +1165,7 @@ final class FullyQualifiedStrictTypesFixer extends AbstractFixer implements Conf
                 continue;
             }
 
-            if (null === $typeStartIndex) {
-                $typeStartIndex = $index;
-            }
+            $typeStartIndex ??= $index;
             $typeEndIndex = $index;
 
             $index = $tokens->getNextMeaningfulToken($index);

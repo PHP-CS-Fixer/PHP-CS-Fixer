@@ -44,12 +44,10 @@ final class ParallelConfigFactory
         ?int $processTimeout = null,
         ?int $maxProcesses = null
     ): ParallelConfig {
-        if (null === self::$cpuDetector) {
-            self::$cpuDetector = new CpuCoreCounter([
-                ...FinderRegistry::getDefaultLogicalFinders(),
-                new DummyCpuCoreFinder(1),
-            ]);
-        }
+        self::$cpuDetector ??= new CpuCoreCounter([
+            ...FinderRegistry::getDefaultLogicalFinders(),
+            new DummyCpuCoreFinder(1),
+        ]);
 
         // Reserve 1 core for the main orchestrating process
         $available = self::$cpuDetector->getAvailableForParallelisation(1, $maxProcesses);
