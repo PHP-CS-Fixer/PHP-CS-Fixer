@@ -191,6 +191,11 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
     private array $alignOperatorTokens = [];
 
     /**
+     * @var array<int, Token>
+     */
+    private array $spacesToInsert;
+
+    /**
      * @var array<string, string>
      */
     private array $operators = [];
@@ -365,6 +370,7 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         $this->tokensAnalyzer = new TokensAnalyzer($tokens);
+        $this->spacesToInsert = [];
 
         // last and first tokens cannot be an operator
         for ($index = $tokens->count() - 2; $index > 0; --$index) {
@@ -386,6 +392,9 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
             // previous of binary operator is now never an operator / previous of declare statement cannot be an operator
             --$index;
         }
+
+        $tokens->insertSlices($this->spacesToInsert);
+        $this->spacesToInsert = [];
 
         if (\count($this->alignOperatorTokens) > 0) {
             $this->fixAlignment($tokens, $this->alignOperatorTokens);
@@ -483,7 +492,7 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
             return;
         }
 
-        $tokens->insertAt($index + 1, new Token([\T_WHITESPACE, ' ']));
+        $this->spacesToInsert[$index + 1] = new Token([\T_WHITESPACE, ' ']);
     }
 
     private function fixWhiteSpaceAroundOperatorToSingleSpace(Tokens $tokens, int $index): void
@@ -495,7 +504,7 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
                 $tokens[$index + 1] = new Token([\T_WHITESPACE, ' ']);
             }
         } else {
-            $tokens->insertAt($index + 1, new Token([\T_WHITESPACE, ' ']));
+            $this->spacesToInsert[$index + 1] = new Token([\T_WHITESPACE, ' ']);
         }
 
         // fix white space before operator
@@ -505,7 +514,7 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
                 $tokens[$index - 1] = new Token([\T_WHITESPACE, ' ']);
             }
         } else {
-            $tokens->insertAt($index, new Token([\T_WHITESPACE, ' ']));
+            $this->spacesToInsert[$index] = new Token([\T_WHITESPACE, ' ']);
         }
     }
 
@@ -513,12 +522,12 @@ final class BinaryOperatorSpacesFixer extends AbstractFixer implements Configura
     {
         // fix white space after operator
         if (!$tokens[$index + 1]->isWhitespace()) {
-            $tokens->insertAt($index + 1, new Token([\T_WHITESPACE, ' ']));
+            $this->spacesToInsert[$index + 1] = new Token([\T_WHITESPACE, ' ']);
         }
 
         // fix white space before operator
         if (!$tokens[$index - 1]->isWhitespace()) {
-            $tokens->insertAt($index, new Token([\T_WHITESPACE, ' ']));
+            $this->spacesToInsert[$index] = new Token([\T_WHITESPACE, ' ']);
         }
     }
 

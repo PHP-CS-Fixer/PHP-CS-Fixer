@@ -3481,6 +3481,22 @@ function test()
             ['operators' => ['=>' => BinaryOperatorSpacesFixer::ALIGN_SINGLE_SPACE]],
         ];
 
+        yield 'align assignments after spacing nested binary operators' => [
+            '<?php
+$a    = $stack[$pos - (2 - 1)] + 1;
+$long = $a * -2;',
+            '<?php
+$a=$stack[$pos-(2-1)]+1;
+$long=$a*-2;',
+            [
+                'default' => BinaryOperatorSpacesFixer::AT_LEAST_SINGLE_SPACE,
+                'operators' => [
+                    '=' => BinaryOperatorSpacesFixer::ALIGN_SINGLE_SPACE_MINIMAL,
+                    '-' => BinaryOperatorSpacesFixer::SINGLE_SPACE,
+                ],
+            ],
+        ];
+
         yield 'do not align separate nested arrays with align_single_space_minimal' => [
             '<?php
                 $g = [
