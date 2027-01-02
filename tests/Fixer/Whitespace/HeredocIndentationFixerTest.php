@@ -357,6 +357,18 @@ final class HeredocIndentationFixerTest extends AbstractFixerTestCase
             ['indentation' => 'same_as_start'],
         ];
 
+        yield ["<?php\n\tfoo(<<<EOD\nabc\nEOD\n\t);"];
+
+        yield ["<?php\n\tfoo(<<<EOD\n\t\tabc\n\t\tEOD\n\t);"];
+
+        yield ["<?php\n\t  foo(<<<EOD\nabc\nEOD\n\t  );", null, ['indentation' => 'same_as_start']];
+
+        yield [
+            "<?php\n\tfoo(<<<EOD\n\tabc\n\tEOD\n\t);",
+            "<?php\n\tfoo(<<<EOD\nabc\nEOD\n\t);",
+            ['indentation' => 'same_as_start'],
+        ];
+
         yield 'heredoc inside of the interpolation of a heredoc' => [
             "<?php\n\$a = <<<DOC\n    {\$s(<<<'ppp'\nabcdefg\nppp\n    ,0,3)}\n    DOC;\necho \$a;\n",
             "<?php\n\$a = <<<DOC\n{\$s(<<<'ppp'\nabcdefg\nppp\n,0,3)}\nDOC;\necho \$a;\n",
@@ -401,5 +413,7 @@ final class HeredocIndentationFixerTest extends AbstractFixerTestCase
             INPUT;
 
         $this->doTest($expected, $input);
+
+        $this->doTest("<?php\n    foo(<<<EOD\nabc\nEOD\n    );");
     }
 }
