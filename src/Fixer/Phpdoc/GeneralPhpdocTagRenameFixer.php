@@ -211,7 +211,7 @@ final class GeneralPhpdocTagRenameFixer extends AbstractFixer implements Configu
 
                     return $replacements[$matches['tag']];
                 },
-                $token->getContent(),
+                $token->content,
             )]);
         }
     }

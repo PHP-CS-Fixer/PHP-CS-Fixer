@@ -202,7 +202,7 @@ abstract class AbstractTransformerTestCase extends TestCase
 
             self::assertSame(
                 $tokenIdOrContent,
-                $tokens[$index]->getId(),
+                $tokens[$index]->id,
                 \sprintf('Token id should be the same. Got token "%s" at index %d.', $tokens[$index]->toJson(), $index),
             );
         }

@@ -173,7 +173,7 @@ final class PhpUnitNoExpectationAnnotationFixer extends AbstractPhpUnitFixer imp
                 continue;
             }
 
-            $doc = new DocBlock($tokens[$docBlockIndex]->getContent());
+            $doc = new DocBlock($tokens[$docBlockIndex]->content);
             $annotations = [];
 
             foreach ($doc->getAnnotationsOfType([
@@ -222,7 +222,7 @@ final class PhpUnitNoExpectationAnnotationFixer extends AbstractPhpUnitFixer imp
             $whitespaceIndex = $braceIndex + $newMethods->getSize() + 1;
             $tokens[$whitespaceIndex] = new Token([
                 \T_WHITESPACE,
-                $this->whitespacesConfig->getLineEnding().$tokens[$whitespaceIndex]->getContent(),
+                $this->whitespacesConfig->getLineEnding().$tokens[$whitespaceIndex]->content,
             ]);
 
             $i = $docBlockIndex;

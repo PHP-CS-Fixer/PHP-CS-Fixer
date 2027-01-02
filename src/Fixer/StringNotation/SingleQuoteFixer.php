@@ -91,7 +91,7 @@ final class SingleQuoteFixer extends AbstractFixer implements ConfigurableFixerI
                 continue;
             }
 
-            $content = $token->getContent();
+            $content = $token->content;
             $prefix = '';
 
             if ('b' === strtolower($content[0])) {

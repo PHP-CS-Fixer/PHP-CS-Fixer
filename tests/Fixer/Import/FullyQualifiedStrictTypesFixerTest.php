@@ -745,6 +745,81 @@ function validate(): void {}
             ['import_symbols' => true, 'phpdoc_tags' => ['link']],
         ];
 
+        yield 'do not import class that is imported with and without alias' => [
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use Bar\Baz;
+                use Bar\Baz as Qux;
+                new Qux(new Qux());
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use Bar\Baz;
+                use Bar\Baz as Qux;
+                new \Bar\Baz(new Qux());
+                PHP,
+            ['import_symbols' => true],
+        ];
+
+        yield 'do not import class that is imported with and without alias in group' => [
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use Bar\{Baz, Baz as Qux};
+                new Qux(new Qux());
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use Bar\{Baz, Baz as Qux};
+                new \Bar\Baz(new Qux());
+                PHP,
+            ['import_symbols' => true],
+        ];
+
+        yield 'do not import function that is imported with and without alias' => [
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use function Bar\baz;
+                use function Bar\baz as qux;
+                qux(qux());
+                PHP,
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use function Bar\baz;
+                use function Bar\baz as qux;
+                \Bar\baz(qux());
+                PHP,
+            ['import_symbols' => true],
+        ];
+
+        yield 'do not import another class with the short name of a class that is imported with and without alias' => [
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use Bar\Baz;
+                use Bar\Baz as Qux;
+                new \Quux\Baz(new \Quux\Qux());
+                PHP,
+            null,
+            ['import_symbols' => true],
+        ];
+
+        yield 'keep names that start with one of several imports of the same class' => [
+            <<<'PHP'
+                <?php
+                use Bar\Baz;
+                use Bar\Baz as Qux;
+                new Baz(new Qux(), new Baz\One(), new Qux\One());
+                PHP,
+            null,
+            ['import_symbols' => true],
+        ];
+
         yield 'import short name only once (ignore consequent same-name, different-namespace symbols)' => [
             '<?php
 
@@ -3153,6 +3228,41 @@ function foo($a) {}',
             ['import_symbols' => true],
         ];
 
+        yield 'import new symbols when the namespace declaration ends with a closing tag' => [
+            <<<'PHP'
+                <?php namespace Foo ?>
+                <div>some random HTML :(</div>
+                <?php
+
+                use Bar\Baz;
+                echo 1;
+                new Baz();
+                PHP,
+            <<<'PHP'
+                <?php namespace Foo ?>
+                <div>some random HTML :(</div>
+                <?php
+                echo 1;
+                new \Bar\Baz();
+                PHP,
+            ['import_symbols' => true],
+        ];
+
+        yield 'import new symbols when the namespace declaration ends with a closing tag and <?= follows' => [
+            <<<'PHP'
+                <?php namespace Foo ?>
+                <?php
+
+                use Bar\Baz;
+                ?><?= new Baz() ?>
+                PHP,
+            <<<'PHP'
+                <?php namespace Foo ?>
+                <?= new \Bar\Baz() ?>
+                PHP,
+            ['import_symbols' => true],
+        ];
+
         yield 'skip function declaration' => [
             <<<'PHP'
                 <?php
@@ -3443,6 +3553,36 @@ function foo($a) {}',
      */
     public static function provideFix80Cases(): iterable
     {
+        yield 'do not fix constant named the same as class' => [
+            <<<'PHP'
+                <?php
+                namespace Foo;
+                use Bar\Service;
+                class Baz {
+                    const SERVICE = Service::class;
+                    public function getValue($baz)
+                    {
+                        return static::SERVICE::getValue() . self::SERVICE::getValue() . Baz::SERVICE::getValue() . $baz::SERVICE::getValue();
+                    }
+                }
+                PHP,
+        ];
+
+        yield 'do not add leading backslash to constant' => [
+            <<<'PHP'
+                <?php
+                class Baz {
+                    const SERVICE = \Bar\Service::class;
+                    public function getValue()
+                    {
+                        return static::SERVICE::getValue();
+                    }
+                }
+                PHP,
+            null,
+            ['leading_backslash_in_global_namespace' => true],
+        ];
+
         yield 'import all members of arrow function union types' => [
             <<<'PHP'
                 <?php

@@ -141,7 +141,7 @@ final class SingleImportPerStatementFixer extends AbstractFixer implements Confi
             }
 
             if ($tokens[$i]->isComment()) {
-                $comment .= $tokens[$i]->getContent();
+                $comment .= $tokens[$i]->content;
                 if (!$tokens[$i - 1]->isWhitespace() && !$tokens[$i + 1]->isWhitespace()) {
                     $groupPrefix .= ' ';
                 }
@@ -155,7 +155,7 @@ final class SingleImportPerStatementFixer extends AbstractFixer implements Confi
                 continue;
             }
 
-            $groupPrefix .= $tokens[$i]->getContent();
+            $groupPrefix .= $tokens[$i]->content;
         }
 
         // whitespace is not allowed inside of a name, `Foo\Bar \{ A }` is the same as `Foo\Bar\{ A }`
@@ -191,26 +191,30 @@ final class SingleImportPerStatementFixer extends AbstractFixer implements Confi
                 continue;
             }
 
+            if ($token->isGivenKind([CT::T_CONST_IMPORT, CT::T_FUNCTION_IMPORT])) {
+                $statement = ($token->isGivenKind(CT::T_CONST_IMPORT) ? ' const' : ' function').$statement;
+
+                if ($tokens[$i + 1]->isWhitespace()) {
+                    ++$i;
+                }
+
+                continue;
+            }
+
             if ($token->isWhitespace()) {
                 $j = $tokens->getNextMeaningfulToken($i);
 
                 if ($tokens[$j]->isGivenKind(\T_AS)) {
                     $statement .= ' as ';
                     $i += 2;
-                } elseif ($tokens[$j]->isGivenKind(CT::T_FUNCTION_IMPORT)) {
-                    $statement = ' function'.$statement;
-                    $i += 2;
-                } elseif ($tokens[$j]->isGivenKind(CT::T_CONST_IMPORT)) {
-                    $statement = ' const'.$statement;
-                    $i += 2;
                 }
 
-                if ($token->isWhitespace(" \t") || !str_starts_with($tokens[$i - 1]->getContent(), '//')) {
+                if ($token->isWhitespace(" \t") || !str_starts_with($tokens[$i - 1]->content, '//')) {
                     continue;
                 }
             }
 
-            $statement .= $token->getContent();
+            $statement .= $token->content;
         }
 
         if ('' !== $comment) {
@@ -277,7 +281,7 @@ final class SingleImportPerStatementFixer extends AbstractFixer implements Confi
 
             if ($tokens[$i - 1]->isWhitespace()) {
                 $tokens[$i - 1] = new Token([\T_WHITESPACE, $ending.$indent]);
-            } elseif (!str_contains($tokens[$i - 1]->getContent(), "\n")) {
+            } elseif (!str_contains($tokens[$i - 1]->content, "\n")) {
                 $tokens->insertAt($i, new Token([\T_WHITESPACE, $ending.$indent]));
             }
         }

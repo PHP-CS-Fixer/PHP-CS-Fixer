@@ -126,10 +126,10 @@ final class SimplifiedNullReturnFixer extends AbstractFixer
         $content = '';
         while (!$tokens[$index]->equalsAny([';', [\T_CLOSE_TAG]])) {
             $index = $tokens->getNextMeaningfulToken($index);
-            $content .= $tokens[$index]->getContent();
+            $content .= $tokens[$index]->content;
         }
 
-        $lastTokenContent = $tokens[$index]->getContent();
+        $lastTokenContent = $tokens[$index]->content;
         $content = substr($content, 0, -\strlen($lastTokenContent));
 
         $content = ltrim($content, '(');
@@ -191,7 +191,7 @@ final class SimplifiedNullReturnFixer extends AbstractFixer
             $tokens[$index + 1]->isComment()
             || $tokens[$index + 1]->isGivenKind(\T_CLOSE_TAG)
             || ($tokens[$index - 1]->isComment() && $tokens[$index + 1]->equals(';'))
-            || ($tokens[$index - 1]->isGivenKind(\T_COMMENT) && !str_starts_with($tokens[$index - 1]->getContent(), '/*'))
+            || ($tokens[$index - 1]->isGivenKind(\T_COMMENT) && !str_starts_with($tokens[$index - 1]->content, '/*'))
         ) {
             return false;
         }

@@ -352,8 +352,8 @@ final class NoExtraBlankLinesFixer extends AbstractFixer implements Configurable
                 continue;
             }
 
-            \assert(isset($this->tokenKindCallbackMap[$token->getId()]));
-            \call_user_func_array($this->tokenKindCallbackMap[$token->getId()], [$index]);
+            \assert(isset($this->tokenKindCallbackMap[$token->id]));
+            \call_user_func_array($this->tokenKindCallbackMap[$token->id], [$index]);
 
             return;
         }
@@ -363,8 +363,8 @@ final class NoExtraBlankLinesFixer extends AbstractFixer implements Configurable
                 continue;
             }
 
-            \assert(isset($this->tokenEqualsMap[$token->getContent()]));
-            \call_user_func_array($this->tokenEqualsMap[$token->getContent()], [$index]);
+            \assert(isset($this->tokenEqualsMap[$token->content]));
+            \call_user_func_array($this->tokenEqualsMap[$token->content], [$index]);
 
             return;
         }
@@ -380,7 +380,7 @@ final class NoExtraBlankLinesFixer extends AbstractFixer implements Configurable
 
         $nextUseCandidate = $this->tokens->getNextMeaningfulToken($next);
 
-        if (null === $nextUseCandidate || !$this->tokens[$nextUseCandidate]->isGivenKind($this->tokens[$index]->getId()) || !$this->containsLinebreak($index, $nextUseCandidate)) {
+        if (null === $nextUseCandidate || !$this->tokens[$nextUseCandidate]->isGivenKind($this->tokens[$index]->id) || !$this->containsLinebreak($index, $nextUseCandidate)) {
             return;
         }
 
@@ -389,9 +389,9 @@ final class NoExtraBlankLinesFixer extends AbstractFixer implements Configurable
 
     private function removeMultipleBlankLines(int $index): void
     {
-        $expected = $this->tokens[$index - 1]->isGivenKind(\T_OPEN_TAG) && Preg::match('/\R$/', $this->tokens[$index - 1]->getContent()) ? 1 : 2;
+        $expected = $this->tokens[$index - 1]->isGivenKind(\T_OPEN_TAG) && Preg::match('/\R$/', $this->tokens[$index - 1]->content) ? 1 : 2;
 
-        $parts = Preg::split('/(.*\R)/', $this->tokens[$index]->getContent(), -1, \PREG_SPLIT_DELIM_CAPTURE | \PREG_SPLIT_NO_EMPTY);
+        $parts = Preg::split('/(.*\R)/', $this->tokens[$index]->content, -1, \PREG_SPLIT_DELIM_CAPTURE | \PREG_SPLIT_NO_EMPTY);
         $count = \count($parts);
 
         if ($count > $expected) {
@@ -415,7 +415,7 @@ final class NoExtraBlankLinesFixer extends AbstractFixer implements Configurable
                 return;
             }
 
-            if ($this->tokens[$i]->isWhitespace() && str_contains($this->tokens[$i]->getContent(), "\n")) {
+            if ($this->tokens[$i]->isWhitespace() && str_contains($this->tokens[$i]->content, "\n")) {
                 break;
             }
         }
@@ -461,7 +461,7 @@ final class NoExtraBlankLinesFixer extends AbstractFixer implements Configurable
         $bodyEnd = $this->tokens->findBlockEnd($blockTypeInfo['type'], $index);
 
         for ($i = $bodyEnd - 1; $i >= $index; --$i) {
-            if (str_contains($this->tokens[$i]->getContent(), "\n")) {
+            if (str_contains($this->tokens[$i]->content, "\n")) {
                 $this->removeEmptyLinesAfterLineWithTokenAt($i);
                 $this->removeEmptyLinesAfterLineWithTokenAt($index);
 
@@ -493,7 +493,7 @@ final class NoExtraBlankLinesFixer extends AbstractFixer implements Configurable
 
             if (
                 $this->tokens[$end]->equals('}')
-                || str_contains($this->tokens[$end]->getContent(), "\n")
+                || str_contains($this->tokens[$end]->content, "\n")
             ) {
                 break;
             }
@@ -506,7 +506,7 @@ final class NoExtraBlankLinesFixer extends AbstractFixer implements Configurable
         $ending = $this->whitespacesConfig->getLineEnding();
 
         for ($i = $end; $i < $tokenCount && $this->tokens[$i]->isWhitespace(); ++$i) {
-            $content = $this->tokens[$i]->getContent();
+            $content = $this->tokens[$i]->content;
 
             if (substr_count($content, "\n") < 1) {
                 continue;
@@ -521,7 +521,7 @@ final class NoExtraBlankLinesFixer extends AbstractFixer implements Configurable
     private function containsLinebreak(int $startIndex, int $endIndex): bool
     {
         for ($i = $endIndex; $i > $startIndex; --$i) {
-            if (Preg::match('/\R/', $this->tokens[$i]->getContent())) {
+            if (Preg::match('/\R/', $this->tokens[$i]->content)) {
                 return true;
             }
         }

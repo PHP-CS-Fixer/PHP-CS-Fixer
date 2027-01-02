@@ -163,7 +163,7 @@ final class PhpdocToReturnTypeFixer extends AbstractPhpdocToTypeDeclarationFixer
 
         foreach ($tokens as $index => $token) {
             if ($token->isGivenKind(\T_DOC_COMMENT)) {
-                $typesToExclude = array_merge($typesToExclude, self::getTypesToExclude($token->getContent()));
+                $typesToExclude = array_merge($typesToExclude, self::getTypesToExclude($token->content));
 
                 continue;
             }

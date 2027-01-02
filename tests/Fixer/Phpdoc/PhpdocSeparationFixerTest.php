@@ -261,7 +261,7 @@ final class PhpdocSeparationFixerTest extends AbstractFixerTestCase
                  *  }
                  *
                  *  $foo = new Foo();
-                 *  $foo->getId(); // method exists through __call
+                 *  $foo->id; // method exists through __call
                  *
                  * @author Benjamin Eberlei <kontakt@beberlei.de>
                  */

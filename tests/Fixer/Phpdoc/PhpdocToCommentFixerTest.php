@@ -416,7 +416,7 @@ switch ($name = $this->getName()) {
 }
 
 /** @var string $content */
-while ($content = $this->getContent()) {
+while ($content = $this->content) {
     $name .= $content;
 }
 
@@ -449,7 +449,7 @@ switch ($name = $this->getName()) {
 }
 
 /* @var string $notContent */
-while ($content = $this->getContent()) {
+while ($content = $this->content) {
     $name .= $content;
 }
 
@@ -479,7 +479,7 @@ switch ($name = $this->getName()) {
 }
 
 /** @var string $notContent */
-while ($content = $this->getContent()) {
+while ($content = $this->content) {
     $name .= $content;
 }
 

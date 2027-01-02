@@ -78,7 +78,7 @@ final class ClassReferenceNameCasingFixer extends AbstractFixer
             }
 
             foreach ($this->getClassReference($tokens, $namespace) as $reference) {
-                $currentContent = $tokens[$reference]->getContent();
+                $currentContent = $tokens[$reference]->content;
                 $lowerCurrentContent = strtolower($currentContent);
 
                 if (

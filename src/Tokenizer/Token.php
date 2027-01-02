@@ -36,14 +36,29 @@ use PhpCsFixer\Future;
 final class Token
 {
     /**
-     * Content of token prototype.
+     * Kind of token prototype. Equals to $id ?? $content.
+     *
+     * @var int|string
+     *
+     * @experimental
+     *
+     * @readonly
      */
-    private string $content;
+    public $kind;
+
+    /**
+     * Content of token prototype.
+     *
+     * @readonly
+     */
+    public string $content;
 
     /**
      * ID of token prototype, if available.
+     *
+     * @readonly
      */
-    private ?int $id;
+    public ?int $id;
 
     /**
      * If token prototype is an array.
@@ -79,10 +94,12 @@ final class Token
             $this->isArray = true;
             $this->id = $token[0];
             $this->content = $token[1];
+            $this->kind = $token[0];
         } elseif (\is_string($token)) {
             $this->isArray = false;
             $this->id = null;
             $this->content = $token;
+            $this->kind = $token;
         } else {
             throw new \InvalidArgumentException(\sprintf('Cannot recognize input value as valid Token prototype, got "%s".', get_debug_type($token)));
         }
@@ -138,11 +155,11 @@ final class Token
          */
         if ('&' === $this->content) {
             if ('&' === $other) {
-                return null === $this->id || $this->isGivenKind([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG]);
+                return null === $this->id || $this->isAnyKind([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG]);
             }
 
             if (null === $this->id) {
-                return $other instanceof self && '&' === $other->content && (null === $other->id || $other->isGivenKind([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG]));
+                return $other instanceof self && '&' === $other->content && (null === $other->id || $other->isAnyKind([FCT::T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG, FCT::T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG]));
             }
         }
 
@@ -257,6 +274,11 @@ final class Token
      */
     public function getContent(): string
     {
+        Future::triggerDeprecation(new \InvalidArgumentException(\sprintf(
+            'Method "%s" is deprecated and will be removed in the next major version. Use "->content" instead.',
+            __METHOD__,
+        )));
+
         return $this->content;
     }
 
@@ -267,6 +289,11 @@ final class Token
      */
     public function getId(): ?int
     {
+        Future::triggerDeprecation(new \InvalidArgumentException(\sprintf(
+            'Method "%s" is deprecated and will be removed in the next major version. Use "->id" instead.',
+            __METHOD__,
+        )));
+
         return $this->id;
     }
 
@@ -313,36 +340,34 @@ final class Token
     {
         static $keywords = null;
 
-        if (null === $keywords) {
-            $keywords = self::getTokenKindsForNames(['T_ABSTRACT', 'T_ARRAY', 'T_AS', 'T_BREAK', 'T_CALLABLE', 'T_CASE',
-                'T_CATCH', 'T_CLASS', 'T_CLONE', 'T_CONST', 'T_CONTINUE', 'T_DECLARE', 'T_DEFAULT', 'T_DO',
-                'T_ECHO', 'T_ELSE', 'T_ELSEIF', 'T_EMPTY', 'T_ENDDECLARE', 'T_ENDFOR', 'T_ENDFOREACH',
-                'T_ENDIF', 'T_ENDSWITCH', 'T_ENDWHILE', 'T_EVAL', 'T_EXIT', 'T_EXTENDS', 'T_FINAL',
-                'T_FINALLY', 'T_FN', 'T_FOR', 'T_FOREACH', 'T_FUNCTION', 'T_GLOBAL', 'T_GOTO', 'T_HALT_COMPILER',
-                'T_IF', 'T_IMPLEMENTS', 'T_INCLUDE', 'T_INCLUDE_ONCE', 'T_INSTANCEOF', 'T_INSTEADOF',
-                'T_INTERFACE', 'T_ISSET', 'T_LIST', 'T_LOGICAL_AND', 'T_LOGICAL_OR', 'T_LOGICAL_XOR',
-                'T_NAMESPACE', 'T_NEW', 'T_PRINT', 'T_PRIVATE', 'T_PROTECTED', 'T_PUBLIC', 'T_REQUIRE',
-                'T_REQUIRE_ONCE', 'T_RETURN', 'T_STATIC', 'T_SWITCH', 'T_THROW', 'T_TRAIT', 'T_TRY',
-                'T_UNSET', 'T_USE', 'T_VAR', 'T_WHILE', 'T_YIELD', 'T_YIELD_FROM',
-            ]) + [
-                CT::T_ARRAY_TYPEHINT => CT::T_ARRAY_TYPEHINT,
-                CT::T_CLASS_CONSTANT => CT::T_CLASS_CONSTANT,
-                CT::T_CONST_IMPORT => CT::T_CONST_IMPORT,
-                CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PRIVATE => CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PRIVATE,
-                CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PROTECTED => CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PROTECTED,
-                CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PUBLIC => CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PUBLIC,
-                CT::T_FUNCTION_IMPORT => CT::T_FUNCTION_IMPORT,
-                CT::T_NAMESPACE_OPERATOR => CT::T_NAMESPACE_OPERATOR,
-                CT::T_USE_LAMBDA => CT::T_USE_LAMBDA,
-                CT::T_USE_TRAIT => CT::T_USE_TRAIT,
-                FCT::T_ENUM => FCT::T_ENUM,
-                FCT::T_MATCH => FCT::T_MATCH,
-                FCT::T_PRIVATE_SET => FCT::T_PRIVATE_SET,
-                FCT::T_PROTECTED_SET => FCT::T_PROTECTED_SET,
-                FCT::T_PUBLIC_SET => FCT::T_PUBLIC_SET,
-                FCT::T_READONLY => FCT::T_READONLY,
-            ];
-        }
+        $keywords ??= self::getTokenKindsForNames(['T_ABSTRACT', 'T_ARRAY', 'T_AS', 'T_BREAK', 'T_CALLABLE', 'T_CASE',
+            'T_CATCH', 'T_CLASS', 'T_CLONE', 'T_CONST', 'T_CONTINUE', 'T_DECLARE', 'T_DEFAULT', 'T_DO',
+            'T_ECHO', 'T_ELSE', 'T_ELSEIF', 'T_EMPTY', 'T_ENDDECLARE', 'T_ENDFOR', 'T_ENDFOREACH',
+            'T_ENDIF', 'T_ENDSWITCH', 'T_ENDWHILE', 'T_EVAL', 'T_EXIT', 'T_EXTENDS', 'T_FINAL',
+            'T_FINALLY', 'T_FN', 'T_FOR', 'T_FOREACH', 'T_FUNCTION', 'T_GLOBAL', 'T_GOTO', 'T_HALT_COMPILER',
+            'T_IF', 'T_IMPLEMENTS', 'T_INCLUDE', 'T_INCLUDE_ONCE', 'T_INSTANCEOF', 'T_INSTEADOF',
+            'T_INTERFACE', 'T_ISSET', 'T_LIST', 'T_LOGICAL_AND', 'T_LOGICAL_OR', 'T_LOGICAL_XOR',
+            'T_NAMESPACE', 'T_NEW', 'T_PRINT', 'T_PRIVATE', 'T_PROTECTED', 'T_PUBLIC', 'T_REQUIRE',
+            'T_REQUIRE_ONCE', 'T_RETURN', 'T_STATIC', 'T_SWITCH', 'T_THROW', 'T_TRAIT', 'T_TRY',
+            'T_UNSET', 'T_USE', 'T_VAR', 'T_WHILE', 'T_YIELD', 'T_YIELD_FROM',
+        ]) + [
+            CT::T_ARRAY_TYPEHINT => CT::T_ARRAY_TYPEHINT,
+            CT::T_CLASS_CONSTANT => CT::T_CLASS_CONSTANT,
+            CT::T_CONST_IMPORT => CT::T_CONST_IMPORT,
+            CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PRIVATE => CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PRIVATE,
+            CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PROTECTED => CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PROTECTED,
+            CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PUBLIC => CT::T_CONSTRUCTOR_PROPERTY_PROMOTION_PUBLIC,
+            CT::T_FUNCTION_IMPORT => CT::T_FUNCTION_IMPORT,
+            CT::T_NAMESPACE_OPERATOR => CT::T_NAMESPACE_OPERATOR,
+            CT::T_USE_LAMBDA => CT::T_USE_LAMBDA,
+            CT::T_USE_TRAIT => CT::T_USE_TRAIT,
+            FCT::T_ENUM => FCT::T_ENUM,
+            FCT::T_MATCH => FCT::T_MATCH,
+            FCT::T_PRIVATE_SET => FCT::T_PRIVATE_SET,
+            FCT::T_PROTECTED_SET => FCT::T_PROTECTED_SET,
+            FCT::T_PUBLIC_SET => FCT::T_PUBLIC_SET,
+            FCT::T_READONLY => FCT::T_READONLY,
+        ];
 
         return $keywords;
     }
@@ -358,9 +383,7 @@ final class Token
     {
         static $magicConstants = null;
 
-        if (null === $magicConstants) {
-            $magicConstants = self::getTokenKindsForNames(['T_CLASS_C', 'T_DIR', 'T_FILE', 'T_FUNC_C', 'T_LINE', 'T_METHOD_C', 'T_NS_C', 'T_TRAIT_C']);
-        }
+        $magicConstants ??= self::getTokenKindsForNames(['T_CLASS_C', 'T_DIR', 'T_FILE', 'T_FUNC_C', 'T_LINE', 'T_METHOD_C', 'T_NS_C', 'T_TRAIT_C']);
 
         return $magicConstants;
     }
@@ -370,8 +393,8 @@ final class Token
      *
      * @return bool is array
      *
-     * @phpstan-assert-if-true !=null $this->getId()
-     * @phpstan-assert-if-true !='' $this->getContent()
+     * @phpstan-assert-if-true !=null $this->id
+     * @phpstan-assert-if-true !='' $this->content
      */
     public function isArray(): bool
     {
@@ -381,41 +404,41 @@ final class Token
     /**
      * Check if token is one of type cast tokens.
      *
-     * @phpstan-assert-if-true !='' $this->getContent()
+     * @phpstan-assert-if-true !='' $this->content
      */
     public function isCast(): bool
     {
-        return $this->isGivenKind(self::getCastTokenKinds());
+        return $this->isAnyKind(self::getCastTokenKinds());
     }
 
     /**
      * Check if token is one of classy tokens: T_CLASS, T_INTERFACE, T_TRAIT or T_ENUM.
      *
-     * @phpstan-assert-if-true !='' $this->getContent()
+     * @phpstan-assert-if-true !='' $this->content
      */
     public function isClassy(): bool
     {
-        return $this->isGivenKind(self::getClassyTokenKinds());
+        return $this->isAnyKind(self::getClassyTokenKinds());
     }
 
     /**
      * Check if token is one of comment tokens: T_COMMENT or T_DOC_COMMENT.
      *
-     * @phpstan-assert-if-true !='' $this->getContent()
+     * @phpstan-assert-if-true !='' $this->content
      */
     public function isComment(): bool
     {
-        return $this->isGivenKind([\T_COMMENT, \T_DOC_COMMENT]);
+        return $this->isAnyKind([\T_COMMENT, \T_DOC_COMMENT]);
     }
 
     /**
      * Check if token is one of object operator tokens: T_OBJECT_OPERATOR or T_NULLSAFE_OBJECT_OPERATOR.
      *
-     * @phpstan-assert-if-true !='' $this->getContent()
+     * @phpstan-assert-if-true !='' $this->content
      */
     public function isObjectOperator(): bool
     {
-        return $this->isGivenKind(self::getObjectOperatorKinds());
+        return $this->isAnyKind(self::getObjectOperatorKinds());
     }
 
     /**
@@ -423,8 +446,10 @@ final class Token
      *
      * @param int|list<int> $possibleKind kind or array of kinds
      *
-     * @phpstan-assert-if-true !=null $this->getId()
-     * @phpstan-assert-if-true !='' $this->getContent()
+     * @phpstan-assert-if-true !=null $this->id
+     * @phpstan-assert-if-true !='' $this->content
+     *
+     * @TODO v3.99+|v4.0: @MARKER_KIND_CLEANUP deprecate me as "kind===id", use `->kind === ...` or `->isAnyKind(...)`
      */
     public function isGivenKind($possibleKind): bool
     {
@@ -432,9 +457,21 @@ final class Token
     }
 
     /**
+     * Check if token is one of given kind.
+     *
+     * @param list<_PhpTokenKind> $possibleKind kind or array of kinds
+     *
+     * @experimental
+     */
+    public function isAnyKind(array $possibleKind): bool
+    {
+        return \in_array($this->kind, $possibleKind, true);
+    }
+
+    /**
      * Check if token is a keyword.
      *
-     * @phpstan-assert-if-true !='' $this->getContent()
+     * @phpstan-assert-if-true !='' $this->content
      */
     public function isKeyword(): bool
     {
@@ -446,7 +483,7 @@ final class Token
     /**
      * Check if token is a native PHP constant: true, false or null.
      *
-     * @phpstan-assert-if-true !='' $this->getContent()
+     * @phpstan-assert-if-true !='' $this->content
      */
     public function isNativeConstant(): bool
     {
@@ -456,7 +493,7 @@ final class Token
     /**
      * Returns if the token is of a Magic constants type.
      *
-     * @phpstan-assert-if-true !='' $this->getContent()
+     * @phpstan-assert-if-true !='' $this->content
      *
      * @see https://php.net/manual/en/language.constants.predefined.php
      */
@@ -474,11 +511,9 @@ final class Token
      */
     public function isWhitespace(?string $whitespaces = " \t\n\r\0\x0B"): bool
     {
-        if (null === $whitespaces) {
-            $whitespaces = " \t\n\r\0\x0B";
-        }
+        $whitespaces ??= " \t\n\r\0\x0B";
 
-        if ($this->isArray && !$this->isGivenKind(\T_WHITESPACE)) {
+        if ($this->isArray && \T_WHITESPACE !== $this->kind) {
             return false;
         }
 

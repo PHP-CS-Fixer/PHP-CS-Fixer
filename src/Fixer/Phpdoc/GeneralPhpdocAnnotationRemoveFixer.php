@@ -126,7 +126,7 @@ final class GeneralPhpdocAnnotationRemoveFixer extends AbstractFixer implements 
                 continue;
             }
 
-            $doc = new DocBlock($token->getContent());
+            $doc = new DocBlock($token->content);
             $annotations = $this->getAnnotationsToRemove($doc);
 
             // nothing to do if there are no annotations

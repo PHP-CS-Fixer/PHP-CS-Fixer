@@ -82,6 +82,11 @@ final class LineEndingFixerTest extends AbstractFixerTestCase
             "<?php\n?>\n<?php\n?>\n<?php\n",
             "<?php\n?>\r\n<?php\n?>\r\n<?php\n",
         ];
+
+        yield 'strings inside of interpolations in a heredoc' => [
+            "<?php \$a = <<<FOO\nA\n{\$b[\"c\r\n\$d\r\n\"]}\n{\$e[<<<BAR\n\$f\nBAR]}\nB\nFOO;\n",
+            "<?php \$a = <<<FOO\r\nA\r\n{\$b[\"c\r\n\$d\r\n\"]}\r\n{\$e[<<<BAR\r\n\$f\r\nBAR]}\r\nB\r\nFOO;\r\n",
+        ];
     }
 
     /**
@@ -150,6 +155,10 @@ final class LineEndingFixerTest extends AbstractFixerTestCase
             [
                 "<?php \$b = \" \$a \r\n 123\"; \$a = <<<TEST\nAAAAA \n |\nTEST;\n",
                 "<?php \$b = \" \$a \r\n 123\"; \$a = <<<TEST\r\nAAAAA \r\n |\r\nTEST;\r\n",
+            ],
+            'heredoc with interpolations' => [
+                "<?php \$a = <<<TEST\nA\n\$b\nB {\$c[1]}\n\${d}\nC\nTEST;\n",
+                "<?php \$a = <<<TEST\r\nA\r\n\$b\r\nB {\$c[1]}\r\n\${d}\r\nC\r\nTEST;\r\n",
             ],
         ];
     }

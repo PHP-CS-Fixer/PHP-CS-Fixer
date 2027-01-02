@@ -51,7 +51,7 @@ final class ArrayTypehintTransformer extends AbstractTransformer
             $nextToken = $tokens[$nextIndex];
 
             if (!$nextToken->equals('(')) {
-                $tokens[$index] = new Token([CT::T_ARRAY_TYPEHINT, $token->getContent()]);
+                $tokens[$index] = new Token([CT::T_ARRAY_TYPEHINT, $token->content]);
             }
         }
     }

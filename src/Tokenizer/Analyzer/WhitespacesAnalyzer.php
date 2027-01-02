@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace PhpCsFixer\Tokenizer\Analyzer;
 
+use PhpCsFixer\Preg;
 use PhpCsFixer\Tokenizer\Tokens;
 
 /**
@@ -34,21 +35,52 @@ final class WhitespacesAnalyzer
 
             $whitespaceToken = $tokens[$whitespaceIndex];
 
-            if (str_contains($whitespaceToken->getContent(), "\n")) {
+            if (str_contains($whitespaceToken->content, "\n")) {
                 break;
             }
 
             $prevToken = $tokens[$whitespaceIndex - 1];
 
-            if ($prevToken->isGivenKind([\T_OPEN_TAG, \T_COMMENT]) && "\n" === substr($prevToken->getContent(), -1)) {
+            if ($prevToken->isAnyKind([\T_OPEN_TAG, \T_COMMENT]) && "\n" === substr($prevToken->content, -1)) {
                 break;
             }
 
             $index = $whitespaceIndex;
         }
 
-        $explodedContent = explode("\n", $whitespaceToken->getContent());
+        $explodedContent = explode("\n", $whitespaceToken->content);
 
         return end($explodedContent);
+    }
+
+    /**
+     * Tells if the tokens around the given one would become different ones without it, e.g. `class` and `Foo` a name, or `-` and `-` a decrement.
+     */
+    public static function isRequiredInPlaceOf(Tokens $tokens, int $index): bool
+    {
+        $prevIndex = $tokens->getNonEmptySibling($index, -1);
+        $nextIndex = $tokens->getNonEmptySibling($index, 1);
+
+        if (null === $prevIndex || null === $nextIndex) {
+            return false;
+        }
+
+        $left = $tokens[$prevIndex];
+        $right = $tokens[$nextIndex];
+
+        if ($left->equals('.')) {
+            return $right->isGivenKind([\T_LNUMBER, \T_DNUMBER]);
+        }
+
+        if ($right->equals('.')) {
+            return $left->isGivenKind(\T_LNUMBER);
+        }
+
+        if ($left->equalsAny(['+', '-', '<'])) {
+            return str_starts_with($right->content, $left->content);
+        }
+
+        return Preg::match('/(?:\w|[^\x00-\x7F])$/', $left->content)
+            && Preg::match('/^(?:[\w\\\]|[^\x00-\x7F])/', $right->content);
     }
 }

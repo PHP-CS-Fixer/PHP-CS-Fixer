@@ -229,7 +229,7 @@ final class GlobalNamespaceImportFixer extends AbstractFixer implements Configur
             }
 
             $index = $tokens->getNextMeaningfulToken($index);
-            $other[$tokens[$index]->getContent()] = true;
+            $other[$tokens[$index]->content] = true;
         }
 
         $analyzer = new TokensAnalyzer($tokens);
@@ -242,7 +242,7 @@ final class GlobalNamespaceImportFixer extends AbstractFixer implements Configur
                 continue;
             }
 
-            $name = $token->getContent();
+            $name = $token->content;
 
             if (isset($other[$name])) {
                 continue;
@@ -299,7 +299,7 @@ final class GlobalNamespaceImportFixer extends AbstractFixer implements Configur
                 continue;
             }
 
-            $name = strtolower($token->getContent());
+            $name = strtolower($token->content);
 
             if (isset($other[$name])) {
                 continue;
@@ -345,7 +345,7 @@ final class GlobalNamespaceImportFixer extends AbstractFixer implements Configur
             $token = $tokens[$index];
 
             if ($token->isGivenKind(\T_DOC_COMMENT)) {
-                $docBlocks[$index] = new DocBlock($token->getContent());
+                $docBlocks[$index] = new DocBlock($token->content);
 
                 $this->traverseDocBlockTypes($docBlocks[$index], static function (string $type) use ($global, &$other): void {
                     if (str_contains($type, '\\')) {
@@ -375,7 +375,7 @@ final class GlobalNamespaceImportFixer extends AbstractFixer implements Configur
             $index = $tokens->getNextMeaningfulToken($index);
 
             if ($tokens[$index]->isGivenKind(\T_STRING)) {
-                $other[strtolower($tokens[$index]->getContent())] = true;
+                $other[strtolower($tokens[$index]->content)] = true;
             }
         }
 
@@ -389,7 +389,7 @@ final class GlobalNamespaceImportFixer extends AbstractFixer implements Configur
                 continue;
             }
 
-            $name = strtolower($token->getContent());
+            $name = strtolower($token->content);
 
             if (isset($other[$name])) {
                 continue;
@@ -496,7 +496,7 @@ final class GlobalNamespaceImportFixer extends AbstractFixer implements Configur
 
         foreach ($indices as $index) {
             /** @var non-empty-string $name */
-            $name = $tokens[$index]->getContent();
+            $name = $tokens[$index]->content;
             $checkName = $caseSensitive ? $name : strtolower($name);
 
             if (isset($other[$checkName])) {
@@ -539,7 +539,7 @@ final class GlobalNamespaceImportFixer extends AbstractFixer implements Configur
                 continue;
             }
 
-            if (!isset($global[$token->getContent()])) {
+            if (!isset($global[$token->content])) {
                 continue;
             }
 
@@ -579,7 +579,7 @@ final class GlobalNamespaceImportFixer extends AbstractFixer implements Configur
                 continue;
             }
 
-            if (!isset($global[strtolower($token->getContent())])) {
+            if (!isset($global[strtolower($token->content)])) {
                 continue;
             }
 
@@ -616,7 +616,7 @@ final class GlobalNamespaceImportFixer extends AbstractFixer implements Configur
             $token = $tokens[$index];
 
             if ($token->isGivenKind(\T_DOC_COMMENT)) {
-                $doc = new DocBlock($token->getContent());
+                $doc = new DocBlock($token->content);
 
                 $changed = $this->traverseDocBlockTypes($doc, static function (string $type) use ($global): string {
                     if (!isset($global[strtolower($type)])) {
@@ -637,7 +637,7 @@ final class GlobalNamespaceImportFixer extends AbstractFixer implements Configur
                 continue;
             }
 
-            if (!isset($global[strtolower($token->getContent())])) {
+            if (!isset($global[strtolower($token->content)])) {
                 continue;
             }
 
@@ -733,7 +733,7 @@ final class GlobalNamespaceImportFixer extends AbstractFixer implements Configur
             }
 
             if ($tokens[$index]->isGivenKind(\T_STRING)) {
-                yield $tokens[$index]->getContent();
+                yield $tokens[$index]->content;
             }
         }
     }
