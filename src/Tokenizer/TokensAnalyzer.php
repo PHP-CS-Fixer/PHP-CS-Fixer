@@ -115,32 +115,28 @@ final class TokensAnalyzer
     {
         $tokens = $this->tokens;
 
+        if (!$tokens->isTokenKindFound(\T_USE)) {
+            return [];
+        }
+
         if (!$perNamespace) {
             return array_keys($tokens->findGivenKind(\T_USE));
         }
 
+        $found = $tokens->findGivenKind([\T_NAMESPACE, \T_USE]);
+
+        $namespaceIndexes = array_keys($found[\T_NAMESPACE]);
+        $namespaceCount = \count($namespaceIndexes);
+
         $uses = [];
         $namespaceIndex = 0;
 
-        for ($index = 0, $limit = $tokens->count(); $index < $limit; ++$index) {
-            $token = $tokens[$index];
-
-            if ($token->isGivenKind(\T_NAMESPACE)) {
-                $nextTokenIndex = $tokens->getNextTokenOfKind($index, [';', '{', [\T_CLOSE_TAG]]);
-                $nextToken = $tokens[$nextTokenIndex];
-
-                if ($nextToken->equals('{')) {
-                    $index = $nextTokenIndex;
-                }
-
+        foreach (array_keys($found[\T_USE]) as $useIndex) {
+            while ($namespaceIndex < $namespaceCount && $namespaceIndexes[$namespaceIndex] < $useIndex) {
                 ++$namespaceIndex;
-
-                continue;
             }
 
-            if ($token->isGivenKind(\T_USE)) {
-                $uses[$namespaceIndex][] = $index;
-            }
+            $uses[$namespaceIndex][] = $useIndex;
         }
 
         return $uses;
