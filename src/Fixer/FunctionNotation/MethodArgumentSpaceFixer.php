@@ -287,7 +287,7 @@ final class MethodArgumentSpaceFixer extends AbstractFixer implements Configurab
         $lastWhitespaceIndex = $this->findWhitespaceIndexAfterParenthesis($tokens, $endFunctionIndex, $startFunctionIndex);
 
         foreach ([$firstWhitespaceIndex, $lastWhitespaceIndex] as $index) {
-            if (null === $index || !Preg::match('/\R/', $tokens[$index]->getContent())) {
+            if (null === $index || !Preg::match('/\R/', $tokens[$index]->content)) {
                 continue;
             }
 
@@ -364,11 +364,11 @@ final class MethodArgumentSpaceFixer extends AbstractFixer implements Configurab
     {
         $previousToken = $tokens[$index - 1];
 
-        if ($previousToken->isComment() && !str_starts_with($previousToken->getContent(), '/*')) {
+        if ($previousToken->isComment() && !str_starts_with($previousToken->content, '/*')) {
             return false;
         }
 
-        $content = Preg::replace('/\R\h*/', '', $tokens[$index]->getContent());
+        $content = Preg::replace('/\R\h*/', '', $tokens[$index]->content);
 
         $tokens->ensureWhitespaceAtIndex($index, 0, $content);
 
@@ -387,7 +387,7 @@ final class MethodArgumentSpaceFixer extends AbstractFixer implements Configurab
 
             $searchIndex = $prevWhitespaceTokenIndex;
         } while (null !== $prevWhitespaceTokenIndex
-            && !str_contains($tokens[$prevWhitespaceTokenIndex]->getContent(), "\n")
+            && !str_contains($tokens[$prevWhitespaceTokenIndex]->content, "\n")
         );
 
         if (null === $prevWhitespaceTokenIndex) {
@@ -395,7 +395,7 @@ final class MethodArgumentSpaceFixer extends AbstractFixer implements Configurab
         } elseif (!$tokens[$prevWhitespaceTokenIndex]->isGivenKind(\T_WHITESPACE)) {
             return;
         } else {
-            $existingIndentation = $tokens[$prevWhitespaceTokenIndex]->getContent();
+            $existingIndentation = $tokens[$prevWhitespaceTokenIndex]->content;
             $lastLineIndex = strrpos($existingIndentation, "\n");
             $existingIndentation = false === $lastLineIndex
                 ? $existingIndentation
@@ -446,7 +446,6 @@ final class MethodArgumentSpaceFixer extends AbstractFixer implements Configurab
                 if ('standalone' === $this->configuration['attribute_placement']) {
                     $this->fixNewline($tokens, $index, $indentation);
                 } elseif ('same_line' === $this->configuration['attribute_placement']) {
-                    $this->ensureSingleLine($tokens, $index + 1);
                     $tokens->ensureWhitespaceAtIndex($index + 1, 0, ' ');
                 }
                 $index = $tokens->findBlockStart(Tokens::BLOCK_TYPE_ATTRIBUTE, $index);
@@ -520,7 +519,7 @@ final class MethodArgumentSpaceFixer extends AbstractFixer implements Configurab
         //  1) multiple spaces after comma
         //  2) no space after comma
         if ($nextToken->isWhitespace()) {
-            $newContent = $nextToken->getContent();
+            $newContent = $nextToken->content;
 
             if ($ensureSingleLine) {
                 $newContent = Preg::replace('/\R/', '', $newContent);
@@ -555,7 +554,7 @@ final class MethodArgumentSpaceFixer extends AbstractFixer implements Configurab
             return false;
         }
 
-        $content = $tokens[$index + 1]->getContent();
+        $content = $tokens[$index + 1]->content;
 
         return $content !== ltrim($content, "\r\n");
     }
@@ -565,7 +564,7 @@ final class MethodArgumentSpaceFixer extends AbstractFixer implements Configurab
      */
     private function isNewline(Token $token): bool
     {
-        return $token->isWhitespace() && str_contains($token->getContent(), "\n");
+        return $token->isWhitespace() && str_contains($token->content, "\n");
     }
 
     /**
@@ -646,11 +645,11 @@ final class MethodArgumentSpaceFixer extends AbstractFixer implements Configurab
             if ($tokens[$index]->isWhitespace()) {
                 $previousToken = $tokens[$index - 1];
 
-                if ($previousToken->isComment() && !str_starts_with($previousToken->getContent(), '/*')) {
+                if ($previousToken->isComment() && !str_starts_with($previousToken->content, '/*')) {
                     continue;
                 }
 
-                $content = Preg::replace('/\R\h*/', '', $tokens[$index]->getContent());
+                $content = Preg::replace('/\R\h*/', '', $tokens[$index]->content);
                 $tokens->ensureWhitespaceAtIndex($index, 0, $content);
             }
         }

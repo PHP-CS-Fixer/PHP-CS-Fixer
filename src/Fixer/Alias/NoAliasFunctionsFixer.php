@@ -266,7 +266,7 @@ final class NoAliasFunctionsFixer extends AbstractFixer implements ConfigurableF
 
         foreach ($tokens->findGivenKind(\T_STRING) as $index => $token) {
             // check mapping hit
-            $tokenContent = strtolower($token->getContent());
+            $tokenContent = strtolower($token->content);
 
             if (!isset($this->aliases[$tokenContent])) {
                 continue;

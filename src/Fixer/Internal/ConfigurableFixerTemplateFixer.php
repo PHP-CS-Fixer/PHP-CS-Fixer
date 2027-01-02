@@ -142,7 +142,7 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
             ]);
         }
 
-        $doc = new DocBlock($tokens[$docBlockIndex]->getContent());
+        $doc = new DocBlock($tokens[$docBlockIndex]->content);
         if (!$doc->isMultiLine()) {
             throw new \RuntimeException('Non-multiline docblock not expected, please convert it manually!');
         }
@@ -233,9 +233,9 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
 
             $lastLine->setContent(
                 ''
-                .(!$expectedAnnotationPresent ? ' * @'.$expectedAnnotation."\n" : '')
-                .(!$expectedTypeImportPresent ? ' * @'.$expectedTypeImport."\n" : '')
-                .$lastLine->getContent(),
+                    .(!$expectedAnnotationPresent ? ' * @'.$expectedAnnotation."\n" : '')
+                    .(!$expectedTypeImportPresent ? ' * @'.$expectedTypeImport."\n" : '')
+                    .$lastLine->getContent(),
             );
         }
 
@@ -363,7 +363,7 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
             ]);
         }
 
-        $doc = new DocBlock($tokens[$docBlockIndex]->getContent());
+        $doc = new DocBlock($tokens[$docBlockIndex]->content);
         if (!$doc->isMultiLine()) {
             throw new \RuntimeException('Non-multiline docblock not expected, please convert it manually!');
         }
@@ -431,10 +431,10 @@ final class ConfigurableFixerTemplateFixer extends AbstractFixer implements Inte
 
             $lastLine->setContent(
                 ''
-                .(!$templateTypeInputPresent ? ' * @'.$expectedTemplateTypeInputAnnotation."\n" : '')
-                .(!$templateTypeComputedPresent ? ' * @'.$expectedTemplateTypeComputedAnnotation."\n" : '')
-                .(!$implementsWithTypesPresent ? ' * @'.$expectedImplementsWithTypesAnnotation."\n" : '')
-                .$lastLine->getContent(),
+                    .(!$templateTypeInputPresent ? ' * @'.$expectedTemplateTypeInputAnnotation."\n" : '')
+                    .(!$templateTypeComputedPresent ? ' * @'.$expectedTemplateTypeComputedAnnotation."\n" : '')
+                    .(!$implementsWithTypesPresent ? ' * @'.$expectedImplementsWithTypesAnnotation."\n" : '')
+                    .$lastLine->getContent(),
             );
         }
 

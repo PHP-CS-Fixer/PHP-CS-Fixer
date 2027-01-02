@@ -51,7 +51,7 @@ final class IntegerLiteralCaseFixer extends AbstractFixer
                 continue;
             }
 
-            $content = $token->getContent();
+            $content = $token->content;
 
             $newContent = Preg::replaceCallback(
                 '#^0([boxBOX])([0-9a-fA-F_]+)$#',

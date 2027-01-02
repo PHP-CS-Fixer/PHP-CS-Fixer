@@ -175,7 +175,7 @@ final class ClassAttributesSeparationFixer extends AbstractFixer implements Conf
      * {@inheritdoc}
      *
      * Must run before BracesFixer, IndentationTypeFixer, NoExtraBlankLinesFixer, StatementIndentationFixer.
-     * Must run after ModifierKeywordsFixer, OrderedClassElementsFixer, PhpUnitDataProviderMethodOrderFixer, SingleClassElementPerStatementFixer.
+     * Must run after ModifierKeywordsFixer, OrderedClassElementsFixer, PhpUnitDataProviderMethodOrderFixer, SingleClassElementPerStatementFixer, SingleTraitInsertPerStatementFixer.
      */
     public function getPriority(): int
     {
@@ -291,7 +291,7 @@ final class ClassAttributesSeparationFixer extends AbstractFixer implements Conf
             }
 
             // more than one line break, always bring it back to 2 line breaks between the element start and what is above it
-            if ($tokens[$nonWhiteAbove + 1]->isWhitespace() && substr_count($tokens[$nonWhiteAbove + 1]->getContent(), "\n") > 1) {
+            if ($tokens[$nonWhiteAbove + 1]->isWhitespace() && substr_count($tokens[$nonWhiteAbove + 1]->content, "\n") > 1) {
                 $this->correctLineBreaks($tokens, $nonWhiteAbove, $element['start'], 2);
 
                 return;
@@ -300,8 +300,8 @@ final class ClassAttributesSeparationFixer extends AbstractFixer implements Conf
             // there are 2 cases:
             if (
                 1 === $element['start'] - $nonWhiteAbove
-                || $tokens[$nonWhiteAbove - 1]->isWhitespace() && substr_count($tokens[$nonWhiteAbove - 1]->getContent(), "\n") > 0
-                || $tokens[$nonWhiteAbove + 1]->isWhitespace() && substr_count($tokens[$nonWhiteAbove + 1]->getContent(), "\n") > 0
+                || $tokens[$nonWhiteAbove - 1]->isWhitespace() && substr_count($tokens[$nonWhiteAbove - 1]->content, "\n") > 0
+                || $tokens[$nonWhiteAbove + 1]->isWhitespace() && substr_count($tokens[$nonWhiteAbove + 1]->content, "\n") > 0
             ) {
                 // 1. The comment is meant for the element (although not a PHPDoc),
                 //    make sure there is one line break between the element and the comment...
@@ -311,7 +311,7 @@ final class ClassAttributesSeparationFixer extends AbstractFixer implements Conf
                 $nonWhiteAboveComment = $tokens->getPrevNonWhitespace($nonWhiteAbove);
 
                 if ($nonWhiteAboveComment === $class['open']) {
-                    if ($tokens[$nonWhiteAboveComment - 1]->isWhitespace() && substr_count($tokens[$nonWhiteAboveComment - 1]->getContent(), "\n") > 0) {
+                    if ($tokens[$nonWhiteAboveComment - 1]->isWhitespace() && substr_count($tokens[$nonWhiteAboveComment - 1]->content, "\n") > 0) {
                         $this->correctLineBreaks($tokens, $nonWhiteAboveComment, $nonWhiteAbove, 1);
                     }
                 } else {
@@ -411,7 +411,7 @@ final class ClassAttributesSeparationFixer extends AbstractFixer implements Conf
         if ($lineBreakCount < $reqLineCount) {
             $tokens[$startIndex] = new Token([
                 \T_WHITESPACE,
-                str_repeat($lineEnding, $reqLineCount - $lineBreakCount).$tokens[$startIndex]->getContent(),
+                str_repeat($lineEnding, $reqLineCount - $lineBreakCount).$tokens[$startIndex]->content,
             ]);
 
             return;
@@ -421,7 +421,7 @@ final class ClassAttributesSeparationFixer extends AbstractFixer implements Conf
         if (1 === $numbOfWhiteTokens) {
             $tokens[$startIndex] = new Token([
                 \T_WHITESPACE,
-                Preg::replace('/\r\n|\n/', '', $tokens[$startIndex]->getContent(), $lineBreakCount - $reqLineCount),
+                Preg::replace('/\r\n|\n/', '', $tokens[$startIndex]->content, $lineBreakCount - $reqLineCount),
             ]);
 
             return;
@@ -433,7 +433,7 @@ final class ClassAttributesSeparationFixer extends AbstractFixer implements Conf
         $lineCount = 0;
 
         for ($i = $startIndex; $i < $endIndex; ++$i) {
-            $lineCount += substr_count($tokens[$i]->getContent(), "\n");
+            $lineCount += substr_count($tokens[$i]->content, "\n");
         }
 
         return $lineCount;
@@ -562,7 +562,7 @@ final class ClassAttributesSeparationFixer extends AbstractFixer implements Conf
         $singleLineElement = true;
 
         for ($i = $elementIndex + 1; $i < $elementEndIndex; ++$i) {
-            if (str_contains($tokens[$i]->getContent(), "\n")) {
+            if (str_contains($tokens[$i]->content, "\n")) {
                 $singleLineElement = false;
 
                 break;
@@ -573,7 +573,7 @@ final class ClassAttributesSeparationFixer extends AbstractFixer implements Conf
             while (true) {
                 $nextToken = $tokens[$elementEndIndex + 1];
 
-                if (($nextToken->isComment() || $nextToken->isWhitespace()) && !str_contains($nextToken->getContent(), "\n")) {
+                if (($nextToken->isComment() || $nextToken->isWhitespace()) && !str_contains($nextToken->content, "\n")) {
                     ++$elementEndIndex;
                 } else {
                     break;

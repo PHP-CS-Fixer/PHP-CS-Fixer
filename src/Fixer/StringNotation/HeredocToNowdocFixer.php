@@ -64,7 +64,7 @@ final class HeredocToNowdocFixer extends AbstractFixer
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind(\T_START_HEREDOC) || str_contains($token->getContent(), "'")) {
+            if (!$token->isGivenKind(\T_START_HEREDOC) || str_contains($token->content, "'")) {
                 continue;
             }
 
@@ -81,7 +81,7 @@ final class HeredocToNowdocFixer extends AbstractFixer
                 continue;
             }
 
-            $content = $tokens[$index + 1]->getContent();
+            $content = $tokens[$index + 1]->content;
             // regex: odd number of backslashes, not followed by dollar
             if (Preg::match('/(?<!\\\)(?:\\\{2})*\\\(?![$\\\])/', $content)) {
                 continue;
@@ -90,7 +90,7 @@ final class HeredocToNowdocFixer extends AbstractFixer
             $tokens[$index] = $this->convertToNowdoc($token);
             $content = str_replace(['\\\\', '\$'], ['\\', '$'], $content);
             $tokens[$index + 1] = new Token([
-                $tokens[$index + 1]->getId(),
+                $tokens[$index + 1]->id,
                 $content,
             ]);
         }
@@ -102,8 +102,8 @@ final class HeredocToNowdocFixer extends AbstractFixer
     private function convertToNowdoc(Token $token): Token
     {
         return new Token([
-            $token->getId(),
-            Preg::replace('/^([Bb]?<<<)(\h*)"?([^\s"]+)"?/', '$1$2\'$3\'', $token->getContent()),
+            $token->id,
+            Preg::replace('/^([Bb]?<<<)(\h*)"?([^\s"]+)"?/', '$1$2\'$3\'', $token->content),
         ]);
     }
 }

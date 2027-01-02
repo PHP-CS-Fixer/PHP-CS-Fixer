@@ -69,7 +69,7 @@ final class NoUnneededImportAliasFixer extends AbstractFixer
                 continue;
             }
 
-            if ($tokens[$importIndex]->getContent() !== $tokens[$aliasIndex]->getContent()) {
+            if ($tokens[$importIndex]->content !== $tokens[$aliasIndex]->content) {
                 continue;
             }
 

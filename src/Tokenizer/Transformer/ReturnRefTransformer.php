@@ -48,7 +48,7 @@ final class ReturnRefTransformer extends AbstractTransformer
     public function process(Tokens $tokens): void
     {
         foreach ($tokens as $index => $token) {
-            if ($token->equals('&') && $tokens[$tokens->getPrevMeaningfulToken($index)]->isGivenKind([\T_FUNCTION, \T_FN])) {
+            if ($token->equals('&') && $tokens[$tokens->getPrevMeaningfulToken($index)]->isAnyKind([\T_FUNCTION, \T_FN])) {
                 $tokens[$index] = new Token([CT::T_RETURN_REF, '&']);
             }
         }

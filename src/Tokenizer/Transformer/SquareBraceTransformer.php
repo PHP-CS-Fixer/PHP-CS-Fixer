@@ -108,8 +108,8 @@ final class SquareBraceTransformer extends AbstractTransformer
                 $blockEndIndex = $tokens->findBlockEnd(Tokens::BLOCK_TYPE_INDEX_BRACKET, $index);
 
                 if (
-                    $tokens[$previousMeaningfulIndex]->equalsAny([[CT::T_DESTRUCTURING_BRACKET_OPEN], ',', [\T_DOUBLE_ARROW]])
-                    && $tokens[$tokens->getNextMeaningfulToken($blockEndIndex)]->equalsAny([[CT::T_DESTRUCTURING_BRACKET_CLOSE], ','])
+                    $tokens[$previousMeaningfulIndex]->isAnyKind([CT::T_DESTRUCTURING_BRACKET_OPEN, ',', \T_DOUBLE_ARROW])
+                    && $tokens[$tokens->getNextMeaningfulToken($blockEndIndex)]->isAnyKind([CT::T_DESTRUCTURING_BRACKET_CLOSE, ','])
                 ) {
                     $tokens[$blockEndIndex] = new Token([CT::T_DESTRUCTURING_BRACKET_CLOSE, ']']);
                     $tokens[$index] = new Token([CT::T_DESTRUCTURING_BRACKET_OPEN, '[']);
@@ -134,24 +134,24 @@ final class SquareBraceTransformer extends AbstractTransformer
         }
 
         $prevToken = $tokens[$tokens->getPrevMeaningfulToken($index)];
-        if ($prevToken->equalsAny([
+        if ($prevToken->isAnyKind([
             ')',
             ']',
             '}',
             '"',
-            [\T_CONSTANT_ENCAPSED_STRING],
-            [\T_STRING],
-            [\T_STRING_VARNAME],
-            [\T_VARIABLE],
-            [CT::T_ARRAY_BRACKET_CLOSE],
-            [CT::T_DYNAMIC_PROP_BRACE_CLOSE],
-            [CT::T_DYNAMIC_VAR_BRACE_CLOSE],
-            [CT::T_ARRAY_INDEX_BRACE_CLOSE],
+            \T_CONSTANT_ENCAPSED_STRING,
+            \T_STRING,
+            \T_STRING_VARNAME,
+            \T_VARIABLE,
+            CT::T_ARRAY_BRACKET_CLOSE,
+            CT::T_DYNAMIC_PROP_BRACE_CLOSE,
+            CT::T_DYNAMIC_VAR_BRACE_CLOSE,
+            CT::T_ARRAY_INDEX_BRACE_CLOSE,
         ])) {
             return false;
         }
 
-        if ($prevToken->isMagicConstant() || $prevToken->isGivenKind([CT::T_CLASS_CONSTANT, FCT::T_PROPERTY_C])) {
+        if ($prevToken->isMagicConstant() || $prevToken->isAnyKind([CT::T_CLASS_CONSTANT, FCT::T_PROPERTY_C])) {
             return false;
         }
 
@@ -171,18 +171,18 @@ final class SquareBraceTransformer extends AbstractTransformer
 
         $prevIndex = $tokens->getPrevMeaningfulToken($index);
         $prevToken = $tokens[$prevIndex];
-        if ($prevToken->equalsAny([
+        if ($prevToken->isAnyKind([
             ')',
             ']',
             '"',
-            [\T_CONSTANT_ENCAPSED_STRING],
-            [\T_STRING],
-            [\T_STRING_VARNAME],
-            [\T_VARIABLE],
-            [CT::T_ARRAY_BRACKET_CLOSE],
-            [CT::T_DYNAMIC_PROP_BRACE_CLOSE],
-            [CT::T_DYNAMIC_VAR_BRACE_CLOSE],
-            [CT::T_ARRAY_INDEX_BRACE_CLOSE],
+            \T_CONSTANT_ENCAPSED_STRING,
+            \T_STRING,
+            \T_STRING_VARNAME,
+            \T_VARIABLE,
+            CT::T_ARRAY_BRACKET_CLOSE,
+            CT::T_DYNAMIC_PROP_BRACE_CLOSE,
+            CT::T_DYNAMIC_VAR_BRACE_CLOSE,
+            CT::T_ARRAY_INDEX_BRACE_CLOSE,
         ])) {
             return false;
         }

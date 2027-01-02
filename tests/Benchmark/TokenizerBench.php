@@ -42,7 +42,7 @@ final class TokenizerBench
             new \LimitIterator(
                 Finder::create()->in($path)->getIterator(),
                 0,
-                null !== $envVarFilesLimit ? $envVarFilesLimit : 25,
+                $envVarFilesLimit ?? 25,
             ),
             [], // explicitly no rules to run! so process will only tokenize files and not fix them
             new NullDiffer(),

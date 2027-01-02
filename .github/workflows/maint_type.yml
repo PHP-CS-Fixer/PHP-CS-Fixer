@@ -1,0 +1,73 @@
+name: Maintenance
+
+on:
+  pull_request_target: ## DO NOT checkout code, as it will come from fork but run on origin permissions
+    types: [opened, reopened, edited]
+
+permissions:
+  pull-requests: write
+
+concurrency:
+  group: pr-type-label-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  label-pr-type:
+    name: Label PR type
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Apply type/<prefix> label from PR title
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          EVENT_ACTION: ${{ github.event.action }}
+          TITLE_CHANGED: ${{ github.event.changes.title != null }}
+        run: |
+          set -euo pipefail
+
+          # Untrusted title is only ever read from env, never interpolated into the script.
+          if [[ "$EVENT_ACTION" == "edited" && "$TITLE_CHANGED" != "true" ]]; then
+            echo "::notice::PR #${PR_NUMBER}: edited without title change, skipping"
+            exit 0
+          fi
+
+          # Conventional-commit prefix: type, optional (scope), optional !, then colon
+          PREFIX_RE='^([A-Za-z0-9_-]+)(\([^)]*\))?!?:'
+          if [[ ! "$PR_TITLE" =~ $PREFIX_RE ]]; then
+            echo "::error::PR #${PR_NUMBER}: title has no type prefix (expected e.g. 'feat: ...'): ${PR_TITLE}"
+            exit 1
+          fi
+
+          prefix="${BASH_REMATCH[1],,}"
+          target_label="type/${prefix}"
+
+          # 1. Fail if the target label does not exist in the repository
+          encoded_label="$(jq -rn --arg s "$target_label" '$s|@uri')"
+          if ! gh api "repos/${REPO}/labels/${encoded_label}" >/dev/null 2>&1; then
+            echo "::error::Label '${target_label}' does not exist in ${REPO}"
+            exit 1
+          fi
+
+          # 2. Fetch current PR labels (issues endpoint covers PRs; no gh pr view fallback needed)
+          current_labels="$(gh api "repos/${REPO}/issues/${PR_NUMBER}/labels" --paginate --jq '.[].name')"
+
+          # 3. Nothing to do if the target label is already applied
+          if grep -Fxq "$target_label" <<<"$current_labels"; then
+            echo "::notice::PR #${PR_NUMBER}: already has '${target_label}', skipping"
+            exit 0
+          fi
+
+          # 4. Add the new label first so the PR is never left without a type label
+          echo "::notice::PR #${PR_NUMBER}: adding '${target_label}'"
+          gh pr edit "$PR_NUMBER" --repo "$REPO" --add-label "$target_label"
+
+          # 5. Remove stale type/* labels left over from a previous title
+          while IFS= read -r existing; do
+            if [[ -n "$existing" && "$existing" == type/* && "$existing" != "$target_label" ]]; then
+              echo "::notice::PR #${PR_NUMBER}: removing stale '${existing}'"
+              gh pr edit "$PR_NUMBER" --repo "$REPO" --remove-label "$existing"
+            fi
+          done <<<"$current_labels"

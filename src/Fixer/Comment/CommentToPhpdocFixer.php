@@ -68,7 +68,7 @@ final class CommentToPhpdocFixer extends AbstractFixer implements ConfigurableFi
     /**
      * {@inheritdoc}
      *
-     * Must run before GeneralPhpdocAnnotationRemoveFixer, GeneralPhpdocTagRenameFixer, NoBlankLinesAfterPhpdocFixer, NoEmptyPhpdocFixer, NoSuperfluousPhpdocTagsFixer, PhpdocAddMissingParamAnnotationFixer, PhpdocAlignFixer, PhpdocAnnotationWithoutDotFixer, PhpdocArrayTypeFixer, PhpdocInlineTagNormalizerFixer, PhpdocLineSpanFixer, PhpdocListTypeFixer, PhpdocMultilineShapeFixer, PhpdocNoAccessFixer, PhpdocNoAliasTagFixer, PhpdocNoDuplicateTypesFixer, PhpdocNoEmptyReturnFixer, PhpdocNoPackageFixer, PhpdocNoUselessInheritdocFixer, PhpdocNullableTypeFixer, PhpdocOrderByValueFixer, PhpdocOrderFixer, PhpdocParamOrderFixer, PhpdocReadonlyClassCommentToKeywordFixer, PhpdocReturnSelfReferenceFixer, PhpdocSeparationFixer, PhpdocShapeKeyOrderFixer, PhpdocSingleLineVarSpacingFixer, PhpdocSummaryFixer, PhpdocTagCasingFixer, PhpdocTagNoNamedArgumentsFixer, PhpdocTagTypeFixer, PhpdocToCommentFixer, PhpdocToParamTypeFixer, PhpdocToPropertyTypeFixer, PhpdocToReturnTypeFixer, PhpdocTrailingCommaInMultilineShapeFixer, PhpdocTrimConsecutiveBlankLineSeparationFixer, PhpdocTrimFixer, PhpdocTypeIndentationFixer, PhpdocTypesNoDuplicatesFixer, PhpdocTypesOrderFixer, PhpdocVarAnnotationCorrectOrderFixer, PhpdocVarWithoutNameFixer.
+     * Must run before GeneralPhpdocAnnotationRemoveFixer, GeneralPhpdocTagRenameFixer, NoBlankLinesAfterPhpdocFixer, NoEmptyPhpdocFixer, NoSuperfluousPhpdocTagsFixer, PhpdocAddMissingParamAnnotationFixer, PhpdocAlignFixer, PhpdocAnnotationWithoutDotFixer, PhpdocArrayTypeFixer, PhpdocInlineTagNormalizerFixer, PhpdocLineSpanFixer, PhpdocListTypeFixer, PhpdocMultilineShapeFixer, PhpdocMultilineThrowsFixer, PhpdocNoAccessFixer, PhpdocNoAliasTagFixer, PhpdocNoDuplicateTypesFixer, PhpdocNoEmptyReturnFixer, PhpdocNoPackageFixer, PhpdocNoUselessInheritdocFixer, PhpdocNullableTypeFixer, PhpdocOrderByValueFixer, PhpdocOrderFixer, PhpdocParamOrderFixer, PhpdocReadonlyClassCommentToKeywordFixer, PhpdocReturnSelfReferenceFixer, PhpdocSeparationFixer, PhpdocShapeKeyOrderFixer, PhpdocSingleLineVarSpacingFixer, PhpdocSummaryFixer, PhpdocTagCasingFixer, PhpdocTagNoNamedArgumentsFixer, PhpdocTagTypeFixer, PhpdocToCommentFixer, PhpdocToParamTypeFixer, PhpdocToPropertyTypeFixer, PhpdocToReturnTypeFixer, PhpdocTrailingCommaInMultilineShapeFixer, PhpdocTrimConsecutiveBlankLineSeparationFixer, PhpdocTrimFixer, PhpdocTypeIndentationFixer, PhpdocTypesNoDuplicatesFixer, PhpdocTypesOrderFixer, PhpdocVarAnnotationCorrectOrderFixer, PhpdocVarWithoutNameFixer.
      * Must run after AlignMultilineCommentFixer.
      */
     public function getPriority(): int
@@ -127,7 +127,7 @@ final class CommentToPhpdocFixer extends AbstractFixer implements ConfigurableFi
                 continue;
             }
 
-            if (Preg::match('~(?:#|//|/\*+|\R(?:\s*\*)?)\s*\@(?=\w+-(ignore|suppress))([a-zA-Z0-9_\\\-]+)(?=\s|\(|$)~', $tokens[$index]->getContent())) {
+            if (Preg::match('~(?:#|//|/\*+|\R(?:\s*\*)?)\s*\@(?=\w+-(ignore|suppress))([a-zA-Z0-9_\\\-]+)(?=\s|\(|$)~', $tokens[$index]->content)) {
                 continue;
             }
 
@@ -135,11 +135,16 @@ final class CommentToPhpdocFixer extends AbstractFixer implements ConfigurableFi
 
             foreach ($commentsAnalyzer->getCommentBlockIndices($tokens, $index) as $commentIndex) {
                 // PHPUnit looks for these annotations only in single line comments
-                if (Preg::match('~^//\h*@codeCoverageIgnore(?:Start|End)?\s*$~', $tokens[$commentIndex]->getContent())) {
+                if (Preg::match('~^//\h*@codeCoverageIgnore(?:Start|End)?\s*$~', $tokens[$commentIndex]->content)) {
                     break;
                 }
 
                 $commentIndices[] = $commentIndex;
+            }
+
+            // PHP_CodeSniffer and Phan look for these annotations in the line before the code
+            if ([] !== $commentIndices && Preg::match('~^(?:#|//|/\*+)\s*(?:@codingStandardsIgnoreLine|@?phpcs:ignore|@phan-suppress-next(?:-next)?-line)\b~', $tokens[end($commentIndices)]->content)) {
+                array_pop($commentIndices);
             }
 
             if ([] === $commentIndices) {
@@ -165,7 +170,7 @@ final class CommentToPhpdocFixer extends AbstractFixer implements ConfigurableFi
                 if ($carry) {
                     return true;
                 }
-                if (!Preg::match('~(?:#|//|/\*+|\R(?:\s*\*)?)\s*\@([a-zA-Z0-9_\\\-]+)(?=\s|\(|$)~', $tokens[$index]->getContent(), $matches)) {
+                if (!Preg::match('~(?:#|//|/\*+|\R(?:\s*\*)?)\s*\@([a-zA-Z0-9_\\\-]+)(?=\s|\(|$)~', $tokens[$index]->content, $matches)) {
                     return false;
                 }
 
@@ -189,7 +194,7 @@ final class CommentToPhpdocFixer extends AbstractFixer implements ConfigurableFi
 
     private function fixCommentSingleLine(Tokens $tokens, int $index): void
     {
-        $message = $this->getMessage($tokens[$index]->getContent());
+        $message = $this->getMessage($tokens[$index]->content);
 
         if ('' !== trim(substr($message, 0, 1), TrimCharacters::PRESERVE_FORM_FEED)) {
             $message = ' '.$message;
@@ -217,10 +222,10 @@ final class CommentToPhpdocFixer extends AbstractFixer implements ConfigurableFi
             if (!$tokens[$index]->isComment()) {
                 continue;
             }
-            if (str_contains($tokens[$index]->getContent(), '*/')) {
+            if (str_contains($tokens[$index]->content, '*/')) {
                 return;
             }
-            $message = $this->getMessage($tokens[$index]->getContent());
+            $message = $this->getMessage($tokens[$index]->content);
             if ('' !== trim(substr($message, 0, 1), TrimCharacters::PRESERVE_FORM_FEED)) {
                 $message = ' '.$message;
             }

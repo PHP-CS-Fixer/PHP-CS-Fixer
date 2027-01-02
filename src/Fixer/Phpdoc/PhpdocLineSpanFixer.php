@@ -272,7 +272,7 @@ final class PhpdocLineSpanFixer extends AbstractFixer implements WhitespacesAwar
             return;
         }
 
-        $content = $tokens[$docIndex]->getContent();
+        $content = $tokens[$docIndex]->content;
 
         if ('multi' === $this->configuration[$type]) {
             $indent = WhitespacesAnalyzer::detectIndent($tokens, $docIndex);

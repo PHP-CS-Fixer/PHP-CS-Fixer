@@ -298,12 +298,12 @@ final class SingleSpaceAroundConstructFixer extends AbstractFixer implements Con
 
                 if (
                     $token->isGivenKind(\T_YIELD_FROM)
-                    && 'yield from' !== strtolower($token->getContent())
+                    && 'yield from' !== strtolower($token->content)
                 ) {
                     $tokens[$index] = new Token([\T_YIELD_FROM, Preg::replace(
                         '/\s+/',
                         ' ',
-                        $token->getContent(),
+                        $token->content,
                     )]);
                 }
             }
@@ -342,7 +342,7 @@ final class SingleSpaceAroundConstructFixer extends AbstractFixer implements Con
             }
 
             if ($token->isGivenKind(\T_OPEN_TAG)) {
-                if ($tokens[$whitespaceTokenIndex]->isGivenKind(\T_WHITESPACE) && !str_contains($tokens[$whitespaceTokenIndex]->getContent(), "\n") && !str_contains($token->getContent(), "\n")) {
+                if ($tokens[$whitespaceTokenIndex]->isGivenKind(\T_WHITESPACE) && !str_contains($tokens[$whitespaceTokenIndex]->content, "\n") && !str_contains($token->content, "\n")) {
                     $tokens->clearAt($whitespaceTokenIndex);
                 }
 
@@ -370,16 +370,16 @@ final class SingleSpaceAroundConstructFixer extends AbstractFixer implements Con
             }
 
             if ($token->isComment() || $token->isGivenKind(CT::T_ATTRIBUTE_CLOSE)) {
-                if ($tokens[$whitespaceTokenIndex]->isGivenKind(\T_WHITESPACE) && str_contains($tokens[$whitespaceTokenIndex]->getContent(), "\n")) {
+                if ($tokens[$whitespaceTokenIndex]->isGivenKind(\T_WHITESPACE) && str_contains($tokens[$whitespaceTokenIndex]->content, "\n")) {
                     continue;
                 }
             }
 
-            if ($tokens[$whitespaceTokenIndex]->isWhitespace() && str_contains($tokens[$whitespaceTokenIndex]->getContent(), "\n")) {
+            if ($tokens[$whitespaceTokenIndex]->isWhitespace() && str_contains($tokens[$whitespaceTokenIndex]->content, "\n")) {
                 $nextNextToken = $tokens[$whitespaceTokenIndex + 1];
                 if (
                     $nextNextToken->isGivenKind(FCT::T_ATTRIBUTE)
-                    || $nextNextToken->isComment() && str_starts_with($nextNextToken->getContent(), '#[')
+                    || $nextNextToken->isComment() && str_starts_with($nextNextToken->content, '#[')
                 ) {
                     continue;
                 }
@@ -425,7 +425,7 @@ final class SingleSpaceAroundConstructFixer extends AbstractFixer implements Con
 
         if (
             !$tokenFollowingReturn->isGivenKind(\T_WHITESPACE)
-            || !str_contains($tokenFollowingReturn->getContent(), "\n")
+            || !str_contains($tokenFollowingReturn->content, "\n")
         ) {
             return false;
         }
@@ -433,7 +433,7 @@ final class SingleSpaceAroundConstructFixer extends AbstractFixer implements Con
         $nestedCount = 0;
 
         for ($indexEnd = \count($tokens) - 1, ++$index; $index < $indexEnd; ++$index) {
-            if (str_contains($tokens[$index]->getContent(), "\n")) {
+            if (str_contains($tokens[$index]->content, "\n")) {
                 return true;
             }
 
@@ -467,7 +467,7 @@ final class SingleSpaceAroundConstructFixer extends AbstractFixer implements Con
                 return false;
             }
 
-            if ($hasMoreThanOneAncestor && str_contains($token->getContent(), "\n")) {
+            if ($hasMoreThanOneAncestor && str_contains($token->content, "\n")) {
                 return true;
             }
         }
@@ -481,7 +481,7 @@ final class SingleSpaceAroundConstructFixer extends AbstractFixer implements Con
         while (!$tokens[$index]->equalsAny([';', [\T_CLOSE_TAG]])) {
             ++$index;
 
-            $isMultilineConstant = $isMultilineConstant || str_contains($tokens[$index]->getContent(), "\n");
+            $isMultilineConstant = $isMultilineConstant || str_contains($tokens[$index]->content, "\n");
 
             if ($tokens[$index]->equals(',')) {
                 $hasMoreThanOneConstant = true;
@@ -505,7 +505,7 @@ final class SingleSpaceAroundConstructFixer extends AbstractFixer implements Con
             return false;
         }
 
-        $content = $tokens[$beforeIndex]->getContent();
+        $content = $tokens[$beforeIndex]->content;
 
         return str_starts_with($content, '#') || str_starts_with($content, '//');
     }

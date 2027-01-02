@@ -135,6 +135,11 @@ abstract class AbstractPhpdocToTypeDeclarationFixer extends AbstractFixer implem
      */
     protected function getAnnotationsFromDocComment(string $name, Tokens $tokens, int $docCommentIndex): array
     {
+        $content = $tokens[$docCommentIndex]->content;
+        if (!str_contains($content, '@'.$name)) {
+            return [];
+        }
+
         $namespacesAnalyzer = new NamespacesAnalyzer();
         $namespace = $namespacesAnalyzer->getNamespaceAt($tokens, $docCommentIndex);
 
@@ -142,7 +147,7 @@ abstract class AbstractPhpdocToTypeDeclarationFixer extends AbstractFixer implem
         $namespaceUses = $namespaceUsesAnalyzer->getDeclarationsInNamespace($tokens, $namespace);
 
         $doc = new DocBlock(
-            $tokens[$docCommentIndex]->getContent(),
+            $content,
             $namespace,
             $namespaceUses,
         );
@@ -169,12 +174,12 @@ abstract class AbstractPhpdocToTypeDeclarationFixer extends AbstractFixer implem
         // 'scalar's, 'void', 'iterable' and 'object' must be unqualified
         foreach ($newTokens as $i => $token) {
             if ($token->isGivenKind(\T_STRING)) {
-                $typeUnqualified = $token->getContent();
+                $typeUnqualified = $token->content;
 
                 if (
                     (isset($this->scalarTypes[$typeUnqualified]) || isset($this->versionSpecificTypes[$typeUnqualified]))
                     && isset($newTokens[$i - 1])
-                    && '\\' === $newTokens[$i - 1]->getContent()
+                    && '\\' === $newTokens[$i - 1]->content
                 ) {
                     unset($newTokens[$i - 1]);
                 }

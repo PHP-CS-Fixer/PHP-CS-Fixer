@@ -516,10 +516,10 @@ final class StatementIndentationFixer extends AbstractFixer implements Configura
                 || ($index > 0 && $tokens[$index - 1]->isGivenKind(\T_OPEN_TAG))
             ) {
                 $previousOpenTagContent = $tokens[$index - 1]->isGivenKind(\T_OPEN_TAG)
-                    ? Preg::replace('/\S/', '', $tokens[$index - 1]->getContent())
+                    ? Preg::replace('/\S/', '', $tokens[$index - 1]->content)
                     : '';
 
-                $content = $previousOpenTagContent.($token->isWhitespace() ? $token->getContent() : '');
+                $content = $previousOpenTagContent.($token->isWhitespace() ? $token->content : '');
 
                 if (!Preg::match('/\R/', $content)) {
                     continue;
@@ -553,14 +553,12 @@ final class StatementIndentationFixer extends AbstractFixer implements Configura
                             $searchToken = $tokens[$searchIndex];
 
                             if (!$searchToken->isWhitespace()) {
-                                if (null === $firstNonWhitespaceTokenIndex) {
-                                    $firstNonWhitespaceTokenIndex = $searchIndex;
-                                }
+                                $firstNonWhitespaceTokenIndex ??= $searchIndex;
 
                                 continue;
                             }
 
-                            if (Preg::match('/\R/', $searchToken->getContent())) {
+                            if (Preg::match('/\R/', $searchToken->content)) {
                                 $nextNewlineIndex = $searchIndex;
 
                                 break;
@@ -609,9 +607,9 @@ final class StatementIndentationFixer extends AbstractFixer implements Configura
                                 && $scopes[$currentScope]['end_index'] === $tokens->getNextMeaningfulToken($firstNonWhitespaceTokenIndex)
                                 && $tokens[$scopes[$currentScope]['end_index']]->isGivenKind([\T_CASE, \T_DEFAULT])
                                 // ...and the comment is not indented deeper than that `case`/`default`, so it does not belong to the case body
-                                && \strlen($this->extractIndent($content)) <= \strlen($this->extractIndent($tokens[$scopes[$currentScope]['end_index'] - 1]->getContent()))
+                                && \strlen($this->extractIndent($content)) <= \strlen($this->extractIndent($tokens[$scopes[$currentScope]['end_index'] - 1]->content))
                                 // keep "no break" comments indented
-                                && !Preg::match('~^(//|#)\s*no break\s*$~i', $tokens[$firstNonWhitespaceTokenIndex]->getContent())
+                                && !Preg::match('~^(//|#)\s*no break\s*$~i', $tokens[$firstNonWhitespaceTokenIndex]->content)
                             )) {
                                 $indent = true;
                             }
@@ -668,11 +666,11 @@ final class StatementIndentationFixer extends AbstractFixer implements Configura
 
                 if (null !== $nextToken && $nextToken->isComment()) {
                     $tokens[$index + 1] = new Token([
-                        $nextToken->getId(),
+                        $nextToken->id,
                         Preg::replace(
                             '/(\R)'.preg_quote($previousLineInitialIndent, '/').'(\h*\S+.*)/',
                             '$1'.$previousLineNewIndent.'$2',
-                            $nextToken->getContent(),
+                            $nextToken->content,
                         ),
                     ]);
                 }
@@ -967,12 +965,12 @@ final class StatementIndentationFixer extends AbstractFixer implements Configura
         if (
             $this->bracesFixerCompatibility
             && $tokens[$index]->isGivenKind(\T_OPEN_TAG)
-            && Preg::match('/\R/', $tokens[$index]->getContent())
+            && Preg::match('/\R/', $tokens[$index]->content)
             && isset($tokens[$index + 1])
             && $tokens[$index + 1]->isWhitespace()
-            && Preg::match('/\h+$/D', $tokens[$index + 1]->getContent())
+            && Preg::match('/\h+$/D', $tokens[$index + 1]->content)
         ) {
-            return Preg::replace('/.*?(\h+)$/sD', '$1', $tokens[$index + 1]->getContent());
+            return Preg::replace('/.*?(\h+)$/sD', '$1', $tokens[$index + 1]->content);
         }
 
         return $regularIndent;
@@ -1018,13 +1016,13 @@ final class StatementIndentationFixer extends AbstractFixer implements Configura
             return false;
         }
 
-        if (str_starts_with($tokens[$index]->getContent(), '/*')) {
+        if (str_starts_with($tokens[$index]->content, '/*')) {
             return true;
         }
 
         $indent = preg_quote($this->whitespacesConfig->getIndent(), '~');
 
-        if (Preg::match("~^(//|#)({$indent}.*)?$~", $tokens[$index]->getContent())) {
+        if (Preg::match("~^(//|#)({$indent}.*)?$~", $tokens[$index]->content)) {
             return false;
         }
 
@@ -1074,12 +1072,12 @@ final class StatementIndentationFixer extends AbstractFixer implements Configura
             if (null === $siblingIndex) {
                 return null;
             }
-        } while (str_starts_with($tokens[$siblingIndex]->getContent(), '/*'));
+        } while (str_starts_with($tokens[$siblingIndex]->content, '/*'));
 
         $newLines = 0;
         for ($i = min($siblingIndex, $index) + 1, $max = max($siblingIndex, $index); $i < $max; ++$i) {
-            if ($tokens[$i]->isWhitespace() && Preg::match('/\R/', $tokens[$i]->getContent())) {
-                if (1 === $newLines || Preg::match('/\R.*\R/', $tokens[$i]->getContent())) {
+            if ($tokens[$i]->isWhitespace() && Preg::match('/\R/', $tokens[$i]->content)) {
+                if (1 === $newLines || Preg::match('/\R.*\R/', $tokens[$i]->content)) {
                     return null;
                 }
 

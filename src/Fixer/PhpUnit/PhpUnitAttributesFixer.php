@@ -147,7 +147,7 @@ final class PhpUnitAttributesFixer extends AbstractPhpUnitFixer implements Confi
             );
             $annotationScope = $tokens[$targetIndex]->isGivenKind(\T_CLASS) ? 'class' : 'method';
 
-            $docBlock = new DocBlock($tokens[$index]->getContent());
+            $docBlock = new DocBlock($tokens[$index]->content);
 
             $presentAttributes = [];
             foreach (array_reverse($docBlock->getAnnotations()) as $annotation) {
@@ -299,7 +299,7 @@ final class PhpUnitAttributesFixer extends AbstractPhpUnitFixer implements Confi
             if ($token->equals('(') || $token->isGivenKind(CT::T_ATTRIBUTE_CLOSE)) {
                 break;
             }
-            $insertedClassName .= $token->getContent();
+            $insertedClassName .= $token->content;
         }
 
         $fullyQualifiedNameAnalyzer = new FullyQualifiedNameAnalyzer($tokens);

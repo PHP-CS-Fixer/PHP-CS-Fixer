@@ -77,7 +77,7 @@ final class TypeColonTransformer extends AbstractTransformer
                 $prevToken = $tokens[$prevIndex];
             }
 
-            if ($prevToken->isGivenKind([\T_FUNCTION, CT::T_RETURN_REF, CT::T_USE_LAMBDA, \T_FN])) {
+            if ($prevToken->isAnyKind([\T_FUNCTION, CT::T_RETURN_REF, CT::T_USE_LAMBDA, \T_FN])) {
                 $tokens[$index] = new Token([CT::T_TYPE_COLON, ':']);
             }
         }

@@ -78,7 +78,7 @@ final class PhpdocReadonlyClassCommentToKeywordFixer extends AbstractFixer
                 continue;
             }
 
-            $doc = new DocBlock($token->getContent());
+            $doc = new DocBlock($token->content);
 
             $annotations = $doc->getAnnotationsOfType('readonly');
 

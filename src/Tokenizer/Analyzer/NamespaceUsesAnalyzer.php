@@ -131,7 +131,7 @@ final class NamespaceUsesAnalyzer
                 }
 
                 $index = $groupIndex;
-            } elseif ($token->equalsAny([',', ';', [\T_CLOSE_TAG]])) {
+            } elseif ($token->isAnyKind([',', ';', \T_CLOSE_TAG])) {
                 $multi = $multi || $token->equals(',');
                 $previousToken = $tokens->getPrevMeaningfulToken($qualifiedName['afterIndex']);
 
@@ -190,20 +190,20 @@ final class NamespaceUsesAnalyzer
             $token = $tokens[$index];
 
             if ($token->isGivenKind(\T_STRING)) {
-                $shortName = $token->getContent();
+                $shortName = $token->content;
                 if (!$aliased) {
                     $fullName .= $shortName;
                 }
             } elseif ($token->isGivenKind(\T_NS_SEPARATOR)) {
-                $fullName .= $token->getContent();
+                $fullName .= $token->content;
             } elseif ($token->isGivenKind(\T_AS)) {
                 $aliased = true;
-            } elseif ($token->equalsAny([
+            } elseif ($token->isAnyKind([
                 ',',
                 ';',
-                [CT::T_GROUP_IMPORT_BRACE_OPEN],
-                [CT::T_GROUP_IMPORT_BRACE_CLOSE],
-                [\T_CLOSE_TAG],
+                CT::T_GROUP_IMPORT_BRACE_OPEN,
+                CT::T_GROUP_IMPORT_BRACE_CLOSE,
+                \T_CLOSE_TAG,
             ])) {
                 break;
             }

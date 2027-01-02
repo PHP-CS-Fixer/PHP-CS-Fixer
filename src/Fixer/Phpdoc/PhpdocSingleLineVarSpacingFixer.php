@@ -61,7 +61,7 @@ final class PhpdocSingleLineVarSpacingFixer extends AbstractFixer
                 continue;
             }
 
-            $content = $token->getContent();
+            $content = $token->content;
             $fixedContent = $this->fixTokenContent($content);
 
             if ($content !== $fixedContent) {
