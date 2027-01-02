@@ -125,6 +125,8 @@ final class RuleSetsTest extends TestCase
             '@PhpCsFixer',
             '@PHPUnit10x0Migration:risky',
             '@PHPUnit11x0Migration:risky',
+            '@PHPUnit12x0Migration:risky',
+            '@PHPUnit13x0Migration:risky',
             '@PHPUnit4x8Migration',
             '@PHPUnit5x5Migration:risky',
             '@PHPUnit7x5Migration:risky',

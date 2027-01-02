@@ -48,6 +48,11 @@ final class SingleLineAfterImportsFixerTest extends AbstractFixerTestCase
      */
     public static function provideFixCases(): iterable
     {
+        yield 'form feed stays inside the trailing comment' => [
+            "<?php use Foo\\Bar; // comment\f\n\nclass Example {}",
+            "<?php use Foo\\Bar; // comment\f\nclass Example {}",
+        ];
+
         yield [
             '<?php
 use D;

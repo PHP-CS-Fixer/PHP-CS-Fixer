@@ -48,7 +48,7 @@ final class StaticLambdaFixer extends AbstractFixer
                 ),
             ],
             null,
-            'Risky when using `->bindTo` on lambdas without referencing to `$this`.',
+            'Risky when using `->bindTo` on lambdas without referencing `$this`. Making a closure without captured variables static can cause PHP 8.6 and later to reuse the same closure object. This can break code that relies on distinct closure instances, for example when comparing closures with `===` or using them as keys in `WeakMap` or `SplObjectStorage`.',
         );
     }
 
@@ -175,8 +175,8 @@ final class StaticLambdaFixer extends AbstractFixer
                 $nameIndex = $tokens->getNextTokenOfKind($index, [[\T_STRING]]);
                 $classNameIndex = $tokens->getNextMeaningfulToken($element['classIndex']);
 
-                foreach (['self', 'static', $tokens[$classNameIndex]->getContent()] as $className) {
-                    $methods[strtolower($className.'::'.$tokens[$nameIndex]->getContent())] = true;
+                foreach (['self', 'static', $tokens[$classNameIndex]->content] as $className) {
+                    $methods[strtolower($className.'::'.$tokens[$nameIndex]->content)] = true;
                 }
             }
         }
@@ -192,7 +192,7 @@ final class StaticLambdaFixer extends AbstractFixer
     private function hasPossibleReferenceToThis(Tokens $tokens, int $startIndex, int $endIndex, array $instanceMethods): bool
     {
         for ($i = $startIndex; $i <= $endIndex; ++$i) {
-            if ($tokens[$i]->isGivenKind(\T_VARIABLE) && '$this' === strtolower($tokens[$i]->getContent())) {
+            if ($tokens[$i]->isGivenKind(\T_VARIABLE) && '$this' === strtolower($tokens[$i]->content)) {
                 return true; // directly accessing '$this'
             }
 
@@ -240,7 +240,7 @@ final class StaticLambdaFixer extends AbstractFixer
                 $nameIndex = $tokens->getNextMeaningfulToken($i);
 
                 if ($tokens[$nameIndex]->isGivenKind(\T_STRING)
-                    && isset($instanceMethods[strtolower($tokens[$classNameIndex]->getContent().'::'.$tokens[$nameIndex]->getContent())])
+                    && isset($instanceMethods[strtolower($tokens[$classNameIndex]->content.'::'.$tokens[$nameIndex]->content)])
                     && $tokens[$tokens->getNextMeaningfulToken($nameIndex)]->equals('(')
                 ) {
                     return true; // "self::foo()" case, where "foo" is not static

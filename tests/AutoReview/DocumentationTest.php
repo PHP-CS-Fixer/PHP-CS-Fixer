@@ -209,7 +209,7 @@ final class DocumentationTest extends TestCase
         $expectedCiIntegrationContent = file_get_contents(__DIR__.'/../../doc/examples/ci-integration.sh');
         self::assertIsString($expectedCiIntegrationContent);
 
-        $expectedCiIntegrationContent = trim(str_replace(['#!/bin/sh', 'set -eu'], ['', ''], $expectedCiIntegrationContent), TrimCharacters::PRE_8_6_DEFAULT);
+        $expectedCiIntegrationContent = trim(str_replace(['#!/bin/sh', 'set -eu'], ['', ''], $expectedCiIntegrationContent), TrimCharacters::DEFAULT);
         $expectedCiIntegrationContent = '    '.implode("\n    ", explode("\n", $expectedCiIntegrationContent));
 
         self::assertStringContainsString($expectedCiIntegrationContent, $usage);
@@ -273,6 +273,7 @@ final class DocumentationTest extends TestCase
     {
         $ruleSetDefinitions = RuleSets::getBuiltInSetDefinitions();
 
+        // @phpstan-ignore-next-line foreach.emptyArray for empty HIDDEN_RULE_SETS
         foreach (RuleSetDocumentationGenerator::HIDDEN_RULE_SETS as $hiddenRuleSet) {
             unset($ruleSetDefinitions[$hiddenRuleSet]);
         }

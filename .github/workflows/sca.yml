@@ -19,7 +19,7 @@ jobs:
 
     runs-on: ubuntu-26.04
     env:
-      php-version: '8.5'
+      php-version: '8.6'
 
     steps:
       - name: Checkout code

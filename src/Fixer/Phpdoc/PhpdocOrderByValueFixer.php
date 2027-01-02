@@ -123,13 +123,13 @@ final class PhpdocOrderByValueFixer extends AbstractFixer implements Configurabl
 
                 if (
                     !$tokens[$index]->isGivenKind(\T_DOC_COMMENT)
-                    || !Preg::match($findPattern, $tokens[$index]->getContent())
+                    || !Preg::match($findPattern, $tokens[$index]->content)
                 ) {
                     continue;
                 }
 
                 $docBlock = DocBlockBoundaryNormalizer::normalize(
-                    $tokens[$index]->getContent(),
+                    $tokens[$index]->content,
                     WhitespacesAnalyzer::detectIndent($tokens, $index),
                     $this->whitespacesConfig->getLineEnding(),
                 );
@@ -141,7 +141,7 @@ final class PhpdocOrderByValueFixer extends AbstractFixer implements Configurabl
                 foreach ($annotations as $annotation) {
                     $rawContent = $annotation->getContent();
                     $contents[] = $rawContent;
-                    $content = strtolower(trim($rawContent, TrimCharacters::PRE_8_6_DEFAULT));
+                    $content = strtolower(trim($rawContent, TrimCharacters::DEFAULT));
 
                     $key = null;
                     if (\in_array($type, ['method', 'property', 'property-read', 'property-write'], true)) {

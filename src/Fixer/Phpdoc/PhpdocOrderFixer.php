@@ -145,13 +145,13 @@ final class PhpdocOrderFixer extends AbstractFixer implements ConfigurableFixerI
     protected function applyFix(\SplFileInfo $file, Tokens $tokens): void
     {
         foreach ($tokens as $index => $token) {
-            if (!$token->isGivenKind(\T_DOC_COMMENT) || false === strpbrk($token->getContent(), "\r\n")) {
+            if (!$token->isGivenKind(\T_DOC_COMMENT) || false === strpbrk($token->content, "\r\n")) {
                 continue;
             }
 
             // assuming annotations are already grouped by tags
             $doc = DocBlockBoundaryNormalizer::normalize(
-                $token->getContent(),
+                $token->content,
                 WhitespacesAnalyzer::detectIndent($tokens, $index),
                 $this->whitespacesConfig->getLineEnding(),
             );

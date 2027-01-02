@@ -587,6 +587,42 @@ $a = $ae?? $b;
             ['operators' => ['=>' => BinaryOperatorSpacesFixer::ALIGN_SINGLE_SPACE_MINIMAL]],
         ];
 
+        yield 'no space config, same sign after operator' => [
+            '<?php $a=$b- -$c; $a=$b- --$c; $a=$b- -1; $a=$b+ +$c; $a=$b+ ++$c; $a=$b+ +1;',
+            '<?php $a = $b - -$c; $a = $b - --$c; $a = $b - -1; $a = $b + +$c; $a = $b + ++$c; $a = $b + +1;',
+            ['default' => BinaryOperatorSpacesFixer::NO_SPACE],
+        ];
+
+        yield 'no space config, other sign after operator' => [
+            '<?php $a=$b-+$c; $a=$b-++$c; $a=$b+-$c; $a=$b+--$c; $a=$b*-$c; $a=-$c;',
+            '<?php $a = $b - +$c; $a = $b - ++$c; $a = $b + -$c; $a = $b + --$c; $a = $b * -$c; $a = -$c;',
+            ['default' => BinaryOperatorSpacesFixer::NO_SPACE],
+        ];
+
+        yield 'no space config, same sign before operator' => [
+            '<?php $a=$b---$c; $a=$b+++$c;',
+            '<?php $a = $b-- - $c; $a = $b++ + $c;',
+            ['default' => BinaryOperatorSpacesFixer::NO_SPACE],
+        ];
+
+        yield 'no space config, word operators' => [
+            '<?php $a and $b; $a or FOO; FOO xor \'a\'; ($a) and ($b); $a[0] or $b; foo() AND foo(); $a and \FOO; $a=$b and $c+$d;',
+            '<?php $a and $b; $a or FOO; FOO xor \'a\'; ($a) and ($b); $a[0] or $b; foo() AND foo(); $a and \FOO; $a = $b and $c + $d;',
+            ['default' => BinaryOperatorSpacesFixer::NO_SPACE],
+        ];
+
+        yield 'no space config, heredoc after less than operator' => [
+            '<?php $a=$b< <<<EOF
+foo
+EOF;
+',
+            '<?php $a = $b < <<<EOF
+foo
+EOF;
+',
+            ['default' => BinaryOperatorSpacesFixer::NO_SPACE],
+        ];
+
         yield 'multiple exceptions catch, default config' => [
             '<?php try {} catch (A   |     B $e) {}',
         ];

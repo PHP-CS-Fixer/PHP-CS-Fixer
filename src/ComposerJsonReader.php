@@ -36,17 +36,32 @@ final class ComposerJsonReader
 
     private static ?self $singleton = null;
 
+    /**
+     * @var null|non-empty-string
+     */
+    private static ?string $phpOverride = null;
+
     public static function createSingleton(): self
     {
-        if (null === self::$singleton) {
-            self::$singleton = new self();
-        }
+        self::$singleton ??= new self();
 
         return self::$singleton;
     }
 
+    /**
+     * @param null|non-empty-string $php major.minor version, e.g. "8.1", or null to rely on composer.json detection
+     */
+    public static function setPhpOverride(?string $php): void
+    {
+        self::$phpOverride = $php;
+    }
+
     public function getPhp(): ?string
     {
+        if (null !== self::$phpOverride) {
+            return self::$phpOverride;
+        }
+
         $this->processFile();
 
         return $this->php;
@@ -93,12 +108,13 @@ final class ComposerJsonReader
 
     private static function getMinSemVer(?string $version): ?string
     {
-        if ('' === $version || null === $version) {
+        $version = trim($version ?? '', TrimCharacters::DEFAULT);
+        if ('' === $version) {
             return null;
         }
 
         /** @var non-empty-list<string> $arr */
-        $arr = Preg::split('/\s*\|\|?\s*/', trim($version, TrimCharacters::PRE_8_6_DEFAULT));
+        $arr = Preg::split('/\s*\|\|?\s*/', $version);
 
         $arr = \array_map(static function ($v) {
             $v = ltrim($v, 'v^~>= ');

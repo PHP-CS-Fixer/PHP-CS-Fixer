@@ -271,7 +271,7 @@ final class FinalInternalClassFixer extends AbstractFixer implements Configurabl
 
     private function isClassCandidateBasedOnPhpDoc(Tokens $tokens, int $index): ?bool
     {
-        $doc = new DocBlock($tokens[$index]->getContent());
+        $doc = new DocBlock($tokens[$index]->content);
         $tags = [];
 
         foreach ($doc->getAnnotations() as $annotation) {
@@ -310,7 +310,7 @@ final class FinalInternalClassFixer extends AbstractFixer implements Configurabl
                 continue;
             }
 
-            $attributeString .= strtolower($tokens[$currentIndex]->getContent());
+            $attributeString .= strtolower($tokens[$currentIndex]->content);
         }
 
         if (\count(array_intersect_key($this->configuration['exclude'], $attributeCandidates)) > 0) {

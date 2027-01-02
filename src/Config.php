@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace PhpCsFixer;
 
+use PhpCsFixer\Config\FixerAnnotationAwareConfigInterface;
+use PhpCsFixer\Config\FixerAnnotationMode;
 use PhpCsFixer\Config\RuleCustomisationPolicyAwareConfigInterface;
 use PhpCsFixer\Config\RuleCustomisationPolicyInterface;
 use PhpCsFixer\Fixer\FixerInterface;
@@ -30,7 +32,7 @@ use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
  *
  * @api-extendable
  */
-class Config implements ConfigInterface, ParallelAwareConfigInterface, UnsupportedPhpVersionAllowedConfigInterface, CustomRulesetsAwareConfigInterface, RuleCustomisationPolicyAwareConfigInterface
+class Config implements ConfigInterface, ParallelAwareConfigInterface, UnsupportedPhpVersionAllowedConfigInterface, CustomRulesetsAwareConfigInterface, RuleCustomisationPolicyAwareConfigInterface, FixerAnnotationAwareConfigInterface, MinimumPhpVersionAwareConfigInterface
 {
     /**
      * @var non-empty-string
@@ -75,6 +77,11 @@ class Config implements ConfigInterface, ParallelAwareConfigInterface, Unsupport
     private ?string $phpExecutable = null;
 
     /**
+     * @var null|non-empty-string
+     */
+    private ?string $minimumPhpVersion = null;
+
+    /**
      * @TODO: 4.0 - update to @PER
      *
      * @var array<string, array<string, mixed>|bool>
@@ -87,12 +94,18 @@ class Config implements ConfigInterface, ParallelAwareConfigInterface, Unsupport
 
     private ?RuleCustomisationPolicyInterface $ruleCustomisationPolicy = null;
 
+    /**
+     * @var FixerAnnotationMode::ALL|FixerAnnotationMode::FORBIDDEN|FixerAnnotationMode::MATCHING
+     */
+    private string $fixerAnnotationMode;
+
     public function __construct(string $name = 'default')
     {
         $this->name = $name.(Future::isFutureModeEnabled() ? ' (future mode)' : '');
         $this->rules = Future::getV4OrV3(['@PER-CS' => true], ['@PSR12' => true]); // @TODO 4.0 | 3.x switch to '@auto' for v4
         $this->format = Future::getV4OrV3('@auto', 'txt');
         $this->parallelConfig = ParallelConfigFactory::detect();
+        $this->fixerAnnotationMode = FixerAnnotationMode::getDefault();
 
         // @TODO 4.0 cleanup
         if (false !== getenv('PHP_CS_FIXER_IGNORE_ENV')) {
@@ -131,6 +144,14 @@ class Config implements ConfigInterface, ParallelAwareConfigInterface, Unsupport
     public function getFormat(): string
     {
         return $this->format;
+    }
+
+    /**
+     * @return FixerAnnotationMode::ALL|FixerAnnotationMode::FORBIDDEN|FixerAnnotationMode::MATCHING
+     */
+    public function getFixerAnnotationMode(): string
+    {
+        return $this->fixerAnnotationMode;
     }
 
     public function getHideProgress(): bool
@@ -188,6 +209,11 @@ class Config implements ConfigInterface, ParallelAwareConfigInterface, Unsupport
         return $this->ruleCustomisationPolicy;
     }
 
+    public function getMinimumPhpVersion(): ?string
+    {
+        return $this->minimumPhpVersion;
+    }
+
     public function registerCustomFixers(iterable $fixers): ConfigInterface
     {
         foreach ($fixers as $fixer) {
@@ -229,6 +255,22 @@ class Config implements ConfigInterface, ParallelAwareConfigInterface, Unsupport
     public function setFormat(string $format): ConfigInterface
     {
         $this->format = $format;
+
+        return $this;
+    }
+
+    /**
+     * @param FixerAnnotationMode::ALL|FixerAnnotationMode::FORBIDDEN|FixerAnnotationMode::MATCHING $fixerAnnotationMode
+     *
+     * @return $this
+     */
+    public function setFixerAnnotationMode(string $fixerAnnotationMode): ConfigInterface
+    {
+        if (!\in_array($fixerAnnotationMode, FixerAnnotationMode::all(), true)) {
+            throw new \InvalidArgumentException(\sprintf('Unknown fixer annotation mode "%s".', $fixerAnnotationMode));
+        }
+
+        $this->fixerAnnotationMode = $fixerAnnotationMode;
 
         return $this;
     }
@@ -298,6 +340,13 @@ class Config implements ConfigInterface, ParallelAwareConfigInterface, Unsupport
     public function setUnsupportedPhpVersionAllowed(bool $isUnsupportedPhpVersionAllowed): ConfigInterface
     {
         $this->isUnsupportedPhpVersionAllowed = $isUnsupportedPhpVersionAllowed;
+
+        return $this;
+    }
+
+    public function setMinimumPhpVersion(?string $minimumPhpVersion): ConfigInterface
+    {
+        $this->minimumPhpVersion = $minimumPhpVersion;
 
         return $this;
     }

@@ -23,5 +23,10 @@ namespace PhpCsFixer;
  */
 final class TrimCharacters
 {
-    public const PRE_8_6_DEFAULT = " \t\n\r\0\v";
+    /** Use when a form feed is part of the input, e.g. a file name or comment. */
+    public const PRESERVE_FORM_FEED = " \t\n\r\0\v";
+
+    public const DEFAULT = self::PRESERVE_FORM_FEED."\f";
+
+    private function __construct() {}
 }

@@ -141,6 +141,71 @@ final class MbStrFunctionsFixerTest extends AbstractFixerTestCase
                 PHP,
         ];
 
+        yield 'import is kept when the multibyte function is imported already' => [
+            <<<'PHP'
+                <?php
+                use function mb_substr;
+                use function substr;
+                use function strlen;
+                return mb_substr($x, 1) . mb_substr($y, 2);
+                PHP,
+            <<<'PHP'
+                <?php
+                use function mb_substr;
+                use function substr;
+                use function strlen;
+                return substr($x, 1) . mb_substr($y, 2);
+                PHP,
+            ['functions' => ['substr']],
+        ];
+
+        yield 'import is kept when the multibyte function is imported later' => [
+            <<<'PHP'
+                <?php
+                use function substr;
+                use function mb_strlen;
+                use function mb_substr;
+                return mb_strlen($x) + mb_substr($y, 2);
+                PHP,
+            <<<'PHP'
+                <?php
+                use function substr;
+                use function strlen;
+                use function mb_substr;
+                return strlen($x) + mb_substr($y, 2);
+                PHP,
+        ];
+
+        yield 'aliased import is renamed even when the multibyte function is imported' => [
+            <<<'PHP'
+                <?php
+                use function mb_substr;
+                use function mb_substr as sub;
+                return sub($x, 1) . mb_substr($y, 2);
+                PHP,
+            <<<'PHP'
+                <?php
+                use function mb_substr;
+                use function substr as sub;
+                return sub($x, 1) . mb_substr($y, 2);
+                PHP,
+        ];
+
+        yield 'import is renamed when a class with the name of the multibyte function is imported' => [
+            <<<'PHP'
+                <?php
+                use Foo\mb_substr;
+                use function mb_substr;
+                return mb_substr($x, 1);
+                PHP,
+            <<<'PHP'
+                <?php
+                use Foo\mb_substr;
+                use function substr;
+                return substr($x, 1);
+                PHP,
+        ];
+
         yield 'only configured functions' => [
             '<?php $a = mb_strlen($a); $b = strpos($a, $b); $c = str_split($a);',
             '<?php $a = strlen($a); $b = strpos($a, $b); $c = str_split($a);',
@@ -235,6 +300,21 @@ final class MbStrFunctionsFixerTest extends AbstractFixerTestCase
         yield 'mb_substr_count preserves the haystack and needle names' => [
             '<?php $x = mb_substr_count(needle: "b", haystack: "abc");',
             '<?php $x = substr_count(needle: "b", haystack: "abc");',
+        ];
+
+        yield 'the offset parameter of substr is named start in mb_substr' => [
+            '<?php $x = mb_substr("abc", start: 1);',
+            '<?php $x = substr("abc", offset: 1);',
+        ];
+
+        yield 'mb_substr preserves the string and length names' => [
+            '<?php $x = mb_substr(length: 2, start: 1, string: "abc");',
+            '<?php $x = substr(length: 2, offset: 1, string: "abc");',
+        ];
+
+        yield 'only the named arguments of substr are renamed' => [
+            '<?php $x = mb_substr(foo(offset: 1), start: mb_strpos("abc", "b", offset: 1));',
+            '<?php $x = substr(foo(offset: 1), offset: strpos("abc", "b", offset: 1));',
         ];
     }
 

@@ -188,7 +188,7 @@ final class NullableTypeDeclarationFixer extends AbstractFixer implements Config
                 continue;
             }
 
-            $type .= $tokens[$i]->getContent();
+            $type .= $tokens[$i]->content;
             $typeEndIndex = $i;
         }
 

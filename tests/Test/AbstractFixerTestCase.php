@@ -307,7 +307,7 @@ abstract class AbstractFixerTestCase extends TestCase
         $usedMethods = array_unique(\array_map(static function (array $sequence): string {
             $last = end($sequence);
 
-            return $last->getContent();
+            return $last->content;
         }, $sequences));
 
         // if there is no `insertAt`, it's not a candidate
@@ -362,7 +362,6 @@ abstract class AbstractFixerTestCase extends TestCase
                 'single_line_after_imports',
                 'static_lambda',
                 'strict_param',
-                'void_return',
             ], true)) {
                 self::markTestIncomplete(\sprintf('Fixer "%s" may be optimized to use `Tokens::insertSlices` instead of `%s`, please help and optimize it.', $fixerName, implode(', ', $allowedMethods)));
             }

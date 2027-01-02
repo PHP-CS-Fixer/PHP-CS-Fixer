@@ -150,12 +150,12 @@ final class HeredocIndentationFixer extends AbstractFixer implements Configurabl
             $indent .= $this->whitespacesConfig->getIndent();
         }
 
-        Preg::match('/^\h*/', $tokens[$end]->getContent(), $matches);
+        Preg::match('/^\h*/', $tokens[$end]->content, $matches);
         \assert(isset($matches[0]));
         $currentIndent = $matches[0];
         $currentIndentLength = \strlen($currentIndent);
 
-        $content = $indent.substr($tokens[$end]->getContent(), $currentIndentLength);
+        $content = $indent.substr($tokens[$end]->content, $currentIndentLength);
         $tokens[$end] = new Token([\T_END_HEREDOC, $content]);
 
         if ($end === $start + 1) {
@@ -184,7 +184,7 @@ final class HeredocIndentationFixer extends AbstractFixer implements Configurabl
                 continue;
             }
 
-            $content = $tokens[$index]->getContent();
+            $content = $tokens[$index]->content;
 
             if ('' !== $currentIndent) {
                 $content = Preg::replace('/(?<=\v)(?!'.$currentIndent.')\h+/', '', $content);
@@ -193,7 +193,7 @@ final class HeredocIndentationFixer extends AbstractFixer implements Configurabl
             $regexEnd = '' === $currentIndent ? ($last ? '(?!\v|$)' : '(?!\v)') : '';
             $content = Preg::replace('/(?<=\v)'.$currentIndent.$regexEnd.'/', $indent, $content);
 
-            $tokens[$index] = new Token([$tokens[$index]->getId(), $content]);
+            $tokens[$index] = new Token([$tokens[$index]->id, $content]);
         }
 
         ++$index;
@@ -206,7 +206,7 @@ final class HeredocIndentationFixer extends AbstractFixer implements Configurabl
             return;
         }
 
-        $content = $tokens[$index]->getContent();
+        $content = $tokens[$index]->content;
 
         if (!\in_array($content[0], ["\r", "\n"], true) && ('' === $currentIndent || str_starts_with($content, $currentIndent))) {
             $content = $indent.substr($content, $currentIndentLength);

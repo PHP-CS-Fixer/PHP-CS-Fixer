@@ -131,7 +131,7 @@ final class SetTypeToCastFixer extends AbstractFunctionReferenceFixer
 
             // --- Test type ------------------------------
 
-            $type = strtolower(trim($tokens[$secondArgumentStart]->getContent(), '"\''));
+            $type = strtolower(trim($tokens[$secondArgumentStart]->content, '"\''));
 
             if ('null' !== $type && !isset($map[$type])) {
                 continue; // we don't know how to map

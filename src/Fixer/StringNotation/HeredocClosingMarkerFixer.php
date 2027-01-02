@@ -150,7 +150,7 @@ final class HeredocClosingMarkerFixer extends AbstractFixer implements Configura
             }
 
             if (null !== $startIndex && $token->isGivenKind(\T_END_HEREDOC)) {
-                $existingClosingMarker = trim($token->getContent(), TrimCharacters::PRE_8_6_DEFAULT);
+                $existingClosingMarker = trim($token->content, TrimCharacters::DEFAULT);
 
                 if (null === $reservedClosingMarkersMap) {
                     $reservedClosingMarkersMap = [];
@@ -168,9 +168,7 @@ final class HeredocClosingMarkerFixer extends AbstractFixer implements Configura
                     $existingClosingMarker = substr($existingClosingMarker, 0, -1);
                 } while (null === $newClosingMarker);
 
-                if (null === $newClosingMarker) {
-                    $newClosingMarker = $this->configuration['closing_marker'];
-                }
+                $newClosingMarker ??= $this->configuration['closing_marker'];
 
                 $content = $tokens->generatePartialCode($startIndex + 1, $index - 1);
                 while (Preg::match('~(^|[\r\n])\s*'.preg_quote($newClosingMarker, '~').'(?!\w)~', $content)) {
@@ -191,18 +189,18 @@ final class HeredocClosingMarkerFixer extends AbstractFixer implements Configura
      */
     private function convertClosingMarker(Token $startToken, Token $endToken, string $newClosingMarker): array
     {
-        $isNowdoc = str_contains($startToken->getContent(), '\'');
+        $isNowdoc = str_contains($startToken->content, '\'');
 
         $markerQuote = $isNowdoc
             ? '\''
             : (true === $this->configuration['explicit_heredoc_style'] ? '"' : '');
 
         return [new Token([
-            $startToken->getId(),
-            Preg::replace('/<<<\h*\K["\']?[^\s"\']+["\']?/', $markerQuote.$newClosingMarker.$markerQuote, $startToken->getContent()),
+            $startToken->id,
+            Preg::replace('/<<<\h*\K["\']?[^\s"\']+["\']?/', $markerQuote.$newClosingMarker.$markerQuote, $startToken->content),
         ]), new Token([
-            $endToken->getId(),
-            Preg::replace('/\S+/', $newClosingMarker, $endToken->getContent()),
+            $endToken->id,
+            Preg::replace('/\S+/', $newClosingMarker, $endToken->content),
         ])];
     }
 }

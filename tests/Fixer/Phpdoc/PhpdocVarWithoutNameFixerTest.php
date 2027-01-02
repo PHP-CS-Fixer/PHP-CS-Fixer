@@ -597,6 +597,11 @@ class A
                 }
                 EOF,
         ];
+
+        yield 'nested keys with Windows line endings' => [
+            "<?php\r\nclass Foo\r\n{\r\n    /**\r\n     * @var array {\r\n     *     @var bool \$required Whether this element is required\r\n     * }\r\n     */\r\n    public \$options;\r\n\r\n    /**\r\n     * @var int\r\n     */\r\n    public \$bar;\r\n}\r\n",
+            "<?php\r\nclass Foo\r\n{\r\n    /**\r\n     * @var array \$options {\r\n     *     @var bool \$required Whether this element is required\r\n     * }\r\n     */\r\n    public \$options;\r\n\r\n    /**\r\n     * @var int \$bar\r\n     */\r\n    public \$bar;\r\n}\r\n",
+        ];
     }
 
     /**
